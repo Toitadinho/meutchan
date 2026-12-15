@@ -129,7 +129,7 @@
   const inn = {
     reqs: v => S.reqs = (v || []).map(r => Object.assign({}, r, { from: r.from === me ? 'me' : 'them' })),
     pts: v => S.pts = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 },
-    pet: v => { if (v && JSON.stringify(v) !== JSON.stringify(S.petFull || null)) { S.petFull = v; petLoad(v); } },
+    pet: v => { if (v && JSON.stringify(v) !== JSON.stringify(S.petFull || null)) { const loc = (S.petFull || {}).owned || [], ow = [...new Set([...(v.owned || []), ...loc])], more = ow.length > (v.owned || []).length; S.petFull = Object.assign({}, v, { owned: ow }); petLoad(S.petFull); if (more) setTimeout(() => { try { lastC.pet = '__'; save(); } catch (e) {} }, 500); } },
     missions: v => { v = v || {}; const m = v[me], t = v[pu]; if (m && S.mission && S.mission.k === m.k && S.mission.st === 'aguardando' && m.st === 'ok') setTimeout(() => toast(S.them + ' confirmou tua missão! +' + 10 * m.lv + ' pts'), 300);
       if (t && t.st === 'aguardando' && (!S.themMission || S.themMission.st !== 'aguardando')) setTimeout(() => toast(S.them + ' cumpriu a missão secreta. Confirma lá!'), 300); S.mission = m || null; S.themMission = t || null; },
     gscore: v => { S.gartic = S.gartic || { sent: [], inbox: [], score: { me: 0, them: 0 }, seeded: true }; S.gartic.score = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 }; },
@@ -306,7 +306,7 @@
 
   /* ---------- pet compartilhado ---------- */
   function petLoad(v) { const fr = $('petFrame'); try { fr && fr.contentWindow.postMessage({ t: 'petLoad', s: v }, '*'); } catch (e) {} }
-  window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petFull' && cid) { S.petFull = d.s; save(); } if (d.t === 'petHello' && S.petFull) setTimeout(() => petLoad(S.petFull), 50); });
+  window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petFull' && cid) { const ow = [...new Set([...((S.petFull || {}).owned || []), ...((d.s || {}).owned || [])])]; S.petFull = Object.assign({}, d.s, { owned: ow }); save(); } if (d.t === 'petHello' && S.petFull) setTimeout(() => petLoad(S.petFull), 50); });
 
   /* ---------- localização ---------- */
   let watch = null, lastGeo = null, lastPub = 0;
