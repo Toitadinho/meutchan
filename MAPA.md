@@ -26,6 +26,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 | base | `sons.js` | sons do app |
 | telas | `abas-gacha-sons-bateria.js` | Jogos x Nós, tela de datas, aba do gacha, sons, aviso de bateria |
 | jogos | `forca.js` | jogo da forca |
+| jogos | `cards-dos-jogos.js` | visual igual dos cards da aba Jogos, status ao vivo, selo "Tua vez", recompensa; atalho "O que rolou" no Início |
 | gacha | `integracao-app.js` | fichas, cartão de perfil, efeitos de nome, bateria/rede no perfil |
 | deeptalk | `banco-a…d.js`, `gerador.js`, `deeptalk.js` | 26 temas, agenda de 2 Deep Talks/dia, tela passo a passo |
 | avisos | `eventos.js` | cada ação vira aviso pro celular do outro |

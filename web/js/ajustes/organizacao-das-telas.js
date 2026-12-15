@@ -11,10 +11,10 @@
     const g = document.querySelector('#jogos .grid2'); if (!g) return;
     let more = $('jgMore'); if (!more) { g.insertAdjacentHTML('afterend', '<button id="jgMoreB" class="jg-mb" onclick="jgMore()"></button><div id="jgMore" class="grid2" style="display:none"></div>'); more = $('jgMore'); }
     const tiles = [...g.children, ...more.children].filter(b => b.id !== 'dtBig' && idOf(b));
-    const use = S.useN || {}, rank = b => { const id = idOf(b); return (use[id] || 0) * 100 - (DEF.indexOf(id) < 0 ? 50 : DEF.indexOf(id)); };
-    const sorted = tiles.slice().sort((a, b) => rank(b) - rank(a)), top = sorted.slice(0, 3), rest = sorted.slice(3);
+    const use = S.useN || {}, vez = b => !!(window.jgTurn && jgTurn(idOf(b))), rank = b => { const id = idOf(b); return (vez(b) ? 1e7 : 0) + (use[id] || 0) * 100 - (DEF.indexOf(id) < 0 ? 50 : DEF.indexOf(id)); };
+    const sorted = tiles.slice().sort((a, b) => rank(b) - rank(a)), nTop = Math.max(3, sorted.filter(vez).length), top = sorted.slice(0, nTop), rest = sorted.slice(nTop);
     top.forEach(b => { b.style.gridColumn = ''; g.appendChild(b); });
-    if (top.length === 3) { top[2].style.gridColumn = '1/-1'; top[2].style.minHeight = '96px'; }
+    if (top.length % 2 === 1) { top[top.length - 1].style.gridColumn = '1/-1'; top[top.length - 1].style.minHeight = '96px'; }
     rest.forEach(b => { b.style.gridColumn = ''; if (b.style.minHeight === '96px') b.style.minHeight = '140px'; more.appendChild(b); });
     more.style.display = open && rest.length ? 'grid' : 'none';
     const mb = $('jgMoreB'); mb.style.display = rest.length ? 'flex' : 'none';
