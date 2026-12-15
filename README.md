@@ -6,4 +6,4 @@ App de casal (Android).
 - `android/` — código nativo (Java, layouts, manifest). Mudanças aqui precisam de APK novo.
 - `MAPA.md` — mapa do código: o que cada arquivo faz.
 
-Publicado via GitHub Pages: https://toitadinho.github.io/meutchan/web/
+O app lê as atualizações de: https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/

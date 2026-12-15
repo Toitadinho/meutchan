@@ -18,7 +18,7 @@ import org.json.JSONObject;
    o Client entrega os arquivos novos no lugar dos de dentro do APK (mesma origem, nada se perde). */
 public class WebUpdate implements Runnable {
     /* endereço de onde vem a atualização (fica vazio até configurar o GitHub Pages) */
-    static final String BASE = "";
+    static final String BASE = "https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/";
     final MainActivity a;
     WebUpdate(MainActivity a) { this.a = a; }
 
