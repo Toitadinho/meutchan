@@ -3,10 +3,12 @@
   const P = (n, a) => window.SFX && SFX.play(n, a);
   const G = window.DT2GEN, ALL = G.ALL;
   const dKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  /* o "dia" do Deep Talk vira às 20h: das 20h em diante já valem as perguntas do dia seguinte */
+  const dtNow = () => { const d = new Date(); if (d.getHours() >= 20) d.setDate(d.getDate() + 1); return d; };
   const seed = () => String(S.cid || S.start || 'meutchan');
   const dayTalks = date => G.talks(date, seed());
   const LBL = { opc: 'Pergunta', quem: 'Quem de nós?', ou: 'Isto ou aquilo' };
-  window.DEEP = { dayTalks, ALL };
+  window.DEEP = { dayTalks, ALL, now: dtNow };
 
   /* ---------- respostas: {o: índice} | {t: texto} | {skip: 1} ---------- */
   let curK = null;
@@ -16,7 +18,7 @@
   const optsOf = (q, who) => q.k === 'quem' ? (who === 'me' ? ['Eu', S.them || 'Você', 'Nós dois', 'Nenhum'] : [S.them || 'Ele(a)', 'Você', 'Nós dois', 'Nenhum']) : q.o;
   const lab = (q, v, who) => { v = norm(q, v); if (!v) return ''; if (v.skip) return 'Pulou essa'; if (v.t != null) return '“' + v.t + '”'; const o = optsOf(q, who); return o[v.o] != null ? o[v.o] : ''; };
   const match = (q, a, b) => { a = norm(q, a); b = norm(q, b); if (!a || !b || a.skip || b.skip || a.t != null || b.t != null || q.g) return null; if (q.k === 'quem') return a.o === [1, 0, 2, 3][b.o]; return a.o === b.o; };
-  window.dtAns = (id, v) => { const k = curK || dKey(new Date()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
+  window.dtAns = (id, v) => { const k = curK || dKey(dtNow()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
     m[id] = v; if (!v.skip) { S.pts = S.pts || { me: 0, them: 0 }; S.pts.me += 10; if (window.earn) earn('pergunta', true); }
     save(); P(v.skip ? 'tap' : 'pop');
     if (!window.CLOUD && !v.skip) setTimeout(() => { S.themDt = S.themDt || {}; S.themDt[k] = S.themDt[k] || {}; if (S.themDt[k][id] != null) return; const n = q.k === 'quem' ? 4 : q.o.length; S.themDt[k][id] = { o: Math.floor(Math.random() * n) }; save(); render(); }, 3000); };
@@ -24,7 +26,7 @@
   /* ---------- tela do Deep Talk ---------- */
   const BB = (document.querySelector('#desenho .top') || {}).firstElementChild ? document.querySelector('#desenho .top').firstElementChild.outerHTML : '';
   document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="deep" style="gap:14px"><div class="top" style="margin:0">${BB}<h1>Deep Talk</h1></div>
-    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia, cada um sobre um tema. As perguntas são as mesmas pros dois, e a resposta de quem você ama aparece depois que você responder.</div>
+    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia (renovam às 20h), cada um sobre um tema. As perguntas são as mesmas pros dois, e a resposta de quem você ama aparece depois que você responder.</div>
     <div class="col" id="dtToday" style="gap:12px"></div><h2 style="margin-top:6px">Dias anteriores</h2><div class="col" id="dtHist" style="gap:10px"></div></section>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="dtFlow" role="dialog" aria-modal="true" aria-label="Deep Talk"><div class="dtf-top"><button class="dtf-x" onclick="dtClose()" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dtf-bars" id="dtfBars"></div><span class="dtf-n" id="dtfN"></span></div><div class="dtf-body" id="dtfBody"></div><div class="dtf-foot" id="dtfFoot"></div></div>`);
   const css = document.createElement('style');
@@ -55,14 +57,14 @@
   /* ---------- fluxo passo a passo ---------- */
   let talk = null, fq = [], fi = 0, sel = null, txt = '', otherOpen = false, showRes = false;
   const statusOf = (t, k) => { const m = mine(k), done = t.qs.filter(q => m[q.id] != null).length; return { done, left: t.qs.length - done }; };
-  window.dtOpen = (i, off) => { const dd = new Date(); dd.setDate(dd.getDate() - (off || 0)); const k = curK = dKey(dd), m = mine(k); talk = dayTalks(dd)[i || 0]; fq = talk.qs; fi = fq.findIndex(q => m[q.id] == null); showRes = fi < 0; if (fi < 0) fi = fq.length; sel = null; txt = ''; otherOpen = false; $('dtFlow').classList.add('on'); drawFlow(); };
+  window.dtOpen = (i, off) => { const dd = dtNow(); dd.setDate(dd.getDate() - (off || 0)); const k = curK = dKey(dd), m = mine(k); talk = dayTalks(dd)[i || 0]; fq = talk.qs; fi = fq.findIndex(q => m[q.id] == null); showRes = fi < 0; if (fi < 0) fi = fq.length; sel = null; txt = ''; otherOpen = false; $('dtFlow').classList.add('on'); drawFlow(); };
   window.dtClose = () => { curK = null; $('dtFlow').classList.remove('on'); render(); try { render2(); } catch (e) {} };
   window.dtSel = i => { sel = i; otherOpen = false; drawFlow(); P('tap'); };
   window.dtOther = () => { otherOpen = true; sel = 'txt'; drawFlow(); setTimeout(() => { const t = $('dtfTxt'); if (t) { t.focus(); t.value = txt; } }, 30); };
   window.dtTxt = v => { txt = v; const g = $('dtfGo'); if (g) g.disabled = !txt.trim(); };
   window.dtSave = skip => { const q = fq[fi]; if (!q) return; let v = null; if (skip) v = { skip: 1 }; else if (sel === 'txt') { if (!txt.trim()) return; v = { t: txt.trim().slice(0, 240) }; } else if (sel != null) v = { o: sel }; if (!v) return;
-    dtAns(q.id, v); const m = mine(curK || dKey(new Date())); fi = fq.findIndex(x => m[x.id] == null); if (fi < 0) { fi = fq.length; showRes = true; } sel = null; txt = ''; otherOpen = false; drawFlow(); };
-  function drawFlow() { const n = fq.length, k = curK || dKey(new Date()); $('dtfBars').innerHTML = fq.map((q, i) => `<i class="${i <= Math.min(fi, n - 1) ? 'on' : ''}"></i>`).join(''); $('dtfN').textContent = Math.min(fi + 1, n) + '/' + n;
+    dtAns(q.id, v); const m = mine(curK || dKey(dtNow())); fi = fq.findIndex(x => m[x.id] == null); if (fi < 0) { fi = fq.length; showRes = true; } sel = null; txt = ''; otherOpen = false; drawFlow(); };
+  function drawFlow() { const n = fq.length, k = curK || dKey(dtNow()); $('dtfBars').innerHTML = fq.map((q, i) => `<i class="${i <= Math.min(fi, n - 1) ? 'on' : ''}"></i>`).join(''); $('dtfN').textContent = Math.min(fi + 1, n) + '/' + n;
     if (showRes || fi >= n) { $('dtfBody').innerHTML = `<div class="dtf-theme">${talk.e} ${esc(talk.n)}</div><div class="dtf-chip">Resultado</div><div class="dtf-q">Veja o que cada um respondeu</div>${fq.map(q => `<div class="card col" style="gap:8px;margin-bottom:10px;box-shadow:none;border:2px solid var(--line)"><div style="font-weight:900;font-size:16px">${esc(q.t)}</div>${resHtml(q, k)}</div>`).join('')}`;
       $('dtfFoot').innerHTML = '<button class="dtf-go" onclick="dtClose()">Fechar</button>'; return; }
     const q = fq[fi], o = optsOf(q, 'me');
@@ -78,7 +80,7 @@
       (b == null ? `<div class="mut" style="font-size:13px">Esperando ${them} responder.</div>` : `<div class="dtr"><b style="color:var(--lil2,#6A3FD0)">${them}:</b><span>${esc(lab(q, b, 'them'))}</span></div>`) +
       (mt === true ? '<div style="font-weight:900;color:#1C7A44;font-size:14px">Combinaram! 💞</div>' : mt === false ? '<div style="font-weight:900;color:#B4610E;font-size:14px">Pensam diferente, bora conversar sobre isso?</div>' : ''); }
   const stTxt = st => st.left === 0 ? 'Feito' : st.done ? 'Continuar' : 'Começar';
-  function render2() { if (!$('dtToday')) return; const now = new Date(), k = dKey(now), ts = dayTalks(now);
+  function render2() { if (!$('dtToday')) return; const now = dtNow(), k = dKey(now), ts = dayTalks(now);
     $('dtToday').innerHTML = ts.map((t, i) => { const st = statusOf(t, k); return `<button class="dtt" onclick="dtOpen(${i})"><span class="em">${t.e}</span><span class="tx"><b>${esc(t.n)}</b><small>${t.qs.length} perguntas${st.done ? ' · ' + st.done + ' respondida' + (st.done > 1 ? 's' : '') : ''}</small></span><span class="go${st.left ? '' : ' ok'}">${stTxt(st)}</span></button>`; }).join('');
     const pend = []; for (let i = 1; i <= 2; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), th = theirs(kk); dayTalks(d).forEach((t, j) => { const st = statusOf(t, kk); if (st.left && t.qs.some(q => th[q.id] != null)) pend.push([d, i, j, t, st]); }); }
     let pb = $('dtPend'); if (!pb) { $('dtToday').insertAdjacentHTML('afterend', '<div id="dtPend"></div>'); pb = $('dtPend'); }
@@ -101,15 +103,17 @@
   if (gJ && !$('dtBig')) gJ.insertAdjacentHTML('afterbegin', '<button id="dtBig" onclick="go(\'deep\')" aria-label="Abrir o Deep Talk"></button>');
   const ad = gJ && gJ.querySelector(`[onclick="go('adulto')"]`); if (ad) { ad.style.gridColumn = ''; ad.style.minHeight = ''; }
   { const qd = $('qDay'), card = qd && qd.closest('.card'); if (card) card.style.display = 'none'; }
-  function renderBig() { const b = $('dtBig'); if (!b) return; const k = dKey(new Date()), ts = dayTalks(new Date()), sts = ts.map(t => statusOf(t, k)), pend = sts.filter(s => s.left).length;
+  function renderBig() { const b = $('dtBig'); if (!b) return; const k = dKey(dtNow()), ts = dayTalks(dtNow()), sts = ts.map(t => statusOf(t, k)), pend = sts.filter(s => s.left).length;
     b.innerHTML = `<div class="h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><b>Deep Talk</b><span>${pend ? pend + ' pra hoje' : 'Feito hoje'}</span></div>` +
       ts.map((t, i) => `<div class="r"><span class="e">${t.e}</span><span class="t">${esc(t.n)}<small>${t.qs.length} perguntas</small></span><span class="s${sts[i].left ? '' : ' ok'}">${sts[i].left ? (sts[i].done ? 'Continuar' : 'Começar') : 'Feito'}</span></div>`).join(''); }
 
   let seenT = null;
-  function watch() { const k = dKey(new Date()), n = Object.keys(theirs(k)).length; if (seenT === null) { seenT = n; return; } if (n > seenT) { toast(S.them + ' respondeu o Deep Talk! Vem ver'); P('notif'); } seenT = n; }
+  function watch() { const k = dKey(dtNow()), n = Object.keys(theirs(k)).length; if (seenT === null) { seenT = n; return; } if (n > seenT) { toast(S.them + ' respondeu o Deep Talk! Vem ver'); P('notif'); } seenT = n; }
   const prev = window.renderExtra2;
   window.renderExtra2 = function () { try { prev && prev(); } catch (e) { window.logErr && logErr('extra8', e); }
     try { renderBig(); watch(); if (cur === 'deep') render2(); if ($('dtFlow').classList.contains('on') && showRes) drawFlow(); } catch (e) { window.logErr && logErr('deep', e); } };
   const oGo = window.go; window.go = function (id) { const r = oGo.apply(this, arguments); if (id === 'deep') try { render2(); } catch (e) {} if (id === 'jogos') try { renderBig(); } catch (e) {} return r; };
   try { renderBig(); } catch (e) {}
+  /* virou 20h com o app aberto: atualiza as telas do Deep Talk */
+  let dtK = dKey(dtNow()); setInterval(() => { const k = dKey(dtNow()); if (k === dtK) return; dtK = k; try { render2(); renderBig(); } catch (e) {} }, 30000);
 })();

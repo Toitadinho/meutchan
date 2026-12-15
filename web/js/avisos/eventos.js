@@ -26,7 +26,7 @@
   wrap('gTry', o => function () { const inb = () => ((S.gartic || {}).inbox || []), before = new Set(inb().filter(g => g.st === 'acertei').map(g => g.id)); const r = o.apply(this, arguments);
     inb().filter(g => g.st === 'acertei' && !before.has(g.id)).forEach(g => pingEv('gRes', 'Desenha & Adivinha', me() + ' acertou teu desenho: ' + g.word)); return r; });
   /* Deep Talk: uma vez por dia */
-  wrap('dtAns', o => function () { const k = new Date().toDateString(); const r = o.apply(this, arguments); if (S.dtPinged !== k) { S.dtPinged = k; pingEv('deep', 'Deep Talk', me() + ' respondeu o Deep Talk de hoje. Bora ver se combinaram?'); } return r; });
+  wrap('dtAns', o => function () { const k = (window.DEEP && DEEP.now ? DEEP.now() : new Date()).toDateString(); const r = o.apply(this, arguments); if (S.dtPinged !== k) { S.dtPinged = k; pingEv('deep', 'Deep Talk', me() + ' respondeu o Deep Talk de hoje. Bora ver se combinaram?'); } return r; });
   /* forca: desafio novo e resultado */
   wrap('fcSend', o => function () { const n = cnt((S.forca || {}).ch); const r = o.apply(this, arguments); if (cnt((S.forca || {}).ch) > n) pingEv('fcNew', 'Jogo da forca', me() + ' te mandou um desafio na forca'); return r; });
   wrap('fcGuess', o => function () { const st0 = JSON.stringify(((S.forca || {}).ch || []).map(c => c.id + c.st)); const r = o.apply(this, arguments);
