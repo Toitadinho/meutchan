@@ -45,7 +45,7 @@
   .dtr{display:flex;gap:8px;align-items:flex-start;background:var(--field);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--fg)}.dtr b{white-space:nowrap}
   .dtt{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);border:0;width:100%;text-align:left;font:inherit;color:var(--fg)}
   .dtt .em{width:48px;height:48px;border-radius:14px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}.dtt .tx{flex:1;min-width:0}.dtt b{display:block;font-size:16px;font-weight:900}.dtt small{color:var(--mut);font-weight:700;font-size:13px}
-  .dtt .go{font-weight:900;font-size:13px;padding:8px 12px;border-radius:12px;background:var(--pri);color:#fff;white-space:nowrap}.dtt .go.ok{background:#25A35A}
+  .dtt .go{font-weight:900;font-size:13px;padding:8px 12px;border-radius:12px;background:var(--pri);color:#fff;white-space:nowrap}.dtt .go.ok{background:#25A35A}.dtt .go.see{background:var(--soft);color:var(--pri2)}
   #dtBig{grid-column:1/-1;background:linear-gradient(135deg,#3A1F5C,#7A2A6E 55%,#E6336E);color:#fff;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);border:0;text-align:left;font:inherit}
   #dtBig .h{display:flex;align-items:center;gap:10px}#dtBig .h b{font-size:20px;font-weight:900;flex:1}#dtBig .h span{font-size:12px;font-weight:900;background:#ffffff26;border-radius:10px;padding:5px 9px}
   #dtBig .r{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:16px;padding:10px 12px}#dtBig .r .e{font-size:22px}#dtBig .r .t{flex:1;font-weight:800;font-size:15px;line-height:1.2}#dtBig .r .t small{display:block;font-weight:700;font-size:12px;opacity:.85}#dtBig .r .s{font-size:12px;font-weight:900;border-radius:10px;padding:5px 9px;background:#fff;color:#7A2A6E;white-space:nowrap}#dtBig .r .s.ok{background:#25A35A;color:#fff}
@@ -56,7 +56,7 @@
   let talk = null, fq = [], fi = 0, sel = null, txt = '', otherOpen = false, showRes = false;
   const statusOf = (t, k) => { const m = mine(k), done = t.qs.filter(q => m[q.id] != null).length; return { done, left: t.qs.length - done }; };
   window.dtOpen = (i, off) => { const dd = new Date(); dd.setDate(dd.getDate() - (off || 0)); const k = curK = dKey(dd), m = mine(k); talk = dayTalks(dd)[i || 0]; fq = talk.qs; fi = fq.findIndex(q => m[q.id] == null); showRes = fi < 0; if (fi < 0) fi = fq.length; sel = null; txt = ''; otherOpen = false; $('dtFlow').classList.add('on'); drawFlow(); };
-  window.dtClose = () => { curK = null; $('dtFlow').classList.remove('on'); render(); };
+  window.dtClose = () => { curK = null; $('dtFlow').classList.remove('on'); render(); try { render2(); } catch (e) {} };
   window.dtSel = i => { sel = i; otherOpen = false; drawFlow(); P('tap'); };
   window.dtOther = () => { otherOpen = true; sel = 'txt'; drawFlow(); setTimeout(() => { const t = $('dtfTxt'); if (t) { t.focus(); t.value = txt; } }, 30); };
   window.dtTxt = v => { txt = v; const g = $('dtfGo'); if (g) g.disabled = !txt.trim(); };
@@ -83,9 +83,18 @@
     const pend = []; for (let i = 1; i <= 2; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), th = theirs(kk); dayTalks(d).forEach((t, j) => { const st = statusOf(t, kk); if (st.left && t.qs.some(q => th[q.id] != null)) pend.push([d, i, j, t, st]); }); }
     let pb = $('dtPend'); if (!pb) { $('dtToday').insertAdjacentHTML('afterend', '<div id="dtPend"></div>'); pb = $('dtPend'); }
     pb.innerHTML = pend.length ? '<div class="mut" style="font-size:13px;font-weight:900;margin:12px 2px 6px">Ficou pendente (' + esc(S.them || 'teu amor') + ' já respondeu)</div>' + pend.map(([d, off, j, t, st]) => `<button class="dtt" onclick="dtOpen(${j},${off})"><span class="em">${t.e}</span><span class="tx"><b>${esc(t.n)}</b><small>${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${t.qs.length} perguntas</small></span><span class="go">${stTxt(st)}</span></button>`).join('') : '';
-    const hist = []; for (let i = 1; i <= 7; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), mm = (S.dtMine || {})[kk]; if (!mm) continue; dayTalks(d).forEach(t => { const qs = t.qs.filter(q => mm[q.id] != null); if (qs.length) hist.push([d, kk, t, qs]); }); }
-    $('dtHist').innerHTML = hist.length ? hist.slice(0, 8).map(([d, kk, t, qs]) => `<div class="card col" style="gap:8px;padding:14px"><div class="mut" style="font-size:12px;font-weight:900">${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${t.e} ${esc(t.n)}</div>${qs.map(q => `<div style="font-weight:900;font-size:15px">${esc(q.t)}</div>${resHtml(q, kk)}`).join('')}</div>`).join('') : '<div class="mut" style="font-size:13px">As respostas dos dias anteriores aparecem aqui.</div>'; }
-
+    /* dias anteriores: um card por tema (igual aos de hoje); toca e vê as respostas. 3 dias + "Ver mais" */
+    const days = []; for (let i = 1; i <= 30; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), mm = (S.dtMine || {})[kk]; if (!mm) continue;
+      const it = []; dayTalks(d).forEach((t, j) => { const qs = t.qs.filter(q => mm[q.id] != null); if (!qs.length) return; const th = theirs(kk);
+        const both = qs.filter(q => th[q.id] != null), comb = both.filter(q => match(q, mm[q.id], th[q.id]) === true).length, cmp = both.filter(q => match(q, mm[q.id], th[q.id]) != null).length;
+        it.push({ t, j, off: i, sub: !both.length ? 'Esperando ' + (S.them || 'teu amor') + ' responder' : cmp ? comb + ' de ' + cmp + ' combinaram' + (comb === cmp ? ' 💞' : '') : 'Os dois responderam' }); });
+      if (it.length) days.push([d, it]); }
+    const dtLbl = (d, off) => off === 1 ? 'Ontem' : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][d.getDay()] + ' · ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const shown = dtMore ? days : days.slice(0, 3);
+    $('dtHist').innerHTML = days.length ? shown.map(([d, it]) => `<div class="mut" style="font-size:13px;font-weight:900;margin:6px 2px 0">${dtLbl(d, it[0].off)}</div>` + it.map(x => `<button class="dtt" onclick="dtOpen(${x.j},${x.off})"><span class="em">${x.t.e}</span><span class="tx"><b>${esc(x.t.n)}</b><small>${esc(x.sub)}</small></span><span class="go see">Ver</span></button>`).join('')).join('')
+      + (days.length > 3 ? `<button class="btn sec" style="justify-content:center;margin-top:4px" onclick="dtMoreT()">${dtMore ? 'Mostrar menos' : 'Ver mais dias (' + (days.length - 3) + ')'}</button>` : '')
+      : '<div class="mut" style="font-size:13px">As respostas dos dias anteriores aparecem aqui.</div>'; }
+  let dtMore = false; window.dtMoreT = () => { dtMore = !dtMore; render2(); };
   /* ---------- Jogos: card grande na primeira linha, +18 pela metade, sem o card "do dia" ---------- */
   const gJ = document.querySelector('#jogos .grid2');
   document.querySelectorAll('#jogos [onclick="go(\'perguntas\')"], #jogos [onclick="go(\'deep\')"]').forEach(b => { if (b.closest('.grid2')) b.remove(); });

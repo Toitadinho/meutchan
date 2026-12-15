@@ -71,3 +71,16 @@
   window.addEventListener('gxready', () => setTimeout(give, 800));
   setTimeout(give, 4000); setTimeout(give, 15000);
 })();
+
+/* ===== presente único (15/12/2026): +200 fichas pra cada um, mesmo esquema do +100 ===== */
+(function () {
+  const give = () => { try {
+    if (!window.Android) return; if (window.CLOUD && window.__gxReady !== true) return;
+    if (S.gx && S.gx.b200) { S.b200 = 1; return; } if (S.b200) return;
+    S.b200 = 1; if (S.gx) { S.gx.tok = (S.gx.tok || 0) + 200; S.gx.b200 = 1; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + 200;
+    save();
+    setTimeout(() => toast('Presente: +200 fichas pro gacha! 🎁'), 2500);
+  } catch (e) { window.logErr && logErr('b200', e); } };
+  window.addEventListener('gxready', () => setTimeout(give, 1200));
+  setTimeout(give, 5000); setTimeout(give, 16000);
+})();
