@@ -17,6 +17,8 @@ public class MainActivity extends Activity {
     WebView web;
     ValueCallback<Uri[]> fileCb;
     static final int PICK = 41;
+    static final int CAM = 42;
+    String camName;
     static final String CH = "parceiro";
     static final String CH2 = "avisos2";
     static boolean visible = false;
@@ -89,6 +91,13 @@ public class MainActivity extends Activity {
         if (req == PICK && fileCb != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+            return;
+        }
+        if (req == CAM && fileCb != null) {
+            Uri[] r = null;
+            try { java.io.File f = ApkProvider.camFile(this, camName); if (res == RESULT_OK && f.length() > 0) r = new Uri[]{ApkProvider.camUri(camName)}; } catch (Exception e) { }
             fileCb.onReceiveValue(r);
             fileCb = null;
             return;
