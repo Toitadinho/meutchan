@@ -1,0 +1,200 @@
+package com.laco.app;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.webkit.JavascriptInterface;
+import android.media.AudioManager;
+import android.app.AppOpsManager;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
+import android.provider.Settings;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
+
+public class Bridge {
+    private final MainActivity a;
+    Bridge(MainActivity a) { this.a = a; }
+        @JavascriptInterface
+        public void showPartnerNotification(String name, String where, String bat, String net, String weather) {
+            showPartnerNotification2(name, where, "", bat, net, weather, "");
+        }
+        @JavascriptInterface
+        public void showPartnerNotification2(String name, String where, String address, String bat, String net, String weather, String photoDataUrl) {
+            PartnerNotif.show(a, name, where, address, bat, false, net, net != null && net.startsWith("Wi"), weather, -1, true, photoDataUrl);
+        }
+        @JavascriptInterface
+        public void startLocService(String cfg) { a.startCloud(cfg); }
+        @JavascriptInterface
+        public void askBgLocation() { a.runOnUiThread(new UiBg(a)); }
+        @JavascriptInterface
+        public void setPref(String k, boolean v) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putBoolean(k, v).apply(); }
+        @JavascriptInterface
+        public void placesChanged() { LocService.placesDirty = true; a.kickService(); }
+        @JavascriptInterface
+        public String locStatus() {
+            android.content.SharedPreferences sp = a.getSharedPreferences("cloud", Context.MODE_PRIVATE);
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("fine", a.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+                o.put("bg", Build.VERSION.SDK_INT < 29 || a.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+                android.location.LocationManager lm = (android.location.LocationManager) a.getSystemService(Context.LOCATION_SERVICE);
+                o.put("gps", Build.VERSION.SDK_INT >= 28 ? lm.isLocationEnabled() : true);
+                android.os.PowerManager pm = (android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE);
+                o.put("battOpt", !pm.isIgnoringBatteryOptimizations(a.getPackageName()));
+                o.put("svcAt", sp.getLong("svcAt", 0)); o.put("tickAt", sp.getLong("tickAt", 0)); o.put("fixAt", sp.getLong("fixAt", 0)); o.put("pubAt", sp.getLong("pubAt", 0));
+                o.put("err", sp.getString("lastErr", "")); o.put("errAt", sp.getLong("errAt", 0)); o.put("sdk", Build.VERSION.SDK_INT);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public boolean pinWidget(String which) {
+            try { if (Build.VERSION.SDK_INT < 26) return false; android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(a);
+                if (!m.isRequestPinAppWidgetSupported()) return false;
+                Class<?> k = "status".equals(which) ? WidgetStatus.class : "draw".equals(which) ? WidgetDraw.class : WidgetDays.class;
+                return m.requestPinAppWidget(new android.content.ComponentName(a, k), null, null);
+            } catch (Exception e) { return false; } }
+        @JavascriptInterface
+        public String battery() { try { int lv = ((android.os.BatteryManager) a.getSystemService(Context.BATTERY_SERVICE)).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY); return "{\"bat\":" + lv + ",\"chg\":" + LocService.charging(a) + "}"; } catch (Exception e) { return "{}"; } }
+        @JavascriptInterface
+        public String otaInfo() { try { android.content.SharedPreferences p = WebUpdate.sp(a); boolean fr = p.getBoolean("fresh", false); if (fr) p.edit().putBoolean("fresh", false).apply();
+            return new org.json.JSONObject().put("web", WebUpdate.version(a)).put("apk", WebUpdate.apkCode(a)).put("apkName", a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName).put("apkNew", p.getInt("apkNew", 0)).put("apkUrl", p.getString("apkUrl", "")).put("fresh", fr && WebUpdate.active(a)).put("on", WebUpdate.BASE.length() > 0).toString(); } catch (Exception e) { return "{}"; } }
+        @JavascriptInterface
+        public void reloadApp() { a.runOnUiThread(new JsCall(a, "location.reload()")); }
+        @JavascriptInterface
+        public void checkUpdate() { new Thread(new WebUpdate(a)).start(); }
+        @JavascriptInterface
+        public void openUrl(String u) { try { if (u.startsWith("https://")) a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } }
+        @JavascriptInterface
+        public void setPrefStr(String k, String v) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putString(k, v).apply(); }
+        @JavascriptInterface
+        public boolean notifOk() { try { return ((NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled(); } catch (Exception e) { return true; } }
+        @JavascriptInterface
+        public void openNotifSettings() { try { Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS); i.putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName()); a.startActivity(i); } catch (Exception e) { openAppSettings(); } }
+        @JavascriptInterface
+        public void openLocSettings() { try { a.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); } catch (Exception e) { } }
+        @JavascriptInterface
+        public String sensors() { try { android.hardware.SensorManager sm = (android.hardware.SensorManager) a.getSystemService(Context.SENSOR_SERVICE); return "{\"acc\":" + (sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null) + ",\"light\":" + (sm.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT) != null) + "}"; } catch (Exception e) { return "{}"; } }
+        @JavascriptInterface
+        public void openAppSettings() { try { Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS); i.setData(android.net.Uri.parse("package:" + a.getPackageName())); a.startActivity(i); } catch (Exception e) { } }
+        @JavascriptInterface
+        public void askBattery() { try { Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); i.setData(android.net.Uri.parse("package:" + a.getPackageName())); a.startActivity(i); } catch (Exception e) { try { a.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception x) { } } }
+        @JavascriptInterface
+        public void restartLoc() { a.runOnUiThread(new UiStart(a)); }
+        @JavascriptInterface
+        public void stopLocService() { a.stopCloud(); }
+        @JavascriptInterface
+        public void setLocPaused(boolean p) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putBoolean("paused", p).apply(); a.kickService(); }
+        @JavascriptInterface
+        public String saveFile(String name, String mime, String b64) {
+            try { byte[] d = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                if (android.os.Build.VERSION.SDK_INT >= 29) { android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime); v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Meu Tchan");
+                    android.net.Uri u = a.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); if (u == null) return "";
+                    java.io.OutputStream o = a.getContentResolver().openOutputStream(u); o.write(d); o.close(); return "Downloads/Meu Tchan/" + name; }
+                File dir = a.getExternalFilesDir(null); File f = new File(dir, name); FileOutputStream o = new FileOutputStream(f); o.write(d); o.close(); return f.getAbsolutePath();
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface
+        public String saveImage(String dataUrl, String name) {
+            try { byte[] b = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                if (android.os.Build.VERSION.SDK_INT >= 29) { android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Meu Tchan");
+                    android.net.Uri u = a.getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    java.io.OutputStream o = a.getContentResolver().openOutputStream(u); o.write(b); o.close(); return "gallery"; }
+                java.io.File d = new java.io.File(a.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES), "Meu Tchan"); d.mkdirs();
+                java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(d, name)); o.write(b); o.close(); return "app";
+            } catch (Exception e) { return "erro: " + e.getMessage(); } }
+        @JavascriptInterface
+        public void setLive(boolean on) { android.content.SharedPreferences p = a.getSharedPreferences("cloud", Context.MODE_PRIVATE); long was = p.getLong("liveUntil", 0); p.edit().putLong("liveUntil", on ? System.currentTimeMillis() + 90000 : 0).apply(); if (on != (was > System.currentTimeMillis())) a.kickService(); }
+        @JavascriptInterface
+        public void setFixa(boolean f) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putBoolean("fixa", f).apply(); if (!f) clearPartnerNotification(); a.kickService(); }
+        @JavascriptInterface
+        public void clearPartnerNotification() {
+            ((NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1);
+        }
+
+    private boolean saveDataUrl(String dataUrl, String name) {
+        File f = new File(a.getFilesDir(), name);
+        if (dataUrl == null || dataUrl.length() == 0) { f.delete(); return false; }
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            FileOutputStream o = new FileOutputStream(f);
+            o.write(b); o.close();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface
+    public void setDaysWidget(String start, String names, String photoDataUrl) {
+        a.getSharedPreferences("laco_w", Context.MODE_PRIVATE).edit().putString("start", start).putString("names", names).apply();
+        saveDataUrl(photoDataUrl, "couple.jpg");
+        WidgetDays.refresh(a);
+    }
+    @JavascriptInterface
+    public void setDrawingWidget(String pngDataUrl, String who) {
+        if (pngDataUrl == null || pngDataUrl.length() < 30) { new File(a.getFilesDir(), "drawing.png").delete(); WidgetDraw.refresh(a); return; }
+        a.getSharedPreferences("laco_w", Context.MODE_PRIVATE).edit().putString("drawWho", who).apply();
+        saveDataUrl(pngDataUrl, "drawing.png");
+        WidgetDraw.refresh(a);
+    }
+
+    @JavascriptInterface
+    public boolean isMusicActive() {
+        AudioManager am = (AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
+        return am != null && am.isMusicActive();
+    }
+    @JavascriptInterface
+    public void notifySimple(String title, String text) {
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(a, MainActivity.CH2) : new Notification.Builder(a);
+        PendingIntent pi = PendingIntent.getActivity(a, 3, new Intent(a, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Notification n = nb.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text).setAutoCancel(true).setColor(0xFFE6336E).setContentIntent(pi).build();
+        ((NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).notify((int) (System.currentTimeMillis() % 100000) + 10, n);
+    }
+
+    @JavascriptInterface
+    public boolean hasUsageAccess() {
+        try {
+            AppOpsManager ops = (AppOpsManager) a.getSystemService(Context.APP_OPS_SERVICE);
+            int mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.getPackageName());
+            return mode == AppOpsManager.MODE_ALLOWED;
+        } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface
+    public void openUsageSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+        } catch (Exception e) { }
+    }
+    @JavascriptInterface
+    public void setSleepCfg(String bed, String wake) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putString("bed", bed).putString("wake", wake).apply(); }
+    @JavascriptInterface
+    public String getNights() { return SleepWatch.nightsJson(a); }
+    @JavascriptInterface
+    public String getScreenEvents(double from, double to) {
+        StringBuilder sb = new StringBuilder("[");
+        if (Build.VERSION.SDK_INT < 28) return "[]";
+        try {
+            UsageStatsManager usm = (UsageStatsManager) a.getSystemService(Context.USAGE_STATS_SERVICE);
+            UsageEvents ev = usm.queryEvents((long) from, (long) to);
+            UsageEvents.Event e = new UsageEvents.Event();
+            boolean first = true;
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                int t = e.getEventType();
+                if (t == 15 || t == 16) {
+                    if (!first) sb.append(',');
+                    sb.append("{\"t\":").append(e.getTimeStamp()).append(",\"on\":").append(t == 15 ? "true" : "false").append('}');
+                    first = false;
+                }
+            }
+        } catch (Exception ex) { return "[]"; }
+        return sb.append(']').toString();
+    }
+}

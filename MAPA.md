@@ -1,0 +1,46 @@
+# Meu Tchan · mapa do código
+
+App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (notificação fixa, widgets, localização, sensores, vibração) fica no projeto Android.
+
+## Páginas
+- `index.html` · o app (estrutura das telas + estilos). Os scripts carregam **na ordem** listada no fim do arquivo — a ordem importa, porque arquivos mais novos complementam os mais antigos.
+- `gacha.html` · gacha, coleção, perfil/cartão (abre dentro do app em quadro próprio).
+- `pet.html` · Tchamagotchi (imagens em `sp/`).
+- `config.js` · chaves do Firebase. `fontes.css` + `fonts/` · fontes do gacha e do chat. `leaflet/` · biblioteca do mapa.
+
+## js/ (por assunto, na ordem em que carregam)
+| Pasta | Arquivo | O que faz |
+|---|---|---|
+| base | `icones.js` | ícones de traço do app |
+| base | `app.js` | núcleo: estado `S`, `save`, `render`, navegação `go`, telas base e ações (humor, reações, chat, listas, pedidos) |
+| conteudo | `perguntas.js`, `perguntas-extra.js` | perguntas dos jogos (+18, isto ou aquilo, etc.) |
+| telas | `telas-principais.js` | +18, roleta, Nossa História, widgets, humor e reações |
+| telas | `sono-missu-desenha-adivinha.js` | tela de sono, calendários, Miss U, Desenha e Adivinha |
+| mapa | `lugares.js` | lugares salvos (casa, trabalho…) |
+| pet | `pet-e-moedas.js` | moedas do pet, tela do pet, card na tela inicial |
+| gacha | `molduras-kit.js`, `visual-3d.js` | molduras do gacha usadas no mapa e o visual 3D |
+| mapa | `mapa.js` | mapa real, pins, rótulos, "Ver os dois" |
+| vendor | `firebase.js` | Firebase empacotado (gerado, não editar) |
+| nuvem | `sincronizacao.js` | login, pareamento, sincronização com mesclagem, localização |
+| telas | `historia-missu-desenho.js` | Nossa História (abrir/editar), desenho ao vivo, Miss U |
+| base | `sons.js` | sons do app |
+| telas | `abas-gacha-sons-bateria.js` | Jogos x Nós, tela de datas, aba do gacha, sons, aviso de bateria |
+| jogos | `forca.js` | jogo da forca |
+| gacha | `integracao-app.js` | fichas, cartão de perfil, efeitos de nome, bateria/rede no perfil |
+| deeptalk | `banco-a…d.js`, `gerador.js`, `deeptalk.js` | 26 temas, agenda de 2 Deep Talks/dia, tela passo a passo |
+| avisos | `eventos.js` | cada ação vira aviso pro celular do outro |
+| gacha | `missoes-contador.js` | conta as ações pras missões de fichas |
+| sono | `sono-do-casal.js` | sono pelos sensores, status ao vivo, "Vocês dois", metas, celular na cama |
+| nuvem | `fotos-e-backup.js` | fotos fora do estado, exportar/restaurar, aviso de sincronização |
+| ajustes | `permissoes-privacidade.js` | grupos de notificação, não perturbe, permissões, privacidade |
+| recursos | `batimento-caminho-capsula-foto-retro.js` | batimento, "tô indo aí", contagem, cápsula, foto do dia, retrospectiva |
+| ajustes | `organizacao-das-telas.js` | aba Jogos (mais usados), atalhos padronizados, Menu em seções |
+| telas | `aba-nos.js` | aba Nós (topo, Memórias, Carinho) e tela de widgets |
+| nuvem | `atualizacao.js` | atualização pela nuvem, versão de cada um, erros e diagnóstico |
+| avisos | `o-que-rolou.js` | linha do tempo "O que rolou" |
+| gacha | `fichas.js` | aba "Ganhar fichas" (carregado só no `gacha.html`) |
+
+## Regras pra mexer
+- Cada arquivo novo entra **depois** dos que ele complementa (ele "embrulha" funções como `render`, `go`, `save`).
+- Nada de dado do casal no código: fica tudo na nuvem (Firebase).
+- `version.json` é gerado no build (versão do miolo + conferência de cada arquivo).

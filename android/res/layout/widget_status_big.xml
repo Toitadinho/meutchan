@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/ws_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/wstat" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/ws_photo" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="centerCrop"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="12dp">
+            <TextView android:id="@+id/ws_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Meu Tchan" android:textColor="#FFFFFFFF" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/ws_line" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Abre o app pra conectar" android:textColor="#E6FFFFFF" android:textSize="14sp" android:maxLines="2" android:ellipsize="end"/>
+        </LinearLayout>
+        <TextView android:id="@+id/ws_mood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="34sp"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/ws_bat" android:layout_width="0dp" android:layout_weight="1" android:layout_height="34dp" android:gravity="center" android:background="@drawable/wpill" android:text="🔋 —" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/>
+        <TextView android:id="@+id/ws_dist" android:layout_width="0dp" android:layout_weight="1" android:layout_height="34dp" android:layout_marginStart="8dp" android:gravity="center" android:background="@drawable/wpill" android:text="📍 —" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/>
+    </LinearLayout>
+    <TextView android:id="@+id/ws_cd" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="" android:textColor="#FFFFD27A" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <TextView android:id="@+id/ws_love" android:layout_width="match_parent" android:layout_height="46dp" android:gravity="center" android:background="@drawable/wbtn" android:text="💗  Mandar carinho" android:textColor="#FFFFFFFF" android:textSize="16sp" android:textStyle="bold" android:maxLines="1"/>
+</LinearLayout>

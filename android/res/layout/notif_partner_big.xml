@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp">
+    <LinearLayout android:layout_width="84dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginEnd="10dp">
+        <ImageView android:id="@+id/nPhoto" android:layout_width="62dp" android:layout_height="62dp" android:scaleType="centerCrop" android:contentDescription="Foto"/>
+        <TextView android:id="@+id/nName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" android:textStyle="bold" android:textSize="13sp" android:maxLines="2" android:ellipsize="end"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <include layout="@layout/notif_icons"/>
+        <TextView android:id="@+id/nDash" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:singleLine="true" android:ellipsize="none" android:text="- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/nf_pin" android:contentDescription="Local"/>
+            <TextView android:id="@+id/nAddr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textAppearance="@android:style/TextAppearance.Material.Notification" android:maxLines="4" android:ellipsize="end"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

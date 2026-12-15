@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wstat">Status do teu amor: onde tá, bateria, humor, sono e um botão de carinho</string>
+    <string name="wdays">Há quanto tempo vocês estão juntos, com a foto do casal</string>
+    <string name="wdraw">O último desenho do casal</string>
+</resources>

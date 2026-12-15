@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Meu Tchan</title>
+<meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
+<style>
+@font-face{font-family:Nunito;font-weight:500;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+:root{--bg:#FFF1F5;--card:#fff;--fg:#2B1B2E;--mut:#7A5A74;--mut2:#9C8197;--pri:#E6336E;--pri2:#C2185B;--soft:#FFE3EC;--lil:#8E63E8;--lil2:#6A3FD0;--lilsoft:#EDE4FF;--line:rgba(150,100,140,.18);--shadow:0 6px 20px rgba(194,24,91,.10);--field:#FFF7FA;--sheet:#FFF7FA}
+body.dark{--bg:#1C1733;--card:#2E2550;--fg:#F4EEFF;--mut:#C9BDE6;--mut2:#A99CCB;--soft:#4A2A4A;--lilsoft:#3B3166;--field:#3B3166;--sheet:#241D40;--shadow:0 6px 20px rgba(0,0,0,.25)}
+body.t-natal{--pri:#D23A3A;--pri2:#A61E1E;--soft:#FBE1E1}
+body.t-halloween{--pri:#F07A1A;--pri2:#B4560B;--soft:#FFE8D1;--lil:#6B2FA0}
+body.t-pascoa{--pri:#E87BAA;--pri2:#B84D7E;--soft:#FCE6F0;--lil:#7FB8E8}
+body.t-reveillon{--pri:#C9961A;--pri2:#8A6510;--soft:#FBF1D6}
+body.t-carnaval{--pri:#E91E63;--pri2:#7B1FA2;--soft:#FCE4EC;--lil:#1976D2}
+body.t-beijo{--pri:#FF3D7F;--pri2:#B0003A;--soft:#FFE0EC}
+body.t-namorados{--pri:#E0284F;--pri2:#8A0A2A;--soft:#FFE0E6}
+body.t-junina{--pri:#FF8F00;--pri2:#B4560B;--soft:#FFF0D6;--lil:#E53935}
+body.t-primavera{--pri:#EC5F9A;--pri2:#A8336A;--soft:#FDE7F0;--lil:#4CAF50}
+body.t-niver{--pri:#F2A100;--pri2:#A86E00;--soft:#FFF4D6;--lil:#2BB5E8}
+body.dark{--pri2:#FF8FB3!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@media(min-width:560px){html{background:#2B1B2E}body{max-width:420px;margin:0 auto;position:relative;transform:translateZ(0);box-shadow:0 0 40px rgba(0,0,0,.4)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 110px}
+.screen.on{display:flex;animation:fade .25s ease}
+.screen>*{flex-shrink:0}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{margin:0;font-size:26px;font-weight:900}h2{margin:0;font-size:16px;font-weight:900}
+.mut{color:var(--mut);font-weight:700}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.col{display:flex;flex-direction:column;gap:12px}.row{display:flex;align-items:center;gap:10px}
+.btn{height:50px;border-radius:16px;border:0;background:var(--pri);color:#fff;font-size:16px;font-weight:900;width:100%}
+.btn.sec{background:var(--soft);color:var(--pri2)}
+.field{height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--field);padding:0 14px;font-size:15px;font-weight:700;color:var(--fg);width:100%}
+label.lb{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--mut)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--fg)}
+.chip{border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{border:0;border-radius:18px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#3A2140}
+.li{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800}
+.li:last-child{border-bottom:0}
+.sw{width:48px;height:28px;border-radius:14px;border:0;background:#D9CCD6;position:relative;flex-shrink:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--pri)}.sw.on::after{left:23px}
+/* tab bar */
+#tabbar{position:fixed;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom));background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(120,40,80,.12);display:none;z-index:20}
+#tabbar.on{display:block}
+#bubble{position:absolute;top:-26px;width:60px;height:60px;border-radius:50%;background:var(--pri);border:6px solid var(--bg);box-shadow:0 8px 18px rgba(194,24,91,.35);transition:left .5s cubic-bezier(.5,1.6,.4,1)}
+#tabs{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:80px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;color:var(--mut2)}
+.tab svg{transition:transform .5s cubic-bezier(.5,1.6,.4,1),stroke .3s;stroke:var(--mut2)}
+.tab.on{color:var(--pri2)}.tab.on svg{transform:translateY(-26px);stroke:#fff}
+/* map */
+#home{padding:0}
+#map{position:relative;height:62vh;min-height:430px;overflow:hidden;background:#F6EEF2}
+body.dark #map{background:#2A2246}
+.av{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-100%)}
+.av .pin{width:52px;height:52px;border-radius:50%;border:4px solid #fff;color:#fff;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.av .lab{background:#fff;color:#2B1B2E;border-radius:12px;padding:5px 10px;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(120,40,80,.15);white-space:nowrap}
+.mbtn{width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 4px 14px rgba(120,40,80,.15);display:flex;align-items:center;justify-content:center}
+#sheet{position:relative;margin-top:-28px;background:var(--sheet);border-radius:28px 28px 0 0;padding:12px 18px 110px;flex:1;box-shadow:0 -8px 24px rgba(120,40,80,.10)}
+#petcorner{position:absolute;left:12px;bottom:40px;display:flex;align-items:flex-end;gap:6px}
+#petcorner .slot{width:80px;height:80px;border-radius:50%;border:3px dashed var(--pri);background:rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pri2);font-size:11px;font-weight:800}
+/* fx */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.p{position:absolute;top:-30px;animation:cai linear infinite}
+.p.up{top:auto;bottom:-30px;animation-name:sobe}
+@keyframes cai{to{transform:translateY(110vh) translateX(20px)}}
+@keyframes sobe{to{transform:translateY(-110vh)}}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#2B1B2E;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:800;opacity:0;transition:.25s;z-index:60;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(30,10,30,.45);display:none;align-items:flex-end;z-index:40}
+.modal.on{display:flex}
+.modal .box{background:var(--card);width:100%;border-radius:28px 28px 0 0;padding:20px 20px 32px;max-height:85vh;overflow:auto}
+.msg{max-width:76%;padding:10px 14px;font-size:14px;font-weight:600;word-wrap:break-word}
+.msg.me{align-self:flex-end;color:#fff;border-radius:20px 20px 6px 20px}
+.msg.ot{align-self:flex-start;background:#fff;color:#2B1B2E;border-radius:20px 20px 20px 6px}
+.msg img{max-width:200px;border-radius:14px;display:block}
+.dots{display:flex;gap:8px}.dots button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.dots button.on{border-color:var(--fg)}
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg width='120' height='120' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'><rect width='100' height='100' rx='24' fill='%232B1B2E'/><path d='M40 80C20 66 12 54 12 42c0-9 7-16 15-16 6 0 11 3 13 9 3-6 8-9 14-9 8 0 15 7 15 16 0 12-8 24-29 38z' fill='%23E6336E'/><path d='M62 74C44 62 36 51 36 40c0-8 6-14 13-14 6 0 10 3 13 8 2-5 7-8 12-8 8 0 14 6 14 14 0 11-8 22-26 34z' fill='%23B79CFF' opacity='.9'/></svg>">
+<script>window.logErr=function(w,e){try{const L=JSON.parse(localStorage.getItem('mt_errs')||'[]');const m=(w?w+': ':'')+((e&&(e.message||e))||'erro');if(L.length&&L[L.length-1].m===m){L[L.length-1].n++;L[L.length-1].t=Date.now()}else L.push({m:String(m).slice(0,180),t:Date.now(),n:1});localStorage.setItem('mt_errs',JSON.stringify(L.slice(-12)))}catch(x){}};window.addEventListener('error',e=>logErr('',e.error||e.message));window.addEventListener('unhandledrejection',e=>logErr('promessa',e.reason));</script>
+<script src="js/base/icones.js"></script>
+<link rel="stylesheet" href="fontes.css">
+</head>
+<body>
+<div id="fx"></div>
+
+<!-- LOGIN -->
+<section class="screen" id="login" style="padding-bottom:28px">
+  <div style="flex:1;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+    <svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Logo do Meu Tchan"><rect width="100" height="100" rx="24" fill="#2B1B2E"/><path d="M40 80C20 66 12 54 12 42c0-9 7-16 15-16 6 0 11 3 13 9 3-6 8-9 14-9 8 0 15 7 15 16 0 12-8 24-29 38z" fill="#E6336E"/><path d="M62 74C44 62 36 51 36 40c0-8 6-14 13-14 6 0 10 3 13 8 2-5 7-8 12-8 8 0 14 6 14 14 0 11-8 22-26 34z" fill="#B79CFF" opacity=".9"/></svg>
+    <h1 style="font-size:36px;color:var(--pri2)">Meu Tchan</h1>
+    <div class="mut">Pertinho, mesmo de longe</div>
+  </div>
+  <div class="card col" style="padding:22px 20px">
+    <h2 style="font-size:22px">Entrar</h2>
+    <label class="lb">E-mail<input class="field" id="lgEmail" type="email" placeholder="voce@email.com"></label>
+    <label class="lb">Senha<input class="field" id="lgPass" type="password" placeholder="••••••••"></label>
+    <button class="btn" onclick="doLogin('email')">Entrar</button>
+    <div class="row mut" style="font-size:12px"><div style="flex:1;height:1px;background:var(--line)"></div>ou<div style="flex:1;height:1px;background:var(--line)"></div></div>
+    <button class="btn" style="background:var(--card);color:var(--fg);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px" onclick="doLogin('google')">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" fill="#EA4335"/></svg>
+      Continuar com Google</button>
+  </div>
+  <p class="mut" style="text-align:center;font-size:12px">Protótipo: o login ainda não fala com servidor.</p>
+</section>
+
+<!-- PAREAMENTO -->
+<section class="screen" id="pair" style="padding-bottom:28px;gap:18px">
+  <div><div style="font-size:13px;font-weight:900;color:var(--pri2)">PASSO 2 DE 2</div><h1 style="margin-top:6px">Conecte com seu amor</h1><p class="mut" style="margin:8px 0 0;font-size:14px">Manda teu código pro parceiro ou digita o dele. Depois disso vocês veem tudo ao vivo juntos.</p></div>
+  <label class="lb">Como você se chama?<input class="field" id="pMe" placeholder="Seu nome"></label>
+  <div class="card col" style="align-items:center">
+    <div class="mut" style="font-size:13px">Seu código</div>
+    <div id="myCode" style="font-size:34px;font-weight:900;letter-spacing:8px;color:var(--pri2)"></div>
+    <button class="btn sec" onclick="copyCode()">Copiar código</button>
+  </div>
+  <div class="card col">
+    <label class="lb">Nome do parceiro(a)<input class="field" id="pThem" placeholder="Nome"></label>
+    <label class="lb">Código do parceiro(a)<input class="field" id="pCode" placeholder="Ex.: A3F9KZ" maxlength="6" style="letter-spacing:6px;text-transform:uppercase"></label>
+    <button class="btn" onclick="doPair()">Conectar</button>
+  </div>
+</section>
+
+<!-- INICIO -->
+<section class="screen" id="home">
+  <div id="map">
+    <svg id="mapsvg" width="100%" height="100%" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"></svg>
+    <div style="position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center">
+      <button class="mbtn" style="border-radius:50%" onclick="go('perfil')" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2140" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <div style="background:#fff;border-radius:18px;padding:8px 18px;text-align:center;box-shadow:0 4px 14px rgba(120,40,80,.15)"><div style="font-size:11px;font-weight:800;color:#7A5A74" id="togLbl">Juntos há</div><div style="font-size:18px;font-weight:900;color:var(--pri2)" id="togDays">0 dias</div></div>
+      <button class="mbtn" style="border-radius:50%" onclick="go('notifs')" aria-label="Notificações"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2140" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 0 0 4 0"/></svg></button>
+    </div>
+    <div class="av" id="avThem" style="left:66%;top:42%"><div class="lab" id="labThem"></div><div class="pin" style="background-color:var(--lil)" id="pinThem"></div></div>
+    <div class="av" id="avMe" style="left:30%;top:72%"><div class="lab" id="labMe"></div><div class="pin" style="background-color:var(--pri)" id="pinMe"></div></div>
+    <div id="dist" style="position:absolute;left:46%;top:54%;background:var(--pri2);color:#fff;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:900">4,2 km</div>
+    <div style="position:absolute;right:16px;top:40%;display:flex;flex-direction:column;gap:10px">
+      <button class="mbtn" onclick="toast('Centralizado no casal')" aria-label="Centralizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="mbtn" id="pauseBtn" onclick="toggleLoc()" aria-label="Pausar localização"></button>
+    </div>
+    <div id="petcorner" onclick="go('pet')"><div class="slot"><svg width="24" height="24" viewBox="0 0 24 24" fill="var(--pri)"><circle cx="6" cy="10" r="2.2"/><circle cx="10" cy="6" r="2.2"/><circle cx="14" cy="6" r="2.2"/><circle cx="18" cy="10" r="2.2"/><path d="M12 11c-3 0-6 4-6 6.5 0 2 2 2.5 3 2 1-.4 2-.8 3-.8s2 .4 3 .8c1 .5 3 0 3-2C18 15 15 11 12 11z"/></svg>Pet aqui</div>
+      <div style="background:#fff;color:#7A5A74;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:11px;font-weight:800;margin-bottom:54px;box-shadow:0 3px 10px rgba(120,40,80,.12)">Em breve</div></div>
+  </div>
+  <div id="sheet">
+    <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px"></div>
+    <div class="row" style="align-items:stretch">
+      <div style="flex:1;background:var(--pri);color:#fff;border-radius:18px;padding:12px 14px" onclick="go('humor')"><div style="font-size:11px;font-weight:700;opacity:.9" id="hmLbl">Humor</div><div style="font-size:16px;font-weight:900" id="hmVal">—</div></div>
+      <div class="card" style="flex:1;border-radius:18px;padding:12px 14px" onclick="go('pedidos')"><div class="mut" style="font-size:11px">Pontos do casal</div><div style="font-size:16px;font-weight:900;color:var(--lil2)" id="ptsHome">0 pts</div></div>
+    </div>
+    <div class="grid4" style="margin-top:12px">
+      <button class="tile" style="background:#FFE3EC" onclick="go('pedidos')">ICO_REQ Pedidos</button>
+      <button class="tile" style="background:#EDE4FF" onclick="go('humor')">ICO_MOOD Humor</button>
+      <button class="tile" style="background:#FFF0D9" onclick="go('listas')">ICO_LIST Listas</button>
+      <button class="tile" style="background:#E0F0FF" onclick="go('sono')">ICO_MOON Sono</button>
+    </div>
+    <div class="card row" style="margin-top:12px;padding:12px 14px;justify-content:space-between;font-size:12px"><span class="mut" id="sleepLine"></span><span style="font-weight:900;color:#1F6FB5" id="batLine">82% bateria</span></div>
+  </div>
+</section>
+
+<!-- JOGOS -->
+<section class="screen" id="jogos" style="gap:16px">
+  <div><h1>Jogos</h1><p class="mut" style="margin:4px 0 0">Bora brincar juntos e ganhar pontos de casal</p></div>
+  <div class="grid2">
+    <button class="tile" style="background:#FFE3EC;border:2px dashed var(--pri);min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('pet')">PAW_BIG<span style="text-align:left"><b style="font-size:16px">Pet virtual</b><br><span style="color:#C2185B">Em breve</span></span></button>
+    <button class="tile" style="background:#EDE4FF;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('desenho')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6A3FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span style="text-align:left"><b style="font-size:16px">Desenho do casal</b><br><span style="color:#6A3FD0">Desenhem juntos</span></span></button>
+    <button class="tile" style="background:#FFF0D9;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('perguntas')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B4610E" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg><span style="text-align:left"><b style="font-size:16px">Perguntas</b><br><span style="color:#B4610E">3 por dia</span></span></button>
+    <button class="tile" style="background:#FFE3EC;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('roleta')">ICO_WHEEL<span style="text-align:left"><b style="font-size:16px">Roleta do date</b><br><span style="color:#C2185B">A roleta decide</span></span></button>
+    <button class="tile" style="background:#E0F0FF;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('historia')">ICO_BOOK<span style="text-align:left"><b style="font-size:16px">Nossa História</b><br><span style="color:#1F6FB5">Momentos com fotos</span></span></button>
+    <button class="tile" style="grid-column:1/-1;background:#2B1B2E;color:#fff;min-height:110px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('adulto')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6B9A" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="text-align:left"><b style="font-size:16px">Área +18</b><br><span style="color:#FF9DBB">Protegida por PIN</span></span></button>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section class="screen" id="chat" style="padding:0">
+  <div style="background:var(--card);padding:calc(env(safe-area-inset-top) + 20px) 16px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);position:relative;z-index:2">
+    <div class="pin" id="chatAv" style="width:42px;height:42px;border-radius:50%;background:var(--lil);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;background-size:cover"></div>
+    <div style="flex:1"><div style="font-size:16px;font-weight:900" id="chatName"></div><div style="font-size:12px;font-weight:800;color:#25A35A">online</div></div>
+    <button class="back" onclick="openModal('mChat')" aria-label="Personalizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--pri2)" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="8" r="1"/></svg></button>
+  </div>
+  <div id="msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+  <div style="background:var(--card);padding:10px 12px;margin-bottom:calc(80px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center">
+    <label class="back" style="background:var(--soft);box-shadow:none" aria-label="Enviar foto, print ou GIF"><input type="file" accept="image/*" style="display:none" onchange="sendImg(this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--pri2)" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>
+    <input class="field" id="msgIn" placeholder="Escreve com carinho..." style="border-radius:22px;height:44px" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="back" style="background:var(--pri);box-shadow:none" onclick="sendMsg()" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
+  </div>
+</section>
+
+<!-- NÓS (hub + datas) -->
+<section class="screen" id="nos" style="gap:12px">
+  <h1>Nós dois</h1>
+  <div style="background:var(--pri);color:#fff;border-radius:28px;padding:20px;text-align:center">
+    <div style="font-size:13px;font-weight:800;opacity:.9" id="sinceTxt"></div>
+    <div style="font-size:56px;font-weight:900;line-height:1.1" id="bigDays">0</div>
+    <div style="font-size:15px;font-weight:800">dias de nós</div>
+    <div class="grid4" style="grid-template-columns:repeat(3,1fr);margin-top:12px" id="ymd"></div>
+  </div>
+  <div class="grid2">
+    <button class="tile" style="background:#FFE3EC;padding:16px" onclick="go('pedidos')">ICO_REQ Pedidos</button>
+    <button class="tile" style="background:#EDE4FF;padding:16px" onclick="go('humor')">ICO_MOOD Humor</button>
+    <button class="tile" style="background:#FFF0D9;padding:16px" onclick="go('listas')">ICO_LIST Listas</button>
+    <button class="tile" style="background:#E0F0FF;padding:16px" onclick="go('sono')">ICO_MOON Sono</button>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:4px"><h2>Nossas datas</h2><button class="chip" style="border:0;background:var(--card);color:var(--pri2);box-shadow:var(--shadow);padding:8px 12px" onclick="openModal('mData')">+ Nova data</button></div>
+  <div class="col" id="datesList"></div>
+</section>
+
+<!-- PERFIL / MENU -->
+<section class="screen" id="perfil" style="gap:14px">
+  <div class="card col" style="align-items:center;padding:20px">
+    <div class="row" style="gap:0"><label class="pin" id="pfMe" style="width:66px;height:66px;border-radius:50%;background:var(--pri);border:4px solid var(--card);color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;background-size:cover"><input type="file" accept="image/*" style="display:none" onchange="setPhoto(this,'me')"></label><div class="pin" id="pfThem" style="width:66px;height:66px;border-radius:50%;background:var(--lil);border:4px solid var(--card);color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;margin-left:-14px;background-size:cover"></div></div>
+    <div style="font-size:20px;font-weight:900" id="pfNames"></div>
+    <div class="row" style="flex-wrap:wrap;justify-content:center"><span class="chip" style="background:#FFE3EC;color:#C2185B" id="pfDays"></span><span class="chip" style="background:#EDE4FF;color:#6A3FD0" id="pfPts"></span><span class="chip" style="background:#E3F5EA;color:#1C7A44">Conectados</span></div>
+  </div>
+  <div class="card" style="padding:4px 16px">
+    <label class="li"><span style="flex:1">Mudar minha foto</span><input type="file" accept="image/*" style="display:none" onchange="setPhoto(this,'me')"><span class="mut">›</span></label>
+    <button class="li" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="go('widgets')"><span style="flex:1">Widgets e foto do casal</span><span class="mut">›</span></button>
+    <div class="li"><span style="flex:1">Data que começamos</span><input type="date" id="startIn" class="field" style="width:150px;height:40px" onchange="S.start=this.value;save();render()"></div>
+    <div class="li"><span style="flex:1">Tema escuro</span><button class="sw" id="swDark" onclick="S.dark=!S.dark;save();render()"></button></div>
+    <div class="li"><span style="flex:1">Tema do ano</span><select class="field" id="themeSel" style="width:150px;height:40px" onchange="S.theme=this.value;save();render()"><option value="auto">Automático</option><option value="none">Nenhum</option><option value="natal">Natal</option><option value="halloween">Halloween</option><option value="pascoa">Páscoa</option><option value="reveillon">Réveillon</option><option value="carnaval">Carnaval</option><option value="beijo">Dia do Beijo</option><option value="namorados">Dia dos Namorados</option><option value="junina">Festa Junina</option><option value="primavera">Primavera</option><option value="aniver">Aniversário de namoro</option><option value="niver">Aniversário de cada um</option></select></div>
+    <div class="li"><span style="flex:1">Compartilhar localização</span><button class="sw" id="swLoc" onclick="toggleLoc()"></button></div>
+  </div>
+  <div class="card" style="padding:4px 16px">
+    <div style="font-size:12px;font-weight:900;color:var(--pri2);padding-top:12px">NOTIFICAÇÕES</div>
+    <div class="li"><span style="flex:1">Notificação fixa do parceiro</span><button class="sw" id="swN1" onclick="toggleN('fixa')"></button></div>
+    <div class="li"><span style="flex:1">Pedidos do pet</span><button class="sw" id="swN2" onclick="toggleN('pet')"></button></div>
+    <div class="li"><span style="flex:1">Humor e reações</span><button class="sw" id="swN3" onclick="toggleN('humor')"></button></div>
+    <div class="li"><span style="flex:1">Chegada e saída dos lugares<br><span class="mut" style="font-size:12px">Ex.: quando teu amor sair de casa ou chegar no trabalho</span></span><button class="sw" id="swN4" onclick="toggleN('lugares')"></button></div>
+  </div>
+  <div class="card" style="padding:4px 16px">
+    <div class="li"><span style="flex:1">Código do casal</span><span class="mut" id="pfCode"></span></div>
+    <button class="li" style="width:100%;border:0;background:none;color:#D23A3A;padding:0;text-align:left" onclick="logout()">Desconectar e sair</button>
+  </div>
+</section>
+
+<!-- SUBPÁGINAS -->
+<section class="screen" id="pedidos" style="gap:12px">
+  <div class="top">BACK<h1>Pedidos</h1></div>
+  <div style="background:var(--lil2);color:#fff;border-radius:24px;padding:16px 18px" class="row"><div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.9">Pontos do casal</div><div style="font-size:28px;font-weight:900" id="ptsBig">0 pts</div></div><div style="text-align:right;font-size:12px;font-weight:800;opacity:.9" id="ptsSplit"></div></div>
+  <div class="card col">
+    <label class="lb"><span id="reqLbl">Pedir</span><input class="field" id="reqTxt" placeholder="Ex.: Fazer aquele brigadeiro"></label>
+    <div class="row"><span class="mut" style="flex:1;font-size:12px">Vale quantos pontos?</span><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(-10)">-</button><b id="reqPts" style="width:40px;text-align:center;font-size:18px">50</b><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(10)">+</button></div>
+    <button class="btn" onclick="addReq()">Enviar pedido</button>
+  </div>
+  <div id="reqList" class="col"></div>
+</section>
+
+<section class="screen" id="humor" style="gap:14px">
+  <div class="top" style="margin:0">BACK<h1>Humor do dia</h1></div>
+  <div style="background:var(--lil);color:#fff;border-radius:24px;padding:16px 18px" class="row"><div class="pin" id="hmAv" style="width:52px;height:52px;border-radius:50%;background:#fff;color:var(--lil);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;background-size:cover"></div><div><div style="font-size:12px;font-weight:700;opacity:.9" id="hmThemLbl"></div><div style="font-size:20px;font-weight:900">Com saudade</div></div></div>
+  <div class="card"><h2 style="margin-bottom:12px">E você, como tá?</h2><div class="grid4" id="moodGrid"></div></div>
+  <div class="card"><h2 style="margin-bottom:12px" id="rxTitle">Mandar reação</h2><div class="grid4" style="grid-template-columns:repeat(3,1fr)" id="rxGrid"></div></div>
+  <div class="card col"><h2>Enviadas hoje</h2><div id="rxLog" class="col" style="gap:8px"></div></div>
+</section>
+
+<section class="screen" id="listas" style="gap:14px">
+  <div class="top" style="margin:0">BACK<h1>Nossas listas</h1></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px" id="listTabs"></div>
+  <div class="card col" style="gap:6px" id="listBody"></div>
+</section>
+
+<section class="screen" id="sono"></section>
+
+<section class="screen" id="pet" style="gap:16px">
+  <div class="top" style="margin:0">BACK<h1>Cantinho do pet</h1></div>
+  <div style="position:relative;height:430px;border-radius:32px;overflow:hidden;background:#FDE4EE;box-shadow:var(--shadow)">
+    <div style="position:absolute;left:0;right:0;bottom:0;height:140px;background:#F6C9DA"></div>
+    <div style="position:absolute;left:30px;top:36px;width:100px;height:110px;border-radius:16px;background:#D7E9F7;border:8px solid #fff"></div>
+    <div style="position:absolute;left:50%;top:170px;transform:translateX(-50%);width:190px;height:190px;border-radius:50%;border:4px dashed var(--pri);background:rgba(255,255,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--pri2)">PAW_BIG<b style="font-size:16px">O pet mora aqui</b><span style="font-size:12px;font-weight:700;color:#7A5A74;padding:0 20px">Projeto do pet em desenvolvimento</span></div>
+  </div>
+  <div class="card" style="border:2px dashed var(--soft)"><b style="color:var(--pri2)">Reservado pro pet</b><div class="mut" style="font-size:13px;margin-top:4px">Área livre pros status, ações e itens quando o projeto estiver pronto.</div></div>
+</section>
+
+<section class="screen" id="desenho" style="gap:12px">
+  <div class="top" style="margin:0">BACK<h1>Desenho do casal</h1></div>
+  <canvas id="cv" style="width:100%;height:58vh;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:none"></canvas>
+  <div class="dots" id="pens"></div>
+  <div class="row"><button class="btn sec" onclick="clearCv()">Limpar</button><button class="btn" onclick="sendDrawing()">Enviar</button></div>
+</section>
+
+
+
+<section class="screen" id="notifs" style="gap:12px">
+  <div class="top" style="margin:0">BACK<h1>Notificações</h1></div>
+  <div class="card col" id="nList"></div>
+  <button class="btn sec" onclick="Native.notify()">Testar notificação fixa</button><div id="nfPrev" style="margin-top:10px"></div>
+</section>
+
+<nav id="tabbar"><div id="bubble"></div><div id="tabs"></div></nav>
+
+<div class="modal" id="mChat" onclick="if(event.target===this)closeModal()"><div class="box col">
+  <h2>Personalizar conversa</h2>
+  <div class="mut" style="font-size:12px">Papel de parede</div><div class="dots" id="wallDots"></div>
+  <div class="mut" style="font-size:12px">Cor dos balões</div><div class="dots" id="bubDots"></div>
+  <label class="lb">Ou usar uma foto de fundo<input type="file" accept="image/*" class="field" style="padding-top:12px" onchange="setWallImg(this)"></label>
+  <button class="btn" onclick="closeModal()">Pronto</button>
+</div></div>
+<div class="modal" id="mData" onclick="if(event.target===this)closeModal()"><div class="box col">
+  <h2>Nova data especial</h2>
+  <label class="lb">Nome<input class="field" id="dName" placeholder="Ex.: Nosso primeiro beijo"></label>
+  <label class="lb">Data<input class="field" id="dDate" type="date"></label>
+  <div class="li"><span style="flex:1">Repetir todo ano</span><button class="sw on" id="dRep" onclick="this.classList.toggle('on')"></button></div>
+  <button class="btn" onclick="addDate()">Salvar</button>
+</div></div>
+<div class="modal" id="mAsk" onclick="if(event.target===this)closeModal()"><div class="box col"><h2 id="askT"></h2><input class="field" id="askIn"><div class="row"><button class="btn sec" onclick="closeModal()">Cancelar</button><button class="btn" id="askOk">Ok</button></div></div></div>
+<div id="toast"></div>
+
+<script src="js/base/app.js"></script>
+<script src="js/conteudo/perguntas.js"></script>
+<script src="js/conteudo/perguntas-extra.js"></script>
+<script src="js/telas/telas-principais.js"></script>
+<script src="js/telas/sono-missu-desenha-adivinha.js"></script>
+<script src="js/mapa/lugares.js"></script>
+<script src="js/pet/pet-e-moedas.js"></script>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script src="leaflet/leaflet.js"></script>
+<script src="js/gacha/molduras-kit.js"></script>
+<script src="js/gacha/visual-3d.js"></script>
+<script src="js/mapa/mapa.js"></script>
+<script src="config.js"></script>
+<script src="js/vendor/firebase.js"></script>
+<script src="js/nuvem/sincronizacao.js"></script>
+<script src="js/telas/historia-missu-desenho.js"></script>
+<script src="js/base/sons.js"></script>
+<script src="js/telas/abas-gacha-sons-bateria.js"></script>
+<script src="js/jogos/forca.js"></script>
+<script src="js/gacha/integracao-app.js"></script>
+<script src="js/deeptalk/banco-a.js"></script>
+<script src="js/deeptalk/banco-b.js"></script>
+<script src="js/deeptalk/banco-c.js"></script>
+<script src="js/deeptalk/banco-d.js"></script>
+<script src="js/deeptalk/gerador.js"></script>
+<script src="js/deeptalk/deeptalk.js"></script>
+<script src="js/avisos/eventos.js"></script>
+<script src="js/gacha/missoes-contador.js"></script>
+<script src="js/sono/sono-do-casal.js"></script>
+<script src="js/nuvem/fotos-e-backup.js"></script>
+<script src="js/ajustes/permissoes-privacidade.js"></script>
+<script src="js/recursos/batimento-caminho-capsula-foto-retro.js"></script>
+<script src="js/ajustes/organizacao-das-telas.js"></script>
+<script src="js/telas/aba-nos.js"></script>
+<script src="js/nuvem/atualizacao.js"></script>
+<script src="js/avisos/o-que-rolou.js"></script>
+<script>if(S.sleeping&&S.paired&&!S.sleeping.meEnd)setTimeout(()=>go("dormir"),300)</script>
+</body>
+</html>
