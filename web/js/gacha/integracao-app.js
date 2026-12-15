@@ -28,7 +28,7 @@
   document.body.insertAdjacentHTML('beforeend', '<div id="mpOv" style="position:fixed;inset:0;z-index:9000;display:none"><iframe id="mpFrame" title="Perfil" style="width:100%;height:100%;border:0;background:transparent;color-scheme:normal" allowtransparency="true"></iframe></div>');
   let cardWho = null, cardReady = false;
   window.openProfile = who => { cardWho = who; const ov = $('mpOv'), f = $('mpFrame'); ov.style.display = 'block';
-    if (!f.getAttribute('src')) { f.src = 'gacha.html?card=1'; return; } if (cardReady) f.contentWindow.postMessage(data({ card: who }), '*'); };
+    if (!f.getAttribute('src')) { mtFrame(f, 'gacha.html?card=1'); return; } if (cardReady) f.contentWindow.postMessage(data({ card: who }), '*'); };
   let held = null;
   window.addEventListener('gxready', () => { if (!S.gx && held) { S.gx = Object.assign({}, held.gx, { rxN: S.rxN || 0 }); save(); } held = null; [$('gachaFrame'), $('mpFrame')].forEach(f => { try { if (f && f.getAttribute('src')) f.contentWindow.postMessage(data(), '*'); } catch (x) {} }); });
   const closeCard = () => { $('mpOv').style.display = 'none'; cardWho = null; };

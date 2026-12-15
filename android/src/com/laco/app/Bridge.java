@@ -64,7 +64,9 @@ public class Bridge {
         public String otaInfo() { try { android.content.SharedPreferences p = WebUpdate.sp(a); boolean fr = p.getBoolean("fresh", false); if (fr) p.edit().putBoolean("fresh", false).apply();
             return new org.json.JSONObject().put("web", WebUpdate.version(a)).put("apk", WebUpdate.apkCode(a)).put("apkName", a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName).put("apkNew", p.getInt("apkNew", 0)).put("apkUrl", p.getString("apkUrl", "")).put("fresh", fr && WebUpdate.active(a)).put("on", WebUpdate.BASE.length() > 0).toString(); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface
-        public void reloadApp() { a.runOnUiThread(new JsCall(a, "location.reload()")); }
+        public void reloadApp() { a.runOnUiThread(new PageLoad(a)); }
+        @JavascriptInterface
+        public String page(String name, String query) { try { if (name.contains("..")) return ""; return Page.build(a, name, query); } catch (Exception e) { return ""; } }
         @JavascriptInterface
         public void installApk() { android.content.SharedPreferences p = WebUpdate.sp(a); String u = p.getString("apkUrl", ""); int c = p.getInt("apkNew", 0); if (u.startsWith("https://")) new Thread(new ApkGet(a, u, c)).start(); }
         @JavascriptInterface

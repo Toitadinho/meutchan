@@ -35,7 +35,7 @@
   /* ---- tela do gacha (protótipo embutido) ---- */
   if (!$('gacha')) document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="gacha" style="padding:0;gap:0;background:#17111F"><div style="display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px;background:#17111F">${back ? back.outerHTML : ''}<b style="color:#fff;font-size:18px;flex:1">Gacha</b></div><iframe id="gachaFrame" title="Gacha de cosméticos" style="flex:1;width:100%;border:0;display:block;min-height:0"></iframe></section>`);
   const gs = $('gacha'); gs.style.display = ''; gs.style.flexDirection = 'column';
-  const oGo = window.go; window.go = function (id) { if (id === 'gacha') { const f = $('gachaFrame'); if (f && !f.getAttribute('src')) f.src = 'gacha.html?embed=1'; } const r = oGo.apply(this, arguments); if (id === 'gacha' || id === 'pet') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; } return r; };
+  const oGo = window.go; window.go = function (id) { if (id === 'gacha') { const f = $('gachaFrame'); if (f && !f.getAttribute('src')) mtFrame(f, 'gacha.html?embed=1'); } const r = oGo.apply(this, arguments); if (id === 'gacha' || id === 'pet') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; } return r; };
   /* ---- som: liga/desliga no perfil ---- */
   const tSel = $('themeSel'); if (tSel && !$('swSnd')) tSel.closest('.li').insertAdjacentHTML('afterend', '<div class="li"><span style="flex:1">Sons do app<br><span class="mut" style="font-size:12px">Pet, roleta, gacha, Miss U e moedas</span></span><button class="sw" id="swSnd" onclick="toggleSnd()"></button></div>');
   window.toggleSnd = () => { const v = !SFX.on(); SFX.set(v); if (v) P('happy'); render(); };
@@ -67,6 +67,6 @@
   window.renderExtra2 = function () { try { prev && prev(); } catch (e) { window.logErr && logErr('extra6a', e); }
     try { if ($('swSnd')) $('swSnd').classList.toggle('on', SFX.on()); if ($('swN5')) $('swN5').classList.toggle('on', S.notif.bateria !== false);
       const tb = $('tabbar'); if (tb && cur === 'gacha') tb.style.display = 'none';
-      if (cur === 'gacha') { const f = $('gachaFrame'); if (f && !f.getAttribute('src')) f.src = 'gacha.html?embed=1'; }
+      if (cur === 'gacha') { const f = $('gachaFrame'); if (f && !f.getAttribute('src')) mtFrame(f, 'gacha.html?embed=1'); }
       checkBat(); liveTick(); } catch (e) { window.logErr && logErr('extra6', e); } };
 })();

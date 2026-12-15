@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "Android");
         web.setBackgroundColor(0xFFFFF1F5);
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        new PageLoad(this).run();
         new Thread(new WebUpdate(this)).start();
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel c = new NotificationChannel(CH, "Parceiro(a)", NotificationManager.IMPORTANCE_LOW);

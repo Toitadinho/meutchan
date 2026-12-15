@@ -1,4 +1,6 @@
 /* ===== Núcleo do app: estado, telas base, render e ações ===== */
+/* abre gacha.html/pet.html num quadro já com a versão atualizada pela nuvem (o app monta a página) */
+window.mtFrame = (f, u) => { if (!f) return; let h = ''; try { const i = u.indexOf('?'), n = i < 0 ? u : u.slice(0, i), q = i < 0 ? '' : u.slice(i); h = window.Android && Android.page ? Android.page(n, q) : ''; } catch (e) { h = ''; } if (h) f.srcdoc = h; f.src = u; };
 const I={
 REQ:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>',
 MOOD:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6A3FD0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>',

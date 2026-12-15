@@ -51,7 +51,8 @@
   const sec = $('pet');
   sec.style.cssText = 'gap:0;padding:calc(env(safe-area-inset-top) + 10px) 0 0;overflow:hidden;background:#3F4936';
   sec.innerHTML = `<div class="row" style="padding:0 12px 8px;gap:8px;align-items:center"><span id="petBackSlot"></span><div style="flex:1"></div><span class="petcoin" id="petTopCoins"></span><button class="petInfo" onclick="openModal('mEarn')" aria-label="Como ganhar moedas">i</button></div>
-    <iframe id="petFrame" src="pet.html?embed=1" title="Tchamagotchi" style="flex:1;width:100%;border:0;background:transparent;display:block"></iframe>`;
+    <iframe id="petFrame" title="Tchamagotchi" style="flex:1;width:100%;border:0;background:transparent;display:block"></iframe>`;
+  mtFrame($('petFrame'), 'pet.html?embed=1');
   document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="mEarn" onclick="if(event.target===this)closeModal()"><div class="box col"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Como ganhar moedas</h2><span class="petcoin" id="earnCoins"></span></div><div class="mut" style="font-size:13px;margin:6px 0 10px">As moedas são do casal e servem na loja do pet. Cada coisa tem um limite por dia.</div><div id="earnList"></div><button class="btn" style="margin-top:14px" onclick="closeModal()">Entendi</button></div></div>`);
   const back0 = document.querySelector('#desenho .top');
   if (back0 && back0.firstElementChild) $('petBackSlot').appendChild(back0.firstElementChild.cloneNode(true));
