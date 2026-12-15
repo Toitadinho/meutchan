@@ -53,3 +53,11 @@
   /* a lista antiga de exemplo some de vez */
   setTimeout(() => { try { draw(); } catch (e) {} }, 1200);
 })();
+
+/* ===== garante os scripts novos mesmo se o celular abrir um index.html antigo ===== */
+(function () {
+  const NOVOS = ['js/jogos/cards-dos-jogos.js'];
+  const go2 = () => NOVOS.forEach(src => { if (document.querySelector('script[src="' + src + '"]')) return; const s = document.createElement('script'); s.src = src; s.onerror = () => { window.logErr && logErr('carregar', src); }; document.body.appendChild(s); window.__mtLate = (window.__mtLate || 0) + 1; });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go2); else go2();
+})();
+
