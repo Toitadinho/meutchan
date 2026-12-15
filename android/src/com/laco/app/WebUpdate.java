@@ -41,7 +41,7 @@ public class WebUpdate implements Runnable {
         try {
             JSONObject m = new JSONObject(new String(get(BASE + "version.json?t=" + System.currentTimeMillis()), "UTF-8"));
             SharedPreferences p = sp(a); int cur = version(a), nv = m.optInt("web", 0);
-            JSONObject apk = m.optJSONObject("apk"); if (apk != null) p.edit().putInt("apkNew", apk.optInt("code", 0)).putString("apkUrl", apk.optString("url", "")).apply();
+            JSONObject apk = m.optJSONObject("apk"); if (apk != null) { p.edit().putInt("apkNew", apk.optInt("code", 0)).putString("apkUrl", apk.optString("url", "")).apply(); a.runOnUiThread(new JsCall(a, "window.otaCheck&&otaCheck()")); }
             if (nv <= cur || m.optInt("minApk", 0) > apkCode(a)) return;
             JSONObject files = m.getJSONObject("files"); File tmp = new File(a.getFilesDir(), "web_tmp"); del(tmp); tmp.mkdirs();
             Iterator<String> it = files.keys();

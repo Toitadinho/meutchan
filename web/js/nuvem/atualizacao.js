@@ -5,13 +5,26 @@
   let I = info();
   window.otaReady = v => { banner('ready', v); };
   window.otaApply = () => { try { Android.reloadApp(); } catch (e) { location.reload(); } };
-  window.otaApk = () => { const u = I && I.apkUrl; if (!u) return; try { Android.openUrl(u); } catch (e) {} toast('Baixando a versão nova… abre o arquivo quando terminar'); };
+  /* APK novo: o próprio app baixa (com progresso) e abre a tela "Instalar" do Android */
+  let apkBusy = false;
+  window.otaApk = () => { const u = I && I.apkUrl; if (!u || apkBusy) return;
+    if (window.Android && Android.installApk) { apkBusy = true; otaProg(0); try { Android.installApk(); } catch (e) { apkBusy = false; otaFail(e.message); } }
+    else { try { Android.openUrl(u); } catch (e) {} toast('Baixando a versão nova… abre o arquivo quando terminar'); } };
+  window.otaProg = p => { const b = $('otaBar'); if (!b) return; b.className = 'on';
+    if (p >= 100) { apkBusy = false; b.innerHTML = '<span>📲 Pronto! Toca em <b>Instalar</b> na tela do Android</span><button onclick="otaApk()">Abrir de novo</button>'; return; }
+    b.innerHTML = `<span>Baixando a versão nova… ${p >= 0 ? p + '%' : ''}<i class="otaPb"><i style="width:${Math.max(0, p)}%"></i></i></span>`; };
+  window.otaNeedPerm = () => { apkBusy = false; const b = $('otaBar'); if (!b) return; b.className = 'on';
+    b.innerHTML = '<span>Libera <b>"Permitir desta fonte"</b> pro Meu Tchan e volta aqui</span><button onclick="otaApk()">Instalar</button>'; };
+  window.otaFail = m => { apkBusy = false; const b = $('otaBar'); if (!b) return; b.className = 'on';
+    b.innerHTML = '<span>Não deu pra baixar agora 😕<br><small style="opacity:.7;font-weight:600">' + esc(m || '') + '</small></span><button onclick="otaApk()">Tentar de novo</button>';
+    try { logErr && logErr('APK', m); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('otaBar') && /Permitir desta fonte/.test($('otaBar').textContent) && Android.canInstall && Android.canInstall()) otaApk(); });
   function banner(kind, v) { let b = $('otaBar'); if (!b) { document.body.insertAdjacentHTML('beforeend', '<div id="otaBar" role="status"></div>'); b = $('otaBar'); }
     if (kind === 'ready') b.innerHTML = `<span>✨ Atualização baixada</span><button onclick="otaApply()">Atualizar agora</button><button class="x" onclick="this.parentNode.classList.remove('on')" aria-label="Depois">✕</button>`;
-    else if (kind === 'apk') b.innerHTML = `<span>📲 Versão nova pra instalar</span><button onclick="otaApk()">Baixar</button><button class="x" onclick="this.parentNode.classList.remove('on');S.apkSkip=${I.apkNew};save()" aria-label="Depois">✕</button>`;
+    else if (kind === 'apk') b.innerHTML = `<span>📲 Versão nova pra instalar</span><button onclick="otaApk()">Atualizar</button><button class="x" onclick="this.parentNode.classList.remove('on');S.apkSkip=${I.apkNew};save()" aria-label="Depois">✕</button>`;
     else if (kind === 'done') b.innerHTML = `<span>✨ App atualizado</span>`;
     b.className = 'on'; if (kind === 'done') setTimeout(() => b.classList.remove('on'), 2500); }
-  const css = document.createElement('style'); css.textContent = '#otaBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:9400;background:#2B2233;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}#otaBar.on{transform:none}#otaBar span{flex:1}#otaBar button{border:0;border-radius:12px;background:#FF5A8A;color:#fff;font-weight:900;height:36px;padding:0 12px;font-family:inherit}#otaBar button.x{background:rgba(255,255,255,.14);width:36px;padding:0}';
+  const css = document.createElement('style'); css.textContent = '#otaBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:9400;background:#2B2233;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}#otaBar.on{transform:none}#otaBar span{flex:1}#otaBar button{border:0;border-radius:12px;background:#FF5A8A;color:#fff;font-weight:900;height:36px;padding:0 12px;font-family:inherit}#otaBar .otaPb{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}#otaBar .otaPb i{display:block;height:100%;background:#FF5A8A;border-radius:3px;transition:width .2s}#otaBar button.x{background:rgba(255,255,255,.14);width:36px;padding:0}';
   document.head.appendChild(css);
 
   /* versão de cada um vai pra nuvem, pra avisar quando um dos dois tá desatualizado */
@@ -24,9 +37,10 @@
     if (!old) { if (box) box.remove(); return; }
     if (!box) mn.insertAdjacentHTML('beforebegin', `<div id="otaThem" class="li" style="gap:10px"><span style="font-size:20px">📲</span><span style="flex:1">${esc(S.them || 'Teu amor')} tá com o app desatualizado<br><span class="mut" style="font-size:12px">Versão ${esc(S.themAppV.name || '?')} · a tua é ${esc(I.apkName)}. Algumas coisas podem não aparecer igual pros dois.</span></span></div>`); }
 
+  window.otaCheck = () => check();
   function check() { I = info(); if (!I) return;
     if (I.fresh) banner('done');
-    else if (I.apkNew > I.apk && I.apkUrl && S.apkSkip !== I.apkNew) banner('apk');
+    else if (!apkBusy && I.apkNew > I.apk && I.apkUrl && S.apkSkip !== I.apkNew) banner('apk');
     publish(); themWarn(); }
   /* erros do app vão pra nuvem (couples/{casal}/errors/{pessoa}) pra eu conseguir ler e corrigir sem print */
   let errSig = '';

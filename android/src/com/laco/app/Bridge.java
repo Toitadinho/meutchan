@@ -66,6 +66,10 @@ public class Bridge {
         @JavascriptInterface
         public void reloadApp() { a.runOnUiThread(new JsCall(a, "location.reload()")); }
         @JavascriptInterface
+        public void installApk() { android.content.SharedPreferences p = WebUpdate.sp(a); String u = p.getString("apkUrl", ""); int c = p.getInt("apkNew", 0); if (u.startsWith("https://")) new Thread(new ApkGet(a, u, c)).start(); }
+        @JavascriptInterface
+        public boolean canInstall() { return ApkGet.canInstall(a); }
+        @JavascriptInterface
         public void checkUpdate() { new Thread(new WebUpdate(a)).start(); }
         @JavascriptInterface
         public void openUrl(String u) { try { if (u.startsWith("https://")) a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } }
