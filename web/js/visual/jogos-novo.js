@@ -95,4 +95,6 @@
 
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { if (typeof cur === 'undefined' || cur === 'jogos') draw(); } catch (e) { window.logErr && logErr('jogos', e); } return r; };
   setTimeout(() => { try { draw(); } catch (e) {} }, 900);
+  /* aplica já na abertura, pra não aparecer o visual antigo por um instante */
+  try { draw(); } catch (e) {}
 })();

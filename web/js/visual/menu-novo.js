@@ -93,4 +93,6 @@
   const run = () => { try { top(); icons(); fill(); setTimeout(() => { try { icons(); } catch (e) {} }, 60); } catch (e) { window.logErr && logErr('menu', e); } };
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; if (typeof cur === 'undefined' || cur === 'perfil') run(); return r; };
   setTimeout(run, 800);
+  /* aplica já na abertura, pra não aparecer o visual antigo por um instante */
+  try { top(); icons(); } catch (e) {}
 })();

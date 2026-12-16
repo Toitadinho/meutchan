@@ -77,4 +77,6 @@
   const run = () => { try { build(); status(); deco(); } catch (e) { window.logErr && logErr('chat', e); } };
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; if (typeof cur === 'undefined' || cur === 'chat') { const ms = $('msgs'); if (ms) ms.dataset.deco = ''; run(); } return r; };
   setTimeout(run, 900);
+  /* aplica já na abertura, pra não aparecer o visual antigo por um instante */
+  try { build(); } catch (e) {}
 })();

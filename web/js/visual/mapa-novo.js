@@ -170,4 +170,6 @@
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { build(); flat(); bindClamp(); if (typeof cur === 'undefined' || cur === 'home') { paint(); requestAnimationFrame(clampLabs); } } catch (e) { window.logErr && logErr('mapa', e); } return r; };
   setTimeout(() => { try { build(); flat(); } catch (e) { window.logErr && logErr('mapa', e); } }, 900);
   setInterval(() => { try { if (typeof cur !== 'undefined' && cur === 'home') paint(); } catch (e) {} }, 15000);
+  /* aplica já na abertura, pra não aparecer o visual antigo por um instante */
+  try { build(); flat(); bindClamp(); paint(); } catch (e) {}
 })();
