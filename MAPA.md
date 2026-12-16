@@ -45,3 +45,14 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Cada arquivo novo entra **depois** dos que ele complementa (ele "embrulha" funções como `render`, `go`, `save`).
 - Nada de dado do casal no código: fica tudo na nuvem (Firebase).
 - `version.json` é gerado no build (versão do miolo + conferência de cada arquivo).
+
+## Visual novo (redesenho de 16/12)
+| pasta | arquivo | o que faz |
+|---|---|---|
+| visual | `barra-de-abas.js` | abas Mapa · Nós · Jogos · Chat · Menu (aba ativa com bolinha rosa) |
+| visual | `estilo-global.js` | estilo novo em todas as telas (cartões, botões em degrau, voltar em quadradinho) |
+| visual | `mapa-novo.js` | mapa em tela cheia, sino "O que rolou", opções, Momentos, batimento em pop-up, faixa "a caminho", aviso do pet |
+| visual | `jogos-novo.js` | Desafio do dia, grade "Jogar juntos", Área +18 |
+| visual | `chat-novo.js` | topo do chat, balões com horário, cartões de carinho, chips e caixa de mensagem |
+| visual | `menu-novo.js` | Menu com perfil no topo e seções em cartões |
+| gacha | `visual-novo.js` | gacha e perfil seguindo o tema do app |

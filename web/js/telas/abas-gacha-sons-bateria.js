@@ -33,7 +33,7 @@
   const P = (n, a) => window.SFX && SFX.play(n, a);
   const back = (document.querySelector('#desenho .top') || {}).firstElementChild;
   /* ---- tela do gacha (protótipo embutido) ---- */
-  if (!$('gacha')) document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="gacha" style="padding:0;gap:0;background:#17111F"><div style="display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px;background:#17111F">${back ? back.outerHTML : ''}<b style="color:#fff;font-size:18px;flex:1">Gacha</b></div><iframe id="gachaFrame" title="Gacha de cosméticos" style="flex:1;width:100%;border:0;display:block;min-height:0"></iframe></section>`);
+  if (!$('gacha')) document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="gacha" style="padding:0;gap:0;background:var(--bg)"><div style="display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;background:var(--bg)">${back ? back.outerHTML : ''}<b style="color:var(--fg);font-size:16px;flex:1;opacity:.7">Voltar</b></div><iframe id="gachaFrame" title="Gacha de cosméticos" style="flex:1;width:100%;border:0;display:block;min-height:0"></iframe></section>`);
   const gs = $('gacha'); gs.style.display = ''; gs.style.flexDirection = 'column';
   const oGo = window.go; window.go = function (id) { if (id === 'gacha') { const f = $('gachaFrame'); if (f && !f.getAttribute('src')) mtFrame(f, 'gacha.html?embed=1'); } const r = oGo.apply(this, arguments); if (id === 'gacha' || id === 'pet') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; } return r; };
   /* ---- som: liga/desliga no perfil ---- */

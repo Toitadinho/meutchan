@@ -21,7 +21,12 @@ map.insertAdjacentHTML('beforeend', '<div id="plLayer" style="position:absolute;
 const col = map.querySelector('[style*="flex-direction:column;gap:10px"]');
 if (col) col.insertAdjacentHTML('beforeend', `<button class="mbtn" onclick="go('lugares')" aria-label="Lugares no mapa">${ic('pin', '#C2185B', 20)}</button>`);
 const st = document.createElement('style');
-st.textContent = `.plp{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px}
+/* lugar no mapa: só uma bolinha da cor do tipo; tocando, abre o pino com o ícone e o nome */
+window.plToggle = id => { window.plOpen = window.plOpen === id ? null : id; document.querySelectorAll('.plp').forEach(e => e.classList.toggle('open', String(e.dataset.pl) === String(window.plOpen))); try { window.mapUpdate && mapUpdate(); } catch (e) {} };
+st.textContent = `.plp .pld{display:block;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translateY(7px);cursor:pointer}
+.plp:not(.open) .ic,.plp:not(.open) b{display:none}.plp.open .pld{display:none}.plp.open{animation:plIn .18s ease}@keyframes plIn{from{transform:translate(-50%,-100%) scale(.6)}to{transform:translate(-50%,-100%) scale(1)}}
+.plp{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.plp-old{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .plp .ic{width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 .plp .ic svg{transform:rotate(45deg)}.plp b{background:rgba(255,255,255,.95);color:#2B1B2E;border-radius:8px;padding:2px 6px;font-size:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #map.placing{cursor:crosshair}#map.placing #mapsvg{opacity:.75}`;
@@ -44,7 +49,7 @@ window.plMove = id => { S.places = (S.places || []).filter(p => p.id !== id); sa
 const near = (ax, ay) => { let best = null, bd = 9; (S.places || []).forEach(p => { const d = Math.hypot(p.x - ax, (p.y - ay) * 0.7); if (d < bd) { bd = d; best = p; } }); return best; };
 function renderPlaces() {
   const P = S.places || [];
-  $('plLayer').innerHTML = P.map(p => { const [k, , c] = tp(p.t); return `<div class="plp" style="left:${p.x}%;top:${p.y}%"><div class="ic" style="background:${c}">${ic(k, '#fff', 16)}</div><b>${esc(p.n)}</b></div>`; }).join('');
+  $('plLayer').innerHTML = P.map(p => { const [k, , c] = tp(p.t); return `<div class="plp${window.plOpen === p.id ? ' open' : ''}" data-pl="${p.id}" onclick="plToggle(${JSON.stringify(p.id)})" style="left:${p.x}%;top:${p.y}%;pointer-events:auto"><i class="pld" style="background:${c}"></i><div class="ic" style="background:${c}">${ic(k, '#fff', 16)}</div><b>${esc(p.n)}</b></div>`; }).join('');
   map.classList.toggle('placing', !!S.placing);
   const h = $('plHint'); h.style.display = S.placing ? 'flex' : 'none';
   h.innerHTML = `${ic('pin', '#FF8FB3', 18)}<span style="flex:1">Toca no mapa onde fica o lugar</span><button onclick="plCancel()" style="border:0;background:#4A2A4A;color:#fff;border-radius:10px;height:32px;padding:0 10px;font-weight:800">Cancelar</button>`;

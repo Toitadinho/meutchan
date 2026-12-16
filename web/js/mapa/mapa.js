@@ -18,7 +18,7 @@
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
   const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri, OpenStreetMap' });
   let fails = 0; osm.on('tileerror', () => { if (++fails === 4 && LM.hasLayer(osm)) { LM.removeLayer(osm); esri.addTo(LM); } }); osm.addTo(LM);
-  window.LMAP = LM;
+  window.LMAP = LM; LM.on("click", () => { if (window.plOpen != null && window.plToggle) plToggle(window.plOpen); });
 
   const DEMO = { me: { lat: -23.5614, lng: -46.6559, addr: 'Av. Paulista, 1578', since: Date.now() - 83 * 6e4 }, them: { lat: -23.5505, lng: -46.6333, addr: 'Praça da Sé', since: Date.now() - 130 * 6e4 } };
   const pos = who => { const p = window.CLOUD ? (who === 'me' ? S.myPos : S.themPos) : DEMO[who]; return p && p.lat != null && !p.paused ? p : null; };
@@ -72,7 +72,7 @@
       dMark = L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { icon: icon(`<div class="ldist">${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}</div>`), interactive: false }).addTo(LM); }
     plMarks.forEach(m => LM.removeLayer(m)); plMarks = [];
     (S.places || []).forEach(p => { if (p.lat == null) return; const t = (window.PLTYPES || []).find(x => x[0] === p.t) || ['star', '', '#7A5A74'];
-      plMarks.push(L.marker([p.lat, p.lng], { icon: icon(`<div class="plp"><div class="ic" style="background:${t[2]}">${ic(t[0], '#fff', 16)}</div><b>${esc(p.n)}</b></div>`), zIndexOffset: -100 }).addTo(LM)); });
+      plMarks.push(L.marker([p.lat, p.lng], { icon: icon(`<div class="plp${window.plOpen === p.id ? ' open' : ''}" data-pl="${p.id}"><i class="pld" style="background:${t[2]}"></i><div class="ic" style="background:${t[2]}">${ic(t[0], '#fff', 16)}</div><b>${esc(p.n)}</b></div>`), zIndexOffset: window.plOpen === p.id ? 500 : -100 }).on('click', () => plToggle(p.id)).addTo(LM)); });
     const n = (a ? 1 : 0) + (b ? 1 : 0), key = [a, b].map(p => p ? p.lat.toFixed(4) + ',' + p.lng.toFixed(4) : '-').join('|');
     if (cur === 'home' && (n > fitted || key !== lastKey)) { const first = n > fitted; fitted = Math.max(fitted, n); lastKey = key;
       if (first || follow === 'both') fit(!first); else if (follow === 'me' || follow === 'them') { const p = pos(follow); if (p) LM.panTo([p.lat, p.lng], { animate: true }); } else if (follow === 'duo' && duo) LM.panTo(duo.getLatLng()); }

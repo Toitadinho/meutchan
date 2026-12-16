@@ -143,9 +143,9 @@ function addReq(){const t=$('reqTxt').value.trim();if(!t){toast('Escreve o pedid
 function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';S.pts.them+=r.pts;save();render();toast('+'+r.pts+' pontos pro(a) '+S.them)}
 function doneReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='feito';save();render();toast('Avisamos '+S.them+' pra confirmar');
   setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.pts.me+=r.pts;save();render();toast(S.them+' confirmou! +'+r.pts+' pts (demo)')}},5000)}
-function sendMsg(){const t=$('msgIn').value.trim();if(!t)return;S.msgs.push({me:true,t});$('msgIn').value='';S.msgs=S.msgs.slice(-80);save();render();$('msgs').scrollTop=1e6}
+function sendMsg(){const t=$('msgIn').value.trim();if(!t)return;S.msgs.push({me:true,t,at:Date.now()});$('msgIn').value='';S.msgs=S.msgs.slice(-80);save();render();$('msgs').scrollTop=1e6}
 function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
-function sendImg(inp){const f=inp.files[0];if(!f)return;shrink(f,600,u=>{S.msgs.push({me:true,img:u});save();render();$('msgs').scrollTop=1e6});inp.value=''}
+function sendImg(inp){const f=inp.files[0];if(!f)return;shrink(f,600,u=>{S.msgs.push({me:true,img:u,at:Date.now()});save();render();$('msgs').scrollTop=1e6});inp.value=''}
 function setWallImg(inp){const f=inp.files[0];if(!f)return;shrink(f,900,u=>{S.wallImg=u;save();render()})}
 function setPhoto(inp){const f=inp.files[0];if(!f)return;shrink(f,300,u=>{S.photoMe=u;save();render();toast('Foto atualizada')})}
 function addDate(){const n=$('dName').value.trim(),d=$('dDate').value;if(!n||!d){toast('Coloca nome e data');return}S.dates.push({n,d,r:$('dRep').classList.contains('on')});$('dName').value='';save();closeModal();render()}

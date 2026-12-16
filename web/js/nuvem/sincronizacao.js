@@ -186,7 +186,7 @@
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
     if (Object.keys(up).length) F.updateDoc(D('couples', cid), up).catch(e => console.warn('sync', e));
     const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
-    (S.msgs || []).forEach(x => { if (x._id || !x.me) return; x._id = 'm' + Date.now() + rnd(4); const at = Date.now();
+    (S.msgs || []).forEach(x => { if (x._id || !x.me) return; x._id = 'm' + Date.now() + rnd(4); const at = x.at || Date.now();
       F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at }).catch(() => {});
       F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
     const G = S.gartic || {};
@@ -247,7 +247,7 @@
     startDraw();
     unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'msgs'), F.orderBy('at'), F.limitToLast(100)), s => {
-      applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.t, img: x.img || undefined, surprise: x.surprise || undefined }; }); });
+      applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.t, img: x.img || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
       if (cur === 'chat' && $('msgs')) $('msgs').scrollTop = 1e9; }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'gartic'), F.orderBy('ts'), F.limitToLast(40)), s => {
       applyNow(() => { const sc = (S.gartic || {}).score || { me: 0, them: 0 }; const sent = [], inbox = []; lastG = {}; lastGi = {};
