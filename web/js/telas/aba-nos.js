@@ -69,9 +69,8 @@
     const sl = (($('sleepLine') && $('sleepLine').textContent) || '').match(/(\d+h\s*\d*m?)/), slp = sl ? 'Teu sono: ' + sl[1] : 'Como vocês dormiram';
     const tile = (fn, bg, fg, ic, t, sub) => `<button class="n3-t" style="background:var(${bg})" onclick="${fn}"><span class="n3-ti" style="color:var(${fg})">${SV(ic)}</span><b>${t}</b><small>${sub}</small></button>`;
     const btn = (cls, ic, col, t, fn, dot) => `<button class="n3-b ${cls}" onclick="${fn}"><span class="n3-bi" style="color:${col}">${SV(ic)}</span><span class="n3-bt">${t}</span>${dot ? '<i class="n3-dot"></i>' : ''}</button>`;
-    box.innerHTML = `<div class="n3-hd"><div class="n3-brand"><span class="n3-logo">${SV(P.heart, 17, { sw: 2.2 })}</span><span>MEU TCHAN</span></div>
+    box.innerHTML = `<div class="n3-hd"><div class="n3-hi"><h1>Oi, ${esc(S.me || 'você')}!</h1><p>Um espaço só de vocês dois.</p></div>
         <button class="n3-bell" aria-label="O que rolou" onclick="go('notifs')">${SV(P.bell, 19)}${feedN ? '<i></i>' : ''}</button></div>
-      <div class="n3-hi"><h1>Oi, ${esc(S.me || 'você')}!</h1><p>Um espaço só de vocês dois.</p></div>
       <div class="n3-card"><svg aria-hidden="true" class="n3-orb" width="230" height="230" viewBox="0 0 230 230"><ellipse cx="115" cy="115" rx="105" ry="60" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(-20 115 115)"/><ellipse cx="115" cy="115" rx="80" ry="100" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 5"/></svg>
         <div class="n3-cl"><span class="n3-pill">${SV(P.heart, 12, { sw: 2.4 })}${esc((S.me || '').toUpperCase())} + ${esc((S.them || '').toUpperCase())}</span>
           <span class="n3-lab">JUNTOS HÁ</span><div class="n3-big"><b>${days.toLocaleString('pt-BR')}</b><span>${days === 1 ? 'dia' : 'dias'}</span></div>
@@ -113,7 +112,7 @@
   #nos{--n3peach:#FFE9D6;--n3blue:#E3EEFF;--n3blue2:#1F5FB5;--n3or2:#B4560B;--n3lil2:#6A3FD0;--n3glass:rgba(255,255,255,.75)}
   body.dark #nos{--n3peach:#4A3428;--n3blue:#26355A;--n3blue2:#8DB8FF;--n3or2:#FFB27A;--n3lil2:#B79CFF;--n3glass:rgba(255,255,255,.10)}
   #nos{padding-top:calc(22px + env(safe-area-inset-top))}
-  .n3-hd{display:flex;align-items:center;justify-content:space-between}.n3-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--pri2)}
+  .n3-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.n3-hd .n3-bell{flex:none;margin-top:2px}.n3-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--pri2)}
   .n3-logo{width:32px;height:32px;border-radius:10px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center}
   .n3-bell{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--fg);box-shadow:0 4px 14px rgba(120,40,80,.15);display:flex;align-items:center;justify-content:center;position:relative}
   .n3-bell i{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
