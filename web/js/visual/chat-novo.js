@@ -55,7 +55,7 @@
   #chat .ct-head .back.ct-sq:not(.ct-love){background:var(--bg)!important;color:var(--mut)!important}
   #msgs{padding:16px 16px 10px!important;gap:6px!important}
   #msgs .msg{border-radius:20px;padding:11px 15px;font-size:14.5px;font-weight:700;line-height:1.35;max-width:78%}
-  #msgs .msg.ot{background:var(--card);color:var(--fg);border-radius:20px 20px 20px 6px;box-shadow:0 4px 12px rgba(120,40,80,.08)}
+  #msgs .msg.ot{border-radius:20px 20px 20px 6px}#msgs .msg.ot:not([class*="bb-"]){background:var(--card);color:var(--fg);}#msgs .msg.ot{box-shadow:0 4px 12px rgba(120,40,80,.08)}
   #msgs .msg.me{border-radius:20px 20px 6px 20px;box-shadow:0 4px 12px rgba(194,24,91,.18)}
   .ct-meta{font-size:11px;font-weight:800;color:var(--mut2);margin:-2px 4px 6px;display:flex;align-items:center;gap:3px}.ct-meta.me{align-self:flex-end}.ct-ck{color:var(--pri);display:flex}
   .ct-day{align-self:center;background:var(--card);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;color:var(--mut);box-shadow:0 2px 8px rgba(120,40,80,.08);margin:8px 0}
