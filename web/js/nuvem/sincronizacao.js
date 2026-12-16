@@ -6,7 +6,7 @@
   const F = window.FB;
   const app = F.initializeApp(CFG);
   const auth = F.initializeAuth(app, { persistence: F.browserLocalPersistence });
-  let db; try { db = F.persistentLocalCache && !window.FBEMU ? F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentSingleTabManager() }) }) : F.initializeFirestore(app, {}); } catch (e) { db = F.initializeFirestore(app, {}); }
+  let db; try { db = F.persistentLocalCache && !window.FBEMU ? F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentSingleTabManager({ forceOwnership: true }) }) }) : F.initializeFirestore(app, {}); } catch (e) { db = F.initializeFirestore(app, {}); }
   if (window.FBEMU) { F.connectAuthEmulator(auth, 'http://' + FBEMU + ':9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, FBEMU, 8080); }
   const D = (...p) => F.doc(db, ...p); 
   window.CDB = { F, db, D: (...p) => F.doc(db, ...p), cid: () => cid, me: () => me, pu: () => pu };
@@ -272,8 +272,10 @@
     if (t && t.st === 'convite' && t.by === pu && Date.now() - t.at < 30 * 6e4 && sleepAsked !== t.at) { sleepAsked = t.at; ask(S.them + ' quer dormir juntos agora. Bora?', false, sleepAccept); return; }
     if (t && t.st === 'ativo') {
       /* "dormir juntos" que já acabou (os dois já acordaram) ou ficou velho: só limpa, sem abrir a tela de sono */
-      const te = t.ends || {}; if (!S.sleeping && ((te[me] && te[pu]) || Date.now() - (t.start || 0) > 20 * 36e5)) { S.sleepTg = null; save(); return; }
-      if (!S.sleeping) { S.sleeping = { start: t.start, together: true, wakes: 0 }; origSave(); if (old && old.st === 'convite' && old.by === me) toast(S.them + ' topou! Boa noite'); go('dormir'); }
+      const te = t.ends || {}; if (!S.sleeping && ((te[me] && te[pu]) || Date.now() - (t.start || 0) > 16 * 36e5)) { S.sleepTg = null; save(); return; }
+      if (!S.sleeping && te[me]) return; /* eu já acordei dessa noite: não abre a tela de novo */
+      /* só abre a tela de dormir no momento em que o convite é aceito, nunca ao abrir o app */
+      if (!S.sleeping) { S.sleeping = { start: t.start, together: true, wakes: 0 }; origSave(); if (old && old.st === 'convite') { if (old.by === me) toast(S.them + ' topou! Boa noite'); go('dormir'); } }
       const e = t.ends || {}; if (e[me]) S.sleeping.meEnd = e[me]; if (e[pu]) S.sleeping.themEnd = e[pu];
       if (S.sleeping.meEnd && S.sleeping.themEnd) { if (S.sleepTg === t) S.sleepTg = null; window.slFinishX(); save(); } else origSave();
       render(); return; }

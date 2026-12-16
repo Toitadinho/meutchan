@@ -23,6 +23,8 @@
   document.head.appendChild(css);
   /* marca a aba da tela atual (inclusive telas abertas por cima, que não são abas) */
   const mark = () => { const i = TABS.findIndex(t => t[0] === cur); document.querySelectorAll('#tabbar .tab').forEach((b, j) => b.classList.toggle('on', j === i)); };
-  const oShow = window.show; window.show = function () { const r = oShow.apply(this, arguments); try { mark(); } catch (e) {} return r; };
+  /* registra quais telas abrem nos primeiros 10 s (vai no "Copiar diagnóstico") */
+  const T0 = Date.now(), boot = [];
+  const oShow = window.show; window.show = function (id) { if (Date.now() - T0 < 10000) { let w = ''; try { w = ((new Error().stack || '').split('\n')[2] || '').trim().replace(/^at\s+/, '').slice(0, 60); } catch (e) {} boot.push(((Date.now() - T0) / 1000).toFixed(1) + 's ' + id + ' ← ' + w); try { localStorage.setItem('mt_boot', JSON.stringify(boot)); } catch (e) {} } const r = oShow.apply(this, arguments); try { mark(); } catch (e) {} return r; };
   setTimeout(mark, 300);
 })();
