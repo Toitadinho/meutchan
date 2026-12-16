@@ -57,7 +57,10 @@
       <div class="jg3-sh"><h2 class="jg3-h2">Jogar juntos</h2><button class="jg3-org${editing ? ' on' : ''}" onclick="jgEdit()">${editing ? 'Pronto' : SV('<path d="M4 7h16M4 12h16M4 17h16"/>', 16) + 'Organizar'}</button></div>
       ${editing ? '<div class="jg3-tip">Usa as setinhas pra mudar a ordem dos jogos</div>' : ''}
       <div class="jg3-g${editing ? ' ed' : ''}">${order().map(([id, n, bg, fg], k, A) => { const v = (VEZ[id] || (() => 0))(); return `<div class="jg3-w"><button class="jg3-b" style="background:var(--${bg})" onclick="${editing ? '' : `go('${id}')`}"><span class="jg3-bi" style="color:var(--${fg})">${ICG[id] || ''}</span><span class="jg3-bt">${n}</span>${v && !editing ? `<em>${v > 9 ? '9+' : v}</em>` : ''}</button>${editing ? `<span class="jg3-mv"><button aria-label="Mover pra trás" ${k === 0 ? 'disabled' : ''} onclick="jgMove('${id}',-1)">${SV('<path d="M15 6l-6 6 6 6"/>', 16, 2.4)}</button><button aria-label="Mover pra frente" ${k === A.length - 1 ? 'disabled' : ''} onclick="jgMove('${id}',1)">${SV('<path d="M9 6l6 6-6 6"/>', 16, 2.4)}</button></span>` : ''}</div>`; }).join('')}</div>
-      <button class="jg3-18" onclick="go('adulto')"><span class="jg3-li">${SV(P.lock, 20)}</span><span class="jg3-lt"><b>Área +18</b><small>Protegida por PIN</small></span><span style="color:var(--mut2)">${SV(P.chev, 18)}</span></button>`; }
+      <button class="jg3-18" onclick="go('adulto')"><svg aria-hidden="true" class="jg3-18o" width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="#FF5C8A" stroke-width="1" stroke-dasharray="2 6"/><circle cx="110" cy="110" r="70" fill="none" stroke="#FF5C8A" stroke-width="1"/></svg>
+        <span class="jg3-18i">${SV('<path d="M12 21c-4.2 0-7-2.9-7-6.8 0-3.5 2.4-5.6 3.8-8 .4 1.7 1.5 2.8 2.5 3.3C11 6.2 12.8 3.8 15 2.5c-.3 2.9 1 4.6 2.3 6.3 1 1.4 1.7 3 1.7 5.2 0 4.1-2.8 7-7 7z" fill="currentColor" fill-opacity=".22"/><path d="M12 21c-1.8 0-3-1.3-3-3 0-1.8 1.4-2.9 2.2-4.3.9 1.1 3.8 2.1 3.8 4.6 0 1.6-1.3 2.7-3 2.7z" fill="currentColor"/>', 28, 1.8)}</span>
+        <span class="jg3-18t"><small>SÓ PRA VOCÊS DOIS</small><b>Área +18</b><span>Dados, verdade ou desafio, missões secretas e mais</span></span>
+        <span class="jg3-18b">${SV('<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', 16, 2.2)}Entrar</span></button>`; }
 
   const css = document.createElement('style');
   css.textContent = `
@@ -81,9 +84,13 @@
   .jg3-b:active{transform:scale(.96)}
   .jg3-bi{width:50px;height:50px;border-radius:16px!important;border-radius:13px;background:var(--glass);display:flex;align-items:center;justify-content:center}.jg3-bt{font-size:13px;font-weight:800;line-height:1.15;text-align:center}
   .jg3-b em{position:absolute;top:8px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--pri);color:#fff;font-style:normal;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
-  .jg3-18{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--sh2);font-family:inherit;color:var(--fg);text-align:left}
-  .jg3-li{width:44px;height:44px;border-radius:14px;background:#2B1B2E;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}body.dark .jg3-li{background:#120E22}
-  .jg3-lt{flex:1;display:flex;flex-direction:column;gap:1px}.jg3-lt b{font-size:16px;font-weight:900}.jg3-lt small{font-size:12.5px;font-weight:700;color:var(--mut)}`;
+  .jg3-18{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:26px;padding:18px;font-family:inherit;color:#fff;text-align:left;
+    background:radial-gradient(120% 140% at 100% 0%,#B3123F 0%,rgba(179,18,63,0) 55%),linear-gradient(135deg,#12060E 0%,#3A0A22 55%,#6E0F2E 100%);box-shadow:0 12px 28px rgba(110,15,46,.38),inset 0 0 0 1px rgba(255,92,138,.18)}
+  .jg3-18:active{transform:scale(.985)}
+  .jg3-18o{position:absolute;right:-60px;top:-70px;opacity:.35}
+  .jg3-18i{width:56px;height:56px;border-radius:18px;background:rgba(255,92,138,.16);color:#FF6B95;display:flex;align-items:center;justify-content:center;flex:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,92,138,.35)}
+  .jg3-18t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative}.jg3-18t small{font-size:11px;font-weight:900;letter-spacing:.1em;color:#FF8FB0}.jg3-18t b{font-size:20px;font-weight:900}.jg3-18t span{font-size:12.5px;font-weight:700;color:#F2C7D5;line-height:1.3}
+  .jg3-18b{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:14px;background:#FF3D73;color:#fff;font-size:14px;font-weight:900;flex:none;box-shadow:0 4px 0 #9E1440}`;
   document.head.appendChild(css);
 
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { if (typeof cur === 'undefined' || cur === 'jogos') draw(); } catch (e) { window.logErr && logErr('jogos', e); } return r; };
