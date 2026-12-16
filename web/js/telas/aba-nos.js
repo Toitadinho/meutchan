@@ -55,7 +55,7 @@
     cam: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>', caps: '<path d="M7 3h10M7 21h10"/><path d="M8 3c0 4 4 5.5 4 9s-4 5-4 9M16 3c0 4-4 5.5-4 9s4 5 4 9"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', check: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', star: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>', chev: '<path d="M9 6l6 6-6 6"/>' };
-  const ph = (src, cls, nm, bg) => { const u = src && window.mtSrc ? mtSrc(src) : src; return `<div class="n3-ph ${cls}" style="background:${bg}${u ? `;background-image:url('${u}')` : ''}">${u ? '' : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</div>`; };
+  const ph = (src, cls, nm, bg) => { const u = src && window.mtSrc ? mtSrc(src) : src; return `<div class="n3-ph ${cls}" style="background-color:${bg}${u ? `;background-image:url('${u}')` : ''}">${u ? '' : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</div>`; };
   let muHold = null; window.n3MuDown = e => { muHold = setTimeout(() => { muHold = 'done'; try { missU(); render(); toast('Saudade enviada 💗'); } catch (er) {} }, 450); };
   window.n3MuUp = e => { if (muHold === 'done') { muHold = null; return; } clearTimeout(muHold); muHold = null; if (e && e.type === 'pointerup') go('missu'); };
   function draw() { const sec = $('nos'); if (!sec) return; let box = $('nos2');

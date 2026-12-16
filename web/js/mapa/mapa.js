@@ -1,4 +1,4 @@
-/* ===== Mapa real (Leaflet + OpenStreetMap/CARTO) ===== */
+/* ===== Mapa real (Leaflet + OpenFreeMap vetorial; OpenStreetMap/Esri de reserva) ===== */
 (function () {
   if (!window.L) return;
   const map = $('map');
@@ -17,7 +17,22 @@
   const LM = L.map(div, { zoomControl: false, attributionControl: true, zoomSnap: .5 }).setView([-23.5614, -46.6559], 13);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
   const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri, OpenStreetMap' });
-  let fails = 0; osm.on('tileerror', () => { if (++fails === 4 && LM.hasLayer(osm)) { LM.removeLayer(osm); esri.addTo(LM); } }); osm.addTo(LM);
+  let fails = 0; osm.on('tileerror', () => { if (++fails === 4 && LM.hasLayer(osm)) { LM.removeLayer(osm); esri.addTo(LM); } });
+  /* mapa vetorial do OpenFreeMap (grátis, sem chave): mais detalhado, com prédios em 3D; noturno no tema escuro.
+     Se o celular não tiver WebGL ou der erro, volta pro mapa antigo. */
+  const OFM = d => 'https://tiles.openfreemap.org/styles/' + (d ? 'dark' : 'liberty');
+  const glOk = (() => { try { const c = document.createElement('canvas'); return !!(window.maplibregl && L.maplibreGL && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+  let gl = null, glDark = null;
+  const useOsm = () => { if (gl) { try { LM.removeLayer(gl); } catch (e) {} gl = null; } document.documentElement.classList.remove('glmap'); if (!LM.hasLayer(osm) && !LM.hasLayer(esri)) osm.addTo(LM); };
+  if (glOk) { try { glDark = document.body.classList.contains('dark');
+      gl = L.maplibreGL({ style: OFM(glDark), attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(LM);
+      document.documentElement.classList.add('glmap');
+      const m = gl.getMaplibreMap(); let ok = false; m.on('load', () => { ok = true; }); m.on('error', e => { window.logErr && logErr('mapa-gl', e && e.error ? e.error : e); });
+      setTimeout(() => { if (!ok && gl) { window.logErr && logErr('mapa-gl', 'não carregou, usando o mapa antigo'); useOsm(); } }, 15000);
+      /* troca o estilo quando muda o tema */
+      setInterval(() => { const d = document.body.classList.contains('dark'); if (gl && d !== glDark) { glDark = d; try { gl.getMaplibreMap().setStyle(OFM(d)); } catch (e) {} } }, 2000);
+    } catch (e) { window.logErr && logErr('mapa-gl', e); useOsm(); } }
+  else osm.addTo(LM);
   window.LMAP = LM; LM.on("click", () => { if (window.plOpen != null && window.plToggle) plToggle(window.plOpen); });
 
   const DEMO = { me: { lat: -23.5614, lng: -46.6559, addr: 'Av. Paulista, 1578', since: Date.now() - 83 * 6e4 }, them: { lat: -23.5505, lng: -46.6333, addr: 'Praça da Sé', since: Date.now() - 130 * 6e4 } };

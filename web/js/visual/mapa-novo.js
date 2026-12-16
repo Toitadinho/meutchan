@@ -99,8 +99,9 @@
   const css = document.createElement('style');
   css.textContent = `
   html.mtOn #home #map{position:absolute;inset:0;height:auto;min-height:0}
-  html.mtOn #home .leaflet-tile-pane{filter:sepia(.35) hue-rotate(295deg) saturate(.55) brightness(1.08) contrast(.92)}
-  html.mtOn body.dark #home .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) saturate(.5) brightness(.72) contrast(.9) sepia(.15)}
+  html.glmap #home .leaflet-tile-pane{filter:none!important}
+  html.mtOn:not(.glmap) #home .leaflet-tile-pane{filter:sepia(.35) hue-rotate(295deg) saturate(.55) brightness(1.08) contrast(.92)}
+  html.mtOn:not(.glmap) body.dark #home .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) saturate(.5) brightness(.72) contrast(.9) sepia(.15)}
   html.mtOn #home #mapDist,html.mtOn #home #dist{display:none!important}
   #mtTop{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 22px);display:flex;align-items:center;gap:10px;z-index:460}
   .mt-sq{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--fg);box-shadow:var(--sh3);display:flex;align-items:center;justify-content:center;position:relative;flex:none}
@@ -117,6 +118,14 @@
   .meb-i{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}.meb-t{flex:1;min-width:0;display:flex;flex-direction:column}.meb-t b{font-size:15px;font-weight:900}.meb-t small{font-size:12.5px;font-weight:800;opacity:.9}
   .meb-live{font-size:10px;font-weight:900;letter-spacing:.08em;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 7px;animation:mtLive 1.6s infinite}@keyframes mtLive{50%{opacity:.45}}
   .mt-pi{width:26px;height:26px;display:flex;align-items:center;justify-content:center}.mt-pi img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}
+  #mtBar{display:none;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.75fr)!important;gap:4px!important;padding:12px 10px 10px!important}
+  html.mtOn #home.on #mtBar{display:grid!important}
+  #mtBar .mt-sc{width:100%!important;padding:0 2px;font-size:clamp(10px,2.9vw,11.5px)}
+  #mtBar .mt-sc>span:not(.mt-pi):not(.hx-tip){display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mtBar .mt-eta{min-width:0;width:100%;margin-left:0;padding:0 10px;gap:7px}
+  #mtBar .mt-eta span{min-width:0}#mtBar .mt-eta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mtBar .mt-eta b{line-height:1.1}
+  #mtBar .mt-eta b{font-size:clamp(12px,3.5vw,14px)}#mtBar .mt-eta small{font-size:clamp(10px,3vw,11.5px)}
+  @media(max-width:380px){#mtBar .mt-eta>svg{display:none}#mtBar .mt-eta{padding:0 9px}}@media(max-width:340px){#mtBar .mt-sc svg{width:19px;height:19px}}
   .mt-pd{position:absolute;top:6px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
   .mt-opt{right:20px;width:236px;padding:8px}.mt-opt button{display:flex;align-items:center;gap:12px;width:100%;height:50px;border:0;background:none;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--fg);padding:0 8px;text-align:left}
   .mt-opt button:active{background:var(--soft)}.mt-oi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
