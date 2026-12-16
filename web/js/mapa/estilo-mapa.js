@@ -14,7 +14,7 @@
       txt: '#e4e6f5', txtSoft: '#b2b6d0', halo: '#2a2e47', hood: '#c4c8e2', parkTxt: '#8fd6a0', waterTxt: '#9cc8f5', city: '#ffffff' }
   };
   let raw = null;
-  const NAME = ['coalesce', ['get', 'name:pt'], ['get', 'name']];
+  const NAME = ['coalesce', ['get', 'name'], ['get', 'name:pt']];
   const pick = (id, p) => {
     if (id === 'background') return { 'background-color': p.bg };
     if (id === 'park') return { 'fill-color': p.park, 'fill-outline-color': p.park };

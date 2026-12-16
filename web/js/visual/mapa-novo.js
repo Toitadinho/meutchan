@@ -39,6 +39,16 @@
     return `<div class="mt-fh"><b>O que rolou</b><button onclick="mtClose();S.feedSeenAt=Date.now();save();go('notifs')">Ver tudo</button></div>${rows}`; }
 
   /* ---------- montagem ---------- */
+  /* peças que o app antigo cria depois (coração do batimento, botões laterais, canto do pet): puxa pro visual novo quando aparecem */
+  function adopt() { if (!$('mtTop')) return;
+    const beat = $('hxBeat'); if (beat && $('mbpSlot') && beat.parentNode !== $('mbpSlot')) { $('mbpSlot').appendChild(beat); beat.className = 'mbp-heart hx-mb'; beat.innerHTML = '<svg aria-hidden="true" width="88" height="88" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">' + P.heart + '</svg><span class="hx-tip" id="hxBeatTip">segura</span>';
+      let t0 = 0; beat.addEventListener('pointerdown', () => { t0 = Date.now(); $('mbpH').textContent = 'mandando…'; });
+      const up = () => { if (!t0) return; const ok = Date.now() - t0 >= 600; t0 = 0; $('mbpH').textContent = ok ? 'enviado!' : 'segura um pouco mais'; if (ok) setTimeout(() => mtBeat(false), 1100); };
+      beat.addEventListener('pointerup', up); beat.addEventListener('pointercancel', up); beat.addEventListener('pointerleave', up); }
+    const pb = $('pauseBtn'), col = pb && pb.parentNode; if (col && col.id !== 'mbpSlot') col.style.display = 'none';
+    const tog = $('togDays'); if (tog && tog.closest('#map > div')) tog.closest('#map > div').style.display = 'none';
+    const pc = $('petcorner'); if (pc) pc.style.display = 'none';
+  }
   function build() { const home = $('home'), map = $('map'); if (!home || !map || $('mtTop')) return;
     /* esconde o que saiu do layout (continua no app, só não fica no mapa) */
     const tog = $('togDays'); if (tog) tog.closest('#map > div').style.display = 'none';
@@ -53,12 +63,7 @@
     $('mtBeatSlot').outerHTML = `<button class="mt-sc" id="mtBeatB" onclick="mtClose();mtBeat(true)">${SV(P.beat, 21)}<span>Batimento</span></button>`;
     document.body.insertAdjacentHTML('beforeend', `<div id="mtBeatPop" onclick="if(event.target===this)mtBeat(false)"><div class="mbp-box"><button class="mbp-x" aria-label="Fechar" onclick="mtBeat(false)">${SV(P.x, 18, 2.2)}</button>
       <b class="mbp-t">Manda teu batimento</b><small class="mbp-s">Segura o coração pensando em ${esc(S.them || 'teu amor')}. Quanto mais tempo, mais batidas ${esc(S.them || 'ele(a)')} sente no celular.</small><div class="mbp-slot" id="mbpSlot"></div><span class="mbp-h" id="mbpH">segura</span></div></div>`);
-    const beat = $('hxBeat'); if (beat) { $('mbpSlot').appendChild(beat); beat.className = 'mbp-heart hx-mb'; beat.innerHTML = '<svg aria-hidden="true" width="88" height="88" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">' + P.heart + '</svg><span class="hx-tip" id="hxBeatTip">segura</span>';
-      let t0 = 0; beat.addEventListener('pointerdown', () => { t0 = Date.now(); $('mbpH').textContent = 'mandando…'; });
-      const up = () => { if (!t0) return; const ok = Date.now() - t0 >= 600; t0 = 0; $('mbpH').textContent = ok ? 'enviado!' : 'segura um pouco mais'; if (ok) setTimeout(() => mtBeat(false), 1100); };
-      beat.addEventListener('pointerup', up); beat.addEventListener('pointercancel', up); beat.addEventListener('pointerleave', up); }
-    if (col) col.style.display = 'none';
-    const pc = $('petcorner'); if (pc) pc.style.display = 'none';
+    adopt();
     /* Momentos: o painel de baixo (humor, pedidos, listas, sono, cartões) vira um cartão que abre por cima */
     const sh = $('sheet'); if (sh) { sh.classList.add('mt-mom'); if (sh.firstElementChild) sh.firstElementChild.classList.add('mt-hdl'); sh.insertAdjacentHTML('afterbegin', `<div class="mt-mh"><b>Momentos</b><button aria-label="Fechar" onclick="mtClose()">${SV(P.x, 18, 2.2)}</button></div><button class="mt-hist" id="mtHist" onclick="mtClose();go('historia')"></button><div class="mt-her" id="mtHer"></div>`); home.appendChild(sh);
       /* no Momentos ficam só a Nossa História e o último humor e reação dela; o resto foi pra aba Nós */
@@ -100,7 +105,7 @@
   let bound = false; const bindClamp = () => { if (bound || !window.LMAP) return; bound = true; LMAP.on('move zoom moveend zoomend resize', () => requestAnimationFrame(clampLabs)); };
   window.mtTog = w => { open = open === w ? '' : w; if (w === 'feed' && open) { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } paint(); };
   window.mtClose = () => { open = ''; paint(); };
-  window.mtBeat = on => { const p = $('mtBeatPop'); if (!p) return; p.classList.toggle('on', !!on); if (on) { const h = $('mbpH'); if (h) h.textContent = 'segura'; } };
+  window.mtBeat = on => { try { adopt(); } catch (e) {} const p = $('mtBeatPop'); if (!p) return; p.classList.toggle('on', !!on); if (on) { const h = $('mbpH'); if (h) h.textContent = 'segura'; } };
 
   const css = document.createElement('style');
   css.textContent = `
@@ -167,7 +172,7 @@
   document.head.appendChild(css);
 
   const flat = () => { const t = $('tabbar'); if (t) t.classList.toggle('mtFlat', typeof cur !== 'undefined' && cur === 'home'); if (typeof cur !== 'undefined' && cur !== 'home' && open) { open = ''; } };
-  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { build(); flat(); bindClamp(); if (typeof cur === 'undefined' || cur === 'home') { paint(); requestAnimationFrame(clampLabs); } } catch (e) { window.logErr && logErr('mapa', e); } return r; };
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { build(); adopt(); flat(); bindClamp(); if (typeof cur === 'undefined' || cur === 'home') { paint(); requestAnimationFrame(clampLabs); } } catch (e) { window.logErr && logErr('mapa', e); } return r; };
   setTimeout(() => { try { build(); flat(); } catch (e) { window.logErr && logErr('mapa', e); } }, 900);
   setInterval(() => { try { if (typeof cur !== 'undefined' && cur === 'home') paint(); } catch (e) {} }, 15000);
   /* aplica já na abertura, pra não aparecer o visual antigo por um instante */
