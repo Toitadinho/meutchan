@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="18">
+<meta name="mt-web" content="19">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -92,6 +92,8 @@ body.dark #map{background:#2A2246}
 <script>window.logErr=function(w,e){try{const L=JSON.parse(localStorage.getItem('mt_errs')||'[]');const m=(w?w+': ':'')+((e&&(e.message||e))||'erro');if(L.length&&L[L.length-1].m===m){L[L.length-1].n++;L[L.length-1].t=Date.now()}else L.push({m:String(m).slice(0,180),t:Date.now(),n:1});localStorage.setItem('mt_errs',JSON.stringify(L.slice(-12)))}catch(x){}};window.addEventListener('error',e=>logErr('',e.error||e.message));window.addEventListener('unhandledrejection',e=>logErr('promessa',e.reason));</script>
 <script src="js/base/icones.js"></script>
 <link rel="stylesheet" href="fontes.css">
+<style>/* esconde o app até o visual novo montar, pra não piscar o layout antigo */html:not(.mtReady) body>*{visibility:hidden!important}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('mtReady')},3000)</script>
 </head>
 <body>
 <div id="fx"></div>
@@ -360,6 +362,7 @@ body.dark #map{background:#2A2246}
 <script src="js/visual/mapa-novo.js"></script>
 <script src="js/visual/jogos-novo.js"></script>
 <script src="js/visual/chat-novo.js"></script>
+<script>requestAnimationFrame(function(){document.documentElement.classList.add('mtReady')})</script>
 <script>/* noite em andamento: volta pra tela de dormir só se começou há menos de 14h; se ficou presa (app fechado no meio), limpa sem abrir */
 if(S.sleeping&&S.paired&&!S.sleeping.meEnd){if(Date.now()-(S.sleeping.start||0)<14*36e5)setTimeout(()=>{if(S.sleeping&&!S.sleeping.meEnd&&!(S.sleeping.themEnd&&window.CLOUD)&&cur!=="dormir")go("dormir")},2500);else{S.sleeping=null;save()}}</script>
 </body>

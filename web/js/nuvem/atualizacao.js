@@ -64,7 +64,11 @@
   function diagBtn() { const lim = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Limpar' && b.closest('details')); if (!lim || $('otaDiagB')) return;
     lim.insertAdjacentHTML('afterend', '<button id="otaDiagB" class="chip" style="border:0;margin-left:8px;background:#fff;color:#3A2140;padding:8px 14px;font-weight:900" onclick="otaDiag()">Copiar diagnóstico</button>'); }
   function diagMenu() { const p = $('mnPriv'); if (!p || $('mnDiag')) return; p.insertAdjacentHTML('afterend', '<button class="li" id="mnDiag" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="otaDiag()"><span style="flex:1">Copiar diagnóstico<br><span class="mut" style="font-size:12px">Erros e versões dos dois celulares, pra colar no chat do Claude</span></span><span class="mut">›</span></button>'); }
-  setInterval(() => { try { diagBtn(); diagMenu(); } catch (e) {} }, 3000);
+  /* "Limpar erros": zera a lista de erros deste celular (e a cópia que o parceiro vê) */
+  window.otaClearErrs = () => { if (!confirm('Limpar os erros guardados neste celular?')) return;
+    try { localStorage.removeItem('mt_errs'); localStorage.removeItem('mt_boot'); } catch (e) {} errSig = ''; sendErrs(); toast('Erros limpos'); };
+  function clearMenu() { const d = $('mnDiag'); if (!d || $('mnClr')) return; d.insertAdjacentHTML('afterend', '<button class="li" id="mnClr" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="otaClearErrs()"><span style="flex:1">Limpar erros<br><span class="mut" style="font-size:12px">Apaga a lista de erros deste celular</span></span><span class="mut">›</span></button>'); }
+  setInterval(() => { try { diagBtn(); diagMenu(); clearMenu(); window.mnIcons && mnIcons(); } catch (e) {} }, 3000);
   setTimeout(check, 2500);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { Android.checkUpdate && Android.checkUpdate(); } catch (e) {} setTimeout(check, 4000); } });
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { themWarn(); } catch (e) {} return r; };

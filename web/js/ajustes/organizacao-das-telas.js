@@ -39,7 +39,7 @@
     ['local', 'Localização e privacidade', ['Compartilhar localização', '#locDiag', 'Privacidade: o que meu amor vê', 'Permissões e funcionamento'], true],
     ['notif', 'Notificações', ['@notif', '#ngBox'], false],
     ['visual', 'Aparência e sons', ['Tema escuro', 'Tema do ano', 'Ver datas dos temas', 'Sons do app'], false],
-    ['mem', 'Memórias e ajuda', ['#otaThem', 'Exportar nossas memórias', 'Restaurar de um backup', 'Copiar diagnóstico'], false]];
+    ['mem', 'Memórias e ajuda', ['#otaThem', 'Exportar nossas memórias', 'Restaurar de um backup', 'Copiar diagnóstico', 'Limpar erros'], false]];
   window.mnT = k => { S.mnOpen = S.mnOpen || {}; S.mnOpen[k] = !mnIsOpen(k); save(); menuSections(); };
   const mnIsOpen = k => { const d = SECS.find(x => x[0] === k); return S.mnOpen && k in S.mnOpen ? S.mnOpen[k] : d[3]; };
   function menuSections() { const sc = $('perfil'); if (!sc) return; const main = [...sc.querySelectorAll(':scope > .card')].find(c => /Meu nome/.test(c.textContent)); if (!main && !$('mnSec_casal')) return;
