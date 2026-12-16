@@ -22,11 +22,27 @@
     desenho: () => { const ev = (S.themEv || []).filter(e => e.k === 'draw').slice(-1)[0]; return ev && Date.now() - ev.at < 30 * 6e4 ? 1 : 0; },
     gacha: () => 0, pet: () => 0, perguntas: () => 0, missoes: () => 0, roleta: () => 0
   };
+  /* ícones dos jogos: traço + preenchimento suave na cor do jogo */
+  const D = (d) => `<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const F = 'fill="currentColor" fill-opacity=".18"';
+  const ICG = {
+    gartic: D(`<path d="M3.5 18.5c2.5-3.5 4.5 1.5 7.5-2" />`+`<path d="M15 3.8l3.2 3.2-7.7 7.7-3.7.5.5-3.7z" ${F}/>`+`<path d="M18.2 13.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9M20.2 19h.01"/>`),
+    desenho: D(`<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.9-1.4-.9-2.4.9-1.6 2-1.6h1.9A4 4 0 0 0 21 11c0-4.4-4-8-9-8z" ${F}/>`+`<circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/>`),
+    forca: D(`<path d="M4 21h9M7 21V3h8v3"/><circle cx="15" cy="8.6" r="2.3" ${F}/><path d="M15 10.9v4.4M12.8 12.8h4.4M13.4 18.4l1.6-3.1 1.6 3.1"/>`),
+    perguntas: D(`<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8.2L4.5 16v-3.2A2.5 2.5 0 0 1 3 10.5z" ${F}/><path d="M8.2 6.6a1.4 1.4 0 1 1 1.9 1.3c-.4.2-.7.5-.7 1M9.4 10.6h.01"/><path d="M18.5 8.6A2.5 2.5 0 0 1 21 11.1v4a2.5 2.5 0 0 1-2 2.4V21l-3.4-3.4H12a2.5 2.5 0 0 1-2-1"/>`),
+    roleta: D(`<circle cx="12" cy="13.5" r="7.8" ${F}/><path d="M12 5.7v15.6M4.2 13.5h15.6M6.5 8l11 11M17.5 8l-11 11"/><circle cx="12" cy="13.5" r="1.8" fill="currentColor"/><path d="M10 2.5h4L12 5.5z" fill="currentColor"/>`),
+    gacha: D(`<circle cx="12" cy="8.5" r="5.8" ${F}/><circle cx="10" cy="7.5" r="1.4"/><circle cx="14" cy="9.6" r="1.4"/><path d="M6.5 14.3h11v6.2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><circle cx="10" cy="17.9" r="1.4"/><path d="M14 17h2.2v2H14z"/>`),
+    pet: D(`<path d="M12 2.8c4 0 7.2 5 7.2 10.2a7.2 7.2 0 0 1-14.4 0C4.8 7.8 8 2.8 12 2.8z" ${F}/><rect x="8.6" y="9.2" width="6.8" height="5.4" rx="1.4"/><path d="M10.6 11.4h.01M13.4 11.4h.01"/><circle cx="9.6" cy="17.6" r=".9" fill="currentColor"/><circle cx="12" cy="18.3" r=".9" fill="currentColor"/><circle cx="14.4" cy="17.6" r=".9" fill="currentColor"/>`)
+  };
   const GAMES = [
-    ['gartic', 'Desenha & Adivinha', P.pencil, 'soft', 'pri'], ['desenho', 'Desenho do casal', P.brush, 'lilsoft', 'lil2'], ['forca', 'Jogo da forca', P.hang, 'blue', 'blue2'],
-    ['perguntas', 'Perguntas do dia', P.talk, 'peach', 'orange2'], ['missoes', 'Missões secretas', P.target, 'peach', 'orange2'], ['roleta', 'Roleta de encontros', P.wheel, 'green', 'green2'],
-    ['gacha', 'Máquina de cápsulas', P.caps, 'soft', 'pri'], ['pet', 'Tchamagotchi', P.paw, 'green', 'green2']
+    ['gartic', 'Desenha & Adivinha', 'soft', 'pri'], ['desenho', 'Desenho do casal', 'lilsoft', 'lil2'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
+    ['perguntas', 'Perguntas do dia', 'peach', 'orange2'], ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2']
   ];
+  /* ordem escolhida pelo casal (botão Organizar) */
+  const order = () => { const o = Array.isArray(S.jgOrder) ? S.jgOrder : []; return GAMES.slice().sort((a, b) => { const ia = o.indexOf(a[0]), ib = o.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); };
+  let editing = false;
+  window.jgEdit = () => { editing = !editing; draw(); };
+  window.jgMove = (id, d) => { const L = order().map(g => g[0]), i = L.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; S.jgOrder = L; save(); draw(); };
   function deepInfo() { try { const D = window.DEEP; const now = D.now ? D.now() : new Date(); const k = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       const ts = D.dayTalks(now), m = (S.dtMine || {})[k] || {}, tot = ts.reduce((a, t) => a + t.qs.length, 0), done = ts.reduce((a, t) => a + t.qs.filter(q => m[q.id] != null).length, 0);
       return { t: ts.map(t => t.n).join(' e '), tot, done }; } catch (e) { return { t: 'Dois papos por dia', tot: 0, done: 0 }; } }
@@ -34,12 +50,13 @@
     if (!box) { sc.insertAdjacentHTML('afterbegin', '<div id="jg3" class="col" style="gap:18px"></div>'); box = $('jg3'); }
     [...sc.children].forEach(e => { if (e.id !== 'jg3') e.style.display = 'none'; });
     const di = deepInfo(), left = Math.max(0, di.tot - di.done);
-    box.innerHTML = `<div class="jg3-hd"><h1>Jogos</h1><span class="jg3-coin" onclick="go('pet')"><i>T</i>${(S.coins || 0).toLocaleString('pt-BR')}</span></div>
+    box.innerHTML = `<div class="jg3-hd"><h1>Jogos</h1></div>
       <div class="jg3-day"><svg aria-hidden="true" class="jg3-orb" width="200" height="200" viewBox="0 0 200 200"><ellipse cx="100" cy="100" rx="92" ry="52" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(-20 100 100)"/></svg>
         <span class="jg3-di">${SV(P.q, 26)}</span><span class="jg3-dt"><small>DESAFIO DO DIA</small><b>Deep Talk</b><span>${left ? left + (left === 1 ? ' pergunta' : ' perguntas') + ' pra hoje · ' + esc(di.t) : 'Feito hoje! Renova às 20h'}</span></span>
         <button onclick="go('deep')">${left ? 'Jogar' : 'Ver'}</button></div>
-      <h2 class="jg3-h2">Jogar juntos</h2>
-      <div class="jg3-g">${GAMES.map(([id, n, ic, bg, fg]) => { const v = (VEZ[id] || (() => 0))(); return `<button class="jg3-b" style="background:var(--${bg})" onclick="go('${id}')"><span class="jg3-bi" style="color:var(--${fg})">${SV(ic)}</span><span class="jg3-bt">${n}</span>${v ? `<em>${v > 9 ? '9+' : v}</em>` : ''}</button>`; }).join('')}</div>
+      <div class="jg3-sh"><h2 class="jg3-h2">Jogar juntos</h2><button class="jg3-org${editing ? ' on' : ''}" onclick="jgEdit()">${editing ? 'Pronto' : SV('<path d="M4 7h16M4 12h16M4 17h16"/>', 16) + 'Organizar'}</button></div>
+      ${editing ? '<div class="jg3-tip">Usa as setinhas pra mudar a ordem dos jogos</div>' : ''}
+      <div class="jg3-g${editing ? ' ed' : ''}">${order().map(([id, n, bg, fg], k, A) => { const v = (VEZ[id] || (() => 0))(); return `<div class="jg3-w"><button class="jg3-b" style="background:var(--${bg})" onclick="${editing ? '' : `go('${id}')`}"><span class="jg3-bi" style="color:var(--${fg})">${ICG[id] || ''}</span><span class="jg3-bt">${n}</span>${v && !editing ? `<em>${v > 9 ? '9+' : v}</em>` : ''}</button>${editing ? `<span class="jg3-mv"><button aria-label="Mover pra trás" ${k === 0 ? 'disabled' : ''} onclick="jgMove('${id}',-1)">${SV('<path d="M15 6l-6 6 6 6"/>', 16, 2.4)}</button><button aria-label="Mover pra frente" ${k === A.length - 1 ? 'disabled' : ''} onclick="jgMove('${id}',1)">${SV('<path d="M9 6l6 6-6 6"/>', 16, 2.4)}</button></span>` : ''}</div>`; }).join('')}</div>
       <button class="jg3-18" onclick="go('adulto')"><span class="jg3-li">${SV(P.lock, 20)}</span><span class="jg3-lt"><b>Área +18</b><small>Protegida por PIN</small></span><span style="color:var(--mut2)">${SV(P.chev, 18)}</span></button>`; }
 
   const css = document.createElement('style');
@@ -53,10 +70,16 @@
   .jg3-dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative}.jg3-dt small{font-size:11px;font-weight:900;letter-spacing:.1em;color:#FFD3E1}.jg3-dt b{font-size:20px;font-weight:900}.jg3-dt span{font-size:12.5px;font-weight:800;color:#FFE3EC;line-height:1.3}
   .jg3-day button{position:relative;border:0;background:#fff;color:#C2185B;font-family:inherit;font-weight:900;font-size:15px;height:42px;padding:0 18px;border-radius:14px;flex:none}
   .jg3-h2{font-size:20px!important;margin:4px 0 -6px!important}
+  .jg3-sh{display:flex;align-items:center;justify-content:space-between;margin:4px 0 -6px}.jg3-sh .jg3-h2{margin:0!important}
+  .jg3-org{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:0;border-radius:999px;background:var(--card);color:var(--pri2);font-family:inherit;font-size:13px;font-weight:900;box-shadow:var(--sh3)}.jg3-org.on{background:var(--pri);color:#fff;box-shadow:0 3px 0 var(--pri2)}
+  .jg3-tip{font-size:12.5px;font-weight:800;color:var(--mut);margin-bottom:-6px}
+  .jg3-w{position:relative;display:flex;flex-direction:column}.jg3-w .jg3-b{width:100%}
+  .jg3-g.ed .jg3-b{animation:jgW .5s ease-in-out infinite alternate;outline:2px dashed var(--line);outline-offset:-2px}@keyframes jgW{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+  .jg3-mv{display:flex;justify-content:center;gap:8px;margin-top:6px}.jg3-mv button{width:36px;height:28px;border:0;border-radius:10px;background:var(--card);color:var(--pri2);box-shadow:var(--sh3);display:flex;align-items:center;justify-content:center}.jg3-mv button:disabled{opacity:.3}
   .jg3-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .jg3-b{position:relative;height:96px;border:0;border-radius:20px;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 6px;font-family:inherit}
   .jg3-b:active{transform:scale(.96)}
-  .jg3-bi{width:40px;height:40px;border-radius:13px;background:var(--glass);display:flex;align-items:center;justify-content:center}.jg3-bt{font-size:13px;font-weight:800;line-height:1.15;text-align:center}
+  .jg3-bi{width:50px;height:50px;border-radius:16px!important;border-radius:13px;background:var(--glass);display:flex;align-items:center;justify-content:center}.jg3-bt{font-size:13px;font-weight:800;line-height:1.15;text-align:center}
   .jg3-b em{position:absolute;top:8px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--pri);color:#fff;font-style:normal;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
   .jg3-18{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--sh2);font-family:inherit;color:var(--fg);text-align:left}
   .jg3-li{width:44px;height:44px;border-radius:14px;background:#2B1B2E;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}body.dark .jg3-li{background:#120E22}

@@ -451,7 +451,7 @@ label.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--m
     <span class="pill" title="Brilhos (de itens repetidos)"><span class="shard">✦</span><span id="shN">0</span></span></div>
   <nav class="tabs" role="tablist">
     <button class="on" data-t="mapa" onclick="tab('mapa')">Mapa</button>
-    <button data-t="gacha" onclick="tab('gacha')">Gacha</button>
+    <button data-t="gacha" onclick="tab('gacha')">Gatchan</button>
     <button data-t="cole" onclick="tab('cole')">Coleção</button>
     <button data-t="temas" onclick="tab('temas')">Temas</button>
     <button data-t="perfil" onclick="tab('perfil')">Meu perfil</button>
@@ -921,7 +921,7 @@ function give(n) { S.tok += n; save(); upd(); toast('+' + n + ' fichas'); }
 /* ---------- navegação ---------- */
 let curT = 'mapa';
 function tab(t) { curT = t; document.querySelectorAll('header .tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === 's-' + t));
-  $('ttl').textContent = { mapa: 'Mapa', gacha: 'Gacha', cole: 'Coleção', temas: 'Temas', perfil: 'Meu perfil', fichas: 'Fichas' }[t]; window.scrollTo(0, 0); render(); }
+  $('ttl').textContent = { mapa: 'Mapa', gacha: 'Gatchan', cole: 'Coleção', temas: 'Temas', perfil: 'Meu perfil', fichas: 'Fichas' }[t]; window.scrollTo(0, 0); render(); }
 function render() { upd(); if (curT === 'mapa') renderMap(); if (curT === 'cole') renderCole(); if (curT === 'perfil') renderPerfil(); if (curT === 'temas') renderTemas();
   if ($('ideas')) $('ideas').innerHTML = IDEAS.map(([a, b]) => `<li><b>${a}:</b> <span class="mut">${b}</span></li>`).join(''); }
 buildDome(); applyTheme(); render();
