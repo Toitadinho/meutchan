@@ -25,12 +25,15 @@
   let gl = null, glDark = null;
   const useOsm = () => { if (gl) { try { LM.removeLayer(gl); } catch (e) {} gl = null; } document.documentElement.classList.remove('glmap'); if (!LM.hasLayer(osm) && !LM.hasLayer(esri)) osm.addTo(LM); };
   if (glOk) { try { glDark = document.body.classList.contains('dark');
-      gl = L.maplibreGL({ style: OFM(glDark), attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(LM);
+      gl = L.maplibreGL({ style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': glDark ? '#2a2e47' : '#f3f4f1' } }] }, attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(LM);
       document.documentElement.classList.add('glmap');
-      const m = gl.getMaplibreMap(); let ok = false; m.on('load', () => { ok = true; }); m.on('error', e => { window.logErr && logErr('mapa-gl', e && e.error ? e.error : e); });
+      const m = gl.getMaplibreMap(); let ok = false;
+      /* estilo com cara de Love8 (js/mapa/estilo-mapa.js) */
+      const apply = d => { if (window.mtMapStyle) mtMapStyle(d).then(st => { if (gl && d === glDark) try { gl.getMaplibreMap().setStyle(st, { diff: false }); } catch (e) {} }); else try { gl.getMaplibreMap().setStyle(OFM(d)); } catch (e) {} };
+      apply(glDark); m.on('load', () => { ok = true; }); m.on('error', e => { window.logErr && logErr('mapa-gl', e && e.error ? e.error : e); });
       setTimeout(() => { if (!ok && gl) { window.logErr && logErr('mapa-gl', 'não carregou, usando o mapa antigo'); useOsm(); } }, 15000);
       /* troca o estilo quando muda o tema */
-      setInterval(() => { const d = document.body.classList.contains('dark'); if (gl && d !== glDark) { glDark = d; try { gl.getMaplibreMap().setStyle(OFM(d)); } catch (e) {} } }, 2000);
+      setInterval(() => { const d = document.body.classList.contains('dark'); if (gl && d !== glDark) { glDark = d; apply(d); } }, 2000);
     } catch (e) { window.logErr && logErr('mapa-gl', e); useOsm(); } }
   else osm.addTo(LM);
   window.LMAP = LM; LM.on("click", () => { if (window.plOpen != null && window.plToggle) plToggle(window.plOpen); });
