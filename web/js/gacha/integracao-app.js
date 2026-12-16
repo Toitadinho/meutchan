@@ -27,6 +27,7 @@
   /* cartão por cima de tudo */
   document.body.insertAdjacentHTML('beforeend', '<div id="mpOv" style="position:fixed;inset:0;z-index:9000;display:none"><iframe id="mpFrame" title="Perfil" style="width:100%;height:100%;border:0;background:transparent;color-scheme:normal" allowtransparency="true"></iframe></div>');
   let cardWho = null, cardReady = false;
+  window.gxData = (x) => data(x);
   window.openProfile = who => { cardWho = who; const ov = $('mpOv'), f = $('mpFrame'); ov.style.display = 'block';
     if (!f.getAttribute('src')) { mtFrame(f, 'gacha.html?card=1'); return; } if (cardReady) f.contentWindow.postMessage(data({ card: who }), '*'); };
   let held = null;

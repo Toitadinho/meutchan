@@ -600,7 +600,7 @@ let S = { tok: 10, sh: 0, own: {}, eq: { bn: 'bn-menta', fr: 'fr-prata', nc: '',
   me: { name: 'Raphael', full: 'Raphael Toita', bday: '1993-08-14', bio: 'Gamer, cafeinado e apaixonado', tags: ['Gamer', 'Café', 'Séries', 'Pizza'], mood: '😍 Apaixonado', rx: 128, pet: 'Tchuco', song: 'Evidências · Chitãozinho & Xororó' } };
 try { const s = JSON.parse(localStorage.getItem('mt_gacha2') || 'null'); if (s) S = Object.assign(S, s); } catch (e) {}
 ['bn-menta', 'fr-prata', 'tt-cafe', 'em-cafe'].forEach(i => S.own[i] = S.own[i] || 1);
-const EMB = /embed=1|card=1/.test(location.search), CARD = /card=1/.test(location.search);
+const EMB = /embed=1|card=1|menu=1/.test(location.search), CARD = /card=1/.test(location.search), MENU = /menu=1/.test(location.search);
 let gAck = 0;
 const pubSt = () => ({ tok: S.tok, sh: S.sh, own: S.own, eq: S.eq, pity: S.pity, free: S.free, theme: S.theme, fm: S.fm || null, me: { full: S.me.full || '', bday: S.me.bday || '', bio: S.me.bio || '', tags: S.me.tags || [] }, at: S.at });
 const save = () => { S.at = Date.now(); try { localStorage.setItem('mt_gacha2', JSON.stringify(S)); } catch (e) {} if (EMB) { try { parent.postMessage({ t: 'gSave', gx: pubSt(), ack: gAck }, '*'); } catch (e) {} gAck = 0; } };
@@ -932,6 +932,12 @@ if (/embed=1/.test(location.search)) { const b = document.querySelector('.tabs [
 /* ===== dentro do app: dados reais vindos do Meu Tchan ===== */
 window.sendLove = () => { if (EMB) parent.postMessage({ t: 'gRx' }, '*'); else toast('No app isso manda uma reação pra ela'); };
 if (EMB) {
+  /* Menu do app: só a prévia do meu perfil, sem fundo; o app recorta/expande e mede a altura */
+  if (MENU) { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important;overflow:hidden;min-height:0!important}.app,#pfx,#toast,.sheet,.ov{display:none!important}#menuCard{padding:2px 2px 6px}#menuCard .mp{box-shadow:0 6px 20px rgba(194,24,91,.10)!important}'; document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend', '<div id="menuCard"></div>');
+    window.menuDraw = () => { const b = $('menuCard'); b.innerHTML = miniCard(S.me, S.eq, true, false); requestAnimationFrame(() => { decorate(b); const mp = b.querySelector('.mp'), tp = b.querySelector('.mp .top'); const r0 = b.getBoundingClientRect().top;
+      parent.postMessage({ t: 'gMH', h: Math.ceil(b.scrollHeight), top: tp ? Math.ceil(tp.getBoundingClientRect().bottom - r0 + 16) : 260 }, '*'); }); };
+    new ResizeObserver(() => { try { const b = $('menuCard'), tp = b.querySelector('.mp .top'); parent.postMessage({ t: 'gMH', h: Math.ceil(b.scrollHeight), top: tp ? Math.ceil(tp.getBoundingClientRect().bottom - b.getBoundingClientRect().top + 16) : 260 }, '*'); } catch (e) {} }).observe(document.body); }
   if (CARD) { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important}header,main,.sec,#toast{display:none!important}.sheet{background:rgba(10,6,16,.55)}'; document.head.appendChild(st); }
   { const tb = document.querySelector('.tabs [data-t="temas"]'); if (tb) tb.remove(); }
   IDEAS.length = 0; IDEAS.push(['Todo dia', '1 giro grátis na máquina'], ['Entrar no app', '1 ficha por dia'], ['Pergunta do dia', '1 ficha ao responder'], ['Missão secreta', '2 fichas quando o outro confirma'], ['Dormir juntos', '1 ficha por noite'], ['Nossa História', '1 ficha por momento novo'], ['Desafio da forca', '1 ficha ao acertar o desafio'], ['Repetidos', 'Itens repetidos viram brilhos ✦ pra comprar o que faltar']);
@@ -946,6 +952,7 @@ if (EMB) {
       if (d.add > 0) { S.tok += d.add; gAck = d.add; toast('+' + d.add + (d.add === 1 ? ' ficha' : ' fichas') + ' ganhas no app'); }
       applyTheme(); render(); if (gAck || !g) save();
       if (CARD && d.card) openMp(d.card);
+      if (MENU && window.menuDraw) menuDraw();
     }
     if (d.t === 'gTab' && d.tab) tab(d.tab);
   });

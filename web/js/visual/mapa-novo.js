@@ -92,6 +92,12 @@
     $('mtEta').classList.toggle('on', !!e);
     $('mtEta').innerHTML = SV(e ? P.car : P.nav, 20, 2.2) + `<span><b>${e ? 'A caminho' : 'Estou a caminho'}</b><small>${e ? 'toca pra encerrar' : d != null ? kmTxt(d) + ' · ' + minTxt(mins) : 'avisa quanto falta'}</small></span>`; }
 
+  /* nomes dos pins (nome · lugar · há quanto tempo): nunca saem da tela; se encostarem na borda, deslizam pra dentro */
+  function clampLabs() { const mp = $('map'); if (!mp) return; const mr = mp.getBoundingClientRect(); if (!mr.width) return;
+    mp.querySelectorAll('.lav .lab').forEach(l => { l.style.transform = ''; const r = l.getBoundingClientRect(); let dx = 0;
+      if (r.left < mr.left + 8) dx = mr.left + 8 - r.left; else if (r.right > mr.right - 8) dx = mr.right - 8 - r.right; if (dx) l.style.transform = 'translateX(' + Math.round(dx) + 'px)'; }); }
+  window.mtClamp = clampLabs; setInterval(() => { if (typeof cur === 'undefined' || cur === 'home') clampLabs(); }, 1200);
+  let bound = false; const bindClamp = () => { if (bound || !window.LMAP) return; bound = true; LMAP.on('move zoom moveend zoomend resize', () => requestAnimationFrame(clampLabs)); };
   window.mtTog = w => { open = open === w ? '' : w; if (w === 'feed' && open) { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } paint(); };
   window.mtClose = () => { open = ''; paint(); };
   window.mtBeat = on => { const p = $('mtBeatPop'); if (!p) return; p.classList.toggle('on', !!on); if (on) { const h = $('mbpH'); if (h) h.textContent = 'segura'; } };
@@ -126,6 +132,7 @@
   #mtBar .mt-eta span{min-width:0}#mtBar .mt-eta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mtBar .mt-eta b{line-height:1.1}
   #mtBar .mt-eta b{font-size:clamp(12px,3.5vw,14px)}#mtBar .mt-eta small{font-size:clamp(10px,3vw,11.5px)}
   @media(max-width:380px){#mtBar .mt-eta>svg{display:none}#mtBar .mt-eta{padding:0 9px}}@media(max-width:340px){#mtBar .mt-sc svg{width:19px;height:19px}}
+  #map .lav .lab{max-width:calc(100vw - 32px)!important;transition:none}
   .mt-pd{position:absolute;top:6px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
   .mt-opt{right:20px;width:236px;padding:8px}.mt-opt button{display:flex;align-items:center;gap:12px;width:100%;height:50px;border:0;background:none;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--fg);padding:0 8px;text-align:left}
   .mt-opt button:active{background:var(--soft)}.mt-oi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
@@ -160,7 +167,7 @@
   document.head.appendChild(css);
 
   const flat = () => { const t = $('tabbar'); if (t) t.classList.toggle('mtFlat', typeof cur !== 'undefined' && cur === 'home'); if (typeof cur !== 'undefined' && cur !== 'home' && open) { open = ''; } };
-  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { build(); flat(); if (typeof cur === 'undefined' || cur === 'home') paint(); } catch (e) { window.logErr && logErr('mapa', e); } return r; };
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { build(); flat(); bindClamp(); if (typeof cur === 'undefined' || cur === 'home') { paint(); requestAnimationFrame(clampLabs); } } catch (e) { window.logErr && logErr('mapa', e); } return r; };
   setTimeout(() => { try { build(); flat(); } catch (e) { window.logErr && logErr('mapa', e); } }, 900);
   setInterval(() => { try { if (typeof cur !== 'undefined' && cur === 'home') paint(); } catch (e) {} }, 15000);
 })();

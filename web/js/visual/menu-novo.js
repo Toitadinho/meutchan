@@ -30,21 +30,37 @@
   function top() { const sc = $('perfil'); if (!sc || $('mnTop2')) return; const card = $('pfNames') && $('pfNames').closest('.card'); if (!card) return;
     /* perfil no topo igual ao canvas: minha foto, meu nome, código do casal e editar */
     card.style.display = 'none'; const pc = $('pfCards'); if (pc) pc.style.display = 'none';
-    card.insertAdjacentHTML('beforebegin', `<h1 class="mn-ttl">Menu</h1><div class="mn-top2" id="mnTop2"><label class="mn-ph" id="mnPh"><input type="file" accept="image/*" style="display:none" onchange="setPhoto(this,'me')"></label>
-      <div class="mn-tx"><b id="mnName"></b><span class="mn-code" id="mnCode"></span></div><button class="mn-ed" aria-label="Editar perfil" onclick="openGacha('perfil')">${SV(P.pen, 18)}</button></div>`);
+    card.insertAdjacentHTML('beforebegin', `<h1 class="mn-ttl">Menu</h1><div class="mn-top2" id="mnTop2"><div class="mn-pfw" id="mnPfW"><iframe id="mnPfFrame" title="Meu perfil" scrolling="no"></iframe></div>
+      <div class="mn-pfb"><button class="mn-more" id="mnMore" onclick="mnPfToggle()"><span id="mnMoreT">Ver perfil completo</span>${SV('<path d="M6 9l6 6 6-6"/>', 18)}</button><button class="mn-ed" aria-label="Editar visual do perfil" onclick="openGacha('perfil')">${SV(P.pen, 18)}</button></div></div>`);
+    if (window.mtFrame) mtFrame($('mnPfFrame'), 'gacha.html?menu=1'); else $('mnPfFrame').src = 'gacha.html?menu=1';
     /* Meu perfil e Perfil dela viram linhas de "Você e o casal" */
-    const box = document.querySelector('#mnSec_casal .card.mn-c'); if (box && !$('mnPfMe')) box.insertAdjacentHTML('beforeend', `<button class="li" id="mnPfMe" onclick="openGacha('perfil')"><span>Meu perfil no app</span><span class="mut">›</span></button><button class="li" id="mnPfThem" onclick="openProfile('them')"><span id="mnPfThemT">Perfil de ${esc(S.them || 'teu amor')}</span><span class="mut">›</span></button>`);
+    const box = document.querySelector('#mnSec_casal .card.mn-c'); if (box && !$('mnPfMe')) box.insertAdjacentHTML('beforeend', `<div class="li" id="mnCodeRow"><span>Código do casal</span><span class="mut" id="mnCode" style="margin-left:auto"></span></div><button class="li" id="mnPfThem" onclick="openProfile('them')"><span id="mnPfThemT">Perfil de ${esc(S.them || 'teu amor')}</span><span class="mut">›</span></button>`);
     /* "Desconectar e sair" vira botão vermelho no fim; o código do casal já aparece no topo */
     const out = sc.querySelector('[onclick="logout()"]'); if (out) { const bx = out.closest('.card'); bx.classList.add('mn-end'); out.classList.add('mn-out'); out.innerHTML = SV(P.out, 19) + '<span>Desconectar e sair</span>'; const cr = bx.querySelector('.li'); if (cr && cr !== out) cr.style.display = 'none'; } }
 
-  function fill() { const c = $('mnCode'), pc = $('pfCode'); if (c && pc) c.textContent = 'Código do casal · ' + pc.textContent.trim();
-    const n = $('mnName'); if (n) n.textContent = S.me || 'Você'; const t = $('mnPfThemT'); if (t) t.textContent = 'Perfil de ' + (S.them || 'teu amor');
-    const ph = $('mnPh'); if (ph) { const u = S.photoMe && window.mtSrc ? mtSrc(S.photoMe) : S.photoMe; ph.style.backgroundImage = u ? `url('${u}')` : ''; ph.dataset.l = u ? '' : ((S.me || '?')[0] || '?').toUpperCase(); } }
+  let pfH = 0, pfTop = 0, pfOpen = false;
+  const pfSize = () => { const w = $('mnPfW'); if (!w || !pfH) return; w.style.height = (pfOpen ? pfH : Math.min(pfTop, pfH)) + 'px'; const f = $('mnPfFrame'); if (f) f.style.height = pfH + 'px';
+    const t = $('mnMoreT'); if (t) t.textContent = pfOpen ? 'Mostrar menos' : 'Ver perfil completo'; const m = $('mnMore'); if (m) m.classList.toggle('open', pfOpen); w.classList.toggle('open', pfOpen); };
+  window.mnPfToggle = () => { pfOpen = !pfOpen; pfSize(); };
+  window.addEventListener('message', e => { const f = $('mnPfFrame'); if (!f || e.source !== f.contentWindow) return; const d = e.data || {};
+    if (d.t === 'gHello' && window.gxData) f.contentWindow.postMessage(gxData(), '*');
+    if (d.t === 'gMH') { pfH = d.h; pfTop = d.top; pfSize(); }
+    if (d.t === 'gSave' && d.gx) { /* a prévia não muda nada; quem salva é o gacha */ } });
+  let lastSent = '';
+  const pfSync = () => { const f = $('mnPfFrame'); if (!f || !f.contentWindow || !window.gxData) return; const k = JSON.stringify([S.gx && S.gx.eq, S.gx && S.gx.me, S.me, S.photoMe && S.photoMe.length, S.mood]); if (k === lastSent) return; lastSent = k; try { f.contentWindow.postMessage(gxData(), '*'); } catch (e) {} };
+  function fill() { pfSync(); const c = $('mnCode'), pc = $('pfCode'); if (c && pc) c.textContent = pc.textContent.trim();
+ const t = $('mnPfThemT'); if (t) t.textContent = 'Perfil de ' + (S.them || 'teu amor');
+  }
 
   const css = document.createElement('style');
   css.textContent = `
   #perfil{gap:12px}.mn-ttl{margin:0 0 4px;font-size:26px;font-weight:900}
-  .mn-top2{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;background:var(--card);box-shadow:var(--sh2)}
+  .mn-top2{display:flex;flex-direction:column;gap:10px}
+  .mn-pfw{position:relative;height:250px;overflow:hidden;border-radius:28px;transition:height .35s cubic-bezier(.3,.9,.3,1)}
+  .mn-pfw:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+  .mn-pfw iframe{display:block;width:100%;height:600px;border:0;background:transparent}
+  .mn-pfb{display:flex;gap:10px}.mn-more{flex:1;height:46px;border:0;border-radius:16px;background:var(--soft);color:var(--pri2);font-family:inherit;font-size:14.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px}
+  .mn-more svg{transition:transform .3s}.mn-more.open svg{transform:rotate(180deg)}.mn-pfb .mn-ed{width:46px;height:46px;border-radius:16px}
   .mn-ph{width:60px;height:60px;flex:none;border-radius:50%;border:3px solid var(--soft);background:#B98AE0 center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:900}.mn-ph::after{content:attr(data-l)}
   .mn-top2 .mn-tx b{font-size:18px;font-weight:900}
   #perfil .mn-top{flex-direction:row!important;align-items:center!important;gap:14px;padding:14px!important;border-radius:22px;box-shadow:0 6px 20px rgba(194,24,91,.10)}
