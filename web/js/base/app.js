@@ -139,10 +139,11 @@ function setMood(i){S.mood=i;save();render();if(S.notif.humor)toast(S.them+' vai
 function sendRx(r){const h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});S.rx.push({t:r+' enviado pro(a) '+S.them,h});S.rx=S.rx.slice(-20);save();render();toast(r+' enviado')}
 let reqPts=50;function stepPts(v){reqPts=Math.max(10,Math.min(500,reqPts+v));render()}
 function addReq(){const t=$('reqTxt').value.trim();if(!t){toast('Escreve o pedido');return}const id=Date.now();S.reqs.push({id,txt:t,pts:reqPts,from:'me',st:'pendente'});$('reqTxt').value='';save();render();toast('Pedido enviado pro(a) '+S.them);
-  setTimeout(()=>{const r=S.reqs.find(x=>x.id===id);if(r&&r.st==='pendente'){r.st='feito';save();render();toast(S.them+' concluiu: '+t+' (demo)')}},6000)}
+  /* só no modo demo: simula o parceiro concluindo */
+  if(!window.CLOUD)setTimeout(()=>{const r=S.reqs.find(x=>x.id===id);if(r&&r.st==='pendente'){r.st='feito';save();render();toast(S.them+' concluiu: '+t+' (demo)')}},6000)}
 function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';S.pts.them+=r.pts;save();render();toast('+'+r.pts+' pontos pro(a) '+S.them)}
 function doneReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='feito';save();render();toast('Avisamos '+S.them+' pra confirmar');
-  setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.pts.me+=r.pts;save();render();toast(S.them+' confirmou! +'+r.pts+' pts (demo)')}},5000)}
+  if(!window.CLOUD)setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.pts.me+=r.pts;save();render();toast(S.them+' confirmou! +'+r.pts+' pts (demo)')}},5000)}
 function sendMsg(){const t=$('msgIn').value.trim();if(!t)return;S.msgs.push({me:true,t,at:Date.now()});$('msgIn').value='';S.msgs=S.msgs.slice(-80);save();render();$('msgs').scrollTop=1e6}
 function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
 function sendImg(inp){const f=inp.files[0];if(!f)return;shrink(f,600,u=>{S.msgs.push({me:true,img:u,at:Date.now()});save();render();$('msgs').scrollTop=1e6});inp.value=''}

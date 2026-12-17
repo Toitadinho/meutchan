@@ -218,6 +218,10 @@
         /* presente único: +2000 moedas do pet (recuperando as que se perderam entre versões). Uma vez por casal, marcado na nuvem. */
         if (!c.bonusPet2000 && !window.__bp2000) { window.__bp2000 = 1; F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).bonusPet2000) return false; tx.update(D('couples', cid), { coins: F.increment(2000), bonusPet2000: Date.now() }); return true; })
           .then(ok => { if (ok) setTimeout(() => toast('Presente: +2000 moedas do pet 🐾'), 1200); }).catch(() => { window.__bp2000 = 0; }); }
+        /* zerar pedidos e pontos do casal (pedido do Rapha, 16/12/2026): uma vez por casal, marcado na nuvem */
+        if (!c.zeraPedidos1 && !window.__zp1) { window.__zp1 = 1; const zp = JSON.stringify({ [me]: 0, [pu]: 0 });
+          F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).zeraPedidos1) return false; tx.update(D('couples', cid), { 'd.reqs': '[]', 'd.pts': zp, zeraPedidos1: Date.now() }); return true; })
+            .then(ok => { if (ok) setTimeout(() => toast('Pedidos e pontos zerados. Começando do zero 💕'), 1400); }).catch(() => { window.__zp1 = 0; }); }
         S.paired = true;
       });
       if (window.syncPet) syncPet();
