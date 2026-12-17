@@ -58,7 +58,7 @@
       <button id="mtEtaBan" onclick="try{mapFit()}catch(e){}"></button>
       <div class="mt-pop" id="mtFeed"></div>
       <div class="mt-pop mt-opt" id="mtOpt"><button onclick="mtClose();plStart()"><span class="mt-oi">${SV(P.spark, 18)}</span>Gerar novo lugar</button><button onclick="mtClose();go('lugares')"><span class="mt-oi">${SV(P.pin, 18)}</span>Lugares salvos</button><button onclick="mtClose();toggleLoc()"><span class="mt-oi" id="mtPauseI"></span><span id="mtPauseT">Pausar localização</span></button><button onclick="mtClose();try{mapFit()}catch(e){toast('Centralizado no casal')}"><span class="mt-oi">${SV(P.target, 18)}</span>Centralizar</button></div>`);
-    home.insertAdjacentHTML('beforeend', `<div id="mtBar"><button class="mt-sc" id="mtPetB" onclick="mtClose();mtPets(true)"><span class="mt-pi" id="mtPetI">${SV(P.pets, 22)}</span><span>Pet</span><i class="mt-pd" id="mtPetD"></i></button><button class="mt-sc" id="mtMomB" onclick="mtTog('mom')">${SV(P.img, 21)}<span>Momentos</span></button><span class="mt-sc" id="mtBeatSlot"></span><button class="mt-eta" id="mtEta" onclick="etaToggle()"></button></div>`);
+    home.insertAdjacentHTML('beforeend', `<div id="mtBar"><button class="mt-sc" id="mtPetB" onclick="mtClose();go('pet')"><span class="mt-pi" id="mtPetI">${SV(P.pets, 22)}</span><span>Pet</span><i class="mt-pd" id="mtPetD"></i></button><button class="mt-sc" id="mtMomB" onclick="mtTog('mom')">${SV(P.img, 21)}<span>Momentos</span></button><span class="mt-sc" id="mtBeatSlot"></span><button class="mt-eta" id="mtEta" onclick="etaToggle()"></button></div>`);
     /* o batimento continua sendo o mesmo botão (segura pra mandar), só muda de lugar */
     /* Batimento: o atalho abre um pop-up com um coração grande; segura o coração pra mandar */
     $('mtBeatSlot').outerHTML = `<button class="mt-sc" id="mtBeatB" onclick="mtClose();mtBeat(true)">${SV(P.beat, 21)}<span>Batimento</span></button>`;
@@ -93,7 +93,7 @@
     /* pet: mostra a carinha dele no atalho e uma bolinha quando ele precisa de algo */
     const ps = S.petSnap, pd = $('mtPetD'), pi = $('mtPetI');
     if (pi && !pi.dataset.ok) { pi.innerHTML = SV(P.pets, 22); pi.dataset.ok = 1; }
-    if (pd) { const st = (ps && ps.st) || {}, low = !ps || ps.dead || ps.sleep ? false : Object.values(st).some(v => typeof v === 'number' && v < 30); pd.style.display = low || lumiInfo().low ? '' : 'none'; }
+    if (pd) { const st = (ps && ps.st) || {}, low = !ps || ps.dead || ps.sleep ? false : Object.values(st).some(v => typeof v === 'number' && v < 30); pd.style.display = low ? '' : 'none'; }
     const e = S.etaMe && S.etaMe.on, d = distM(), mins = d != null ? d / (d > 3000 ? 7 : 1.4) / 60 : null;
     $('mtEta').classList.toggle('on', !!e);
     $('mtEta').innerHTML = SV(e ? P.car : P.nav, 20, 2.2) + `<span><b>${e ? 'A caminho' : 'Estou a caminho'}</b><small>${e ? 'toca pra encerrar' : d != null ? kmTxt(d) + ' · ' + minTxt(mins) : 'avisa quanto falta'}</small></span>`; }
@@ -107,24 +107,6 @@
   window.mtTog = w => { open = open === w ? '' : w; if (w === 'feed' && open) { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } paint(); };
   window.mtClose = () => { open = ''; paint(); };
 
-  /* ---------- escolher o pet: Tchamagotchi ou Lumi ---------- */
-  function lumiInfo() { const L = S.lumi; if (!L) return { txt: 'Toca pra conhecer', low: false };
-    const h = L.trip || L.sleeping ? 0 : Math.max(0, (Date.now() - (L.lastTickAt || Date.now())) / 36e5), v = (x, r) => Math.max(5, (x || 0) - h * r);
-    const fo = v(L.hunger, 4), en = v(L.energy, 3), hi = v(L.hygiene, 2), fe = v(L.happiness, 3);
-    if (L.trip) return { txt: Date.now() >= L.trip.endsAt ? 'Voltou da viagem!' : 'Viajando', low: Date.now() >= L.trip.endsAt };
-    if (L.sleeping) return { txt: 'Dormindo', low: false };
-    const t = fo < 30 ? 'Com fome' : en < 30 ? 'Com soninho' : hi < 30 ? 'Precisando de banho' : fe >= 78 ? 'Radiante' : fe >= 52 ? 'Feliz' : fe < 32 ? 'Tristinho' : 'Tranquilo';
-    return { txt: t, low: fo < 30 || en < 30 || hi < 30 || fe < 30 }; }
-  const LUMI_MINI = '<svg viewBox="0 0 120 120" width="74" height="74" aria-hidden="true"><defs><radialGradient id="lmB" cx="42%" cy="34%" r="80%"><stop offset="0%" stop-color="#7ce8c3"/><stop offset="70%" stop-color="#3ecf9b"/><stop offset="100%" stop-color="#27b183"/></radialGradient></defs><path d="M42 36Q22 20 26 4Q44 10 48 28Z" fill="#2ea873"/><path d="M78 36Q98 20 94 4Q76 10 72 28Z" fill="#2ea873"/><path d="M60 30Q58 18 64 12" stroke="#1e9e73" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="66" cy="10" r="7" fill="#ffc94d"/><path d="M60 26Q94 26 96 64Q98 96 78 105Q60 112 42 105Q22 96 24 64Q26 26 60 26Z" fill="url(#lmB)"/><ellipse cx="60" cy="86" rx="21" ry="18" fill="#fff6e3"/><ellipse cx="44" cy="56" rx="5" ry="6.5" fill="#2c2140"/><ellipse cx="76" cy="56" rx="5" ry="6.5" fill="#2c2140"/><circle cx="46" cy="53.5" r="2" fill="#fff"/><circle cx="78" cy="53.5" r="2" fill="#fff"/><ellipse cx="37" cy="67" rx="6" ry="3.6" fill="#ff9d9d" opacity=".75"/><ellipse cx="83" cy="67" rx="6" ry="3.6" fill="#ff9d9d" opacity=".75"/><path d="M53 66Q60 74 67 66Q60 70 53 66Z" fill="#8c4a3c"/></svg>';
-  window.mtPets = on => { let p = $('mtPetPop');
-    if (!p) { document.body.insertAdjacentHTML('beforeend', '<div id="mtPetPop" onclick="if(event.target===this)mtPets(false)"><div class="mpp-box"></div></div>'); p = $('mtPetPop'); }
-    if (!on) { p.classList.remove('on'); return; }
-    const ps = S.petSnap, li = lumiInfo(), st = (ps && ps.st) || {}, tLow = ps && !ps.dead && !ps.sleep && Object.values(st).some(v => typeof v === 'number' && v < 30);
-    p.querySelector('.mpp-box').innerHTML = `<button class="mbp-x" aria-label="Fechar" onclick="mtPets(false)">${SV(P.x, 18, 2.2)}</button>
-      <div class="mbp-t">Qual pet?</div><div class="mbp-s">Os dois são de vocês dois</div>
-      <div class="mpp-g"><button class="mpp-c tc" onclick="mtPets(false);go('pet')"><span class="mpp-im">${ps && ps.img ? `<img src="${ps.img}" alt="" style="${ps.dead ? 'filter:grayscale(1)' : ''}">` : SV(P.paw, 40)}</span><b>${esc(ps && ps.name || 'Tchamagotchi')}</b><small>${ps ? esc(ps.dead ? 'Precisa de ajuda' : ps.sleep ? 'Dormindo' : ps.msg || 'Tchamagotchi') : 'Escolham um ovo'}</small>${tLow ? '<i class="mpp-d"></i>' : ''}<span class="mpp-tag">Tchamagotchi</span></button>
-        <button class="mpp-c lm" onclick="mtPets(false);go('lumi')"><span class="mpp-im">${window.catThumbHtml ? catThumbHtml(72) : LUMI_MINI}</span><b>${esc((S.lumi && S.lumi.name && S.lumi.name !== 'Lumi') ? S.lumi.name : 'Dev')}</b><small>${esc(li.txt)}</small>${li.low ? '<i class="mpp-d"></i>' : ''}<span class="mpp-tag">Gatinho</span></button></div>`;
-    p.classList.add('on'); };
   window.mtBeat = on => { try { adopt(); } catch (e) {} const p = $('mtBeatPop'); if (!p) return; p.classList.toggle('on', !!on); if (on) { const h = $('mbpH'); if (h) h.textContent = 'segura'; } };
 
   const css = document.createElement('style');
@@ -167,15 +149,6 @@
   #tabbar.mtFlat #tabs{border-top:1px solid rgba(150,100,140,.14);margin:0 14px}
   .mt-sc{flex:1 1 0;min-width:0;height:54px;border:0;background:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--fg);font-family:inherit;font-size:11.5px;font-weight:800;position:relative;box-shadow:none!important;width:auto!important}
   .mt-sc svg{color:var(--mut)}.mt-sc.on{background:var(--soft)}.mt-sc.on svg{color:var(--pri)}
-  #mtPetPop{position:fixed;inset:0;z-index:60;background:rgba(30,10,30,.5);display:none;align-items:center;justify-content:center;padding:24px}#mtPetPop.on{display:flex;animation:mtIn .2s ease}
-  .mpp-box{position:relative;width:100%;max-width:360px;background:var(--card);border-radius:28px;padding:24px 18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;box-shadow:0 20px 50px rgba(30,10,30,.35)}
-  .mpp-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:16px}
-  .mpp-c{position:relative;border:0;border-radius:22px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;color:var(--fg);cursor:pointer;transition:transform .15s}.mpp-c:active{transform:scale(.97)}
-  .mpp-c.tc{background:#E4EBD6}.mpp-c.lm{background:#DDF6EC}body.dark .mpp-c.tc{background:#2E3A2A}body.dark .mpp-c.lm{background:#1F3B33}
-  .mpp-im{width:78px;height:78px;display:flex;align-items:center;justify-content:center;color:#3F6A2E}.mpp-im img{width:74px;height:74px;object-fit:contain;image-rendering:pixelated}
-  .mpp-c b{font-size:16px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpp-c small{font-size:12px;font-weight:800;color:var(--mut);line-height:1.25;min-height:30px}
-  .mpp-tag{font-size:10.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.65);color:#3F6A2E}body.dark .mpp-tag{background:rgba(0,0,0,.25);color:#BFE3B0}
-  .mpp-d{position:absolute;top:12px;right:12px;width:12px;height:12px;border-radius:50%;background:#FF4D6D;box-shadow:0 0 0 3px var(--card)}
   #mtBeatPop{position:fixed;inset:0;z-index:60;background:rgba(30,10,30,.5);display:none;align-items:center;justify-content:center;padding:24px}#mtBeatPop.on{display:flex;animation:mtIn .2s ease}
   .mbp-box{position:relative;width:100%;max-width:340px;background:var(--card);border-radius:28px;padding:26px 22px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;box-shadow:0 20px 50px rgba(30,10,30,.35)}
   .mbp-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:12px;border:0;background:var(--soft);color:var(--pri2);display:flex;align-items:center;justify-content:center}
