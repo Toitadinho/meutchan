@@ -17,11 +17,11 @@
   const natNight = k => { const n = nat(); return n && (n.nights || []).find(x => x.k === k) || null; };
 
   /* minhas noites resumidas (vão pra nuvem: horário, duração, celular na cama, lugar) */
-  window.myNights = () => { const o = {}, cut = (() => { const d = new Date(); d.setDate(d.getDate() - 14); return kOf(d); })();
+  window.myNights = () => { const o = {}, cut = (() => { const d = new Date(); d.setDate(d.getDate() - 60); return kOf(d); })(); /* 60 noites pro calendário do casal */
     const n = nat(); if (n) (n.nights || []).forEach(x => { if (x.k >= cut) o[x.k] = { f: x.f, t: x.t, h: x.h, ct: x.ct || 0, la: x.la, lo: x.lo }; });
     Object.entries(S.sleepLog || {}).forEach(([k, v]) => { if (k >= cut && !o[k] && v && v.me && !v.me.demo && v.me.h) o[k] = { h: v.me.h, f: v.me.from || 0, t: v.me.to || 0, ct: v.me.ct || 0 }; });
-    if (S.priv && S.priv.sono === false) return { goal: goal() }; if (S.priv && S.priv.ct === false) Object.values(o).forEach(x => { if (x && typeof x === 'object') delete x.ct; });
-    o.goal = goal(); return o; };
+    if (S.priv && S.priv.sono === false) return { goal: goal(), bed: S.bed || '23:00', wake: S.wake || '07:00' }; if (S.priv && S.priv.ct === false) Object.values(o).forEach(x => { if (x && typeof x === 'object') delete x.ct; });
+    o.goal = goal(); o.bed = S.bed || '23:00'; o.wake = S.wake || '07:00'; return o; };
   const themNight = k => { const t = S.themNights || {}; if (t[k] && t[k].h) return t[k]; if (!window.CLOUD) { const d = demoThem(k); return d; } return null; };
   const myNight = k => { const n = natNight(k); if (n) return n; const v = ((S.sleepLog || {})[k] || {}).me; if (v && v.h && !v.demo) return { h: v.h, f: v.from || 0, t: v.to || 0, ct: v.ct || 0 }; if (!window.CLOUD && !native()) return demoMe(k); return null; };
   /* exemplos na demo */
@@ -42,8 +42,16 @@
   const sendCfg = () => { if (!(window.Android && Android.setSleepCfg)) return; const k = (S.bed || '23:00') + '|' + (S.wake || '07:00'); if (k === cfgSent) return; cfgSent = k; try { Android.setSleepCfg(S.bed || '23:00', S.wake || '07:00'); } catch (e) {} };
 
   /* ---------- status ao vivo ---------- */
-  const mySlp = () => { const n = nat(); if (n) return n.st === 's' ? { st: 'dorme', since: n.start } : (S.mySlp && S.mySlp.st === 'acordado' ? S.mySlp : null); return S.mySlp || null; };
-  const themSlp = () => { const s = S.themSlp; if (s && Date.now() - s.since < 20 * 36e5) return s;
+  /* "dormindo" só vale dentro do horário de sono da pessoa (a partir da hora de deitar, 30 min de folga) ou com o Dormir juntos ativo */
+  const mn = t => { const [a, b] = String(t || '0:0').split(':').map(Number); return a * 60 + (b || 0); };
+  const inWin = (t, bed, wake) => { const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(), bm = mn(bed || '23:00'), wm = mn(wake || '07:00'), len = (wm - bm + 1440) % 1440 || 480, x = (m - bm + 1440) % 1440; return x <= len || x >= 1440 - 30; };
+  const tgOn = who => { const sp = S.sleeping; if (!sp || !sp.together) return null; if (who === 'me' ? sp.meEnd : sp.themEnd) return null; return { st: 'dorme', since: sp.start }; };
+  const mySlp = () => { const tg = tgOn('me'); if (tg) return tg; const n = nat(); let r;
+    if (n) r = n.st === 's' ? { st: 'dorme', since: n.start } : (S.mySlp && S.mySlp.st === 'acordado' ? S.mySlp : null); else r = S.mySlp || null;
+    if (r && r.st === 'dorme' && !inWin(r.since, S.bed, S.wake)) return null; return r; };
+  window.slInWin = inWin;
+  const themSlp = () => { const tg = tgOn('them'); if (tg) return tg; const s0 = S.themSlp, tn = S.themNights || {};
+    const s = s0 && s0.st === 'dorme' && !inWin(s0.since, tn.bed, tn.wake) ? null : s0; if (s && Date.now() - s.since < 20 * 36e5) return s;
     if (!window.CLOUD) { const h = new Date().getHours(); return h >= 23 || h < 7 ? { st: 'dorme', since: Date.now() - 95 * 6e4 } : { st: 'acordado', since: new Date().setHours(7, 12, 0, 0), h: 7.3 }; } return null; };
   const slpTxt = s => !s ? '' : s.st === 'dorme' ? 'dormindo há ' + agoTxt(s.since) : 'acordou às ' + clock(s.since) + (s.h ? ' · dormiu ' + hmTxt(s.h) : '');
   window.slpData = who => { const s = who === 'me' ? mySlp() : themSlp(); return s ? { st: s.st, since: s.since, h: s.h || 0, txt: slpTxt(s) } : null; };
@@ -138,7 +146,7 @@
   /* texto do aviso no fim da tela */
   /* ---------- notificação no app quando o outro dorme/acorda ---------- */
   let seenKey = null;
-  function watchThem() { const s = S.themSlp; if (!s) return; const k = s.st + s.since; if (seenKey === null) { seenKey = k; return; } if (k === seenKey) return; seenKey = k;
+  function watchThem() { const s = S.themSlp; if (!s) return; if (s.st === 'dorme' && !themSlp()) return; const k = s.st + s.since; if (seenKey === null) { seenKey = k; return; } if (k === seenKey) return; seenKey = k;
     if (S.notif && S.notif.sono === false) return; if (Date.now() - (s.ts || s.since) > 40 * 6e4) return;
     toast(s.st === 'dorme' ? S.them + ' foi dormir 🌙' : S.them + ' acordou ☀️' + (s.h ? ' · dormiu ' + hmTxt(s.h) : '')); }
 

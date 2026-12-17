@@ -116,7 +116,7 @@
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -124,7 +124,8 @@
     missions: () => ({ [me]: S.mission || null, [pu]: S.themMission || null }),
     gscore: () => { const g = (S.gartic || {}).score || {}; return { [me]: g.me || 0, [pu]: g.them || 0 }; },
     sleepTg: () => S.sleepTg || null,
-    adLast: () => S.adLast || null
+    adLast: () => S.adLast || null,
+    qd: () => { const o = {}; Object.keys(S.qd || {}).forEach(k => { const d = S.qd[k] || {}; o[k] = {}; if (d.me) o[k][me] = d.me; if (d.them) o[k][pu] = d.them; }); return o; }
   };
   const inn = {
     reqs: v => S.reqs = (v || []).map(r => Object.assign({}, r, { from: r.from === me ? 'me' : 'them' })),
@@ -136,10 +137,14 @@
     sleepTg: v => { const old = S.sleepTg; S.sleepTg = v || null; setTimeout(() => sleepSync(old), 0); },
     adLast: v => { const old = S.adLast; S.adLast = v || null; if (v && v.by === pu && (!old || old.at !== v.at)) setTimeout(() => adShow(v, true), 0); }
   };
+  inn.qd = v => { const tk = typeof todayKey === 'function' ? todayKey() : '', old = ((S.qd || {})[tk] || {}).them || {}; S.qd = {};
+    Object.keys(v || {}).forEach(k => { const d = v[k] || {}; S.qd[k] = {}; if (d[me]) S.qd[k].me = d[me]; if (d[pu]) S.qd[k].them = d[pu]; });
+    const nw = ((S.qd[tk] || {}).them) || {}; if (Object.keys(nw).length > Object.keys(old).length && !applying0) setTimeout(() => toast(S.them + ' respondeu a pergunta do dia 💬'), 400); };
+  let applying0 = true; setTimeout(() => { applying0 = false; }, 8000);
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {

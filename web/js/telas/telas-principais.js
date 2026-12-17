@@ -92,37 +92,45 @@ function renderHumor() {
 }
 
 /* ---------- perguntas diárias ---------- */
+/* Perguntas do dia: as MESMAS 2 perguntas pros dois (escolhidas pela data, sem sortear em cada celular)
+   e as respostas ficam em S.qd (sincronizado): { 'AAAA-MM-DD': { me: {0:'..',1:'..'}, them: {...} } }.
+   A resposta do parceiro aparece depois que você responde a sua. */
+function qOrder() {
+  if (window.__qOrd && window.__qOrd.n === P.length) return window.__qOrd.o;
+  const o = P.map((_, i) => i); let x = 20261217;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  window.__qOrd = { n: P.length, o }; return o;
+}
 function dayQs() {
-  const k = todayKey();
-  if (!S.qDay || S.qDay.k !== k) {
-    S.qUsed = S.qUsed || [];
-    if (S.qUsed.length > P.length - 2) S.qUsed = [];
-    const free = P.map((_, i) => i).filter(i => S.qUsed.indexOf(i) < 0);
-    const ids = [];
-    while (ids.length < 2 && free.length) ids.push(free.splice(Math.floor(Math.random() * free.length), 1)[0]);
-    S.qUsed = S.qUsed.concat(ids);
-    S.qDay = { k, ids, ans: {} };
-    save();
-  }
-  return S.qDay;
+  const k = todayKey(), o = qOrder(), d = Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5);
+  const ids = [o[(2 * d) % o.length], o[(2 * d + 1) % o.length]];
+  S.qd = S.qd || {}; const day = S.qd[k] || {};
+  return { k, ids, ans: day.me || {}, them: day.them || {} };
 }
 window.ansDay = i => {
   const q = dayQs(), v = ($('qa' + i).value || '').trim();
   if (!v) { toast('Escreve tua resposta'); return; }
-  q.ans[i] = v; S.pts.me += 10; save(); render(); toast('Resposta enviada! +10 pts');
+  S.qd = S.qd || {}; const day = S.qd[q.k] = Object.assign({}, S.qd[q.k] || {}); day.me = Object.assign({}, day.me || {}, { [i]: v });
+  /* guarda só as últimas 30 datas */
+  Object.keys(S.qd).sort().slice(0, -30).forEach(x => delete S.qd[x]);
+  S.pts.me += 10; save(); render(); toast('Resposta enviada! +10 pts');
 };
 function renderPerg() {
   const q = dayQs();
   if ($('qDay')) $('qDay').textContent = P[q.ids[0]] ? P[q.ids[0]].t : '';
-  const done = Object.keys(q.ans).length;
+  const nm = esc(S.them || 'teu amor');
   $('qCards').innerHTML = q.ids.slice(0, 2).map((id, i) => {
-    const p = P[id]; const a = q.ans[i];
+    const p = P[id] || { t: '', c: '' }; const a = q.ans[i], t = q.them[i];
+    const theirs = !window.CLOUD ? '' : t ? (a ? `<div style="background:var(--lilsoft,#EEE6FF);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--lil2,#6A3FD0)">${nm}:</b> ${esc(t)}</div>`
+        : `<div class="mut" style="font-size:12px">${nm} já respondeu. Responde a tua pra ver a resposta!</div>`)
+      : (a ? `<div class="mut" style="font-size:12px">Esperando ${nm} responder…</div>` : '');
     return `<div class="card col"><div class="row" style="justify-content:space-between"><span style="font-size:12px;font-weight:900;color:var(--pri2)">${i === 0 ? 'PERGUNTA DO DIA' : 'PERGUNTA EXTRA'} · ${esc(p.c)}</span>${a ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44">Respondida</span>' : ''}</div>
       <div style="font-size:18px;font-weight:900;line-height:1.3">${esc(p.t)}</div>
-      ${a ? `<div class="mut" style="font-size:14px">Você: ${esc(a)}</div><div class="mut" style="font-size:12px">${esc(S.them)} responde no celular dele(a)</div>` :
-      `<textarea class="field" id="qa${i}" placeholder="Tua resposta..." style="height:80px;padding:12px"></textarea><button class="btn" style="height:44px" onclick="ansDay(${i})">Responder (+10 pts)</button>`}</div>`;
+      ${a ? `<div style="background:var(--soft,#FFE6EE);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--pri2)">Você:</b> ${esc(a)}</div>` :
+      `<textarea class="field" id="qa${i}" placeholder="Tua resposta..." style="height:80px;padding:12px"></textarea><button class="btn" style="height:44px" onclick="ansDay(${i})">Responder (+10 pts)</button>`}${theirs}</div>`;
   }).join('');
-  const dn = Object.keys(q.ans).filter(k => k < 2).length; $('qLeft').textContent = dn >= 2 ? 'Acabaram as perguntas de hoje. Amanhã tem mais!' : (2 - dn) + ' pergunta(s) ainda hoje · ' + (P.length - (S.qUsed || []).length) + ' no banco';
+  const dn = Object.keys(q.ans).filter(k => k < 2).length; $('qLeft').textContent = dn >= 2 ? 'Acabaram as perguntas de hoje. Amanhã tem mais!' : (2 - dn) + ' pergunta(s) ainda hoje';
 }
 
 /* ---------- +18 ---------- */
