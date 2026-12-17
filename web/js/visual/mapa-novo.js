@@ -123,7 +123,7 @@
     p.querySelector('.mpp-box').innerHTML = `<button class="mbp-x" aria-label="Fechar" onclick="mtPets(false)">${SV(P.x, 18, 2.2)}</button>
       <div class="mbp-t">Qual pet?</div><div class="mbp-s">Os dois são de vocês dois</div>
       <div class="mpp-g"><button class="mpp-c tc" onclick="mtPets(false);go('pet')"><span class="mpp-im">${ps && ps.img ? `<img src="${ps.img}" alt="" style="${ps.dead ? 'filter:grayscale(1)' : ''}">` : SV(P.paw, 40)}</span><b>${esc(ps && ps.name || 'Tchamagotchi')}</b><small>${ps ? esc(ps.dead ? 'Precisa de ajuda' : ps.sleep ? 'Dormindo' : ps.msg || 'Tchamagotchi') : 'Escolham um ovo'}</small>${tLow ? '<i class="mpp-d"></i>' : ''}<span class="mpp-tag">Tchamagotchi</span></button>
-        <button class="mpp-c lm" onclick="mtPets(false);go('lumi')"><span class="mpp-im">${LUMI_MINI}</span><b>${esc((S.lumi && S.lumi.name) || 'Lumi')}</b><small>${esc(li.txt)}</small>${li.low ? '<i class="mpp-d"></i>' : ''}<span class="mpp-tag">Lumi</span></button></div>`;
+        <button class="mpp-c lm" onclick="mtPets(false);go('lumi')"><span class="mpp-im">${window.catThumbHtml ? catThumbHtml(72) : LUMI_MINI}</span><b>${esc((S.lumi && S.lumi.name && S.lumi.name !== 'Lumi') ? S.lumi.name : 'Dev')}</b><small>${esc(li.txt)}</small>${li.low ? '<i class="mpp-d"></i>' : ''}<span class="mpp-tag">Gatinho</span></button></div>`;
     p.classList.add('on'); };
   window.mtBeat = on => { try { adopt(); } catch (e) {} const p = $('mtBeatPop'); if (!p) return; p.classList.toggle('on', !!on); if (on) { const h = $('mbpH'); if (h) h.textContent = 'segura'; } };
 

@@ -35,10 +35,11 @@
     pet: D(`<path d="M12 2.8c4 0 7.2 5 7.2 10.2a7.2 7.2 0 0 1-14.4 0C4.8 7.8 8 2.8 12 2.8z" ${F}/><rect x="8.6" y="9.2" width="6.8" height="5.4" rx="1.4"/><path d="M10.6 11.4h.01M13.4 11.4h.01"/><circle cx="9.6" cy="17.6" r=".9" fill="currentColor"/><circle cx="12" cy="18.3" r=".9" fill="currentColor"/><circle cx="14.4" cy="17.6" r=".9" fill="currentColor"/>`)
   };
   /* Lumi: bichinho de orelhas de folha e anteninha */
-  ICG.lumi = D(`<path d="M12 6.5c4.2 0 6.6 3 6.6 7.4 0 3.8-3 6.1-6.6 6.1s-6.6-2.3-6.6-6.1c0-4.4 2.4-7.4 6.6-7.4z" ${F}/><path d="M8.4 8.2C6.4 6.6 5.6 4.6 6 2.8c1.8.4 3.2 1.8 3.8 3.9M15.6 8.2c2-1.6 2.8-3.6 2.4-5.4-1.8.4-3.2 1.8-3.8 3.9"/><path d="M12 6.5c-.2-1.6.4-2.8 1.6-3.6"/><circle cx="14" cy="2.6" r="1" fill="currentColor"/><path d="M9.8 13h.01M14.2 13h.01M10.8 15.6c.7.5 1.7.5 2.4 0"/>`);
+  /* gatinho: cabeça com orelhas pontudas, bigodes e o capuz do moletom */
+  ICG.lumi = D(`<path d="M5.2 9.5 4.6 3.6l4.6 3.1a8.6 8.6 0 0 1 5.6 0l4.6-3.1-.6 5.9c.8 1.2 1.3 2.6 1.3 4.1 0 4.2-3.6 6.9-8.1 6.9s-8.1-2.7-8.1-6.9c0-1.5.5-2.9 1.3-4.1z" ${F}/><path d="M9.4 12.6h.01M14.6 12.6h.01M11 15.4l1 .8 1-.8M2.6 14.4l4 .4M2.9 17l3.9-.7M21.4 14.4l-4 .4M21.1 17l-3.9-.7"/>`);
   const GAMES = [
     ['gartic', 'Desenha & Adivinha', 'soft', 'pri'], ['desenho', 'Desenho do casal', 'lilsoft', 'lil2'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
-    ['perguntas', 'Perguntas do dia', 'peach', 'orange2'], ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lumi', 'Lumi', 'green', 'green2']
+    ['perguntas', 'Perguntas do dia', 'peach', 'orange2'], ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lumi', 'Gatinho', 'blue', 'blue2']
   ];
   /* ordem escolhida pelo casal (botão Organizar) */
   const order = () => { const o = Array.isArray(S.jgOrder) ? S.jgOrder : []; return GAMES.slice().sort((a, b) => { const ia = o.indexOf(a[0]), ib = o.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); };

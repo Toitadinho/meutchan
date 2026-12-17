@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Lumi — Meu Tchan</title>
+<title>Dev — Meu Tchan</title>
 <!--
   ============================================================
   LUMI · PET VIRTUAL — arquivo HTML único e autocontido
@@ -294,10 +294,10 @@ if (EMB) document.documentElement.classList.add("emb");
 
 /* ---------- catálogos ---------- */
 var FOODS = [
-  { id:"frutinha",  name:"Frutinhas do jardim",   cost:5,  hunger:18, happiness:4,  energy:0, xp:4, icon:"apple",    color:"#ff7a6b" },
-  { id:"sopa",      name:"Sopa quentinha",        cost:8,  hunger:26, happiness:3,  energy:6, xp:5, icon:"soup",     color:"#f59e0b" },
-  { id:"sanduiche", name:"Sanduíche caprichado",  cost:12, hunger:38, happiness:5,  energy:0, xp:6, icon:"sandwich", color:"#2fbf8f" },
-  { id:"bolo",      name:"Bolo de cenoura",       cost:20, hunger:52, happiness:12, energy:0, xp:9, icon:"cake",     color:"#ff6b9d" }
+  { id:"frutinha",  name:"Petisco de peixe",   cost:5,  hunger:18, happiness:4,  energy:0, xp:4, icon:"apple",    color:"#ff7a6b" },
+  { id:"sopa",      name:"Sachê quentinho",        cost:8,  hunger:26, happiness:3,  energy:6, xp:5, icon:"soup",     color:"#f59e0b" },
+  { id:"sanduiche", name:"Ração caprichada",  cost:12, hunger:38, happiness:5,  energy:0, xp:6, icon:"sandwich", color:"#2fbf8f" },
+  { id:"bolo",      name:"Bolo de atum",       cost:20, hunger:52, happiness:12, energy:0, xp:9, icon:"cake",     color:"#ff6b9d" }
 ];
 var ACCESSORIES = [
   { id:"flor",     name:"Florzinha na orelha",     cost:50,  minLevel:1, icon:"flower",  color:"#ff6b9d" },
@@ -324,14 +324,14 @@ var DESTINATIONS = [
   { id:"nuvens",   name:"Cidade das Nuvens",            minutes:1440, coins:550, xp:260, souvenir:"Chavezinha da Cidade das Nuvens", blurb:"A grande viagem: ruas de nuvem e sinos de vento.",     sky:"#cdb9ff", ground:"#ffffff" }
 ];
 var SPEECH = {
-  "radiante":  ["Hoje é o melhor dia de todos!","Minha anteninha tá brilhando de alegria!","Vocês são meus humanos favoritos."],
-  "feliz":     ["Que bom te ver por aqui!","Tô me sentindo ótimo hoje.","Vamos brincar um pouquinho?"],
-  "tranquilo": ["Hmm, que dia gostoso...","Tava aqui pensando em frutinhas.","Me faz um carinho?"],
+  "radiante":  ["Hoje é o melhor dia de todos!","Meu rabinho não para de balançar!","Vocês são meus humanos favoritos."],
+  "feliz":     ["Miau! Que bom te ver por aqui!","Tô me sentindo ótimo hoje.","Vamos brincar um pouquinho?"],
+  "tranquilo": ["Hmm, que dia gostoso...","Tava aqui pensando em sachê.","Me faz um carinho?"],
   "tristinho": ["Tô meio tristinho hoje...","Um carinho ajudaria muito.","Você fica mais um pouco comigo?"],
-  "com-fome":  ["Minha barriguinha tá roncando...","Será que tem uma frutinha aí?","Fomeee!"],
-  "cansado":   ["Tô com um soninho...","Minhas orelhas tão pesadas de sono.","Posso tirar uma sonequinha?"],
-  "sujinho":   ["Tô me sentindo grudento...","Um banho de espuma cairia bem!","Acho que rolei na lama de novo."],
-  "dormindo":  ["Zzz... sonhando com frutinhas...","Zzz..."],
+  "com-fome":  ["Minha barriguinha tá roncando...","Será que tem um petisco aí?","Fomeee!"],
+  "cansado":   ["Tô com um soninho...","Meus bigodes tão pesados de sono.","Posso tirar uma sonequinha?"],
+  "sujinho":   ["Tô com o pelo todo embolado...","Um banho de espuma cairia bem!","Acho que deitei na poeira de novo."],
+  "dormindo":  ["Zzz... sonhando com peixinho...","Zzz... ronrom..."],
   "viajando":  ["Mandando um cartão-postal daqui a pouco!"]
 };
 var WALK_EVENTS = [
@@ -397,6 +397,59 @@ function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"
 /* ============================================================
    ARTES em SVG — o Lumi, acessórios, cenários e destinos
    ============================================================ */
+/* ===== O gatinho (Dev cat, do OpenPets): sprites 192x208 numa grade 8x11 =====
+   linhas: 0 parado, 1 correndo →, 2 correndo ←, 3 acenando, 4 pulando, 5 cabisbaixo,
+   6 esperando, 7 correndo, 8 desconfiado. Cada roupinha é uma folha igual. */
+var CAT_LOCAL = "devcat/", CAT_REMOTE = "https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/devcat/";
+var catBase = CAT_LOCAL;
+(function(){ var i = new Image(); i.onerror = function(){ catBase = CAT_REMOTE; refreshCats(); }; i.src = CAT_LOCAL + "padrao.webp"; })();
+var CAT_ANIMS = {
+  idle:{r:0,n:6,ms:4200}, runR:{r:1,n:8,ms:900}, runL:{r:2,n:8,ms:900}, wave:{r:3,n:4,ms:700,it:2},
+  jump:{r:4,n:5,ms:840,it:2}, sad:{r:5,n:8,ms:1500,it:1}, wait:{r:6,n:6,ms:2400}, run:{r:7,n:6,ms:820}, review:{r:8,n:6,ms:2600},
+  still:{r:0,n:1,c:6}
+};
+var OUTFITS = [
+  { id:"auto",      name:"Automático",       desc:"Muda sozinho com o dia" },
+  { id:"padrao",    name:"Moletom azul",     desc:"O de sempre" },
+  { id:"work",      name:"Trabalho",         desc:"Seg a sex, 9h às 17h" },
+  { id:"pajamas",   name:"Pijama",           desc:"Das 22h às 7h" },
+  { id:"weekend",   name:"Fim de semana",    desc:"Sábado e domingo" },
+  { id:"summer",    name:"Verão",            desc:"Janeiro a março" },
+  { id:"holidays",  name:"Natal",            desc:"15/12 a 02/01" },
+  { id:"halloween", name:"Halloween",        desc:"24/10 a 01/11" }
+];
+function scheduleOutfit(){
+  var d = new Date(), md = (d.getMonth()+1)*100 + d.getDate(), hm = d.getHours()*60 + d.getMinutes(), wd = d.getDay();
+  if (S.sleeping) return "pajamas";
+  if (md >= 1024 && md <= 1101) return "halloween";
+  if (md >= 1215 || md <= 102) return "holidays";
+  if (hm >= 22*60 || hm < 7*60) return "pajamas";
+  if (wd >= 1 && wd <= 5 && hm >= 9*60 && hm < 17*60) return "work";
+  if (wd === 0 || wd === 6) return "weekend";
+  if (md >= 103 && md <= 320) return "summer";
+  return "padrao";
+}
+function curOutfit(){ var o = S.outfit || "auto"; if (S.sleeping) return "pajamas"; return o === "auto" ? scheduleOutfit() : o; }
+function baseAnim(){ if (S.trip) return "wait"; if (S.sleeping) return "still"; var m = moodOf(); return (m === "tristinho" || m === "com-fome" || m === "cansado" || m === "sujinho") ? "review" : "idle"; }
+/* sprite como <svg> com janela de um quadro; o relógio abaixo troca o quadro */
+function catSprite(x, y, w, anim, keep, outfit){
+  var h = w*208/192, a = CAT_ANIMS[anim] || CAT_ANIMS.idle, o = outfit || curOutfit();
+  return '<svg class="catspr" data-anim="'+anim+'" data-keep="'+(keep?1:0)+'" data-o="'+o+'" data-t0="'+Date.now()+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h.toFixed(1)+'" viewBox="0 0 192 208" overflow="hidden">'
+    + '<image href="'+catBase+o+'.webp" width="1536" height="2288" x="'+(-(a.c||0)*192)+'" y="'+(-a.r*208)+'"/></svg>';
+}
+function catThumb(o, size){ return '<svg width="'+size+'" height="'+(size*208/192).toFixed(0)+'" viewBox="0 0 192 208" aria-hidden="true">'+catSprite(0,0,192,"still",true,o)+'</svg>'; }
+function setCatAnim(el, anim){ if (!el) return; el.setAttribute("data-anim", anim); el.setAttribute("data-t0", Date.now()); }
+function refreshCats(){ document.querySelectorAll(".catspr image").forEach(function(im){ var o = im.parentNode.getAttribute("data-o"); im.setAttribute("href", catBase+o+".webp"); }); }
+setInterval(function(){
+  var now = Date.now();
+  document.querySelectorAll(".catspr").forEach(function(el){
+    var a = CAT_ANIMS[el.getAttribute("data-anim")] || CAT_ANIMS.idle, t = now - (+el.getAttribute("data-t0") || now), f = Math.floor(t / (a.ms / a.n));
+    if (a.it && f >= a.n * a.it){ var b = el.getAttribute("data-keep") === "1" ? el.getAttribute("data-anim") : baseAnim(); if (b === el.getAttribute("data-anim")) f = a.n - 1; else { setCatAnim(el, b); a = CAT_ANIMS[b]; f = 0; } }
+    var col = a.c != null ? a.c : (f % a.n), im = el.firstChild;
+    if (im){ im.setAttribute("x", -col*192); im.setAttribute("y", -a.r*208); }
+  });
+}, 70);
+
 function accessoryLayer(id){
   switch(id){
     case "flor": {
@@ -421,53 +474,14 @@ function accessoryLayer(id){
   }
 }
 
-/* O Lumi: filhote de luminejo verde-menta, orelhas de folha,
-   anteninha luminosa e cauda em espiral. Evolui em 4 estágios. */
+/* O gatinho na casinha: sombra + sprite. O tamanho cresce um pouquinho a cada estágio. */
 var petUid = 0;
-function petSvg(pet, animClass){
-  petUid++;
-  var uid = "p" + petUid;
-  var sleeping = pet.sleeping, mood = pet.mood, stage = pet.stage;
-  var happyEyes = mood === "radiante" && !sleeping;
-  var scale = stage === 1 ? 0.88 : stage === 2 ? 0.96 : 1.04;
-  var eyes, mouth;
-  if (sleeping){
-    eyes = '<g stroke="#2c2140" stroke-width="6" fill="none" stroke-linecap="round"><path d="M94 142 Q110 152 126 142"/><path d="M174 142 Q190 152 206 142"/></g>';
-    mouth = '<ellipse cx="150" cy="172" rx="7" ry="9" fill="#2c2140" opacity="0.75"/>';
-  } else if (happyEyes){
-    eyes = '<g stroke="#2c2140" stroke-width="7" fill="none" stroke-linecap="round"><path d="M94 148 Q110 130 126 148"/><path d="M174 148 Q190 130 206 148"/></g>';
-    mouth = '<path d="M132 166 Q150 186 168 166 Q150 176 132 166 Z" fill="#8c4a3c"/>';
-  } else {
-    eyes = '<g class="eye-blink"><ellipse cx="110" cy="140" rx="13" ry="17" fill="#2c2140"/><ellipse cx="190" cy="140" rx="13" ry="17" fill="#2c2140"/><circle cx="115" cy="133" r="5" fill="#fff"/><circle cx="195" cy="133" r="5" fill="#fff"/><circle cx="106" cy="147" r="2.6" fill="#fff" opacity="0.85"/><circle cx="186" cy="147" r="2.6" fill="#fff" opacity="0.85"/></g>';
-    if (mood === "com-fome") mouth = '<ellipse cx="150" cy="174" rx="10" ry="12" fill="#8c4a3c"/>';
-    else if (mood === "tristinho" || mood === "cansado") mouth = '<path d="M136 178 Q150 168 164 178" stroke="#2c2140" stroke-width="5" fill="none" stroke-linecap="round"/>';
-    else mouth = '<path d="M132 166 Q150 186 168 166 Q150 176 132 166 Z" fill="#8c4a3c"/>';
-  }
-  var wings = stage >= 2 ? '<g fill="#b8f2dd" opacity="0.95"><path d="M76 168 Q30 140 34 104 Q66 112 84 142 Z"/><path d="M224 168 Q270 140 266 104 Q234 112 216 142 Z"/></g>' : "";
-  var sparkles = stage >= 4 ? '<g fill="#ffe9a8"><path d="M60 60 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 Z"/><path d="M244 44 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/><path d="M262 120 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/></g>' : "";
-  var cape = pet.equippedAccessory === "capa" ? '<path d="M84 150 Q40 230 66 276 Q110 258 118 210 Z M216 150 Q260 230 234 276 Q190 258 182 210 Z" fill="#e0483e"/>' : "";
-  var star = stage >= 3 ? '<path d="M150 188 l5 10 11 1 -8 8 2 11 -10 -6 -10 6 2 -11 -8 -8 11 -1 Z" fill="#ffd98a"/>' : "";
+function petSvg(pet, animClass, anim){
+  var scale = pet.stage === 1 ? 0.9 : pet.stage === 2 ? 0.97 : 1.04;
   return '<svg viewBox="0 0 300 300" role="img" aria-label="'+esc(pet.name)+', '+esc(pet.stageLabel.toLowerCase())+'">'
-    + '<defs><radialGradient id="body-'+uid+'" cx="42%" cy="34%" r="80%"><stop offset="0%" stop-color="#7ce8c3"/><stop offset="70%" stop-color="#3ecf9b"/><stop offset="100%" stop-color="#27b183"/></radialGradient>'
-    + '<radialGradient id="orb-'+uid+'" cx="40%" cy="35%" r="80%"><stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#ffc94d"/></radialGradient></defs>'
-    + '<ellipse cx="150" cy="272" rx="86" ry="14" fill="#000" opacity="0.12"/>'
-    + '<g class="'+animClass+'" style="transform:scale('+scale+');transform-origin:150px 270px">'
-    + cape
-    + '<path d="M228 232 Q272 226 266 192 Q261 164 238 170 Q220 175 226 192" fill="none" stroke="#27b183" stroke-width="15" stroke-linecap="round"/><circle cx="227" cy="194" r="9" fill="#ffc94d"/>'
-    + wings + sparkles
-    + '<g class="ear-sway"><path d="M102 84 Q58 44 66 8 Q104 22 116 62 Z" fill="#2ea873"/><path d="M104 78 Q82 46 74 18" stroke="#1e7d54" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
-    + '<g class="ear-sway" style="animation-delay:0.7s"><path d="M198 84 Q242 44 234 8 Q196 22 184 62 Z" fill="#2ea873"/><path d="M196 78 Q218 46 226 18" stroke="#1e7d54" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
-    + '<path d="M150 72 Q146 44 160 30" stroke="#1e9e73" stroke-width="6" fill="none" stroke-linecap="round"/>'
-    + '<circle cx="163" cy="26" r="'+(stage>=3?15:12)+'" fill="url(#orb-'+uid+')" class="antenna-glow"/>'
-    + '<circle cx="163" cy="26" r="'+(stage>=3?24:19)+'" fill="#ffc94d" opacity="0.25" class="antenna-glow"/>'
-    + '<path d="M150 62 Q232 62 238 158 Q242 238 196 262 Q150 280 104 262 Q58 238 62 158 Q68 62 150 62 Z" fill="url(#body-'+uid+')"/>'
-    + '<ellipse cx="150" cy="212" rx="52" ry="46" fill="#fff6e3"/>' + star
-    + '<ellipse cx="66" cy="196" rx="17" ry="26" fill="#35c491" transform="rotate(18 66 196)"/>'
-    + '<ellipse cx="234" cy="196" rx="17" ry="26" fill="#35c491" transform="rotate(-18 234 196)"/>'
-    + '<ellipse cx="108" cy="266" rx="26" ry="12" fill="#27b183"/><ellipse cx="192" cy="266" rx="26" ry="12" fill="#27b183"/>'
-    + '<ellipse cx="94" cy="168" rx="15" ry="9" fill="#ff9d9d" opacity="0.75"/><ellipse cx="206" cy="168" rx="15" ry="9" fill="#ff9d9d" opacity="0.75"/>'
-    + eyes + mouth
-    + accessoryLayer(pet.equippedAccessory)
+    + '<ellipse cx="150" cy="276" rx="70" ry="11" fill="#000" opacity="0.13"/>'
+    + '<g class="'+animClass+'" style="transform:scale('+scale+');transform-origin:150px 280px'+(pet.sleeping?';filter:brightness(.92)':'')+'">'
+    + catSprite(42, 50, 216, anim || baseAnim(), false)
     + '</g></svg>';
 }
 
@@ -645,16 +659,7 @@ function drivingScene(dest, pet){
     + '<ellipse cx="202" cy="240" rx="122" ry="10" fill="#000000" class="car-shadow"/>'
     + '<g class="car-bob">'
     +   '<g transform="translate(88 140)"><path d="M14 8 v-4 a8 5 0 0 1 16 0 v4" fill="none" stroke="#8a5a3b" stroke-width="4"/><rect x="0" y="8" width="44" height="30" rx="7" fill="#38b6d3"/><rect x="0" y="19" width="44" height="5" fill="#2a9cbd"/><circle cx="12" cy="15" r="3.5" fill="#ffc94d"/><circle cx="33" cy="30" r="3.5" fill="#ff8fb5"/></g>'
-    +   '<rect x="140" y="124" width="52" height="58" rx="16" fill="#7c5cd6"/><rect x="140" y="124" width="52" height="58" rx="16" fill="none" stroke="#5f43b3" stroke-width="4"/>'
-    +   '<ellipse cx="192" cy="172" rx="40" ry="34" fill="url(#driver-body)"/>'
-    +   '<g class="drive-ear"><path d="M160 78 Q124 46 130 14 Q162 26 172 58 Z" fill="#2ea873"/><path d="M162 72 Q144 46 138 24" stroke="#1e7d54" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
-    +   '<g class="drive-ear" style="animation-delay:0.35s"><path d="M224 78 Q260 46 254 14 Q222 26 212 58 Z" fill="#2ea873"/><path d="M222 72 Q240 46 246 24" stroke="#1e7d54" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
-    +   '<g class="antenna-bob"><path d="M192 68 Q188 44 202 32" stroke="#1e9e73" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="205" cy="28" r="19" fill="#ffc94d" opacity="0.25" class="antenna-glow"/><circle cx="205" cy="28" r="11" fill="#ffc94d" class="antenna-glow"/></g>'
-    +   '<ellipse cx="192" cy="114" rx="53" ry="49" fill="url(#driver-body)"/>'
-    +   '<ellipse cx="152" cy="130" rx="12" ry="7.5" fill="#ff9d9d" opacity="0.8"/><ellipse cx="232" cy="130" rx="12" ry="7.5" fill="#ff9d9d" opacity="0.8"/>'
-    +   '<g stroke="#2c2140" stroke-width="6" fill="none" stroke-linecap="round"><path d="M156 116 Q168 100 180 116"/><path d="M204 116 Q216 100 228 116"/></g>'
-    +   '<path d="M178 130 Q192 148 206 130 Q192 139 178 130 Z" fill="#8c4a3c"/>'
-    +   '<g transform="translate(102 30) scale(0.6)">'+accessoryLayer(pet.equippedAccessory)+'</g>'
+    +   catSprite(128, 52, 128, 'wait', true)
     +   '<path d="M76 224 Q68 188 106 180 L132 177 L238 177 Q272 177 288 174 L312 180 Q336 186 332 208 Q330 224 306 224 L302 224 A30 30 0 0 0 242 224 L158 224 A30 30 0 0 0 98 224 Z" fill="#ff7a6b"/>'
     +   '<path d="M76 224 Q68 188 106 180 L132 177 L238 177 Q272 177 288 174 L312 180 Q336 186 332 208 L330 196 Q200 184 72 198 Z" fill="#ff9585"/>'
     +   '<path d="M240 138 L274 178 L252 178 L226 146 Z" fill="#cdeffb" opacity="0.8" stroke="#8fd8f2" stroke-width="4" stroke-linejoin="round"/>'
@@ -663,11 +668,8 @@ function drivingScene(dest, pet){
     +   '<circle cx="324" cy="196" r="9" fill="#ffe9a8" stroke="#f5b93f" stroke-width="3"/>'
     +   '<rect x="70" y="194" width="10" height="14" rx="4" fill="#e0483e"/>'
     +   '<rect x="318" y="214" width="18" height="9" rx="4.5" fill="#fff3c4"/><rect x="62" y="214" width="16" height="9" rx="4.5" fill="#fff3c4"/>'
-    +   '<path d="M216 160 Q238 152 250 140" stroke="#35c491" stroke-width="14" fill="none" stroke-linecap="round"/>'
-    +   '<path d="M214 176 Q236 176 248 168" stroke="#35c491" stroke-width="14" fill="none" stroke-linecap="round"/>'
     +   '<path d="M252 168 L238 186" stroke="#3d2c4e" stroke-width="7" stroke-linecap="round"/>'
     +   '<g transform="rotate(-16 258 154)"><ellipse cx="258" cy="154" rx="13" ry="28" fill="none" stroke="#3d2c4e" stroke-width="8"/><path d="M258 126 V182 M246 154 H270" stroke="#3d2c4e" stroke-width="5"/></g>'
-    +   '<circle cx="251" cy="138" r="9" fill="#3ecf9b"/><circle cx="249" cy="169" r="9" fill="#3ecf9b"/>'
     +   wheels
     + '</g></svg>'
     + '<span class="drive-badge">'+icon("car",17,"#1e9e73")+' Dirigindo…</span>'
@@ -680,10 +682,10 @@ function clamp(v){ return Math.min(100, Math.max(5, v)); }
 function xpForLevel(level){ var t=0; for (var l=1;l<level;l++) t += 60 + (l-1)*40; return t; }
 function levelFromXp(xp){ var level=1; while (xp >= xpForLevel(level+1)) level++; return level; }
 function stageFromLevel(level){
-  if (level >= 8) return { stage:4, label:"Luminejo lendário" };
-  if (level >= 5) return { stage:3, label:"Luminejo adulto" };
-  if (level >= 3) return { stage:2, label:"Luminejo jovem" };
-  return { stage:1, label:"Filhote de luminejo" };
+  if (level >= 8) return { stage:4, label:"Gato lendário" };
+  if (level >= 5) return { stage:3, label:"Gato adulto" };
+  if (level >= 3) return { stage:2, label:"Gatinho jovem" };
+  return { stage:1, label:"Gatinho filhote" };
 }
 function todayInSaoPaulo(){
   try { return new Intl.DateTimeFormat("en-CA",{ timeZone:"America/Sao_Paulo" }).format(new Date()); }
@@ -692,11 +694,11 @@ function todayInSaoPaulo(){
 function freshState(){
   var now = Date.now();
   return {
-    name:"Lumi", xp:0, coins:120,
+    name:"Dev", xp:0, coins:120, outfit:"auto",
     hunger:80, happiness:80, energy:85, hygiene:85,
     sleeping:false, equippedAccessory:null, houseTheme:"jardim",
     ownedItems:[], diary:[{ kind:"chegada", at:now,
-      text:"Lumi chegou à casinha! Um filhote de luminejo, com orelhas de folha e uma anteninha que brilha quando está feliz." }],
+      text:"Dev chegou à casinha! Um gatinho preto e branco de moletom azul, mochila e tênis." }],
     souvenirs:[], trip:null,
     lastDailyDate:null, dailyStreak:0,
     lastPetAt:0, lastWalkAt:0, lastTickAt:now, createdAt:now,
@@ -712,6 +714,8 @@ function saveLocal(){
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e){}
 }
 var lastSentJson = "";
+function migrateCat(){ if (S.name === "Lumi") S.name = "Dev"; if (!S.outfit) S.outfit = "auto";
+  (S.diary||[]).forEach(function(e){ if (e.kind === "chegada" && /luminejo/.test(e.text)) e.text = "Dev chegou à casinha! Um gatinho preto e branco de moletom azul, mochila e tênis."; }); }
 function save(){
   saveLocal();
   if (EMB){ try { lastSentJson = JSON.stringify(S); window.parent.postMessage({ t:"lumiSave", s:JSON.parse(lastSentJson) }, "*"); } catch(e){} }
@@ -723,7 +727,7 @@ window.addEventListener("message", function(e){
   if (d.s && typeof d.s === "object"){
     var j = JSON.stringify(d.s);
     if (j !== lastSentJson && j !== JSON.stringify(S) && !ui.playGame && !ui.editingName){
-      S = Object.assign(freshState(), d.s); lastSentJson = j; saveLocal(); render();
+      S = Object.assign(freshState(), d.s); var before = JSON.stringify(S); migrateCat(); lastSentJson = j; if (JSON.stringify(S) !== before) save(); else saveLocal(); render();
     }
   } else if (d.s === null && !d.fresh){ /* casal ainda sem Lumi: manda o daqui pra nuvem */ save(); }
   else if (d.fresh){ S = freshState(); save(); render(); }
@@ -851,6 +855,8 @@ function spawnParticles(kind, count){
 }
 function doAnim(cls, ms){
   ui.anim = cls;
+  var sp = document.querySelector("#pet-main .catspr"), m = { "pet-wiggle":"wave", "pet-bounce":"jump", "pet-eating":"jump", "pet-walking":"run" }[cls];
+  if (sp && m){ setCatAnim(sp, m); if (m === "run") setTimeout(function(){ setCatAnim(sp, baseAnim()); }, ms || 2300); }
   var g = document.querySelector("#pet-main g[class^='pet-']");
   if (g) g.setAttribute("class", cls);
   clearTimeout(animTimer);
@@ -1037,22 +1043,16 @@ function render(){
 
   /* coluna lateral */
   html += '<section class="side" aria-label="Lojinha e diário"><div class="card">'
-    + '<h2>'+icon("bag",21,"#ff6b9d")+' Roupinhas e acessórios</h2><div class="shop-grid">'
-    + ACCESSORIES.map(function(item){
-        var owned = S.ownedItems.indexOf(item.id) >= 0;
-        var equipped = S.equippedAccessory === item.id;
-        var locked = level < item.minLevel;
-        return '<button type="button" class="shop-btn'+(equipped?" equipped":"")+'" data-item="'+item.id+'"'
-          + ((locked||equipped)?" disabled":"")
-          + ' aria-label="'+(owned?"Equipar ":"Comprar ")+esc(item.name)+(owned?"":" por "+item.cost+" moedas")+'">'
-          + '<span class="shop-top">'+icon(item.icon,24,item.color)
-          + (equipped ? icon("check",18,"var(--accent-deep)") : locked ? icon("lock",16,"var(--dim)") : "")
-          + '</span><span class="shop-name">'+esc(item.name)+'</span><span class="shop-meta">'
-          + (equipped ? "Em uso" : owned ? "Equipar" : locked ? "Nível "+item.minLevel : item.cost+" moedas")
-          + "</span></button>";
+    + '<h2>'+icon("bag",21,"#ff6b9d")+' Roupinhas</h2><p class="sub" style="margin:4px 0 0;font-size:14px;color:var(--dim)">No automático ele troca sozinho: pijama de noite, roupa de trabalho no expediente, Natal, Halloween…</p><div class="shop-grid">'
+    + OUTFITS.map(function(o){
+        var on = (S.outfit || "auto") === o.id;
+        return '<button type="button" class="shop-btn'+(on?" equipped":"")+'" data-outfit="'+o.id+'"'+(on?" disabled":"")+' aria-label="Usar '+esc(o.name)+'">'
+          + '<span class="shop-top">'+(o.id === "auto" ? '<span style="display:flex;gap:0">'+catThumb(scheduleOutfit(),40)+'</span>' : catThumb(o.id,40))
+          + (on ? icon("check",18,"var(--accent-deep)") : "")
+          + '</span><span class="shop-name">'+esc(o.name)+'</span><span class="shop-meta">'+(on ? "Em uso" : esc(o.desc))+'</span></button>';
       }).join("")
     + "</div>"
-    + (S.equippedAccessory ? '<button type="button" class="unequip" id="unequip">Tirar acessório</button>' : "")
+    + '<p class="sub" style="margin:10px 0 0;font-size:12px;color:var(--dim)">Gatinho “Dev cat” criado por brave-ferret-3527 no OpenPets Studio (openpets.dev).</p>'
     + '<h3>'+icon("home",19,"var(--accent)")+' Tema da casinha</h3><div class="shop-grid">'
     + THEMES.map(function(theme){
         var owned = theme.cost === 0 || S.ownedItems.indexOf(theme.itemId) >= 0;
@@ -1131,7 +1131,7 @@ function tapPet(){
     /* atualiza só as barrinhas, sem remontar a cena (preserva as partículas) */
     var statsEl = document.getElementById("stats");
     if (statsEl) statsEl.innerHTML = statsHtml();
-    var msgC = S.name+" ronronou de alegria com o carinho"+(EMB && WHO.me ? " de "+WHO.me : "")+".";
+    var msgC = S.name+" ronronou com o carinho"+(EMB && WHO.me ? " de "+WHO.me : "")+".";
     if (finishAction._leveled) finishAction(msgC,"pet");
     else showToast(msgC);
   }
@@ -1212,14 +1212,14 @@ function sleep(){
   S.happiness = clamp(S.happiness + 3);
   addDiary("sono", S.name+" foi dormir na caminha. Bons sonhos!");
   ui.panel = "none"; ui.anim = "pet-sleeping-anim";
-  finishAction(S.name+" apagou a anteninha e foi dormir.","sleep");
+  finishAction(S.name+" vestiu o pijama e se enrolou na caminha.","sleep");
 }
 function wake(){
   if (!S.sleeping){ fail(S.name+" já está acordado."); return; }
   applyDecay();
   S.sleeping = false;
   finishAction._leveled = gainXp(4);
-  addDiary("sono", S.name+" acordou espreguiçando as orelhas de folha.");
+  addDiary("sono", S.name+" acordou se espreguiçando todo.");
   ui.anim = "pet-breathe";
   finishAction("Bom dia, "+S.name+"! Energia em "+Math.round(S.energy)+"%.","wake");
   doAnim("pet-bounce");
@@ -1399,6 +1399,10 @@ function bindEvents(){
   appEl.querySelectorAll("[data-food]").forEach(function(btn){
     btn.addEventListener("click",function(){ feed(btn.getAttribute("data-food")); });
   });
+  appEl.querySelectorAll("[data-outfit]").forEach(function(btn){
+    btn.addEventListener("click",function(){ var o = btn.getAttribute("data-outfit"), it = OUTFITS.filter(function(x){ return x.id===o; })[0];
+      S.outfit = o; finishAction(o === "auto" ? S.name+" agora troca de roupa sozinho." : S.name+" vestiu: "+it.name.toLowerCase()+"!","pet"); doAnim("pet-wiggle",1300); });
+  });
   appEl.querySelectorAll("[data-item]").forEach(function(btn){
     btn.addEventListener("click",function(){ buyOrEquip(btn.getAttribute("data-item")); });
   });
@@ -1434,6 +1438,7 @@ setInterval(function(){
     var bubble = document.getElementById("speech-bubble");
     if (bubble) bubble.textContent = speechLine();
   }
+  if (tickCount % 30 === 0){ var sp0 = document.querySelector("#pet-main .catspr"); if (sp0 && sp0.getAttribute("data-o") !== curOutfit()){ sp0.setAttribute("data-o", curOutfit()); refreshCats(); } }
   if (tickCount % 60 === 0 && !ui.playGame && !ui.editingName){
     applyDecay(); saveLocal();
     var statsEl = document.getElementById("stats");
@@ -1444,6 +1449,7 @@ setInterval(function(){
 }, 1000);
 
 /* ---------- início ---------- */
+migrateCat();
 applyDecay();
 saveLocal();
 render();
