@@ -238,9 +238,13 @@ if (EMBED) {
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
     if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); PH = { me: typeof d.pm === 'string' ? d.pm : '', them: typeof d.pt === 'string' ? d.pt : '' };
     document.documentElement.classList.toggle('dark', !!d.dark);
-    REM = d.s || null; PC = Math.max(0, Math.floor(d.coins || 0)); GOT = true; S = load(); if (!render._first) { render._first = 1; msg = `Oi, ${ME}! Bora cuidar de mim? ♥`; } render(); });
+    if (typeof d.snd === 'boolean') APPSND = d.snd; const was = GOT ? ((REM && REM.log) || []) : null;
+    REM = d.s || null; PC = Math.max(0, Math.floor(d.coins || 0)); GOT = true; S = load(); themNews(was, S.log); if (!render._first) { render._first = 1; msg = `Oi, ${ME}! Bora cuidar de mim? ♥`; } render(); });
   parent.postMessage({ t: 'loHello' }, '*');
-} else window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
+} else window.addEventListener('storage', e => { if (e.key === KEY) { const was = S.log; S = load(); themNews(was, S.log); render(); } });
+/* quando o par cuida dela, toca um plim e avisa */
+function themNews(was, now) { if (!was) return; const seen = new Set(was.map(l => l.id || l.t)); const nw = (now || []).filter(l => !seen.has(l.id || l.t) && l.w === THEM && Date.now() - l.t < 6e4);
+  if (!nw.length) return; const l = nw[0]; setTimeout(() => { sfx('them'); toast(lineTxt(l) + ' 💕'); }, 50); }
 
 const ACT_TXT = { feed: 'deu comida', bath: 'deu banho', play: 'brincou com ela', sleep: 'colocou pra dormir', wake: 'acordou ela', trip: 'levou pra viajar', claim: 'buscou da viagem', buy: 'comprou', wear: 'trocou o look', name: 'mudou o nome', duo: '' };
 const CARE = ['feed', 'bath', 'play', 'sleep', 'claim', 'trip'];
@@ -330,6 +334,8 @@ function DecorIcon(id) {
 
 /* ========= ícones ========= */
 const I = {
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".2"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".2"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   fish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 10-6 15 0-5 6-12 5-15 0Z"/><path d="M18 12l3-3v6z"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>',
   bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="M7 19l-1 2M17 19l1 2"/><circle cx="13" cy="7" r="1.2"/><circle cx="16.5" cy="5" r=".9"/></svg>',
   bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>',
@@ -349,6 +355,35 @@ const I = {
   spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>'
 };
 const coinHtml = n => `<span class="coin" style="display:inline-flex;width:16px;height:16px">${I.coin}</span>${n}`;
+
+
+/* ========= sons (sintetizados na hora, sem arquivos) ========= */
+let APPSND = true, LOSND = (() => { try { return localStorage.getItem('mt_lo_snd') !== '0'; } catch (e) { return true; } })();
+const sndOn = () => APPSND && LOSND;
+let AC = null, MS = null;
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); MS = AC.createGain(); MS.gain.value = .5; MS.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (sndOn()) ac(); }, { passive: true, capture: true }));
+function tn(type, f0, f1, dur, vol, at) { const c = ac(); if (!c) return; const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .25, t + Math.min(.015, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(MS); o.start(t); o.stop(t + dur + .03); }
+function nz(dur, vol, at, f, q, f2) { const c = ac(); if (!c) return; const t = c.currentTime + (at || 0), n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(f || 1200, t); if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur); bp.Q.value = q || 1; const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(bp); bp.connect(g); g.connect(MS); s.start(t); s.stop(t + dur + .02); }
+const SFX = {
+  pop: () => { tn('sine', 520, 880, .09, .18); },
+  eat: () => { for (let i = 0; i < 4; i++) { nz(.07, .28, i * .16, 900, 2.5, 500); tn('square', 180, 120, .05, .05, i * .16); } tn('sine', 660, 990, .14, .16, .7); },
+  bath: () => { for (let i = 0; i < 9; i++) { const f = 500 + Math.random() * 900; tn('sine', f, f * 1.9, .09, .14, i * .09 + Math.random() * .04); } nz(.6, .06, 0, 3000, .7); },
+  play: () => { tn('triangle', 220, 660, .16, .22); tn('triangle', 330, 990, .16, .18, .22); tn('sine', 880, 1320, .12, .14, .46); },
+  sleep: () => { [784, 659, 523, 392].forEach((f, i) => tn('sine', f, f, .45, .13, i * .32)); },
+  wake: () => { [523, 659, 784, 1047].forEach((f, i) => tn('triangle', f, f, .22, .16, i * .1)); },
+  coin: () => { tn('square', 988, 988, .08, .1); tn('square', 1319, 1319, .3, .1, .08); },
+  buy: () => { SFX.coin(); [784, 988, 1175].forEach((f, i) => tn('sine', f, f, .2, .12, .3 + i * .08)); },
+  wear: () => { nz(.18, .12, 0, 2500, 1.2, 5000); tn('sine', 880, 1760, .18, .12, .14); },
+  car: () => { tn('sawtooth', 70, 140, .9, .09); tn('sawtooth', 72, 150, .9, .06); tn('square', 440, 440, .12, .1, .95); tn('square', 440, 440, .12, .1, 1.12); },
+  claim: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tn('triangle', f, f, i === 5 ? .5 : .14, .17, i * .12)); setTimeout(SFX.coin, 820); },
+  level: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tn('square', f, f, .16, .08, i * .09)); tn('triangle', 1568, 1568, .6, .14, .6); },
+  duo: () => { [659, 831, 988].forEach((f, i) => tn('sine', f, f, .7, .12, i * .06)); [1319, 1661].forEach((f, i) => tn('sine', f, f, .5, .08, .35 + i * .12)); },
+  them: () => { tn('sine', 988, 988, .16, .12); tn('sine', 1319, 1319, .3, .12, .12); },
+  err: () => { tn('triangle', 330, 220, .18, .16); tn('triangle', 262, 175, .22, .14, .16); }
+};
+const sfx = k => { if (!sndOn()) return; try { SFX[k] && SFX[k](); } catch (e) {} };
+function toggleSnd() { LOSND = !LOSND; try { localStorage.setItem('mt_lo_snd', LOSND ? '1' : '0'); } catch (e) {} if (LOSND) { ac(); sfx('pop'); } render(); if (!APPSND && LOSND) toast('Os sons do app tão desligados (Menu › Aparência e sons)'); }
 
 /* ========= tela ========= */
 let pose = 'idle', poseUntil = 0, msg = `Oi, ${ME}! Bora cuidar de mim? ♥`, sheet = null, shopTab = 'decor', slot = 'wall', rewards = null;
@@ -380,7 +415,7 @@ function render() {
     <span class="sp"></span>
     <span class="pill">${coinHtml(s.coins)}</span>
     <span class="pill"><span style="color:var(--gold);display:inline-flex">${I.star}</span>Nv ${s.level}</span>
-    <button class="ib" onclick="openSheet('help')" aria-label="Como funciona">${I.help}</button>
+    <button class="ib" onclick="toggleSnd()" aria-label="${sndOn() ? 'Desligar sons' : 'Ligar sons'}">${sndOn() ? I.vol : I.mute}</button><button class="ib" onclick="openSheet('help')" aria-label="Como funciona">${I.help}</button>
   </div>
   <section class="card" style="padding:10px">
     <div class="scene">
@@ -440,11 +475,12 @@ function toast(t, err) { const e = document.getElementById('toast'); e.textConte
 function perform(fn, k, text, actPose, extra) {
   if (!GOT) { toast('Carregando a lontrinha…'); return false; }
   const before = load(); const cur = tick(before, Date.now()); const r = fn(cur);
-  if (!r.ok) { toast(r.reason, true); return false; }
+  if (!r.ok) { toast(r.reason, true); sfx('err'); return false; }
   const { st, duo } = logIt(r.state, k, extra);
   persist(st); msg = text;
-  if (st.level > before.level) toast(`Nível ${st.level}! Ganharam moedas extras 🎉`);
-  else if (duo) toast(`💞 Cuidado em dupla! +${DUO_XP} XP`);
+  sfx({ feed: 'eat', bath: 'bath', play: 'play', sleep: 'sleep', wake: 'wake', trip: 'car', claim: 'claim', buy: 'buy', wear: 'wear', name: 'pop' }[k]);
+  if (st.level > before.level) { toast(`Nível ${st.level}! Ganharam moedas extras 🎉`); setTimeout(() => sfx('level'), 900); }
+  else if (duo) { toast(`💞 Cuidado em dupla! +${DUO_XP} XP`); setTimeout(() => sfx('duo'), 900); }
   if (actPose && actPose !== 'idle') { pose = actPose; poseUntil = Date.now() + 3000; }
   render(); return r;
 }
@@ -458,7 +494,7 @@ function doBuy(id) { const it = findItem(id); const own = isOwned(tick(load(), D
 function doRename(e) { e.preventDefault(); const v = document.getElementById('nm').value; if (perform(s => rename(s, v), 'name', 'Esse nome é a minha cara!', null, 'pra ' + v.trim().slice(0, 16))) closeSheet(); }
 
 /* ========= folhas ========= */
-function openSheet(k) { sheet = k; document.getElementById('ov').classList.add('on'); document.getElementById('sheet')._h = ''; renderSheet(); if (k === 'name') setTimeout(() => { const i = document.getElementById('nm'); if (i) { i.focus(); i.select(); } }, 60); }
+function openSheet(k) { if (k !== 'rewards') sfx('pop'); sheet = k; document.getElementById('ov').classList.add('on'); document.getElementById('sheet')._h = ''; renderSheet(); if (k === 'name') setTimeout(() => { const i = document.getElementById('nm'); if (i) { i.focus(); i.select(); } }, 60); }
 function closeSheet() { sheet = null; document.getElementById('ov').classList.remove('on'); }
 const hd = (t, p) => `<div class="sh-hd"><div><h3>${t}</h3>${p ? `<p>${p}</p>` : ''}</div><button class="ib x" onclick="closeSheet()" aria-label="Fechar">${I.x}</button></div>`;
 function renderSheet() {
