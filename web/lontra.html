@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lontrinha</title>
+<style>
+@font-face{font-family:Nunito;font-weight:600 700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'MT Pixel';src:url(fonts/pixelify-400.woff2) format('woff2');font-display:swap}
+:root{--bg:#FFF1F5;--card:#fff;--fg:#2B1B2E;--mut:#7A5A74;--mut2:#9C8197;--pri:#E6336E;--pri2:#C2185B;--soft:#FFE3EC;--lil:#8E63E8;--lilsoft:#EDE4FF;--line:rgba(150,100,140,.18);--shadow:0 6px 20px rgba(194,24,91,.10);--sheet:#FFF7FA;--blue:#E3EEFF;--blue2:#1F5FB5;--green:#E4F0E2;--green2:#2E7D4F;--peach:#FFE9D6;--orange2:#B4560B;--gold:#F2B705;
+  --c-hunger:#F08A3C;--c-energy:#8E63E8;--c-hyg:#2F9BD8;--c-fun:#E6336E}
+.dark{--bg:#1C1733;--card:#2E2550;--fg:#F4EEFF;--mut:#C9BDE6;--mut2:#A99CCB;--soft:#4A2A4A;--lilsoft:#3B3166;--sheet:#241D40;--shadow:0 6px 20px rgba(0,0,0,.25);--line:rgba(255,255,255,.12);--blue:#26355A;--blue2:#8DB8FF;--green:#22332B;--green2:#7FD6A2;--peach:#4A3428;--orange2:#FFB27A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.45}
+.px{image-rendering:pixelated}
+.wrap{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:16px}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.mut{color:var(--mut)}
+/* topo */
+.top{display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:24px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.ib{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--pri2);display:inline-flex;align-items:center;justify-content:center}
+.ib svg{width:17px;height:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-weight:900;font-size:14px;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+.coin{color:var(--gold)}
+/* cena */
+.scene{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--soft);isolation:isolate}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.otter{position:absolute;left:50%;transform:translateX(-50%);bottom:7%;height:44%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.otter img{height:100%;width:auto;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 0 rgba(60,30,20,.18))}
+.otter.sleep{height:30%}.otter.bath{height:44%}.otter.play{height:52%}.otter.drive{height:40%;bottom:12%}
+.bob img{animation:bob 2.4s ease-in-out infinite}.hop img{animation:hop .5s ease-in-out infinite alternate}.rum img{animation:rum .25s linear infinite alternate}
+@keyframes bob{50%{transform:translateY(-3%)}}@keyframes hop{to{transform:translateY(-10%)}}@keyframes rum{to{transform:translateY(1.5%) rotate(.6deg)}}
+.night{position:absolute;inset:0;background:rgba(28,23,51,.5);pointer-events:none}
+.zz{position:absolute;left:60%;top:46%;font:28px 'MT Pixel',monospace;color:#fff;animation:zz 2s ease-in-out infinite}
+@keyframes zz{50%{transform:translateY(-8px);opacity:.6}}
+.bub{position:absolute;left:50%;top:7%;transform:translateX(-50%);max-width:84%;background:var(--card);color:var(--fg);border-radius:16px;padding:8px 13px;font-weight:800;font-size:13.5px;text-align:center;box-shadow:0 4px 14px rgba(60,20,60,.18);white-space:normal}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.mood{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.88);color:#2B1B2E;font-weight:900;font-size:12px}
+.mood i{width:8px;height:8px;border-radius:50%;background:#3BB273}.mood.ok i{background:#F2B705}.mood.sad i{background:#E5484D}
+.who{position:absolute;right:10px;bottom:10px;display:flex}
+.av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;border:2px solid #fff;flex:none}
+.av.r{background:var(--pri)}.av.g{background:var(--lil)}
+.who .av+.av{margin-left:-8px}
+.xp{margin-top:12px}
+.xp .row{font-size:12.5px;font-weight:800;color:var(--mut)}
+.bar{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+/* necessidades */
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.need .row{font-size:13px;font-weight:800;margin-bottom:5px}
+.need .row b{margin-left:auto;font-weight:900}
+.need .ic{width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.need .ic svg{width:15px;height:15px}
+.need.low .row b{color:#E5484D}
+/* ações */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.act{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:900;font-size:13px;transition:transform .12s}
+.act:not(:disabled):active{transform:scale(.94)}
+.act .ic{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.act .ic svg{width:24px;height:24px}
+.h2{margin:0 0 10px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px}
+.h2 svg{width:19px;height:19px;color:var(--pri)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;background:var(--pri);color:#fff;font-weight:900;font-size:15px;width:100%;box-shadow:0 6px 14px rgba(230,51,110,.28)}
+.btn.sec{background:var(--soft);color:var(--pri2);box-shadow:none}
+.btn.lil{background:var(--lil);box-shadow:0 6px 14px rgba(142,99,232,.28)}
+.btn svg{width:18px;height:18px}
+.btn.sm{height:36px;font-size:13.5px;padding:0 12px}
+.trip-box{background:var(--blue);color:var(--blue2);border-radius:16px;padding:10px;text-align:center;margin-bottom:10px}
+.trip-box b{display:block;font:30px 'MT Pixel',monospace;line-height:1.1}
+.small{font-size:12.5px;line-height:1.4}
+/* juntos */
+.duo{display:flex;gap:10px}
+.duo .p{flex:1;background:var(--sheet);border-radius:16px;padding:10px;display:flex;align-items:center;gap:9px}
+.dark .duo .p{background:var(--lilsoft)}
+.duo .p small{display:block;color:var(--mut);font-size:11.5px;font-weight:700}
+.duo .p b{font-size:13.5px}
+.combo{margin-top:10px;border-radius:14px;padding:9px 12px;font-weight:800;font-size:13px;background:var(--lilsoft);color:var(--lil)}
+.dark .combo{color:#CDB8FF}
+.combo.on{background:linear-gradient(90deg,var(--soft),var(--lilsoft));color:var(--pri2)}
+.dark .combo.on{color:#FFB3CC}
+.feed{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.feed li{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700}
+.feed li .av{width:24px;height:24px;font-size:11px;border:0}
+.feed li small{margin-left:auto;color:var(--mut2);font-weight:700;font-size:12px;white-space:nowrap}
+/* folha */
+.ov{position:fixed;inset:0;background:rgba(30,10,30,.42);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex;animation:fd .18s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--sheet);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sh-hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sh-hd h3{margin:0;font-size:20px;font-weight:900}
+.sh-hd p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.x{margin-left:auto;flex:none}
+.opt{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);text-align:left;margin-bottom:10px}
+.opt .em{font-size:30px;width:44px;text-align:center}
+.opt b{display:block;font-size:16px;font-weight:900}
+.opt small{color:var(--mut);font-weight:700}
+.opt .pr{margin-left:auto;font-weight:900;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.free{color:var(--green2)}
+.trip{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.trip .row b{font-size:17px;font-weight:900}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--pri2);font-weight:900;font-size:12.5px}
+.tag.b{background:var(--blue);color:var(--blue2)}.tag.l{background:var(--lilsoft);color:var(--lil)}
+.dark .tag.l{color:#CDB8FF}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;box-shadow:var(--shadow);margin-bottom:10px}
+.seg button{height:36px;border-radius:999px;font-weight:900;color:var(--mut)}
+.seg button.on{background:var(--pri);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 4px;scrollbar-width:none}
+.chips button{flex:none;height:32px;padding:0 13px;border-radius:999px;background:var(--card);font-weight:800;font-size:13px;box-shadow:var(--shadow)}
+.chips button.on{background:var(--fg);color:var(--bg)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.it{background:var(--card);border-radius:20px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.it.on{border-color:var(--pri)}
+.it .pv{height:104px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.it .pv svg{width:100%;height:100%}
+.it .pv img{height:94%;width:auto}
+.it h4{margin:0;font-size:13.5px;font-weight:900;text-align:center;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.it .st{text-align:center;font-weight:900;font-size:13px}
+.inp{width:100%;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:800;font-size:16px;padding:0 14px;margin-bottom:12px}
+.inp:focus{outline:none;border-color:var(--pri)}
+.help p{margin:0 0 10px;font-size:14px}
+.help .note{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.rw{text-align:center}
+.rw img{height:150px}
+.rw .gain{display:flex;justify-content:center;gap:18px;font-weight:900;font-size:22px;margin:10px 0 16px}
+/* toast */
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:800;font-size:13.5px;z-index:80;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast.err{background:#E5484D;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* ========= quem está usando ========= */
+const Q = new URLSearchParams(location.search);
+let ME = (Q.get('as') || 'Rapha').slice(0, 16), THEM = (Q.get('them') || (ME === 'Grid' ? 'Rapha' : 'Grid')).slice(0, 16);
+const EMBED = /embed/.test(location.search) && window.parent !== window;
+const KEY = Q.get('key') || 'mt_lontra';
+if (Q.get('dark') === '1') document.documentElement.classList.add('dark');
+const avCls = n => n === ME ? 'r' : 'g'; /* igual ao app: você rosa, o par lilás */
+const avHtml = n => `<span class="av ${avCls(n)}">${(n || '?').charAt(0).toUpperCase()}</span>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ========= catálogo ========= */
+const SLOTS = [['wall', 'Parede'], ['floor', 'Chão'], ['window', 'Janela'], ['landscape', 'Paisagem'], ['sofa', 'Sofá'], ['rug', 'Tapete'], ['toy', 'Brinquedo'], ['plant', 'Planta'], ['frame', 'Quadro'], ['lamp', 'Luminária']];
+const d = (slot, id, name, price) => ({ id, slot, name, price });
+const DECOR = [
+  d('wall', 'wall-cream', 'Creme', 0), d('wall', 'wall-pink', 'Rosa chiclete', 60), d('wall', 'wall-lilac', 'Lilás', 60), d('wall', 'wall-blue-stripes', 'Listras azuis', 90), d('wall', 'wall-mint-dots', 'Menta de bolinhas', 90),
+  d('floor', 'floor-wood', 'Madeira', 0), d('floor', 'floor-light', 'Madeira clara', 50), d('floor', 'floor-grass', 'Carpete verde', 70), d('floor', 'floor-check', 'Xadrez', 80),
+  d('window', 'window-square', 'Quadrada', 0), d('window', 'window-round', 'Redonda', 70), d('window', 'window-arch', 'Em arco', 90),
+  d('landscape', 'land-field', 'Campo', 0), d('landscape', 'land-beach', 'Praia', 80), d('landscape', 'land-snow', 'Montanha nevada', 100), d('landscape', 'land-city', 'Cidade à noite', 120), d('landscape', 'land-space', 'Espaço', 150),
+  d('sofa', 'sofa-beige', 'Sofá bege', 0), d('sofa', 'sofa-red', 'Sofá vermelho', 120), d('sofa', 'sofa-blue', 'Sofá azul', 120), d('sofa', 'sofa-green', 'Sofá verde', 120),
+  d('rug', 'rug-red', 'Redondo vermelho', 0), d('rug', 'rug-stripes', 'Listrado azul', 60), d('rug', 'rug-heart', 'Coração', 90), d('rug', 'rug-star', 'Estrela', 90),
+  d('toy', 'toy-ball', 'Bola', 0), d('toy', 'toy-duck', 'Patinho', 40), d('toy', 'toy-blocks', 'Cubos', 50), d('toy', 'toy-bear', 'Ursinho', 70),
+  d('plant', 'plant-none', 'Sem planta', 0), d('plant', 'plant-fern', 'Samambaia', 40), d('plant', 'plant-cactus', 'Cacto', 50), d('plant', 'plant-flower', 'Flor', 60),
+  d('frame', 'frame-none', 'Sem quadro', 0), d('frame', 'frame-fish', 'Peixinho', 40), d('frame', 'frame-heart', 'Coração', 40), d('frame', 'frame-mountain', 'Montanha', 60),
+  d('lamp', 'lamp-none', 'Sem luminária', 0), d('lamp', 'lamp-floor', 'Abajur', 70), d('lamp', 'lamp-lights', 'Pisca-pisca', 90), d('lamp', 'lamp-chandelier', 'Lustre', 140)];
+const DEFAULT_EQ = { wall: 'wall-cream', floor: 'floor-wood', window: 'window-square', landscape: 'land-field', sofa: 'sofa-beige', rug: 'rug-red', toy: 'toy-ball', plant: 'plant-none', frame: 'frame-none', lamp: 'lamp-none' };
+const o = (sprite, name, price) => ({ id: 'outfit-' + sprite, sprite, name, price });
+const NO_OUTFIT = 'outfit-none';
+const OUTFITS = [o('none', 'Sem roupa', 0), o('casual', 'Casual', 150), o('moletom', 'Moletom', 150), o('marinheiro', 'Marinheiro', 180), o('chuva', 'Dia de chuva', 180), o('boina', 'Boina e jardineira', 200), o('pijama', 'Pijama', 200), o('cowboy', 'Cowboy', 250), o('sapo', 'Sapo', 250), o('praia', 'Praia', 280), o('futebol', 'Jogador de futebol', 280), o('chef', 'Chef de cozinha', 300), o('inverno', 'Explorador de inverno', 300), o('roqueiro', 'Roqueiro', 320), o('elfo', 'Elfo de Natal', 350), o('noel', 'Papai Noel', 350), o('abobora', 'Abóbora', 380), o('bruxa', 'Bruxa', 400), o('pirata', 'Pirata', 420), o('ninja', 'Ninja', 450), o('gala', 'Gala', 480), o('astronauta', 'Astronauta', 550), o('carnaval', 'Carnaval', 600), o('rei', 'Rei', 650)];
+const FOODS = [{ id: 'food-fish', name: 'Peixinho', price: 0, hunger: 25, emoji: '🐟' }, { id: 'food-shrimp', name: 'Camarão', price: 5, hunger: 50, emoji: '🦐' }, { id: 'food-feast', name: 'Banquete', price: 15, hunger: 100, emoji: '🍱' }];
+const TRIPS = [{ id: 'trip-park', name: 'Pracinha', em: '🌳', seconds: 30 * 60, energy: 15, coins: [10, 20], xp: 20 }, { id: 'trip-beach', name: 'Praia', em: '🏖️', seconds: 2 * 3600, energy: 30, coins: [30, 50], xp: 60 }, { id: 'trip-mountain', name: 'Montanha', em: '🏔️', seconds: 6 * 3600, energy: 50, coins: [80, 120], xp: 200 }];
+const findItem = id => { const x = DECOR.find(i => i.id === id); if (x) return { id, price: x.price, slot: x.slot, name: x.name }; const y = OUTFITS.find(i => i.id === id); return y ? { id, price: y.price, slot: 'outfit', name: y.name } : null; };
+
+/* ========= regras (mesmas do jogo original) ========= */
+/* ritmo do dia a dia: barriguinha esvazia em ~16 h, energia em ~24 h, higiene em ~28 h, diversão em ~20 h; soneca enche a energia em ~1 h */
+const START_COINS = 100, MIN_HUNGER_TO_TRAVEL = 20, PLAY_ENERGY = 10, SLEEP_PER_MIN = 1.5;
+const DECAY = { hunger: 0.1, energy: 0.07, hygiene: 0.06, fun: 0.085 };
+const DUO_WIN = 15 * 6e4, DUO_XP = 15;
+const clamp = n => Math.max(0, Math.min(100, n));
+const fail = reason => ({ ok: false, reason });
+const newGame = now => ({ name: 'Lontrinha', coins: START_COINS, xp: 0, level: 1, stats: { hunger: 70, energy: 80, hygiene: 75, fun: 70 }, lastTick: now, sleeping: false, owned: [], equipped: { ...DEFAULT_EQ }, outfit: NO_OUTFIT, trip: null, log: [], duoAt: 0 });
+const xpFor = l => l * 100;
+function addXp(s, n) { let { xp, level, coins } = s; xp += n; while (xp >= xpFor(level)) { xp -= xpFor(level); level++; coins += level * 20; } return { ...s, xp, level, coins }; }
+function tick(s, now) {
+  const m = (now - s.lastTick) / 6e4; if (m <= 0) return s;
+  if (s.trip) return { ...s, lastTick: now };
+  const t = s.stats;
+  if (s.sleeping) { const energy = clamp(t.energy + SLEEP_PER_MIN * m); return { ...s, lastTick: now, sleeping: energy < 100, stats: { hunger: clamp(t.hunger - DECAY.hunger / 2 * m), energy, hygiene: clamp(t.hygiene - DECAY.hygiene / 2 * m), fun: t.fun } }; }
+  return { ...s, lastTick: now, stats: { hunger: clamp(t.hunger - DECAY.hunger * m), energy: clamp(t.energy - DECAY.energy * m), hygiene: clamp(t.hygiene - DECAY.hygiene * m), fun: clamp(t.fun - DECAY.fun * m) } };
+}
+const busy = s => s.trip ? 'A lontrinha tá viajando.' : s.sleeping ? 'A lontrinha tá dormindo.' : null;
+function feed(s, id) { const b = busy(s); if (b) return fail(b); const f = FOODS.find(x => x.id === id); if (!f) return fail('Comida desconhecida.'); if (s.stats.hunger >= 100) return fail('Ela tá sem fome agora.'); if (s.coins < f.price) return fail('Moedas insuficientes.'); return { ok: true, state: addXp({ ...s, coins: s.coins - f.price, stats: { ...s.stats, hunger: clamp(s.stats.hunger + f.hunger) } }, 5) }; }
+function bathe(s) { const b = busy(s); if (b) return fail(b); if (s.stats.hygiene >= 100) return fail('Ela já tá limpinha.'); return { ok: true, state: addXp({ ...s, stats: { ...s.stats, hygiene: 100 } }, 5) }; }
+function play(s) { const b = busy(s); if (b) return fail(b); if (s.stats.energy < PLAY_ENERGY) return fail('Ela tá cansada demais pra brincar.'); const t = s.stats; return { ok: true, state: addXp({ ...s, coins: s.coins + 2, stats: { ...t, fun: clamp(t.fun + 30), energy: clamp(t.energy - PLAY_ENERGY), hunger: clamp(t.hunger - 5), hygiene: clamp(t.hygiene - 5) } }, 8) }; }
+function setSleep(s, v) { if (s.trip) return fail('A lontrinha tá viajando.'); if (v && s.stats.energy >= 100) return fail('Ela tá sem sono.'); return { ok: true, state: { ...s, sleeping: v } }; }
+const isOwned = (s, id) => { const i = findItem(id); return !!i && (i.price === 0 || s.owned.includes(id)); };
+const wear = (s, id, slot) => slot === 'outfit' ? { ...s, outfit: id } : { ...s, equipped: { ...s.equipped, [slot]: id } };
+function buy(s, id) { const i = findItem(id); if (!i) return fail('Item desconhecido.'); if (isOwned(s, id)) return fail('Vocês já têm esse item.'); if (s.coins < i.price) return fail('Moedas insuficientes.'); return { ok: true, state: wear({ ...s, coins: s.coins - i.price, owned: [...s.owned, id] }, id, i.slot) }; }
+function equip(s, id) { const i = findItem(id); if (!i) return fail('Item desconhecido.'); if (!isOwned(s, id)) return fail('Compra esse item primeiro.'); return { ok: true, state: wear(s, id, i.slot) }; }
+function startTrip(s, id, now) { const b = busy(s); if (b) return fail(b); const k = TRIPS.find(t => t.id === id); if (!k) return fail('Viagem desconhecida.'); if (s.stats.energy < k.energy) return fail('Ela precisa de mais energia pra essa viagem.'); if (s.stats.hunger < MIN_HUNGER_TO_TRAVEL) return fail('Ela tá com fome demais pra viajar.'); return { ok: true, state: { ...s, lastTick: now, stats: { ...s.stats, energy: clamp(s.stats.energy - k.energy), hunger: clamp(s.stats.hunger - 10) }, trip: { id, startedAt: now, endsAt: now + k.seconds * 1000, by: ME } } }; }
+function claimTrip(s, now) { if (!s.trip) return fail('Nenhuma viagem em andamento.'); if (now < s.trip.endsAt) return fail('Ela ainda não voltou.'); const k = TRIPS.find(t => t.id === s.trip.id); const [a, b] = k ? k.coins : [0, 0]; const coins = a + Math.floor(Math.random() * (b - a + 1)); const xp = k ? k.xp : 0; return { ok: true, state: addXp({ ...s, trip: null, lastTick: now, coins: s.coins + coins }, xp), coins, xp }; }
+function rename(s, n) { const c = String(n || '').trim().slice(0, 16); if (!c) return fail('Escolhe um nome.'); return { ok: true, state: { ...s, name: c } }; }
+const mood = t => { const low = Math.min(t.hunger, t.energy, t.hygiene, t.fun); return low < 20 ? 'triste' : low < 50 ? 'ok' : 'feliz'; };
+function restore(raw, now) {
+  const base = newGame(now); if (!raw || typeof raw !== 'object') return base;
+  const num = (v, f, mn = 0, mx = Number.MAX_SAFE_INTEGER) => typeof v === 'number' && isFinite(v) ? Math.max(mn, Math.min(mx, v)) : f;
+  const st = raw.stats || {};
+  const s = { ...base, name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 16) : base.name, coins: Math.floor(num(raw.coins, base.coins)), xp: Math.floor(num(raw.xp, 0)), level: Math.floor(num(raw.level, 1, 1)), stats: { hunger: num(st.hunger, 70, 0, 100), energy: num(st.energy, 80, 0, 100), hygiene: num(st.hygiene, 75, 0, 100), fun: num(st.fun, 70, 0, 100) }, lastTick: num(raw.lastTick, now, 0, now), sleeping: raw.sleeping === true, owned: Array.isArray(raw.owned) ? [...new Set(raw.owned.filter(x => typeof x === 'string' && findItem(x)))] : [], log: Array.isArray(raw.log) ? raw.log.slice(0, 30) : [], duoAt: num(raw.duoAt, 0) };
+  const eq = raw.equipped || {}; for (const [k] of SLOTS) { const v = eq[k]; const it = typeof v === 'string' && findItem(v); if (it && it.slot === k && isOwned(s, v)) s.equipped[k] = v; }
+  if (typeof raw.outfit === 'string' && findItem(raw.outfit)?.slot === 'outfit' && isOwned(s, raw.outfit)) s.outfit = raw.outfit;
+  const t = raw.trip; if (t && typeof t === 'object' && TRIPS.some(k => k.id === t.id)) s.trip = { id: t.id, startedAt: num(t.startedAt, now), endsAt: num(t.endsAt, now), by: typeof t.by === 'string' ? t.by : '' };
+  return s;
+}
+
+/* ========= estado compartilhado do casal =========
+   Cada ação relê o estado salvo, aplica e grava. O outro celular recebe na hora.
+   No teste os dois celulares dividem este navegador; no app vai pela nuvem do casal. */
+/* No app: o estado mora no Meu Tchan (S.lontra, sincronizado com o casal) e as moedas são as do casal. */
+let REM = null, PC = 0, GOT = !EMBED;
+const load = () => { if (EMBED) { const s = restore(REM, Date.now()); s.coins = PC; return s; } try { return restore(JSON.parse(localStorage.getItem(KEY) || 'null'), Date.now()); } catch (e) { return newGame(Date.now()); } };
+let S = load(); if (!EMBED && !localStorage.getItem(KEY)) persist(S);
+function persist(s) { S = s;
+  if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0 }; parent.postMessage({ t: 'loSave', s: REM, dc }, '*'); return; }
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+if (EMBED) {
+  window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
+    if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16);
+    document.documentElement.classList.toggle('dark', !!d.dark);
+    REM = d.s || null; PC = Math.max(0, Math.floor(d.coins || 0)); GOT = true; S = load(); if (!render._first) { render._first = 1; msg = `Oi, ${ME}! Bora cuidar de mim? ♥`; } render(); });
+  parent.postMessage({ t: 'loHello' }, '*');
+} else window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
+
+const ACT_TXT = { feed: 'deu comida', bath: 'deu banho', play: 'brincou com ela', sleep: 'colocou pra dormir', wake: 'acordou ela', trip: 'levou pra viajar', claim: 'buscou da viagem', buy: 'comprou', wear: 'trocou o look', name: 'mudou o nome', duo: '' };
+const CARE = ['feed', 'bath', 'play', 'sleep', 'claim', 'trip'];
+function logIt(s, k, extra) {
+  const now = Date.now(), rid = () => now.toString(36) + Math.random().toString(36).slice(2, 6); let log = [{ id: rid(), w: ME, k, x: extra || '', t: now }, ...s.log].slice(0, 30); let st = s, duo = false;
+  if (CARE.includes(k) && now - s.duoAt > DUO_WIN && log.some(l => l.w === THEM && CARE.includes(l.k) && now - l.t < DUO_WIN)) {
+    st = addXp({ ...s, duoAt: now }, DUO_XP); log = [{ id: rid() + 'd', w: '♥', k: 'duo', x: '', t: now + 1 }, ...log].slice(0, 30); duo = true;
+  }
+  return { st: { ...st, log }, duo };
+}
+
+/* ========= sprites ========= */
+const SP = n => `media/otter/${n}.webp`;
+const poseSprite = p => SP('pose-' + p);
+const outfitSprite = sp => sp === 'none' ? poseSprite('idle') : SP('outfit-' + sp);
+
+/* ========= casinha (SVG) ========= */
+const INK = '#4a2f22', WOOD = '#8a5a3c';
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+function Wall(id) {
+  const base = { 'wall-pink': '#f7b9c9', 'wall-lilac': '#d2bff0', 'wall-blue-stripes': '#c6e4f6', 'wall-mint-dots': '#c8f0dc' }[id] || '#f6e3c0';
+  return `<g><rect width="320" height="160" fill="${base}"/>${id === 'wall-blue-stripes' ? rep(8, i => `<rect x="${i * 40 + 20}" width="20" height="160" fill="#a3cfeb"/>`) : ''}${id === 'wall-mint-dots' ? rep(78, i => `<circle cx="${(i % 13) * 26 + (Math.floor(i / 13) % 2 ? 17 : 4)}" cy="${Math.floor(i / 13) * 26 + 12}" r="3.5" fill="#8fd9b6"/>`) : ''}<rect x="-2" y="151" width="324" height="9" fill="#fff6e6" stroke="${INK}" stroke-width="2"/></g>`;
+}
+function Floor(id) {
+  const edge = `<line x1="0" y1="160" x2="320" y2="160" stroke="${INK}" stroke-width="2"/>`;
+  if (id === 'floor-check') return `<g><rect y="160" width="320" height="80" fill="#f6ecd9"/>${rep(64, i => { const c = i % 16, r = Math.floor(i / 16); return (c + r) % 2 ? '' : `<rect x="${c * 20}" y="${160 + r * 20}" width="20" height="20" fill="#e0776a"/>`; })}${edge}</g>`;
+  if (id === 'floor-grass') return `<g><rect y="160" width="320" height="80" fill="#93d382"/>${rep(30, i => `<rect x="${(i * 53) % 312}" y="${166 + (i * 29) % 66}" width="3" height="5" fill="#6db85f"/>`)}${edge}</g>`;
+  const [b, l] = id === 'floor-light' ? ['#ecca9a', '#cfa76f'] : ['#cb9058', '#a56c3c'];
+  return `<g><rect y="160" width="320" height="80" fill="${b}"/>${[176, 192, 208, 224].map(y => `<line x1="0" y1="${y}" x2="320" y2="${y}" stroke="${l}" stroke-width="2"/>`).join('')}${rep(20, i => { const r = Math.floor(i / 4), x = (i % 4) * 90 + (r % 2 ? 50 : 12); return `<line x1="${x}" y1="${160 + r * 16}" x2="${x}" y2="${176 + r * 16}" stroke="${l}" stroke-width="2"/>`; })}${edge}</g>`;
+}
+function Landscape(id) {
+  switch (id) {
+    case 'land-beach': return `<g><rect x="186" y="24" width="92" height="82" fill="#9fdcf7"/><circle cx="258" cy="44" r="9" fill="#ffd24a"/><rect x="186" y="70" width="92" height="14" fill="#3fa3d8"/><rect x="186" y="82" width="92" height="24" fill="#f4dc9c"/><rect x="207" y="62" width="4" height="26" fill="${WOOD}"/><circle cx="202" cy="60" r="7" fill="#5fb357"/><circle cx="215" cy="59" r="7" fill="#4c9a56"/></g>`;
+    case 'land-snow': return `<g><rect x="186" y="24" width="92" height="82" fill="#d3ecf8"/><polygon points="190,104 222,48 254,104" fill="#8798b3"/><polygon points="222,48 212,66 222,61 232,66" fill="#fff"/><polygon points="230,104 256,62 282,104" fill="#6f819e"/><polygon points="256,62 248,76 256,72 264,76" fill="#fff"/></g>`;
+    case 'land-city': return `<g><rect x="186" y="24" width="92" height="82" fill="#1f2757"/><circle cx="258" cy="42" r="8" fill="#fff3b0"/>${[[192, 62, 16], [210, 50, 18], [230, 70, 14], [246, 58, 20]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${106 - y}" fill="#0f1433"/>${rep(6, i => `<rect x="${x + 3 + (i % 2) * 7}" y="${y + 5 + Math.floor(i / 2) * 10}" width="3" height="4" fill="#ffd966"/>`)}`).join('')}</g>`;
+    case 'land-space': return `<g><rect x="186" y="24" width="92" height="82" fill="#15102f"/>${rep(16, i => `<rect x="${190 + (i * 37) % 84}" y="${28 + (i * 23) % 74}" width="2" height="2" fill="#fff"/>`)}<circle cx="238" cy="68" r="14" fill="#e58a5a"/><ellipse cx="238" cy="68" rx="24" ry="6" fill="none" stroke="#f7d08a" stroke-width="3" transform="rotate(-18 238 68)"/></g>`;
+    default: return `<g><rect x="186" y="24" width="92" height="82" fill="#9fdcf7"/><circle cx="256" cy="44" r="9" fill="#ffd24a"/><ellipse cx="212" cy="106" rx="46" ry="28" fill="#7cc66a"/><ellipse cx="264" cy="108" rx="40" ry="24" fill="#5fb357"/></g>`;
+  }
+}
+const winShape = (id, a) => id === 'window-round' ? `<circle cx="232" cy="65" r="38" ${a}/>` : `<path d="${id === 'window-arch' ? 'M192 102V64a40 40 0 0 1 80 0v38z' : 'M190 28h84v74h-84z'}" ${a}/>`;
+function Win(id, land) { const c = 'wc-' + id + '-' + land; return `<g><clipPath id="${c}">${winShape(id, '')}</clipPath><g clip-path="url(#${c})">${Landscape(land)}<line x1="232" y1="20" x2="232" y2="110" stroke="${WOOD}" stroke-width="4"/><line x1="180" y1="66" x2="284" y2="66" stroke="${WOOD}" stroke-width="4"/></g>${winShape(id, `fill="none" stroke="${INK}" stroke-width="9"`)}${winShape(id, `fill="none" stroke="${WOOD}" stroke-width="5"`)}${id !== 'window-round' ? `<rect x="184" y="100" width="96" height="7" fill="${WOOD}" stroke="${INK}" stroke-width="2"/>` : ''}</g>`; }
+function Sofa(id) { const [m, k] = { 'sofa-red': ['#e0584f', '#b63e3a'], 'sofa-blue': ['#5b8fd9', '#3f6db3'], 'sofa-green': ['#6fbf73', '#4c9a56'] }[id] || ['#ecd7ad', '#cdb382']; return `<g stroke="${INK}" stroke-width="2.5"><rect x="28" y="166" width="9" height="7" fill="${WOOD}"/><rect x="115" y="166" width="9" height="7" fill="${WOOD}"/><rect x="24" y="108" width="104" height="44" rx="10" fill="${m}"/><rect x="30" y="140" width="92" height="26" rx="6" fill="${m}"/><line x1="76" y1="141" x2="76" y2="165"/><rect x="13" y="126" width="21" height="42" rx="8" fill="${k}"/><rect x="118" y="126" width="21" height="42" rx="8" fill="${k}"/></g>`; }
+const HEART = 'M0 34C-66 -8-34-56 0-22 34-56 66-8 0 34Z';
+const STAR = rep(10, i => { const r = i % 2 ? 36 : 84, a = Math.PI / 5 * i - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)} `; }).trim();
+function Rug(id) { const inner = id === 'rug-stripes' ? `<rect x="-88" y="-58" width="176" height="116" rx="12" fill="#5b8fd9"/>${[-52, -8, 36].map(x => `<rect x="${x}" y="-55" width="18" height="110" fill="#eaf3ff" stroke="none"/>`).join('')}` : id === 'rug-heart' ? `<path d="${HEART}" transform="scale(1.9 2.6)" fill="#f58fb0" stroke-width="3"/>` : id === 'rug-star' ? `<polygon points="${STAR}" fill="#ffd24a" stroke-linejoin="round"/>` : `<circle r="80" fill="#e0584f"/><circle r="54" fill="none" stroke="#f7c9a8"/>`; return `<g transform="translate(160 208) scale(1 0.32)" stroke="${INK}" stroke-width="6">${inner}</g>`; }
+function Toy(id) {
+  switch (id) {
+    case 'toy-duck': return `<g stroke="${INK}" stroke-width="2"><ellipse cx="251" cy="204" rx="12" ry="8" fill="#ffd24a"/><circle cx="259" cy="194" r="6.5" fill="#ffd24a"/><polygon points="264,193 271,196 264,199" fill="#f08a3c"/><rect x="259" y="191" width="2" height="2" fill="${INK}" stroke="none"/></g>`;
+    case 'toy-blocks': return `<g stroke="${INK}" stroke-width="2"><rect x="239" y="198" width="13" height="13" fill="#5b8fd9"/><rect x="253" y="198" width="13" height="13" fill="#e0584f"/><rect x="246" y="185" width="13" height="13" fill="#ffd24a"/></g>`;
+    case 'toy-bear': return `<g stroke="${INK}" stroke-width="2" fill="#b9814f"><circle cx="245" cy="185" r="3.5"/><circle cx="259" cy="185" r="3.5"/><ellipse cx="252" cy="205" rx="10" ry="8"/><circle cx="252" cy="192" r="8.5"/><ellipse cx="252" cy="195" rx="3.5" ry="2.5" fill="#f0d2a8" stroke-width="1"/><rect x="248" y="189" width="2" height="2" fill="${INK}" stroke="none"/><rect x="254" y="189" width="2" height="2" fill="${INK}" stroke="none"/></g>`;
+    default: return `<g stroke="${INK}" stroke-width="2"><circle cx="252" cy="201" r="11" fill="#fff"/><path d="M241 201a11 11 0 0 1 22 0z" fill="#e0584f"/><circle cx="252" cy="201" r="3" fill="#ffd24a"/></g>`;
+  }
+}
+function Plant(id) {
+  if (id === 'plant-none') return '';
+  let g = '';
+  if (id === 'plant-fern') g = [-50, -25, 0, 25, 50].map(r => `<ellipse cx="168" cy="134" rx="5" ry="17" fill="${r % 50 ? '#5fb357' : '#4c9a56'}" transform="rotate(${r} 168 150)"/>`).join('');
+  if (id === 'plant-cactus') g = `<g fill="#5fb357"><rect x="153" y="126" width="9" height="14" rx="4"/><rect x="174" y="120" width="9" height="16" rx="4"/><rect x="161" y="114" width="14" height="38" rx="7"/></g>`;
+  if (id === 'plant-flower') g = `<line x1="168" y1="150" x2="168" y2="126" stroke="#4c9a56" stroke-width="3"/>${[0, 72, 144, 216, 288].map(r => `<circle cx="168" cy="113" r="5.5" fill="#f58fb0" transform="rotate(${r} 168 120)"/>`).join('')}<circle cx="168" cy="120" r="4.5" fill="#ffd24a"/>`;
+  return `<g stroke="${INK}" stroke-width="2">${g}<polygon points="157,150 179,150 176,167 160,167" fill="#c9704a"/></g>`;
+}
+function Frame(id) {
+  if (id === 'frame-none') return '';
+  const inner = id === 'frame-fish' ? `<rect x="49" y="45" width="38" height="28" fill="#bfe6f7"/><polygon points="74,59 82,53 82,65" fill="#f08a3c"/><ellipse cx="66" cy="59" rx="10" ry="6" fill="#f08a3c"/><rect x="60" y="56" width="2" height="2" fill="${INK}" stroke="none"/>` : id === 'frame-heart' ? `<rect x="49" y="45" width="38" height="28" fill="#ffe3ea"/><path d="${HEART}" transform="translate(68 60) scale(0.2)" fill="#e0584f" stroke-width="8"/>` : `<rect x="49" y="45" width="38" height="28" fill="#cfeaf7"/><polygon points="51,73 66,51 81,73" fill="#7c93b0" stroke-width="1.5"/><circle cx="79" cy="52" r="3.5" fill="#ffd24a" stroke-width="1"/>`;
+  return `<g stroke="${INK}" stroke-width="2"><rect x="44" y="40" width="48" height="38" fill="${WOOD}"/>${inner}</g>`;
+}
+const BULBS = ['#e0584f', '#ffd24a', '#5fb357', '#5b8fd9', '#f58fb0'];
+function Lamp(id) {
+  switch (id) {
+    case 'lamp-floor': return `<g stroke="${INK}" stroke-width="2"><circle cx="300" cy="96" r="28" fill="#ffe9a0" opacity="0.4" stroke="none"/><line x1="300" y1="104" x2="300" y2="166" stroke-width="3"/><ellipse cx="300" cy="167" rx="11" ry="3.5" fill="${WOOD}"/><polygon points="287,105 313,105 307,84 293,84" fill="#ffd97a"/></g>`;
+    case 'lamp-lights': return `<g stroke="${INK}"><path d="M0 6Q40 26 80 10T160 10T240 10T320 6" fill="none" stroke-width="1.5"/>${rep(12, i => `<circle cx="${14 + i * 26.5}" cy="${15 + (i % 3 === 1 ? 3 : 0)}" r="4" fill="${BULBS[i % 5]}" stroke-width="1.5"/>`)}</g>`;
+    case 'lamp-chandelier': return `<g stroke="${INK}" stroke-width="2"><circle cx="136" cy="26" r="22" fill="#ffe9a0" opacity="0.35" stroke="none"/><line x1="136" y1="0" x2="136" y2="16" stroke-width="3"/><path d="M118 20Q136 36 154 20" fill="none" stroke="#d9a93a" stroke-width="4"/>${[118, 136, 154].map(x => `<circle cx="${x}" cy="${x === 136 ? 28 : 20}" r="4.5" fill="#fff3b0"/>`).join('')}</g>`;
+    default: return '';
+  }
+}
+const Room = eq => `<svg viewBox="0 0 320 240" role="img" aria-label="Casinha da lontra">${Wall(eq.wall)}${Floor(eq.floor)}${Win(eq.window, eq.landscape)}${Frame(eq.frame)}${eq.lamp !== 'lamp-floor' ? Lamp(eq.lamp) : ''}${Sofa(eq.sofa)}${Plant(eq.plant)}${eq.lamp === 'lamp-floor' ? Lamp(eq.lamp) : ''}${Rug(eq.rug)}${Toy(eq.toy)}</svg>`;
+const Travel = () => `<svg viewBox="0 0 320 240" aria-hidden="true"><rect width="320" height="240" fill="#b6e3f5"/><circle cx="273" cy="42" r="15" fill="#ffd75a"/><g fill="#fff7e8"><path d="M14 42h60a8 8 0 0 0-3-15 12 12 0 0 0-23-6 11 11 0 0 0-19 7 8 8 0 0 0-15 14z"><animateTransform attributeName="transform" type="translate" from="0 0" to="-60 0" dur="6s" repeatCount="indefinite"/></path><path d="M181 59h60a8 8 0 0 0-3-15 12 12 0 0 0-23-6 11 11 0 0 0-19 7 8 8 0 0 0-15 14z"><animateTransform attributeName="transform" type="translate" from="0 0" to="-60 0" dur="8s" repeatCount="indefinite"/></path></g><path d="M0 142Q60 55 140 138T320 135v105H0z" fill="#87c67a"/><path d="M0 169Q140 90 320 168v72H0z" fill="#61a865"/><rect y="185" width="320" height="55" fill="#746d71"/><rect y="181" width="320" height="5" fill="#ddd2b8"/><line x1="0" y1="218" x2="320" y2="218" stroke="#f9e7b8" stroke-width="3" stroke-dasharray="26 20"><animate attributeName="stroke-dashoffset" from="0" to="46" dur=".6s" repeatCount="indefinite"/></line></svg>`;
+const VIEW = { wall: '0 0 90 70', floor: '0 166 90 70', window: '180 16 104 96', landscape: '180 16 104 96', sofa: '6 98 140 82', rug: '66 176 188 64', toy: '230 176 44 40', plant: '140 104 56 68', frame: '36 30 64 58', lamp: '0 0 120 40' };
+const LAMP_VIEW = { 'lamp-floor': '258 64 84 110', 'lamp-chandelier': '104 0 64 52' };
+function DecorIcon(id) {
+  const it = DECOR.find(i => i.id === id); if (!it) return '';
+  if (id.endsWith('-none')) return `<span style="font-size:26px;font-weight:900;color:var(--mut2)">—</span>`;
+  const v = (it.slot === 'lamp' && LAMP_VIEW[id]) || VIEW[it.slot];
+  const body = { wall: () => Wall(id), floor: () => Floor(id), window: () => Win(id, 'land-field'), landscape: () => Win('window-square', id), sofa: () => Sofa(id), rug: () => Rug(id), toy: () => Toy(id), plant: () => Plant(id), frame: () => Frame(id), lamp: () => Lamp(id) }[it.slot]();
+  return `<svg viewBox="${v}" aria-hidden="true">${body}</svg>`;
+}
+
+/* ========= ícones ========= */
+const I = {
+  fish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 10-6 15 0-5 6-12 5-15 0Z"/><path d="M18 12l3-3v6z"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>',
+  bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="M7 19l-1 2M17 19l1 2"/><circle cx="13" cy="7" r="1.2"/><circle cx="16.5" cy="5" r=".9"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9.5c5 1.5 12 1.5 17 0M5 18c3-4 11-4 14 0"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3.2 4.5 6.7 4.5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.5 0 5.8 3.5 4.3 7.1C19.5 16.4 12 21 12 21Z"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#B88400" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#B88400" stroke-width="2" stroke-linecap="round"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M9 5v12M15 7v12"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  shirt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-1.5 3-4 3S8 5 8 3z"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16v-3.2l1.9-4.1A2 2 0 0 1 7.2 7.5h7.4a2 2 0 0 1 1.5.7l3 3.6h.9A1.5 1.5 0 0 1 21.5 13.3V16h-2"/><path d="M8.5 16h6.6"/><circle cx="7" cy="16.3" r="1.9"/><circle cx="17" cy="16.3" r="1.9"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>'
+};
+const coinHtml = n => `<span class="coin" style="display:inline-flex;width:16px;height:16px">${I.coin}</span>${n}`;
+
+/* ========= tela ========= */
+let pose = 'idle', poseUntil = 0, msg = `Oi, ${ME}! Bora cuidar de mim? ♥`, sheet = null, shopTab = 'decor', slot = 'wall', rewards = null;
+const NEEDS = [['hunger', 'Barriguinha', 'fish', '--c-hunger', 'var(--peach)'], ['energy', 'Energia', 'bed', '--c-energy', 'var(--lilsoft)'], ['hygiene', 'Higiene', 'bath', '--c-hyg', 'var(--blue)'], ['fun', 'Diversão', 'heart', '--c-fun', 'var(--soft)']];
+const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : `há ${Math.floor(m / 1440)} d`; };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
+const dur = sec => sec >= 3600 ? (sec / 3600) + ' h' : (sec / 60) + ' min';
+const lineTxt = l => l.k === 'duo' ? 'Cuidado em dupla! +' + DUO_XP + ' XP' : (l.w === ME ? 'Você' : esc(l.w)) + ' ' + ACT_TXT[l.k] + (l.x ? ' ' + esc(l.x) : '');
+
+function render() {
+  const now = Date.now(); const s = tick(S, now);
+  const trav = !!s.trip, fin = trav && now >= s.trip.endsAt, asleep = s.sleeping;
+  if (poseUntil && now > poseUntil) { pose = 'idle'; poseUntil = 0; }
+  const activity = !!poseUntil;
+  const cur = trav ? 'drive' : asleep ? 'sleep' : pose;
+  const outfit = OUTFITS.find(x => x.id === s.outfit);
+  const sprite = cur === 'idle' ? outfitSprite(outfit ? outfit.sprite : 'none') : poseSprite(cur);
+  const feel = mood(s.stats), tk = TRIPS.find(t => s.trip && t.id === s.trip.id);
+  const bubble = trav ? (fin ? 'Cheguei! Vem buscar as recompensas ✨' : `Próxima parada: ${tk ? tk.name : 'aventura'}!`) : asleep ? 'Zzz… sonhando com peixinhos…' : activity ? msg : feel === 'triste' ? 'Um carinho e um peixinho, por favor…' : msg;
+  const moodTxt = trav ? 'Explorando' : asleep ? 'Dormindo' : feel === 'feliz' ? 'Feliz da vida' : feel === 'ok' ? 'Querendo carinho' : 'Precisa de cuidados';
+  const dis = trav || asleep || activity ? 'disabled' : '';
+  const lastOf = n => s.log.find(l => l.w === n && CARE.includes(l.k));
+  const lm = lastOf(ME), lt = lastOf(THEM);
+  const duoOn = now - s.duoAt < DUO_WIN;
+  const anim = cur === 'drive' ? 'rum' : cur === 'play' ? 'hop' : cur === 'idle' ? 'bob' : '';
+  const html = `
+  <div class="top">
+    <h1>${esc(s.name)} <button class="ib" onclick="openSheet('name')" aria-label="Mudar nome">${I.pen}</button></h1>
+    <span class="sp"></span>
+    <span class="pill">${coinHtml(s.coins)}</span>
+    <span class="pill"><span style="color:var(--gold);display:inline-flex">${I.star}</span>Nv ${s.level}</span>
+    <button class="ib" onclick="openSheet('help')" aria-label="Como funciona">${I.help}</button>
+  </div>
+  <section class="card" style="padding:10px">
+    <div class="scene">
+      ${trav ? Travel() : Room(s.equipped)}
+      ${asleep ? '<div class="night"></div>' : ''}
+      <div class="otter ${cur} ${anim}"><img class="px" src="${sprite}" alt="${esc(s.name)}"></div>
+      <div class="bub">${bubble}</div>
+      ${asleep ? '<span class="zz">z Z z</span>' : ''}
+      <span class="mood ${feel === 'triste' && !trav && !asleep ? 'sad' : feel === 'ok' && !trav && !asleep ? 'ok' : ''}"><i></i>${moodTxt}</span>
+      <span class="who" title="Cuidada por vocês dois">${avHtml(ME)}${avHtml(THEM)}</span>
+    </div>
+    <div class="xp" style="padding:0 6px 4px">
+      <div class="row"><span style="color:var(--lil);display:inline-flex;width:14px">${I.spark}</span>Experiência<span class="sp"></span>${s.xp} / ${xpFor(s.level)} XP</div>
+      <div class="bar" style="margin-top:5px"><i style="width:${s.xp / xpFor(s.level) * 100}%;background:linear-gradient(90deg,var(--pri),var(--lil))"></i></div>
+    </div>
+  </section>
+  <section class="acts">
+    ${actBtn('Comer', 'fish', 'var(--peach)', 'var(--orange2)', "openSheet('food')", dis)}
+    ${actBtn('Banho', 'bath', 'var(--blue)', 'var(--blue2)', 'doBath()', dis)}
+    ${actBtn(asleep ? 'Acordar' : 'Dormir', asleep ? 'sun' : 'bed', 'var(--lilsoft)', 'var(--lil)', 'doSleep()', trav || activity ? 'disabled' : '')}
+    ${actBtn('Brincar', 'ball', 'var(--soft)', 'var(--pri2)', 'doPlay()', dis)}
+  </section>
+  <section class="card">
+    <h2 class="h2">${I.heart} Como ela tá</h2>
+    <div class="needs">${NEEDS.map(([k, l, ic, c, bg]) => { const v = Math.round(s.stats[k]); return `<div class="need ${v < 25 ? 'low' : ''}"><div class="row"><span class="ic" style="background:${bg};color:var(${c})">${I[ic]}</span>${l}<b>${v}%</b></div><div class="bar"><i style="width:${v}%;background:var(${c})"></i></div></div>`; }).join('')}</div>
+  </section>
+  <section class="card">
+    <h2 class="h2">${I.heart} Cuidando juntos</h2>
+    <div class="duo">
+      <div class="p">${avHtml(ME)}<div><b>Você</b><small>${lm ? ACT_TXT[lm.k] + ' ' + ago(lm.t) : 'ainda não cuidou'}</small></div></div>
+      <div class="p">${avHtml(THEM)}<div><b>${esc(THEM)}</b><small>${lt ? ACT_TXT[lt.k] + ' ' + ago(lt.t) : 'ainda não cuidou'}</small></div></div>
+    </div>
+    <div class="combo ${duoOn ? 'on' : ''}">${duoOn ? `💞 Cuidado em dupla ativo! Vocês ganharam +${DUO_XP} XP.` : `💞 Quando os dois cuidam em até 15 min, a lontrinha ganha +${DUO_XP} XP.`}</div>
+    ${s.log.length ? `<ul class="feed">${s.log.slice(0, 5).map(l => `<li>${l.k === 'duo' ? '<span class="av" style="background:linear-gradient(135deg,var(--pri),var(--lil))">♥</span>' : avHtml(l.w)}<span>${lineTxt(l)}</span><small>${ago(l.t)}</small></li>`).join('')}</ul>` : ''}
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <h2 class="h2">${I.map} Aventuras</h2>
+      ${trav ? `<div class="trip-box">${tk ? tk.em + ' ' + tk.name : ''}<b>${fin ? 'Chegou!' : mmss(s.trip.endsAt - now)}</b>${s.trip.by ? `<span class="small">${s.trip.by === ME ? 'Você levou' : esc(s.trip.by) + ' levou'}</span>` : ''}</div><button class="btn ${fin ? '' : 'sec'}" ${fin ? '' : 'disabled'} onclick="doClaim()">${fin ? 'Buscar recompensas' : 'Na estrada…'}</button>`
+        : `<p class="small mut" style="margin:0 0 10px">Ela pega o carrinho e volta com moedas e XP.</p><button class="btn lil" ${asleep || activity ? 'disabled' : ''} onclick="openSheet('trip')">${I.car} Viajar</button>`}
+    </section>
+    <section class="card">
+      <h2 class="h2">${I.bag} Um toque de vocês</h2>
+      <p class="small mut" style="margin:0 0 10px">Decorem a casinha e escolham o look.</p>
+      <button class="btn" onclick="shopTab='decor';openSheet('shop')">${I.bag} Lojinha</button>
+      <button class="btn sec sm" style="margin-top:8px" onclick="openSheet('wardrobe')">${I.shirt} Guarda-roupa</button>
+    </section>
+  </div>`;
+  const app = document.getElementById('app');
+  if (app._h !== html) { app._h = html; app.innerHTML = html; }
+  if (sheet) renderSheet();
+}
+const actBtn = (l, ic, bg, fg, fn, dis) => `<button class="act" onclick="${fn}" ${dis}><span class="ic" style="background:${bg};color:${fg}">${I[ic]}</span>${l}</button>`;
+
+/* ========= ações ========= */
+function toast(t, err) { const e = document.getElementById('toast'); e.textContent = t; e.className = 'toast on' + (err ? ' err' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'toast', 2400); }
+function perform(fn, k, text, actPose, extra) {
+  if (!GOT) { toast('Carregando a lontrinha…'); return false; }
+  const before = load(); const cur = tick(before, Date.now()); const r = fn(cur);
+  if (!r.ok) { toast(r.reason, true); return false; }
+  const { st, duo } = logIt(r.state, k, extra);
+  persist(st); msg = text;
+  if (st.level > before.level) toast(`Nível ${st.level}! Ganharam moedas extras 🎉`);
+  else if (duo) toast(`💞 Cuidado em dupla! +${DUO_XP} XP`);
+  if (actPose && actPose !== 'idle') { pose = actPose; poseUntil = Date.now() + 3000; }
+  render(); return r;
+}
+const doBath = () => perform(bathe, 'bath', 'Ahhh… limpinha e cheirosa!', 'bath');
+const doPlay = () => perform(play, 'play', 'Oba! Mais uma vez! +2 moedas · +8 XP', 'play');
+function doSleep() { const asleep = tick(load(), Date.now()).sleeping; perform(s => setSleep(s, !asleep), asleep ? 'wake' : 'sleep', asleep ? 'Bom dia! Dormi tão bem!' : 'Hora de tirar uma soneca.'); }
+function doFeed(id) { const f = FOODS.find(x => x.id === id); if (perform(s => feed(s, id), 'feed', `Hmmm… ${f.name.toLowerCase()}! +5 XP`, 'eat', '')) closeSheet(); }
+function doTrip(id) { const k = TRIPS.find(t => t.id === id); if (perform(s => startTrip(s, id, Date.now()), 'trip', 'Até já! Vou buscar aventuras.', null, 'pra ' + k.name)) closeSheet(); }
+function doClaim() { let got = null; const r = perform(s => { const c = claimTrip(s, Date.now()); if (c.ok) got = c; return c; }, 'claim', 'Voltei! Trouxe um presentinho! ✨'); if (r && got) { rewards = { coins: got.coins, xp: got.xp }; openSheet('rewards'); } }
+function doBuy(id) { const it = findItem(id); const own = isOwned(tick(load(), Date.now()), id); if (perform(s => own ? equip(s, id) : buy(s, id), own ? 'wear' : 'buy', 'Amei! Ficou a minha cara ♥', null, own ? '' : it.name)) toast(own ? `${it.name} em uso!` : `${it.name} agora é de vocês!`); }
+function doRename(e) { e.preventDefault(); const v = document.getElementById('nm').value; if (perform(s => rename(s, v), 'name', 'Esse nome é a minha cara!', null, 'pra ' + v.trim().slice(0, 16))) closeSheet(); }
+
+/* ========= folhas ========= */
+function openSheet(k) { sheet = k; document.getElementById('ov').classList.add('on'); document.getElementById('sheet')._h = ''; renderSheet(); if (k === 'name') setTimeout(() => { const i = document.getElementById('nm'); if (i) { i.focus(); i.select(); } }, 60); }
+function closeSheet() { sheet = null; document.getElementById('ov').classList.remove('on'); }
+const hd = (t, p) => `<div class="sh-hd"><div><h3>${t}</h3>${p ? `<p>${p}</p>` : ''}</div><button class="ib x" onclick="closeSheet()" aria-label="Fechar">${I.x}</button></div>`;
+function renderSheet() {
+  const s = tick(S, Date.now()), el = document.getElementById('sheet'); let h = '';
+  const dis = s.trip || s.sleeping || poseUntil;
+  if (sheet === 'food') h = hd('O que vamos comer?', 'Peixinho é sempre uma boa ideia.') + FOODS.map(f => `<button class="opt" ${s.coins < f.price || dis ? 'disabled' : ''} onclick="doFeed('${f.id}')"><span class="em">${f.emoji}</span><span><b>${f.name}</b><small>+${f.hunger} barriguinha</small></span><span class="pr">${f.price ? coinHtml(f.price) : '<span class="free">Grátis</span>'}</span></button>`).join('');
+  if (sheet === 'trip') h = hd('Bora pegar a estrada?', 'Ela vai dirigindo e volta com moedas e XP. A viagem continua mesmo com o app fechado.') + TRIPS.map(t => { const ok = s.stats.energy >= t.energy && s.stats.hunger >= MIN_HUNGER_TO_TRAVEL && !dis; return `<div class="trip"><div class="row"><b>${t.em} ${t.name}</b><span class="sp"></span><span class="tag b">${dur(t.seconds)}</span></div><div class="row" style="margin:8px 0"><span class="tag">${coinHtml(t.coins[0] + '–' + t.coins[1])}</span><span class="tag l">✦ ${t.xp} XP</span></div><p class="small mut" style="margin:0 0 10px">Precisa de ${t.energy} de energia e ${MIN_HUNGER_TO_TRAVEL} de barriguinha.</p><button class="btn lil sm" ${ok ? '' : 'disabled'} onclick="doTrip('${t.id}')">Ir pra ${t.name}</button></div>`; }).join('');
+  if (sheet === 'shop') {
+    const list = shopTab === 'decor' ? DECOR.filter(x => x.slot === slot) : OUTFITS;
+    h = hd('Lojinha da lontra', 'O que comprarem é dos dois, pra sempre.') + `<div class="row" style="justify-content:flex-end;margin:-4px 0 10px"><span class="pill">${coinHtml(s.coins)}</span></div>
+    <div class="seg"><button class="${shopTab === 'decor' ? 'on' : ''}" onclick="shopTab='decor';renderSheet()">Casinha</button><button class="${shopTab === 'outfits' ? 'on' : ''}" onclick="shopTab='outfits';renderSheet()">Roupas</button></div>
+    ${shopTab === 'decor' ? `<div class="chips">${SLOTS.map(([id, l]) => `<button class="${id === slot ? 'on' : ''}" onclick="slot='${id}';renderSheet()">${l}</button>`).join('')}</div>` : ''}
+    <div class="items">${list.map(it => { const own = isOwned(s, it.id), on = shopTab === 'decor' ? s.equipped[slot] === it.id : s.outfit === it.id; return `<div class="it ${on ? 'on' : ''}"><div class="pv">${shopTab === 'decor' ? DecorIcon(it.id) : `<img class="px" loading="lazy" src="${outfitSprite(it.sprite)}" alt="">`}</div><h4>${it.name}</h4><div class="st">${own ? `<span style="color:var(--pri2)">${on ? 'Em uso' : 'Já é de vocês'}</span>` : coinHtml(it.price)}</div><button class="btn sm ${own ? 'sec' : ''}" ${on || (!own && s.coins < it.price) ? 'disabled' : ''} onclick="doBuy('${it.id}')">${on ? I.check + ' Em uso' : own ? 'Usar' : 'Comprar'}</button></div>`; }).join('')}</div>`;
+  }
+  if (sheet === 'wardrobe') { const mine = OUTFITS.filter(x => isOwned(s, x.id)); h = hd('Guarda-roupa', 'Todos os looks de vocês, juntinhos.') + `<div class="items">${mine.map(x => `<button class="it ${s.outfit === x.id ? 'on' : ''}" onclick="doBuy('${x.id}')"><div class="pv"><img class="px" src="${outfitSprite(x.sprite)}" alt=""></div><h4>${x.name}</h4>${s.outfit === x.id ? '<div class="st" style="color:var(--pri2)">Em uso</div>' : ''}</button>`).join('')}</div>${mine.length < 2 ? '<p class="small mut" style="text-align:center">Ainda não tem roupa. Dá uma olhada na lojinha!</p>' : ''}<button class="btn sec" style="margin-top:12px" onclick="shopTab='outfits';openSheet('shop')">Descobrir looks novos</button>`; }
+  if (sheet === 'name') { if (el._h && el._h.startsWith('NAME')) return; h = hd('Qual é o meu nome?', 'Até 16 letras. Os dois veem o mesmo nome.') + `<form onsubmit="doRename(event)"><input id="nm" class="inp" maxlength="16" value="${esc(s.name)}" aria-label="Nome da lontra"><button class="btn" type="submit">Esse é meu nome!</button></form>`; el._h = 'NAME'; el.innerHTML = h; return; }
+  if (sheet === 'rewards') h = hd('De volta pra casa!', 'Ela trouxe um presentinho da viagem.') + `<div class="rw"><img class="px" src="${poseSprite('idle')}" alt=""><div class="gain"><span>${coinHtml('+' + (rewards ? rewards.coins : 0))}</span><span style="color:var(--lil)">✦ +${rewards ? rewards.xp : 0} XP</span></div><button class="btn" onclick="closeSheet()">Que bom te ver!</button></div>`;
+  if (sheet === 'help') h = hd('Como cuidar da lontrinha', 'Vocês dois cuidam da mesma lontra, ao mesmo tempo.') + `<div class="help">
+    <p><b>🐟 Comer:</b> peixinho é grátis. Camarão e banquete custam moedas e enchem mais a barriguinha.</p>
+    <p><b>🛁 Banho:</b> deixa ela limpinha e dá 5 XP.</p>
+    <p><b>🌙 Dormir:</b> recupera energia. Ela acorda sozinha quando a energia enche.</p>
+    <p><b>🎾 Brincar:</b> sobe a diversão e rende 2 moedas e 8 XP. Gasta um pouco de energia.</p>
+    <p><b>🚗 Viajar:</b> escolham um destino, esperem a volta e busquem as recompensas. Quem buscar primeiro pega pros dois.</p>
+    <p><b>🛍️ Lojinha:</b> decoração e roupas são do casal. O que um compra, o outro também usa.</p>${EMBED ? '<p><b>🪙 Moedas:</b> são as mesmas do Tchamagotchi, ganhas no dia a dia do app.</p>' : ''}
+    <p><b>💞 Cuidado em dupla:</b> se os dois cuidarem dela em até 15 minutos, ganham ${DUO_XP} XP extra.</p>
+    <p class="note">As necessidades caem com o tempo. A lontrinha nunca morre, só fica tristinha e pede carinho.</p></div>`;
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
+
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>

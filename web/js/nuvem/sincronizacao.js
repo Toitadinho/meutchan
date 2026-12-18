@@ -116,7 +116,7 @@
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -140,11 +140,12 @@
   inn.qd = v => { const tk = typeof todayKey === 'function' ? todayKey() : '', old = ((S.qd || {})[tk] || {}).them || {}; S.qd = {};
     Object.keys(v || {}).forEach(k => { const d = v[k] || {}; S.qd[k] = {}; if (d[me]) S.qd[k].me = d[me]; if (d[pu]) S.qd[k].them = d[pu]; });
     const nw = ((S.qd[tk] || {}).them) || {}; if (Object.keys(nw).length > Object.keys(old).length && !applying0) setTimeout(() => toast(S.them + ' respondeu a pergunta do dia 💬'), 400); };
+  inn.lontra = v => { S.lontra = v || null; if (window.loPush) setTimeout(() => loPush(true), 0); };
   let applying0 = true; setTimeout(() => { applying0 = false; }, 8000);
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {

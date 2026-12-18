@@ -32,12 +32,13 @@
     perguntas: D(`<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8.2L4.5 16v-3.2A2.5 2.5 0 0 1 3 10.5z" ${F}/><path d="M8.2 6.6a1.4 1.4 0 1 1 1.9 1.3c-.4.2-.7.5-.7 1M9.4 10.6h.01"/><path d="M18.5 8.6A2.5 2.5 0 0 1 21 11.1v4a2.5 2.5 0 0 1-2 2.4V21l-3.4-3.4H12a2.5 2.5 0 0 1-2-1"/>`),
     roleta: D(`<circle cx="12" cy="13.5" r="7.8" ${F}/><path d="M12 5.7v15.6M4.2 13.5h15.6M6.5 8l11 11M17.5 8l-11 11"/><circle cx="12" cy="13.5" r="1.8" fill="currentColor"/><path d="M10 2.5h4L12 5.5z" fill="currentColor"/>`),
     gacha: D(`<circle cx="12" cy="8.5" r="5.8" ${F}/><circle cx="10" cy="7.5" r="1.4"/><circle cx="14" cy="9.6" r="1.4"/><path d="M6.5 14.3h11v6.2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><circle cx="10" cy="17.9" r="1.4"/><path d="M14 17h2.2v2H14z"/>`),
-    pet: D(`<path d="M12 2.8c4 0 7.2 5 7.2 10.2a7.2 7.2 0 0 1-14.4 0C4.8 7.8 8 2.8 12 2.8z" ${F}/><rect x="8.6" y="9.2" width="6.8" height="5.4" rx="1.4"/><path d="M10.6 11.4h.01M13.4 11.4h.01"/><circle cx="9.6" cy="17.6" r=".9" fill="currentColor"/><circle cx="12" cy="18.3" r=".9" fill="currentColor"/><circle cx="14.4" cy="17.6" r=".9" fill="currentColor"/>`)
+    pet: D(`<path d="M12 2.8c4 0 7.2 5 7.2 10.2a7.2 7.2 0 0 1-14.4 0C4.8 7.8 8 2.8 12 2.8z" ${F}/><rect x="8.6" y="9.2" width="6.8" height="5.4" rx="1.4"/><path d="M10.6 11.4h.01M13.4 11.4h.01"/><circle cx="9.6" cy="17.6" r=".9" fill="currentColor"/><circle cx="12" cy="18.3" r=".9" fill="currentColor"/><circle cx="14.4" cy="17.6" r=".9" fill="currentColor"/>`),
+    lontra: D(`<path d="M5.5 9.5a6.5 6.2 0 0 1 13 0V14a6.5 6 0 0 1-13 0z" ${F}/><circle cx="6.2" cy="6.6" r="1.6"/><circle cx="17.8" cy="6.6" r="1.6"/><circle cx="9.5" cy="11" r=".9" fill="currentColor"/><circle cx="14.5" cy="11" r=".9" fill="currentColor"/><path d="M11 13.4h2l-1 1.1z" fill="currentColor"/><path d="M12 14.5v1.2M10.3 16.3c.9.6 2.5.6 3.4 0M3 13.3l3 .4M3.3 15.6l2.8-.6M21 13.3l-3 .4M20.7 15.6l-2.8-.6"/>`)
   };
   /* Lumi: bichinho de orelhas de folha e anteninha */
   const GAMES = [
     ['gartic', 'Desenha & Adivinha', 'soft', 'pri'], ['desenho', 'Desenho do casal', 'lilsoft', 'lil2'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
-    ['perguntas', 'Perguntas do dia', 'peach', 'orange2'], ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2']
+    ['perguntas', 'Perguntas do dia', 'peach', 'orange2'], ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2']
   ];
   /* ordem escolhida pelo casal (botão Organizar) */
   const order = () => { const o = Array.isArray(S.jgOrder) ? S.jgOrder : []; return GAMES.slice().sort((a, b) => { const ia = o.indexOf(a[0]), ib = o.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); };
