@@ -58,7 +58,7 @@
       <button id="mtEtaBan" onclick="try{mapFit()}catch(e){}"></button>
       <div class="mt-pop" id="mtFeed"></div>
       <div class="mt-pop mt-opt" id="mtOpt"><button onclick="mtClose();plStart()"><span class="mt-oi">${SV(P.spark, 18)}</span>Gerar novo lugar</button><button onclick="mtClose();go('lugares')"><span class="mt-oi">${SV(P.pin, 18)}</span>Lugares salvos</button><button onclick="mtClose();toggleLoc()"><span class="mt-oi" id="mtPauseI"></span><span id="mtPauseT">Pausar localização</span></button><button onclick="mtClose();try{mapFit()}catch(e){toast('Centralizado no casal')}"><span class="mt-oi">${SV(P.target, 18)}</span>Centralizar</button></div>`);
-    home.insertAdjacentHTML('beforeend', `<div id="mtBar"><button class="mt-sc" id="mtPetB" onclick="mtClose();go('pet')"><span class="mt-pi" id="mtPetI">${SV(P.pets, 22)}</span><span>Pet</span><i class="mt-pd" id="mtPetD"></i></button><button class="mt-sc" id="mtMomB" onclick="mtTog('mom')">${SV(P.img, 21)}<span>Momentos</span></button><span class="mt-sc" id="mtBeatSlot"></span><button class="mt-eta" id="mtEta" onclick="etaToggle()"></button></div>`);
+    home.insertAdjacentHTML('beforeend', `<div id="mtBar"><button class="mt-sc" id="mtPetB" onclick="mtClose();go('pet')"><span class="mt-pi" id="mtPetI">${SV(P.pets, 22)}</span><span>Pet</span><i class="mt-pd" id="mtPetD"></i></button><button class="mt-sc" id="mtMomB" onclick="mtTog('mom')">${SV(P.img, 21)}<span>Momentos</span></button><span class="mt-sc" id="mtBeatSlot"></span></div>`); /* "Estou a caminho" virou o botão de carro no canto (js/mapa/rota.js) */
     /* o batimento continua sendo o mesmo botão (segura pra mandar), só muda de lugar */
     /* Batimento: o atalho abre um pop-up com um coração grande; segura o coração pra mandar */
     $('mtBeatSlot').outerHTML = `<button class="mt-sc" id="mtBeatB" onclick="mtClose();mtBeat(true)">${SV(P.beat, 21)}<span>Batimento</span></button>`;
@@ -89,14 +89,14 @@
       hb.innerHTML = `<span class="mt-hi"${u ? ` style="background-image:url('${u}')"` : ''}>${u ? '' : SV(P.img, 22)}</span><span class="mt-ht"><b>Nossa História</b><small>${L.length ? L.length + (L.length === 1 ? ' momento' : ' momentos') + ' · último: ' + esc(L[0].t || '') : 'Guarde o primeiro momento de vocês'}</small></span>${SV('<path d="M9 6l6 6-6 6"/>', 18)}`; } $('mtMomB').classList.toggle('on', open === 'mom');
     /* ela tá vindo: faixa no topo do mapa com o tempo e a distância que faltam */
     const te = S.themEta, tOn = te && te.on && Date.now() - (te.ts || te.at || 0) < 3 * 36e5, eb = $('mtEtaBan');
-    if (eb) { eb.style.display = tOn ? '' : 'none'; if (tOn) eb.innerHTML = `<span class="meb-i">${SV(P.car, 20, 2.2)}</span><span class="meb-t"><b>${esc(S.them || 'Teu amor')} tá a caminho</b><small>${te.min != null ? 'chega em ~' + minTxt(te.min) : 'saiu agora'}${te.d != null ? ' · faltam ' + kmTxt(te.d) : ''}</small></span><span class="meb-live">AO VIVO</span>`; }
+    if (eb) { eb.style.display = 'none'; /* agora mostrado no botão de carro */ if (tOn) eb.innerHTML = `<span class="meb-i">${SV(P.car, 20, 2.2)}</span><span class="meb-t"><b>${esc(S.them || 'Teu amor')} tá a caminho</b><small>${te.min != null ? 'chega em ~' + minTxt(te.min) : 'saiu agora'}${te.d != null ? ' · faltam ' + kmTxt(te.d) : ''}</small></span><span class="meb-live">AO VIVO</span>`; }
     /* pet: mostra a carinha dele no atalho e uma bolinha quando ele precisa de algo */
     const ps = S.petSnap, pd = $('mtPetD'), pi = $('mtPetI');
     if (pi && !pi.dataset.ok) { pi.innerHTML = SV(P.pets, 22); pi.dataset.ok = 1; }
     if (pd) { const st = (ps && ps.st) || {}, low = !ps || ps.dead || ps.sleep ? false : Object.values(st).some(v => typeof v === 'number' && v < 30); pd.style.display = low ? '' : 'none'; }
     const e = S.etaMe && S.etaMe.on, d = distM(), mins = d != null ? d / (d > 3000 ? 7 : 1.4) / 60 : null;
-    $('mtEta').classList.toggle('on', !!e);
-    $('mtEta').innerHTML = SV(e ? P.car : P.nav, 20, 2.2) + `<span><b>${e ? 'A caminho' : 'Estou a caminho'}</b><small>${e ? 'toca pra encerrar' : d != null ? kmTxt(d) + ' · ' + minTxt(mins) : 'avisa quanto falta'}</small></span>`; }
+    if ($('mtEta')) $('mtEta').classList.toggle('on', !!e);
+    if ($('mtEta')) $('mtEta').innerHTML = SV(e ? P.car : P.nav, 20, 2.2) + `<span><b>${e ? 'A caminho' : 'Estou a caminho'}</b><small>${e ? 'toca pra encerrar' : d != null ? kmTxt(d) + ' · ' + minTxt(mins) : 'avisa quanto falta'}</small></span>`; }
 
   /* nomes dos pins (nome · lugar · há quanto tempo): nunca saem da tela; se encostarem na borda, deslizam pra dentro */
   function clampLabs() { const mp = $('map'); if (!mp) return; const mr = mp.getBoundingClientRect(); if (!mr.width) return;
@@ -131,7 +131,7 @@
   .meb-i{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}.meb-t{flex:1;min-width:0;display:flex;flex-direction:column}.meb-t b{font-size:15px;font-weight:900}.meb-t small{font-size:12.5px;font-weight:800;opacity:.9}
   .meb-live{font-size:10px;font-weight:900;letter-spacing:.08em;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 7px;animation:mtLive 1.6s infinite}@keyframes mtLive{50%{opacity:.45}}
   .mt-pi{width:26px;height:26px;display:flex;align-items:center;justify-content:center}.mt-pi img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}
-  #mtBar{display:none;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.75fr)!important;gap:4px!important;padding:12px 10px 10px!important}
+  #mtBar{display:none;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;padding:12px 10px 10px!important}
   html.mtOn #home.on #mtBar{display:grid!important}
   #mtBar .mt-sc{width:100%!important;padding:0 2px;font-size:clamp(10px,2.9vw,11.5px)}
   #mtBar .mt-sc>span:not(.mt-pi):not(.hx-tip){display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

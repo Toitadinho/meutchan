@@ -65,13 +65,15 @@
     try { window.liveMap && liveMap(false); } catch (x) {} render(); }
   let lastEtaPub = 0, lastEtaMin = -1;
   function publishEta(force) { const e = S.etaMe; if (!e || !e.on || e.demo) return; const p = S.myPos; if (!p || p.lat == null) return;
-    const d = dist(p, e.to), el = (Date.now() - e.at) / 1000, min = Math.round(estimate(d, el, p));
-    if (d < 150) { etaEnd(true); return; } if (Date.now() - e.at > 4 * 36e5) { etaEnd(false); return; }
+    /* com rota pelas ruas (js/mapa/rota.js) o tempo e a distância vêm dela */
+    const RT = window.mtRouteNow ? mtRouteNow() : null, dl = dist(p, e.to), el = (Date.now() - e.at) / 1000, d = RT ? RT.d : dl, min = RT ? Math.round(RT.min) : Math.round(estimate(dl, el, p));
+    if (dl < 150) { etaEnd(true); return; } if (Date.now() - e.at > 4 * 36e5) { etaEnd(false); return; }
     try { window.liveMap && liveMap(true); } catch (x) {}
     if (!force && min === lastEtaMin && Date.now() - lastEtaPub < 120000) return; lastEtaMin = min; lastEtaPub = Date.now();
-    const show = !S.priv || S.priv.eta !== false; writeMe({ eta: JSON.stringify(show ? { on: 1, at: e.at, d: Math.round(d), d0: Math.round(e.d0), min, ts: Date.now() } : { on: 1, at: e.at, ts: Date.now() }) }); }
+    const show = !S.priv || S.priv.eta !== false; writeMe({ eta: JSON.stringify(show ? { on: 1, at: e.at, d: Math.round(d), d0: Math.round(e.d0r || (e.d0r = RT ? RT.d : e.d0)), min, ts: Date.now(), r: RT ? RT.r : undefined } : { on: 1, at: e.at, ts: Date.now() }) }); }
+  window.etaPub = f => publishEta(f);
   function etaCards() { let h = ''; const me = S.etaMe;
-    if (me && me.on) { const d = me.demo ? 1800 : dist(S.myPos, me.to), min = me.demo ? 9 : Math.round(estimate(d || 0, (Date.now() - me.at) / 1000, S.myPos)), pr = me.d0 && d != null ? Math.max(0, Math.min(1, 1 - d / me.d0)) : 0;
+    if (me && me.on) { const RT = window.mtRouteNow ? mtRouteNow() : null, d = RT ? RT.d : me.demo ? 1800 : dist(S.myPos, me.to), min = RT ? Math.round(RT.min) : me.demo ? 9 : Math.round(estimate(d || 0, (Date.now() - me.at) / 1000, S.myPos)), pr = me.d0 && d != null ? Math.max(0, Math.min(1, 1 - d / me.d0)) : 0;
       h += `<div class="hx-card eta"><div class="row" style="gap:10px">${ICON.car}<div style="flex:1;min-width:0"><b>Você tá a caminho</b><small>${d != null ? 'faltam ' + kmTxt(d) + ' · ~' + minTxt(min) : 'calculando…'}</small></div><button class="hx-x" onclick="etaToggle()">Parar</button></div><div class="hx-pr"><i style="width:${pr * 100}%"></i><span style="left:${pr * 100}%">${ICON.car}</span></div></div>`; }
     const t = S.themEta || (!window.CLOUD && S.demoEtaThem ? S.demoEtaThem : null);
     if (t && t.on && Date.now() - (t.ts || t.at) < 15 * 6e4) { const pr = t.d0 && t.d != null ? Math.max(0, Math.min(1, 1 - t.d / t.d0)) : null;

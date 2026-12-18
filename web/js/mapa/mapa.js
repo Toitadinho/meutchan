@@ -87,7 +87,7 @@
       const h = `<div class="lduo"><div class="lab">Juntinhos · ${esc(pl ? pl.n : (a.addr || '').split(' · ')[0] || 'por aí')}</div><div class="row2">${av(S.me, S.photoMe, 'var(--pri)', 'me')}<div class="hz">${ic('heartf', '#E6336E', 20)}</div>${av(S.them, S.photoThem, 'var(--lil)', 'them')}</div></div>`;
       if (!duo) { duo = L.marker(mid, { icon: icon(h), zIndexOffset: 700 }).addTo(LM); duo.on('click', e => { /* juntinhos: toca na foto de um dos dois e abre o perfil dele; no resto abre o do parceiro */ const t = e.originalEvent && e.originalEvent.target, pn = t && t.closest && t.closest('[data-w]'); focusOn('duo'); window.openProfile && setTimeout(() => openProfile(pn ? pn.getAttribute('data-w') : 'them'), 350); }); deco(duo); } else { slide(duo, mid); if (duo._h !== h) { duo.setIcon(icon(h)); deco(duo); } } duo._h = h; }
     else if (duo) { LM.removeLayer(duo); duo = null; }
-    if (a && b && !together) { const d = dist(a, b); line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: '#C2185B', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(LM);
+    if (a && b && !together) { const d = dist(a, b); line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { className: 'mt-dash', color: '#C2185B', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(LM);
       dMark = L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { icon: icon(`<div class="ldist">${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}</div>`), interactive: false }).addTo(LM); }
     plMarks.forEach(m => LM.removeLayer(m)); plMarks = [];
     (S.places || []).forEach(p => { if (p.lat == null) return; const t = (window.PLTYPES || []).find(x => x[0] === p.t) || ['star', '', '#7A5A74'];
