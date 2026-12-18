@@ -15,7 +15,7 @@
   /* ---------- ponte ---------- */
   let lastSig = '';
   function push(force) {
-    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark };
+    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, pm: S.photoMe || '', pt: S.photoThem || '' };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
