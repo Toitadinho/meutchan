@@ -163,6 +163,8 @@ body.inside .out2{display:none}
 .sd.zero .sdp em{background:#C9B08A}.sd.zero .sdp .ico{opacity:.55}
 .sdb{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;border-top:2px dashed var(--cream2);font-weight:600;color:#9B5A1E;font-size:13px}
 .panel .bi{position:relative}.panel .bi .sn{position:absolute;top:-6px;right:-6px;font-style:normal;min-width:22px;height:22px;border-radius:11px;background:#3EAA4A;border:2.5px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.pav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px var(--cream2);vertical-align:middle}
+.sh-hd h3 .pav{margin-right:6px;position:relative;top:-2px}
 </style>
 </head>
 <body>
@@ -207,6 +209,11 @@ const FAST = Q.get('rapido') === '1';            /* teste: minutos viram segundo
 const KEY = Q.get('key') || 'mt_farm';
 const EMBED = /embed/.test(location.search) && window.parent !== window;
 let REM = null, PC = 0, GOT = !EMBED, APPSND = true, POS = {};
+/* fotos do perfil de cada um (vêm do app) */
+const PHOTO = {}, PIMG = {};
+function setPhoto(n, u) { if (!n || PHOTO[n] === u) return; PHOTO[n] = u || ''; if (!u) { delete PIMG[n]; return; } const i = new Image(); i.onload = () => { PIMG[n] = i; }; i.src = u; }
+const avStyle = n => PHOTO[n] ? `background:url('${String(PHOTO[n]).replace(/['"\\()\s]/g, c => encodeURIComponent(c))}') center/cover` : `background:${n === 'Grid' ? '#8E63E8' : '#E6336E'}`;
+const avHtml = (n, sz) => `<span class="pav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .45)}px;${avStyle(n)}">${PHOTO[n] ? '' : esc((n || '?')[0])}</span>`;
 const T = FAST ? 1000 : 60000;                   /* 1 "minuto" do jogo */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -298,7 +305,7 @@ const blank = () => ({ v: 1, coins: 200, xp: 0, plots: PLOTS.map(() => null), in
 let S = read();
 function read() { if (EMBED) { const s = REM && REM.v === 1 ? JSON.parse(JSON.stringify(REM)) : blank(); s.plots = PLOTS.map((_, i) => (s.plots || [])[i] || null); s.coins = PC; s.pos = POS; return s; } try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { s.plots = PLOTS.map((_, i) => s.plots[i] || null); return s; } } catch (e) {} return blank(); }
 function save(s) { S = s; if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0, plots: Object.fromEntries(s.plots.map((p, i) => [i, p]).filter(([, p]) => p)) }; delete REM.pos; /* canteiros como objeto: se os dois plantarem juntos, a nuvem junta os dois */ parent.postMessage({ t: 'fzSave', s: REM, dc }, '*'); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'fzState') return; if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); if (typeof d.snd === 'boolean') APPSND = d.snd;
+if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'fzState') return; if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); setPhoto(ME, typeof d.pm === 'string' ? d.pm : ''); setPhoto(THEM, typeof d.pt === 'string' ? d.pt : ''); if (typeof d.snd === 'boolean') APPSND = d.snd;
   const was = GOT ? S.log : null; REM = d.s || null; if (d.pos && typeof d.pos === 'object') { const mine = POS[ME]; POS = { ...d.pos }; if (mine) POS[ME] = mine; } PC = Math.max(0, Math.floor(d.coins || 0)); const first = !GOT; GOT = true; S = read(); if (was) newsFrom(was); hud(); if (sheetK) renderSheet(); if (first) { makeOrdersView(); setPos(); } });
 window.addEventListener('storage', e => { if (EMBED) return; if (e.key === KEY) { const was = S.log; S = read(); newsFrom(was); if (sheetK) renderSheet(); hud(); } });
 /* toda ação relê, aplica e grava: os dois mexem na mesma fazenda */
@@ -382,7 +389,9 @@ const ents = [];
 function frameFor(a, t, t0) { const n = NF[a]; const sp = a === 'walk' ? 110 : a === 'idle' ? 180 : a === 'cast' || a === 'reel' ? 120 : 90; return Math.floor((t - t0) / sp) % n; }
 function charRow(a, dir) { return ROWS[a] + dir; }
 function pushChar(img, a, dir, flip, px, py, t, t0, label) { ents.push({ y: py, d: () => { const fr = frameFor(a, t, t0), row = charRow(a, dir); cx.save(); cx.translate(Math.round(px), Math.round(py)); if (flip) cx.scale(-1, 1); cx.drawImage(img, fr * 64, row * 64, 64, 64, -32, -40, 64, 64); cx.restore(); if (label) nameTag(label, px, py - 26); } }); }
-function nameTag(txt, x, y) { cx.save(); cx.font = '900 5px Nunito, sans-serif'; const w = cx.measureText(txt).width + 6; cx.fillStyle = 'rgba(255,255,255,.92)'; const rx = Math.round(x - w / 2), ry = Math.round(y - 5); cx.beginPath(); cx.roundRect ? cx.roundRect(rx, ry, w, 7, 3.5) : cx.rect(rx, ry, w, 7); cx.fill(); cx.fillStyle = '#C2185B'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, x, y - 1.3); cx.restore(); }
+function nameTag(txt, x, y) { cx.save(); cx.font = '900 5px Nunito, sans-serif'; const ph = PIMG[txt], pw = ph ? 8 : 0; const w = cx.measureText(txt).width + 6 + pw; cx.fillStyle = 'rgba(255,255,255,.94)'; const rx = Math.round(x - w / 2), ry = Math.round(y - (ph ? 6 : 5)), hh = ph ? 9 : 7; cx.beginPath(); cx.roundRect ? cx.roundRect(rx, ry, w, hh, hh / 2) : cx.rect(rx, ry, w, hh); cx.fill();
+  if (ph) { cx.save(); cx.beginPath(); cx.arc(rx + 4.5, ry + 4.5, 3.6, 0, 7); cx.clip(); cx.imageSmoothingEnabled = true; const sq = Math.min(ph.width, ph.height); cx.drawImage(ph, (ph.width - sq) / 2, (ph.height - sq) / 2, sq, sq, rx + .9, ry + .9, 7.2, 7.2); cx.restore(); }
+  cx.fillStyle = '#C2185B'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, x + pw / 2, ry + hh / 2 + .3); cx.restore(); }
 let floats = [];
 function float(icOrTxt, wx, wy) { floats.push({ v: icOrTxt, x: wx, y: wy, t0: performance.now() }); }
 
@@ -420,7 +429,7 @@ function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.s
   ents.push({ y: capi.y, d: () => { const fr = Math.floor(t / 160) % 9; cx.drawImage(IMG.capi, fr * 32, 0, 32, 32, capi.x - 16, capi.y - 24, 32, 32); } });
   /* nós dois */
   const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';
-  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, '');
+  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, ME);
   if (mate.vis) pushChar(charImg(THEM), mate.anim, mate.dir, mate.flip, mate.px, mate.py, t, mate.t0 || 0, THEM);
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   /* alvo do toque */
@@ -548,7 +557,7 @@ function renderSheet() { const s = S, el = $('sheet'); let h = '';
   if (sheetK === 'cook') { h = hd('Cozinha da casinha', 'Cozinhem com o que os dois colheram, pescaram e pegaram dos bichos.') + RECIPES.map(r => { const ok = canPay(s, r.need); return `<div class="card"><div class="row">${icoHtml(r.ic, 44)}<div style="flex:1"><b>${r.n}</b><div class="mut" style="font-size:12.5px">${s.inv[r.k] ? 'Vocês têm ' + s.inv[r.k] + ' · ' : ''}vale ${r.sell}</div></div><button class="btn sm" ${ok ? '' : 'disabled'} onclick="cook('${r.k}')">Cozinhar</button></div><div class="need">${needHtml(s, r.need)}</div>${s.inv[r.k] ? `<button class="btn sec sm" style="margin-top:8px" onclick="gift('${r.k}')">🎁 Dar pra ${esc(THEM)}</button>` : ''}</div>`; }).join(''); }
   if (sheetK === 'orders') { makeOrdersView(); const L = (S.orders || { L: [] }).L; h = hd('Pedidos do dia', 'Os mesmos pros dois. Renovam à meia-noite.') + L.map(o => `<div class="card"><div class="row"><div style="flex:1"><b>${o.done ? '✅ Entregue' : 'Encomenda ' + (o.id + 1)}</b><div class="need">${needHtml(s, o.need)}</div></div><div style="text-align:right"><b style="display:flex;align-items:center;gap:4px">${coinSvg(16)} ${o.rew}</b>${o.done ? `<small class="mut">por ${esc(o.done)}</small>` : `<button class="btn sm" style="margin-top:6px" ${canPay(s, o.need) ? '' : 'disabled'} onclick="deliver(${o.id})">Entregar</button>`}</div></div></div>`).join('')
       + `<p class="mut" style="font-size:12.5px;text-align:center">Fiquem de olho no caixote perto da casa 📦</p>`; }
-  if (sheetK === 'diary') { h = hd('Diário da fazenda', 'O que cada um fez por aqui.') + (S.log.length ? S.log.slice(0, 15).map(l => `<div class="row" style="padding:7px 0;border-bottom:1px solid rgba(150,100,140,.12)"><b style="color:${l.w === ME ? 'var(--pri2)' : 'var(--lil)'}">${l.w === ME ? 'Você' : esc(l.w)}</b><span style="flex:1">${esc(l.t)}</span><small class="mut">${ago(l.at)}</small></div>`).join('') : '<p class="mut">Ainda nada por aqui.</p>'); }
+  if (sheetK === 'diary') { h = hd('Diário da fazenda', 'O que cada um fez por aqui.') + (S.log.length ? S.log.slice(0, 15).map(l => `<div class="row" style="padding:7px 0;border-bottom:1px solid rgba(150,100,140,.12)">${avHtml(l.w, 30)}<b style="color:${l.w === ME ? 'var(--pri2)' : 'var(--lil)'}">${l.w === ME ? 'Você' : esc(l.w)}</b><span style="flex:1">${esc(l.t)}</span><small class="mut">${ago(l.at)}</small></div>`).join('') : '<p class="mut">Ainda nada por aqui.</p>'); }
   if (sheetK === 'fishbook') h = hd('Coleção de peixes', 'Tudo que vocês já pescaram juntos.') + `<div class="grid">${FISH.map(([k, n, , r]) => { const c = (s.caught || {})[k] || 0; return `<div class="slot" style="${c ? '' : 'opacity:.45;filter:grayscale(1)'}">${icoHtml(ITEMS[k].ic, 36)}<b>${c ? esc(n) : '???'}</b><small>${c ? c + 'x' : r < 5 ? 'raro' : 'não pescado'}</small></div>`; }).join('')}</div>`;
   if (sheetK === 'look') h = lookSheet(s);
   if (sheetK === 'deco') h = decoSheet(s);
@@ -611,7 +620,7 @@ function drawIn(t) { const h = HOME(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.ima
   ents.length = 0;
   h.items.filter(i => FK[i.k] && FK[i.k].kind === 'obj').forEach(i => ents.push({ y: (i.y + FK[i.k].fd) * TS - 1, d: () => drawFurn(i, deco && moving && moving.id === i.id ? .35 : 1) }));
   const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';
-  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, '');
+  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, ME);
   if (mate.vis) pushChar(charImg(THEM), mate.anim, mate.dir, mate.flip, mate.px, mate.py, t, mate.t0 || 0, THEM);
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   /* modo decorar: grade e a peça fantasma */
@@ -709,7 +718,7 @@ function lookSheet(s) { if (!draftL || lookSheet._for !== sheetOpenAt) { draftL 
   if (!lookTimer) lookTimer = setInterval(lookPreview, 60);
   const L = draftL; const sw = (k, list) => `<div class="sws">${list.map(c => `<button class="sw ${L[k] === c ? 'on' : ''}" style="background:${COLORS[c] || '#ccc'}" aria-label="${CNAME[c] || c}" onclick="lookSet('${k}','${c}')"></button>`).join('')}</div>`;
   const chips = (k, obj) => `<div class="chips">${Object.entries(obj).map(([v, n]) => `<button class="${L[k] === v ? 'on' : ''}" onclick="lookSet('${k}','${v}')">${n}</button>`).join('')}</div>`;
-  return hd('Visual de ' + esc(ME), 'Escolhe cabelo e roupa. ' + esc(THEM) + ' vê teu boneco novo na fazenda.')
+  return hd(avHtml(ME, 34) + ' Visual de ' + esc(ME), 'Escolhe cabelo e roupa. ' + esc(THEM) + ' vê teu boneco novo na fazenda.')
     + `<div class="lk-top"><div class="lk-pv"><canvas id="lookCv" width="160" height="192" class="px"></canvas></div><div class="lk-act"><button class="btn sec sm" onclick="lookRandom()">🎲 Surpresa</button><button class="btn sm" onclick="lookSave()">Salvar visual</button></div></div>`
     + `<div class="lk-sec"><b>Cabelo</b>${chips('hair', Object.fromEntries(Object.keys(LOOKCAT.hair).map(k => [k, 'Estilo ' + k])))}${sw('hc', LOOKCAT.hair[L.hair])}</div>`
     + `<div class="lk-sec"><b>Blusa</b>${chips('shirt', SHIRTS)}${sw('sc', LOOKCAT.shirt[L.shirt])}</div>`
@@ -722,7 +731,7 @@ const oOpen2 = window.openSheet; window.openSheet = k => { sheetOpenAt = perform
 /* ================= topo ================= */
 function hud() { seedBtn(); const xp = S.xp || 0, lvl = Math.floor(Math.sqrt(xp / 30)) + 1, a = 30 * (lvl - 1) ** 2, b = 30 * lvl ** 2;
   $('coins').textContent = S.coins.toLocaleString('pt-BR'); $('lvlL').textContent = 'NÍVEL ' + lvl; $('xpI').style.width = Math.round((xp - a) / (b - a) * 100) + '%';
-  const on = online(THEM); $('duo').innerHTML = `<span class="av" style="background:${THEM === 'Grid' ? '#8E63E8' : '#E6336E'}">${esc(THEM[0])}</span><i class="dot ${on ? '' : 'off'}"></i><i class="rbl">${on ? 'aqui' : esc(THEM)}</i>`;
+  const on = online(THEM); $('duo').innerHTML = `<span class="av" style="${avStyle(THEM)}">${PHOTO[THEM] ? '' : esc(THEM[0])}</span><i class="dot ${on ? '' : 'off'}"></i><i class="rbl">${on ? 'aqui' : esc(THEM)}</i>`;
   const d = new Date(); $('clock').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const open = S.orders && S.orders.d === dayKey() ? S.orders.L.filter(o => !o.done).length : 3; const e = $('ordN'); e.style.display = open ? 'flex' : 'none'; e.textContent = open; }
 window.goTo = w => { if (scene === 'in') { if (w === 'casa') return; exitHouse(); }
