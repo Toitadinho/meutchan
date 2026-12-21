@@ -140,7 +140,7 @@
       : `<div class="card" style="text-align:center"><b>A foto de hoje ainda não chegou</b><div class="mut" style="font-size:13px;margin-top:4px">O aviso vem numa hora surpresa entre 10h e 21h.</div></div>`;
     const H = $('fdHist'); const ks = Object.keys(S.fotoDia || {}).filter(z => z < k && (S.fotoDia[z].me || S.fotoDia[z].them)).sort().reverse()
     const vis = fdMore ? ks : ks.slice(0, 4);
-    H.innerHTML = ks.length ? vis.map(z => `<div><small>${dmy(z)}</small>${fdPair(z)}</div>`).join('') : '<div class="mut" style="font-size:13px">Ainda sem fotos.</div>';
+    H.innerHTML = ks.length ? vis.map(z => `<div data-k="${z}"><small>${dmy(z)}</small>${fdPair(z)}</div>`).join('') : '<div class="mut" style="font-size:13px">Ainda sem fotos.</div>';
     let mb = $('fdMoreB'); if (!mb) { H.insertAdjacentHTML('afterend', '<button id="fdMoreB" class="gmore" onclick="fdMoreT()"></button>'); mb = $('fdMoreB'); }
     mb.style.display = ks.length > 4 ? 'flex' : 'none';
     mb.innerHTML = (fdMore ? 'Mostrar só as últimas' : 'Ver mais antigas (' + (ks.length - 4) + ')') + `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${fdMore ? 180 : 0}deg)"><path d="M6 9l6 6 6-6"/></svg>`; }

@@ -4,7 +4,7 @@
   /* guarda os últimos eventos; vão no campo "ping" do teu perfil na nuvem */
   const last = {};
   window.pingEv = (k, t, b, gapMin) => { const now = Date.now(); if (gapMin && last[k] && now - last[k] < gapMin * 6e4) return; last[k] = now;
-    S.pingEv = (S.pingEv || []).concat([{ at: now, k, t, b: String(b).slice(0, 140) }]).slice(-8); save(); };
+    S.pingEv = (S.pingEv || []).concat([{ at: now, k, t, b: String(b).slice(0, 140) }]).slice(-20); save(); };
   const wrap = (name, f) => { const o = window[name]; if (typeof o === 'function') window[name] = f(o); };
   const cnt = a => (a || []).length;
 

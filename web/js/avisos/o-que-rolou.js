@@ -26,16 +26,17 @@
     const e = S.themEta; const ek = e && e.on ? 'on' + e.at : ''; if (seenEta === null) seenEta = ek; else if (ek && ek !== seenEta) { seenEta = ek; add('them', 'eta', th + ' tá indo te encontrar 🚗', e.at, e.min != null ? 'chegada em ~' + e.min + ' min' : ''); } }
 
   /* tela */
-  const IC = { beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍' };
+  const IC = { beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
+  window.FEED_IC = IC;
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   let filt = 'all';
   window.feedF = f => { filt = f; draw(); };
-  function draw() { const box = $('nList'); if (!box) return; const L = F().filter(x => filt === 'all' || x.who === filt).slice().reverse();
-    const top = document.querySelector('#notifs .top h1'); if (top) top.textContent = 'O que rolou';
+  function draw() { const box = $('nList'); if (!box) return; const t0 = new Date(); t0.setHours(0, 0, 0, 0); const L = F().filter(x => x.at >= t0.getTime() && (filt === 'all' || x.who === filt)).slice().reverse();
+    const top = document.querySelector('#notifs .top h1'); if (top) top.textContent = 'O que rolou hoje';
     [...$('notifs').children].forEach(e => { if (!e.classList.contains('top') && e.id !== 'nList' && e.id !== 'feedTabs') e.style.display = 'none'; });
     let tabs = $('feedTabs'); if (!tabs) { box.insertAdjacentHTML('beforebegin', '<div id="feedTabs" class="row" style="gap:8px"></div>'); tabs = $('feedTabs'); }
     tabs.innerHTML = [['all', 'Tudo'], ['them', esc(S.them || 'Teu amor')], ['me', 'Você']].map(([k, t]) => `<button class="chip fd-t${filt === k ? ' on' : ''}" onclick="feedF('${k}')">${t}</button>`).join('');
-    if (!L.length) { box.innerHTML = '<div class="mut" style="text-align:center;padding:24px 8px;line-height:1.5">Ainda não rolou nada por aqui.<br>Batimentos, Deep Talk, fotos do dia, sono, chegadas e mais vão aparecendo aqui.</div>'; return; }
+    if (!L.length) { box.innerHTML = '<div class="mut" style="text-align:center;padding:24px 8px;line-height:1.5">Hoje ainda não rolou nada por aqui.<br>Tudo o que vocês fizerem no app hoje vai aparecendo aqui: carinhos, fotos, treinos, jogos, pet, sono e mais.</div>'; return; }
     const today = kOf(new Date()), y = new Date(); y.setDate(y.getDate() - 1); const yest = kOf(y); let lastDay = '', h = '';
     L.forEach(x => { const d = new Date(x.at), k = kOf(d); if (k !== lastDay) { lastDay = k; h += `<div class="fd-day">${k === today ? 'Hoje' : k === yest ? 'Ontem' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}</div>`; }
       const nm = x.who === 'me' ? (S.me || 'Você') : (S.them || 'Amor');

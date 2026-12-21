@@ -23,6 +23,9 @@
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'loHello') push(true);
+    else if (d.t === 'loEv') { const n = String(d.name || 'Lontrinha').slice(0, 16), x = String(d.x || '').slice(0, 40), who = S.me || 'Teu amor';
+      const T = { feed: 'deu comida pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'brincou com a ' + n + ' 🎾', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'levou a ' + n + ' ' + x + ' 🚗', claim: 'buscou a ' + n + ' da viagem ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕', name: 'mudou o nome da lontrinha ' + x }[d.k];
+      if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, d.duo ? 'Cuidado em dupla: +15 XP pra ' + n + ' 💞' : 'Vem cuidar dela também', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
       save(); push(true); try { window.renderPetBits && renderPetBits(); } catch (x) {}

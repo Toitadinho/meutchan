@@ -478,6 +478,7 @@ function perform(fn, k, text, actPose, extra) {
   if (!r.ok) { toast(r.reason, true); sfx('err'); return false; }
   const { st, duo } = logIt(r.state, k, extra);
   persist(st); msg = text;
+  if (EMBED) try { parent.postMessage({ t: 'loEv', k, x: extra || '', duo, name: st.name }, '*'); } catch (e) {}
   sfx({ feed: 'eat', bath: 'bath', play: 'play', sleep: 'sleep', wake: 'wake', trip: 'car', claim: 'claim', buy: 'buy', wear: 'wear', name: 'pop' }[k]);
   if (st.level > before.level) { toast(`Nível ${st.level}! Ganharam moedas extras 🎉`); setTimeout(() => sfx('level'), 900); }
   else if (duo) { toast(`💞 Cuidado em dupla! +${DUO_XP} XP`); setTimeout(() => sfx('duo'), 900); }

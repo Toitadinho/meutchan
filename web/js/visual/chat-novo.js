@@ -34,9 +34,9 @@
     const els = [...ms.querySelectorAll(':scope > .msg')]; if (els.length !== (S.msgs || []).length) return;
     ms.dataset.deco = String(S.msgs.length) + '|' + ((S.feed || []).length);
     const L = S.msgs; let lastDay = '';
-    const cards = (Array.isArray(S.feed) ? S.feed : []).filter(x => /^(rx|beat|missu)$/.test(x.k) && x.at && Date.now() - x.at < 3 * 864e5);
+    const cards = (Array.isArray(S.feed) ? S.feed : []).filter(x => x.k !== 'online' && x.t && x.at && Date.now() - x.at < 3 * 864e5);
     let ci = 0;
-    const cardHtml = x => `<div class="ct-card"><span>${SV(x.k === 'beat' ? P.beat : P.heart, 18)}</span><span><b>${esc((x.t || '').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, ''))}</b><small>${hm(x.at)}${x.who === 'them' ? '' : ' · você'}</small></span></div>`;
+    const cardHtml = x => `<div class="ct-card"><span>${x.k === 'beat' ? SV(P.beat, 18) : x.k === 'rx' || x.k === 'missu' ? SV(P.heart, 18) : '<i style="font-style:normal;font-size:16px;line-height:1">' + ((window.FEED_IC || {})[x.k] || '✨') + '</i>'}</span><span><b>${esc((x.t || '').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, ''))}</b><small>${hm(x.at)}${x.who === 'them' ? '' : ' · você'}</small></span></div>`;
     els.forEach((el, i) => { const m = L[i] || {}; if (!m.at) return;
       while (ci < cards.length && cards[ci].at <= m.at) { el.insertAdjacentHTML('beforebegin', cardHtml(cards[ci])); ci++; }
       const d = dayLbl(m.at); if (d !== lastDay) { lastDay = d; el.insertAdjacentHTML('beforebegin', `<div class="ct-day">${d}</div>`); }
