@@ -171,10 +171,10 @@
     Object.entries(S.sleepLog || {}).forEach(([k, v]) => { if (k >= cut && v && v.me && !v.me.demo) sl[k] = v.me; });
     const tg = S.sleepTg, ms = S.mission;
     return { name: S.me, photo: S.photoMe || '', mood: S.mood == null ? null : S.mood, moodLog: JSON.stringify(ml), missu: JSON.stringify(mu), sleep: JSON.stringify(sl), nights: JSON.stringify(window.myNights ? myNights() : {}),
-      rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
+      fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
-  let pushT = 0;
+  let pushT = 0; const pend = {};
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
   async function push() {
@@ -182,12 +182,12 @@
     const up = {};
     const mf = [];
     SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
-    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; });
+    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); });
       F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
-        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : m3(parse(b), parse(j), parse(srv)); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j]); });
+        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : m3(parse(b), parse(j), parse(srv)); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
         tx.update(D('couples', cid), w); return res; })
-      .then(res => { let ch = false; applyNow(() => res.forEach(([f, mj, diff]) => { if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); })
-      .catch(e => { console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); }); }
+      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: a próxima gravação junta */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); })
+      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); }); }
     if (up['d.places'] && window.Android && Android.placesChanged) { setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 1500); }
     if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
@@ -218,7 +218,7 @@
         if (c.start && !(c.d && c.d.start)) S.start = c.start;
         const d = c.d || {};
         if (d.places != null && d.places !== lastC.places && window.Android && Android.placesChanged) setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 500);
-        SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; const loc = ser(f);
+        SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) return; const loc = ser(f);
           if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = m3(parse(lastC[f]), parse(loc), parse(d[f])); applyF(f, merged); lastC[f] = d[f]; return; }
           const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
         S.coins = c.coins == null ? 30 : c.coins; lastCoins = S.coins;
@@ -247,7 +247,7 @@
         const ml = p.moodLog ? JSON.parse(p.moodLog) : {}; S.moodLog = S.moodLog || {}; Object.entries(ml).forEach(([k, v]) => { S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].them = v.m; S.moodLog[k].themNote = v.n; });
         const mu = p.missu ? JSON.parse(p.missu) : {}; S.missu = S.missu || {}; Object.entries(mu).forEach(([k, v]) => { S.missu[k] = S.missu[k] || { me: 0, them: 0 }; S.missu[k].them = v; });
         const sl = p.sleep ? JSON.parse(p.sleep) : {}; S.sleepLog = S.sleepLog || {}; Object.entries(sl).forEach(([k, v]) => { S.sleepLog[k] = S.sleepLog[k] || {}; S.sleepLog[k].them = v; });
-        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = pg && pg.ev || []; } catch (e) { S.themEv = []; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
+        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = pg && pg.ev || []; } catch (e) { S.themEv = []; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
         const rx = p.rx ? JSON.parse(p.rx) : null; if (rx && rx.at > (S.rxSeen || 0)) { if (S.rxSeen != null) { S.rx = S.rx || []; S.rx.push({ t: rx.t + ' de ' + S.them, h: new Date(rx.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), in: 1 }); S.rx = S.rx.slice(-20); setTimeout(() => toast(S.them + ' te mandou ' + rx.t), 200); } S.rxSeen = rx.at; } else if (S.rxSeen == null) S.rxSeen = 0;
         if (p.mood != null && S.themMoodSeen !== undefined && S.themMoodSeen !== null && p.mood !== S.themMoodSeen) { const M = (window.MOODS || [])[p.mood]; if (M) setTimeout(() => toast(S.them + ' tá ' + M[1].toLowerCase() + ' ' + M[0]), 200); } S.themMoodSeen = p.mood == null ? null : p.mood;
         const pe = p.placeEv ? JSON.parse(p.placeEv) : []; const peMax = pe.reduce((m, e) => Math.max(m, e.at || 0), 0);

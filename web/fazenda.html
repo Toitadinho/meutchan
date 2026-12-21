@@ -154,6 +154,15 @@ body.inside .out2{display:none}
 .lk-pv canvas{width:100px;height:120px}.lk-act{display:flex;flex-direction:column;gap:10px;flex:1}
 .lk-sec{background:#FFFDF6;border:2.5px solid var(--cream2);border-radius:18px;padding:10px 12px 8px;margin-bottom:10px}.lk-sec>b{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
 .sws{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--cream2)}.sw.on{box-shadow:0 0 0 3px var(--wood2);transform:scale(1.08)}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sd{background:#FFFDF6;border:2.5px solid var(--cream2);border-radius:18px;box-shadow:0 3px 0 var(--cream2);display:flex;flex-direction:column;overflow:hidden}
+.sd.on{border-color:#3EAA4A;box-shadow:0 3px 0 #2A7F35;background:#F1FBEA}
+.sdp{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:8px 10px 6px;position:relative}
+.sdp .ico{grid-row:1/3}.sdp b{font-weight:600;color:var(--ink);font-size:14.5px}.sdp small{font-family:Nunito,sans-serif;font-weight:700;color:#9B6A3C;font-size:11px}
+.sdp em{position:absolute;top:6px;right:8px;font-style:normal;font-weight:700;font-size:13px;color:#fff;background:#3EAA4A;border-radius:10px;min-width:22px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.sd.zero .sdp em{background:#C9B08A}.sd.zero .sdp .ico{opacity:.55}
+.sdb{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;border-top:2px dashed var(--cream2);font-weight:600;color:#9B5A1E;font-size:13px}
+.panel .bi{position:relative}.panel .bi .sn{position:absolute;top:-6px;right:-6px;font-style:normal;min-width:22px;height:22px;border-radius:11px;background:#3EAA4A;border:2.5px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
 </style>
 </head>
 <body>
@@ -178,7 +187,7 @@ body.inside .out2{display:none}
   <div class="tabs"><button class="tb" onclick="goTo('horta')" aria-label="Ir pra horta">🌾</button><button class="tb" onclick="goTo('bichos')" aria-label="Ir pro galinheiro">🐔</button><button class="tb" onclick="goTo('lago')" aria-label="Ir pro lago">🎣</button><button class="tb" onclick="goTo('casa')" aria-label="Ir pra casa">🏡</button></div>
   <div class="panel">
   <button onclick="openSheet('bag')"><span class="bi"><i class="ico" data-ic="bag"></i></span><span class="bl">Mochila</span></button>
-  <button class="out" onclick="openSheet('shop')"><span class="bi"><i class="ico" data-ic="shop"></i></span><span class="bl">Sementes</span></button>
+  <button class="out" onclick="openSheet('seeds')"><span class="bi" id="seedBi"><i class="ico" data-ic="shop"></i></span><span class="bl" id="seedBl">Sementes</span></button>
   <button class="in" onclick="openSheet('deco')"><span class="bi gold"><i class="ico" data-ic="deco"></i></span><span class="bl">Decorar</span></button>
   <button onclick="openSheet('cook')"><span class="bi"><i class="ico" data-ic="cook"></i></span><span class="bl">Cozinha</span></button>
   <button class="out" onclick="harvestAll()"><span class="bi"><span class="emo">🧺</span></span><span class="bl">Colher</span></button>
@@ -197,7 +206,7 @@ let ME = Q.get('as') || 'Rapha', THEM = Q.get('them') || (ME === 'Grid' ? 'Rapha
 const FAST = Q.get('rapido') === '1';            /* teste: minutos viram segundos */
 const KEY = Q.get('key') || 'mt_farm';
 const EMBED = /embed/.test(location.search) && window.parent !== window;
-let REM = null, PC = 0, GOT = !EMBED, APPSND = true;
+let REM = null, PC = 0, GOT = !EMBED, APPSND = true, POS = {};
 const T = FAST ? 1000 : 60000;                   /* 1 "minuto" do jogo */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -239,7 +248,7 @@ const RECIPES = [
 RECIPES.forEach(r => ITEMS[r.k] = { n: r.n, ic: r.ic, sell: r.sell, dish: 1 });
 const P32 = n => ({ s: 'farm32', x: (n % 10) * 32, y: Math.floor(n / 10) * 32, w: 32 });
 const ICONS = { bag: P32(204), order: P32(168), shop: P32(27), cook: F32(6), deco: { s: 'd_House_Plants', x: 32, y: 6, w: 22 } };
-const icoHtml = (ic, px) => { if (!ic) return ''; const im = IMG[ic.s]; const k = px / ic.w; return `<i class="ico" style="width:${px}px;height:${px}px;background-image:url(faz/${ic.s}.png);background-size:${im.width * k}px ${im.height * k}px;background-position:-${ic.x * k}px -${ic.y * k}px"></i>`; };
+const icoHtml = (ic, px) => { if (!ic) return ''; const im = IMG[ic.s]; if (!im || !im.width) return ''; const k = px / ic.w; return `<i class="ico" style="width:${px}px;height:${px}px;background-image:url(faz/${ic.s}.png);background-size:${im.width * k}px ${im.height * k}px;background-position:-${ic.x * k}px -${ic.y * k}px"></i>`; };
 const coinSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" class="coin"><circle cx="12" cy="12" r="10" fill="#F2B705"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#B88400" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#B88400" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 /* ================= mapa ================= */
@@ -287,10 +296,10 @@ const NOW = () => Date.now();
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const blank = () => ({ v: 1, coins: 200, xp: 0, plots: PLOTS.map(() => null), inv: { s_cenoura: 6, s_trigo: 6, s_morango: 2, ovo: 1 }, eggs: [0, 0, 0], milk: 0, home: null, orders: null, pos: {}, log: [], caught: {} });
 let S = read();
-function read() { if (EMBED) { const s = REM && REM.v === 1 ? JSON.parse(JSON.stringify(REM)) : blank(); s.plots = PLOTS.map((_, i) => (s.plots || [])[i] || null); s.coins = PC; return s; } try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { s.plots = PLOTS.map((_, i) => s.plots[i] || null); return s; } } catch (e) {} return blank(); }
-function save(s) { S = s; if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0 }; parent.postMessage({ t: 'fzSave', s: REM, dc }, '*'); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function read() { if (EMBED) { const s = REM && REM.v === 1 ? JSON.parse(JSON.stringify(REM)) : blank(); s.plots = PLOTS.map((_, i) => (s.plots || [])[i] || null); s.coins = PC; s.pos = POS; return s; } try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { s.plots = PLOTS.map((_, i) => s.plots[i] || null); return s; } } catch (e) {} return blank(); }
+function save(s) { S = s; if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0, plots: Object.fromEntries(s.plots.map((p, i) => [i, p]).filter(([, p]) => p)) }; delete REM.pos; /* canteiros como objeto: se os dois plantarem juntos, a nuvem junta os dois */ parent.postMessage({ t: 'fzSave', s: REM, dc }, '*'); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'fzState') return; if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); if (typeof d.snd === 'boolean') APPSND = d.snd;
-  const was = GOT ? S.log : null; REM = d.s || null; PC = Math.max(0, Math.floor(d.coins || 0)); const first = !GOT; GOT = true; S = read(); if (was) newsFrom(was); hud(); if (sheetK) renderSheet(); if (first) { makeOrdersView(); setPos(); } });
+  const was = GOT ? S.log : null; REM = d.s || null; if (d.pos && typeof d.pos === 'object') { const mine = POS[ME]; POS = { ...d.pos }; if (mine) POS[ME] = mine; } PC = Math.max(0, Math.floor(d.coins || 0)); const first = !GOT; GOT = true; S = read(); if (was) newsFrom(was); hud(); if (sheetK) renderSheet(); if (first) { makeOrdersView(); setPos(); } });
 window.addEventListener('storage', e => { if (EMBED) return; if (e.key === KEY) { const was = S.log; S = read(); newsFrom(was); if (sheetK) renderSheet(); hud(); } });
 /* toda ação relê, aplica e grava: os dois mexem na mesma fazenda */
 function act(fn, logTxt) { if (!GOT) { toast('Carregando a fazenda…'); return false; } const s = read(); const r = fn(s); if (r === false) return false; if (logTxt && EMBED) try { parent.postMessage({ t: 'fzEv', txt: logTxt }, '*'); } catch (e) {}
@@ -317,7 +326,7 @@ function makeOrders(s) { const d = dayKey(); if (s.orders && s.orders.d === d) r
 const pl = { x: 8, y: 10, px: 8 * TS + 8, py: 10 * TS + 10, dir: 0, flip: false, path: [], anim: 'idle', at: 0, act: null, after: null };
 const mate = { px: 13 * TS, py: 11 * TS, tx: 0, ty: 0, dir: 0, flip: false, anim: 'idle', vis: false, actUntil: 0, actRow: 6 };
 const ROWS = { idle: 0, walk: 3, hoe: 6, water: 9, cast: 12, reel: 15, grab: 18 }, NF = { idle: 6, walk: 6, hoe: 6, water: 6, cast: 9, reel: 8, grab: 4 };
-function setPos(extra) { if (!GOT) return; const s = read(); s.pos = s.pos || {}; s.pos[ME] = { x: pl.x, y: pl.y, d: pl.dir, f: pl.flip, ts: NOW(), a: extra || '', sc: scene }; save(s); }
+function setPos(extra) { if (!GOT) return; if (EMBED) { POS[ME] = { x: pl.x, y: pl.y, d: pl.dir, f: pl.flip, ts: NOW(), a: extra || '', sc: scene }; S.pos = POS; parent.postMessage({ t: 'fzPos', p: POS[ME] }, '*'); return; } const s = read(); s.pos = s.pos || {}; s.pos[ME] = { x: pl.x, y: pl.y, d: pl.dir, f: pl.flip, ts: NOW(), a: extra || '', sc: scene }; save(s); }
 const online = n => { const p = (S.pos || {})[n]; return p && NOW() - p.ts < 3 * 60000; };
 
 /* animais */
@@ -472,16 +481,20 @@ function tap(wx, wy) { if (scene === 'in') return tapIn(wx, wy); const x = Math.
 }
 
 /* ================= ações ================= */
-let lastSeed = null;
+let lastSeed = (() => { try { return localStorage.getItem('mt_farm_seed') || null; } catch (e) { return null; } })();
+function pickSeed(k) { lastSeed = k; try { localStorage.setItem('mt_farm_seed', k); } catch (e) {} seedBtn(); }
+function seedBtn() { const b = document.getElementById('seedBi'), l = document.getElementById('seedBl'); if (!b) return; const n = lastSeed ? S.inv['s_' + lastSeed] || 0 : 0;
+  if (lastSeed && CROPS[lastSeed]) { b.innerHTML = icoHtml(CROPS[lastSeed].sic, 28) + `<em class="sn">${n}</em>`; l.textContent = CROPS[lastSeed].n; } else { b.innerHTML = icoHtml(ICONS.shop, 28); l.textContent = 'Sementes'; } }
 function plotAction(i) { const now = NOW(), p = S.plots[i], st = cropState(p, now);
-  if (!p) { const seeds = Object.keys(S.inv).filter(k => ITEMS[k] && ITEMS[k].seed); if (!seeds.length) { toast('Sem sementes. Compra na lojinha 🌱'); openSheet('shop'); return; }
-    if (lastSeed && S.inv['s_' + lastSeed]) return plant(i, lastSeed); pickPlot = i; openSheet('seeds'); return; }
+  if (!p) { if (lastSeed && S.inv['s_' + lastSeed]) return plant(i, lastSeed); pickPlot = i; if (lastSeed) toast('Acabou a semente de ' + CROPS[lastSeed].n.toLowerCase() + ' 🌱'); openSheet('seeds'); return; }
   if (st.ready) return doAnim('grab', 520, () => { const ok = act(s => { const q = s.plots[i]; if (!q || !cropState(q, NOW()).ready) return false; add(s, q.c, 1); s.plots[i] = null; s.xp += 3; }, 'colheu ' + st.c.n.toLowerCase()); if (ok) { float(st.c.ic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('pop'); } });
   if (!st.wet) return doAnim('water', 700, () => { act(s => { const q = s.plots[i]; if (!q) return false; s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; }, 'regou ' + st.c.n.toLowerCase()); float('💧', PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('water'); });
   hint(`${st.c.n}: ${Math.round(st.prog * 100)}% · fica pronta em ${tLeft(st.left)}`); }
 let pickPlot = -1;
 function plant(i, k) { doAnim('hoe', 450, () => { const ok = act(s => { if (s.plots[i] || !has(s, 's_' + k, 1)) return false; add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; s.xp += 1; }, 'plantou ' + CROPS[k].n.toLowerCase()); if (ok) { lastSeed = k; float(CROPS[k].sic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); hint('Agora rega pra ela crescer 💧'); sfx('pop'); } }); }
 window.plantAll = k => { closeSheet(); let n = 0; act(s => { PLOTS.forEach((_, i) => { if (!s.plots[i] && has(s, 's_' + k, 1)) { add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; n++; } }); if (!n) return false; s.xp += n; }, 'plantou ' + CROPS[k].n.toLowerCase()); lastSeed = k; doAnim('hoe', 450); toast(n ? `${n} canteiros com ${CROPS[k].n.toLowerCase()} 🌱` : 'Nenhum canteiro vazio'); };
+window.seedPick = k => { if (!S.inv['s_' + k]) { if (S.coins < CROPS[k].seed) { toast('Moedas insuficientes'); return; } seedBuy(k); } pickSeed(k); closeSheet(); if (pickPlot >= 0 && !S.plots[pickPlot]) { const i = pickPlot; pickPlot = -1; plant(i, k); } else hint(CROPS[k].n + ' na mão 🌱 Toca nos canteiros vazios'); };
+window.seedBuy = k => { const c = CROPS[k]; act(s => { if (s.coins < c.seed) return false; s.coins -= c.seed; add(s, 's_' + k, 1); }); sfx('coin'); seedBtn(); };
 window.plantOne = k => { closeSheet(); if (pickPlot >= 0) plant(pickPlot, k); };
 window.waterAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && !cropState(q, NOW()).ready && (q.wu || 0) <= NOW()) { s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; n++; } }); if (!n) return false; }, 'regou a horta toda'); doAnim('water', 700); toast(n ? `Regou ${n} canteiros 💧` : 'Tá tudo regadinho'); };
 window.harvestAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && cropState(q, NOW()).ready) { add(s, q.c, 1); s.plots[i] = null; s.xp += 3; n++; } }); if (!n) return false; }, 'colheu a horta'); doAnim('grab', 520); toast(n ? `Colheu ${n} 🧺` : 'Nada pronto ainda'); };
@@ -526,7 +539,10 @@ function renderSheet() { const s = S, el = $('sheet'); let h = '';
   if (sheetK === 'bag') { const L = Object.entries(s.inv).filter(([k, n]) => n > 0 && ITEMS[k]).sort((a, b) => (ITEMS[a[0]].seed ? 1 : 0) - (ITEMS[b[0]].seed ? 1 : 0));
     h = hd('Mochila do casal', 'Tudo aqui é dos dois. Toca num item pra vender.') + (L.length ? `<div class="grid">${L.map(([k, n]) => `<button class="slot" onclick="sellOne('${k}')" ${ITEMS[k].sell ? '' : 'disabled'}>${icoHtml(ITEMS[k].ic, 36)}<span class="n">${n}</span><b>${esc(ITEMS[k].n)}</b><small>${ITEMS[k].sell ? coinSvg(11) + ' ' + ITEMS[k].sell : 'semente'}</small></button>`).join('')}</div>` : '<p class="mut">A mochila tá vazia.</p>')
       + `<div class="row" style="margin-top:14px"><button class="btn sec sm" onclick="harvestAll()">🧺 Colher tudo</button><button class="btn sec sm" onclick="waterAll()">💧 Regar tudo</button></div>`; }
-  if (sheetK === 'seeds') { const L = Object.keys(CROPS).filter(k => s.inv['s_' + k]); h = hd('O que vamos plantar?', 'Depois é só regar uma vez por dia.') + L.map(k => `<div class="card row">${icoHtml(CROPS[k].sic, 40)}<div style="flex:1"><b>${CROPS[k].n}</b><div class="mut" style="font-size:12.5px">${s.inv['s_' + k]} sementes · cresce em ${tLeft(CROPS[k].min * T)}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="plantOne('${k}')">Plantar</button><button class="btn sec sm" onclick="plantAll('${k}')">Em todos</button></div></div>`).join(''); }
+  if (sheetK === 'seeds') { const empty = s.plots.filter(q => !q).length;
+    h = hd('Escolhe a semente', 'Ela fica na mão: é só tocar nos canteiros vazios pra plantar.') + `<div class="row" style="justify-content:space-between;margin:-4px 0 10px"><span class="pill">${coinSvg(18)} ${s.coins}</span><span class="mut" style="font-size:13px;font-weight:600">${empty} ${empty === 1 ? 'canteiro vazio' : 'canteiros vazios'}</span></div>`
+      + `<div class="sgrid">${Object.entries(CROPS).map(([k, c]) => { const n = s.inv['s_' + k] || 0; return `<div class="sd ${lastSeed === k ? 'on' : ''} ${n ? '' : 'zero'}"><button class="sdp" onclick="seedPick('${k}')">${icoHtml(c.ic, 34)}<b>${c.n}</b><small>${tLeft(c.min * T)} · vende ${c.sell}</small><em>${n}</em></button><button class="sdb" ${s.coins < c.seed ? 'disabled' : ''} onclick="seedBuy('${k}')">+1 ${coinSvg(12)}${c.seed}</button></div>`; }).join('')}</div>`
+      + (lastSeed && s.inv['s_' + lastSeed] && empty ? `<button class="btn full" style="margin-top:12px" onclick="plantAll('${lastSeed}')">Plantar ${CROPS[lastSeed].n.toLowerCase()} em todos os vazios</button>` : ''); }
   if (sheetK === 'shop') { h = hd('Lojinha de sementes', 'As moedas são as mesmas do Tchamagotchi e da Lontrinha.') + `<div class="row" style="justify-content:flex-end;margin:-4px 0 10px"><span class="pill">${coinSvg(18)} ${s.coins}</span></div>`
       + Object.entries(CROPS).map(([k, c]) => `<div class="card row">${icoHtml(c.ic, 40)}<div style="flex:1"><b>${c.n}</b><div class="mut" style="font-size:12.5px">cresce em ${tLeft(c.min * T)} · vende por ${c.sell}</div></div><button class="btn sm" ${s.coins < c.seed ? 'disabled' : ''} onclick="buySeed('${k}')">${coinSvg(14)} ${c.seed}</button></div>`).join(''); }
   if (sheetK === 'cook') { h = hd('Cozinha da casinha', 'Cozinhem com o que os dois colheram, pescaram e pegaram dos bichos.') + RECIPES.map(r => { const ok = canPay(s, r.need); return `<div class="card"><div class="row">${icoHtml(r.ic, 44)}<div style="flex:1"><b>${r.n}</b><div class="mut" style="font-size:12.5px">${s.inv[r.k] ? 'Vocês têm ' + s.inv[r.k] + ' · ' : ''}vale ${r.sell}</div></div><button class="btn sm" ${ok ? '' : 'disabled'} onclick="cook('${r.k}')">Cozinhar</button></div><div class="need">${needHtml(s, r.need)}</div>${s.inv[r.k] ? `<button class="btn sec sm" style="margin-top:8px" onclick="gift('${r.k}')">🎁 Dar pra ${esc(THEM)}</button>` : ''}</div>`; }).join(''); }
@@ -704,7 +720,7 @@ let sheetOpenAt = 0;
 const oOpen2 = window.openSheet; window.openSheet = k => { sheetOpenAt = performance.now(); oOpen2(k); };
 
 /* ================= topo ================= */
-function hud() { const xp = S.xp || 0, lvl = Math.floor(Math.sqrt(xp / 30)) + 1, a = 30 * (lvl - 1) ** 2, b = 30 * lvl ** 2;
+function hud() { seedBtn(); const xp = S.xp || 0, lvl = Math.floor(Math.sqrt(xp / 30)) + 1, a = 30 * (lvl - 1) ** 2, b = 30 * lvl ** 2;
   $('coins').textContent = S.coins.toLocaleString('pt-BR'); $('lvlL').textContent = 'NÍVEL ' + lvl; $('xpI').style.width = Math.round((xp - a) / (b - a) * 100) + '%';
   const on = online(THEM); $('duo').innerHTML = `<span class="av" style="background:${THEM === 'Grid' ? '#8E63E8' : '#E6336E'}">${esc(THEM[0])}</span><i class="dot ${on ? '' : 'off'}"></i><i class="rbl">${on ? 'aqui' : esc(THEM)}</i>`;
   const d = new Date(); $('clock').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
