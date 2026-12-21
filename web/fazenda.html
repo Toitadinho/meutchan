@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Nosso Sítio</title>
+<style>
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+:root{--bg:#FFF1F5;--card:#fff;--fg:#2B1B2E;--mut:#7A5A74;--pri:#E6336E;--pri2:#C2185B;--soft:#FFE3EC;--lil:#8E63E8;--lilsoft:#EDE4FF;--green:#2E9E62;--gold:#F2B705;--sheet:#FFF7FA;--shadow:0 6px 18px rgba(80,20,50,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#6AAF4C;font:15px/1.35 Nunito,system-ui,sans-serif;color:var(--fg);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.px{image-rendering:pixelated}
+/* topo */
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;display:flex;gap:6px;align-items:flex-start;pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);font-weight:900;font-size:14px;white-space:nowrap}
+.pill .ico{width:20px;height:20px}
+.sp{flex:1}
+.who{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.duo{display:flex;align-items:center;gap:8px;height:auto;padding:5px 12px 5px 5px}
+.duo .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;background:var(--lil)}
+.duo small{display:block;font-size:11px;font-weight:800;color:var(--mut);line-height:1.1}
+.duo b{display:block;font-size:13px;line-height:1.15}
+.dot{width:8px;height:8px;border-radius:50%;background:#3BB273;display:inline-block;margin-right:3px}
+.dot.off{background:#C9B8C6}
+.clock{font-size:13px}
+/* barra de baixo */
+.bar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:24px;background:rgba(255,255,255,.95);box-shadow:var(--shadow);z-index:5}
+.bar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:18px;font-weight:900;font-size:12px;position:relative}
+.bar button:active{background:var(--soft)}
+.bar .bi{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.bar .bi img{width:28px;height:28px}
+.bar em{position:absolute;top:2px;right:14%;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:#fff;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+/* dica de ação */
+.bar .in{display:none}body.inside .bar .in{display:flex}body.inside .bar .out{display:none}
+.place{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:6;display:none;align-items:center;gap:8px;padding:10px 12px;border-radius:22px;background:#fff;box-shadow:var(--shadow)}
+.place.on{display:flex}.place b{flex:1;font-size:13px;line-height:1.25}
+.it{background:var(--card);border-radius:18px;box-shadow:0 3px 10px rgba(80,20,50,.08);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.it .pv{width:100%;height:74px;display:flex;align-items:flex-end;justify-content:center;border-radius:12px;background:#F6EBDD;padding-bottom:4px}
+.it b{font-size:12px;line-height:1.2;min-height:2.4em;display:flex;align-items:center}.it small{font-size:11px;font-weight:800;color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.chips button{flex:none;height:32px;padding:0 13px;border-radius:999px;background:var(--card);font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(80,20,50,.08)}.chips button.on{background:var(--fg);color:#fff}
+.hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:rgba(43,27,46,.9);color:#fff;padding:8px 14px;border-radius:18px;font-weight:800;font-size:13px;width:max-content;max-width:88vw;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .2s}
+.hint.on{opacity:1}
+/* folhas */
+.ov{position:fixed;inset:0;background:rgba(30,10,30,.42);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex;animation:fd .16s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--sheet);width:100%;max-width:560px;max-height:84vh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:rgba(150,100,140,.25);margin:0 auto 12px}
+.sh-hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sh-hd h3{margin:0;font-size:20px;font-weight:900}
+.sh-hd p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.x{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--pri2);font-weight:900;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.slot{background:var(--card);border-radius:16px;box-shadow:0 3px 10px rgba(80,20,50,.08);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;border:2px solid transparent}
+.slot.on{border-color:var(--pri)}
+.slot .ico{width:36px;height:36px}
+.slot b{font-size:11.5px;font-weight:900;text-align:center;line-height:1.15}
+.slot small{font-size:11px;color:var(--mut);font-weight:800}
+.slot .n{position:absolute;top:4px;right:6px;font-size:11px;font-weight:900;color:var(--pri2)}
+.row{display:flex;align-items:center;gap:10px}
+.card{background:var(--card);border-radius:20px;box-shadow:0 3px 12px rgba(80,20,50,.08);padding:12px;margin-bottom:10px}
+.card .ico{width:40px;height:40px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;background:var(--pri);color:#fff;font-weight:900;font-size:14px;box-shadow:0 5px 12px rgba(230,51,110,.25)}
+.btn.sec{background:var(--soft);color:var(--pri2);box-shadow:none}
+.btn.sm{height:34px;font-size:13px;padding:0 12px}
+.btn.full{width:100%}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.need span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;background:var(--soft);color:var(--pri2);border-radius:999px;padding:3px 8px 3px 4px}
+.need span.ok{background:#E2F4E8;color:var(--green)}
+.need .ico{width:18px;height:18px}
+.mut{color:var(--mut)}
+.coin{color:var(--gold)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 3px 10px rgba(80,20,50,.08);margin-bottom:10px}
+.seg button{height:34px;border-radius:999px;font-weight:900;color:var(--mut)}
+.seg button.on{background:var(--pri);color:#fff}
+/* pesca */
+.fish{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(20,40,70,.35)}
+.fish.on{display:flex}
+.fbox{width:min(320px,86vw);background:var(--card);border-radius:26px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.fbox h3{margin:0 0 4px;font-size:19px;font-weight:900}
+.ftrack{position:relative;height:28px;border-radius:14px;background:#CFE6F7;margin:16px 0;overflow:hidden}
+.fzone{position:absolute;top:0;bottom:0;background:#7ED69B;border-radius:12px}
+.fneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;border-radius:3px;background:var(--pri2)}
+.fdots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+.fdots i{width:12px;height:12px;border-radius:50%;background:#E8DCE4}.fdots i.ok{background:var(--green)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translate(-50%,-20px);opacity:0;background:var(--fg);color:#fff;padding:9px 15px;border-radius:999px;font-weight:800;font-size:13.5px;z-index:40;transition:.22s;pointer-events:none;max-width:92%;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.ico{display:inline-block;background-repeat:no-repeat;image-rendering:pixelated;flex:none}
+
+/* ===== visual de jogo (cartoon) ===== */
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:400 700}
+:root{--wood:#A9652F;--wood2:#7A4320;--wood3:#C9844A;--cream:#FFF4DC;--cream2:#F3DDB0;--ink:#5B3417;--teal:#35C2D8;--teal2:#1E8EA6;--orange:#FFB23F;--orange2:#D97A12}
+body,button{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.hud{gap:8px;align-items:center}
+.gp{display:flex;align-items:center;gap:6px;height:46px;padding:0 14px 0 6px;border-radius:999px;background:linear-gradient(#FFF8E8,#FCE7BE);border:3px solid var(--wood2);box-shadow:inset 0 -4px 0 rgba(170,110,50,.25),0 4px 0 var(--wood2),0 8px 14px rgba(60,30,10,.25);color:var(--ink);pointer-events:auto}
+.gp .gt{display:flex;flex-direction:column;line-height:1.05}.gp small{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#9B6A3C}.gp b{font-size:18px;font-weight:700;color:var(--ink);text-shadow:0 1px 0 #fff}
+.gi{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.coinbig{background:radial-gradient(circle at 40% 35%,#FFE680,#F7B500 60%,#C98500);border:2px solid #A86A00;box-shadow:inset 0 -3px 0 rgba(150,90,0,.4)}
+.coinbig::after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid rgba(150,90,0,.55)}
+.star{background:linear-gradient(#C9A5FF,#8E63E8);border:2px solid #5E3BB0;color:#FFF2A8;font-size:20px;text-shadow:0 2px 0 #5E3BB0}
+.xpb{display:block;width:70px;height:9px;border-radius:6px;background:#E7CFA2;border:1.5px solid #B88A55;overflow:hidden;margin-top:3px}.xpb i{display:block;height:100%;background:linear-gradient(#B994FF,#8E63E8)}
+.side{position:fixed;top:calc(env(safe-area-inset-top) + 70px);display:flex;flex-direction:column;gap:10px;z-index:5}
+.side.left{left:10px}.side.right{right:10px}
+.rb{position:relative;width:54px;height:54px;border-radius:18px;background:linear-gradient(#5ED9EA,var(--teal));border:3px solid #fff;box-shadow:0 0 0 2.5px var(--teal2),0 4px 0 2px var(--teal2),0 8px 14px rgba(20,60,80,.3);display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+.rb.or{background:linear-gradient(#FFD27A,var(--orange));box-shadow:0 0 0 2.5px var(--orange2),0 4px 0 2px var(--orange2),0 8px 14px rgba(120,60,0,.3)}
+.rb:active{transform:translateY(3px)}
+.rb .emo{font-size:26px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.rb .rbl{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:700;background:var(--ink);color:#fff;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.rb em{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#F2435E;border:2.5px solid #fff;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#duo{overflow:visible}#duo .av{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;background:#8E63E8}
+#duo .dot{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border:3px solid #fff;margin:0}
+body.inside .out2{display:none}
+/* painel de madeira */
+.bar{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 6px);display:block;padding:0;background:none;box-shadow:none;border-radius:0}
+.bar .tabs{display:flex;gap:6px;padding:0 26px;margin-bottom:-3px;position:relative;z-index:1}
+.bar .tb{width:52px;height:30px;border-radius:12px 12px 0 0;background:linear-gradient(var(--wood3),var(--wood));border:3px solid var(--wood2);border-bottom:0;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.85}
+.bar .tb:active{transform:translateY(2px)}.bar .tb.on{background:linear-gradient(#E3A065,var(--wood3));opacity:1}
+.panel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 10px 12px;border-radius:22px;background:linear-gradient(#B9743A,var(--wood) 30%,#94531F);border:3px solid var(--wood2);box-shadow:inset 0 3px 0 rgba(255,220,170,.35),0 8px 18px rgba(50,20,0,.35)}
+.panel button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border-radius:0;font-weight:700;font-size:12.5px;position:relative;background:none}
+.panel button:active{background:none;transform:translateY(3px)}
+.panel .bi{width:100%;max-width:74px;aspect-ratio:1;height:auto;border-radius:18px;background:linear-gradient(#FFFBF1,var(--cream2));border:3px solid var(--wood2);box-shadow:inset 0 -5px 0 rgba(190,140,80,.35),0 4px 0 var(--wood2);display:flex;align-items:center;justify-content:center}
+.panel .bi.gold{background:linear-gradient(#FFE58A,#F6B830);box-shadow:inset 0 -5px 0 rgba(180,110,0,.35),0 4px 0 var(--wood2)}
+.panel .bi .ico{transform:scale(1.35)}.panel .bi .emo{font-size:30px}
+.bl{color:#fff;text-shadow:0 2px 0 var(--wood2),1px 0 0 var(--wood2),-1px 0 0 var(--wood2),0 -1px 0 var(--wood2);font-size:12.5px}
+.bar .in{display:none}body.inside .bar .in{display:flex}body.inside .bar .out{display:none}
+.hint{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+.place{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+/* folhas no mesmo estilo */
+.sheet{background:var(--cream);border:3px solid var(--wood2);border-bottom:0;box-shadow:inset 0 4px 0 #fff}
+.sheet::before{background:var(--wood3)}
+.sh-hd h3{font-weight:700;font-size:22px;color:var(--ink)}
+.sh-hd p{color:#9B6A3C;font-family:Nunito,sans-serif;font-weight:700}
+.x{background:linear-gradient(#FF8A8A,#F2435E);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 2px #B8253F,0 3px 0 2px #B8253F;font-weight:700}
+.card,.slot,.it{background:#FFFDF6;border:2.5px solid var(--cream2);box-shadow:0 3px 0 var(--cream2)}
+.card b,.it b,.slot b{font-weight:600;color:var(--ink)}
+.btn{font-weight:700;border:2.5px solid #fff;background:linear-gradient(#7BD66A,#3EAA4A);box-shadow:0 0 0 2px #2A7F35,0 4px 0 2px #2A7F35;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.sec{background:linear-gradient(#FFD27A,var(--orange));box-shadow:0 0 0 2px var(--orange2),0 4px 0 2px var(--orange2);color:#fff}
+.btn:disabled{filter:grayscale(.8)}
+.btn:active{transform:translateY(3px)}
+.chips button{font-weight:600;border:2px solid var(--cream2)}.chips button.on{background:var(--wood);border-color:var(--wood2);color:#fff}
+.seg button.on{background:var(--wood)}
+.pill{border:2.5px solid var(--wood2);background:linear-gradient(#FFF8E8,#FCE7BE);font-weight:700;color:var(--ink)}
+.need span{background:#F7E6C6;color:#9B5A1E;font-family:Nunito,sans-serif}.need span.ok{background:#DDF3D6;color:#2A7F35}
+.fbox{background:var(--cream);border:3px solid var(--wood2);box-shadow:0 6px 0 var(--wood2),0 14px 30px rgba(0,0,0,.3)}
+.toast{font-family:Fredoka,sans-serif;font-weight:600;background:var(--ink)}
+.lk-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}.lk-pv{width:120px;height:144px;border-radius:22px;background:radial-gradient(circle at 50% 80%,#BFE6A8,#86C46A);border:3px solid var(--wood2);box-shadow:0 4px 0 var(--wood2);display:flex;align-items:center;justify-content:center;flex:none}
+.lk-pv canvas{width:100px;height:120px}.lk-act{display:flex;flex-direction:column;gap:10px;flex:1}
+.lk-sec{background:#FFFDF6;border:2.5px solid var(--cream2);border-radius:18px;padding:10px 12px 8px;margin-bottom:10px}.lk-sec>b{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
+.sws{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--cream2)}.sw.on{box-shadow:0 0 0 3px var(--wood2);transform:scale(1.08)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="gp" id="coinsP"><span class="gi coinbig"></span><span class="gt"><small>MOEDAS</small><b id="coins">0</b></span></div>
+  <div class="gp" id="lvlP"><span class="gi star">★</span><span class="gt"><small id="lvlL">NÍVEL 1</small><span class="xpb"><i id="xpI"></i></span></span></div>
+</div>
+<div class="side left">
+  <button class="rb" id="duo" aria-label="Diário do casal" onclick="openSheet('diary')"></button>
+  <button class="rb" onclick="openSheet('diary')" aria-label="Diário"><span class="emo">⏰</span><i id="clock" class="rbl"></i></button>
+  <button class="rb out2" onclick="goHome()" aria-label="Ir pra casa"><span class="emo">🏠</span></button>
+  <button class="rb" onclick="openSheet('look')" aria-label="Mudar o visual"><span class="emo">👕</span><i class="rbl">visual</i></button>
+</div>
+<div class="side right">
+  <button class="rb or emb" onclick="parent.postMessage({ t: 'fzBack' }, '*')" aria-label="Voltar pro app" style="display:none"><span class="emo">↩️</span><i class="rbl">voltar</i></button>
+  <button class="rb or" onclick="openSheet('orders')" aria-label="Pedidos do dia"><span class="emo">✉️</span><em id="ordN" style="display:none"></em></button>
+  <button class="rb or" onclick="openSheet('fishbook')" aria-label="Coleção de peixes"><span class="emo">🏆</span></button>
+</div>
+<div class="hint" id="hint"></div>
+<div class="bar">
+  <div class="tabs"><button class="tb" onclick="goTo('horta')" aria-label="Ir pra horta">🌾</button><button class="tb" onclick="goTo('bichos')" aria-label="Ir pro galinheiro">🐔</button><button class="tb" onclick="goTo('lago')" aria-label="Ir pro lago">🎣</button><button class="tb" onclick="goTo('casa')" aria-label="Ir pra casa">🏡</button></div>
+  <div class="panel">
+  <button onclick="openSheet('bag')"><span class="bi"><i class="ico" data-ic="bag"></i></span><span class="bl">Mochila</span></button>
+  <button class="out" onclick="openSheet('shop')"><span class="bi"><i class="ico" data-ic="shop"></i></span><span class="bl">Sementes</span></button>
+  <button class="in" onclick="openSheet('deco')"><span class="bi gold"><i class="ico" data-ic="deco"></i></span><span class="bl">Decorar</span></button>
+  <button onclick="openSheet('cook')"><span class="bi"><i class="ico" data-ic="cook"></i></span><span class="bl">Cozinha</span></button>
+  <button class="out" onclick="harvestAll()"><span class="bi"><span class="emo">🧺</span></span><span class="bl">Colher</span></button>
+  <button class="in" onclick="exitHouse()"><span class="bi"><span class="emo">🚪</span></span><span class="bl">Sair</span></button>
+  </div>
+</div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="fish" id="fishBox"><div class="fbox" id="fbox"></div></div>
+<div class="toast" id="toast"></div>
+<div class="place" id="place"><b id="placeT"></b><button class="btn sec sm" id="pcB">Cancelar</button><button class="btn sm" id="pdB" onclick="decoDone()">Pronto</button></div>
+<script>
+'use strict';
+/* ================= quem joga ================= */
+const Q = new URLSearchParams(location.search);
+let ME = Q.get('as') || 'Rapha', THEM = Q.get('them') || (ME === 'Grid' ? 'Rapha' : 'Grid');
+const FAST = Q.get('rapido') === '1';            /* teste: minutos viram segundos */
+const KEY = Q.get('key') || 'mt_farm';
+const EMBED = /embed/.test(location.search) && window.parent !== window;
+let REM = null, PC = 0, GOT = !EMBED, APPSND = true;
+const T = FAST ? 1000 : 60000;                   /* 1 "minuto" do jogo */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ================= imagens ================= */
+const IMG = {}; const NAMES = ['crops', 'soil', 'soil_wet', 'grass', 'g1', 'g2', 'g3', 'g4', 'path', 'water', 'fish', 'house', 'coop', 'oak', 'fruit', 'flowers', 'fence', 'hay', 'crate', 'bench', 'chicken', 'chicken2', 'cow', 'capi', 'ic16', 'food32', 'p_rapha', 'p_grid', 'farm32', 'res16', 'pig', 'pig2', 'sheep', 'sheep2', 'horse', 'duck', 'duck2', 'goose', 'swan', 'd_Beds', 'd_Tables', 'd_Chairs', 'd_Carpets', 'd_House_Plants', 'd_Standing_Lamps', 'd_Fireplaces', 'd_Kitchen_Furniture', 'd_Clocks', 'd_BookShelves', 'd_windows', 'd_Furniture_Other', 'd_walls', 'd_floor', 'lantern', 'cattail', 'bunting'];
+const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(IMG[n] = i); i.onerror = () => ok(IMG[n] = i); i.src = 'faz/' + n + '.png'; });
+
+/* ================= itens ================= */
+const I16 = (c, r) => ({ s: 'ic16', x: c * 16, y: r * 16, w: 16 }), F32 = n => ({ s: 'food32', x: (n % 10) * 32, y: Math.floor(n / 10) * 32, w: 32 });
+/* plantas: linha na folha de plantações, tempo pra crescer (min), preço da semente e da venda */
+const CROPS = {
+  trigo: { n: 'Trigo', row: 0, min: 60, seed: 4, sell: 9, ic: I16(0, 3), sic: I16(1, 3) },
+  cenoura: { n: 'Cenoura', row: 2, min: 120, seed: 6, sell: 15, ic: I16(2, 4), sic: I16(3, 4) },
+  batata: { n: 'Batata', row: 16, min: 180, seed: 7, sell: 18, ic: I16(0, 10), sic: I16(1, 10) },
+  tomate: { n: 'Tomate', row: 1, min: 240, seed: 8, sell: 22, ic: I16(0, 4), sic: I16(1, 4) },
+  repolho: { n: 'Repolho', row: 7, min: 240, seed: 8, sell: 22, ic: I16(2, 5), sic: I16(3, 5) },
+  morango: { n: 'Morango', row: 17, min: 360, seed: 12, sell: 34, ic: I16(0, 11), sic: I16(1, 11) },
+  milho: { n: 'Milho', row: 4, min: 480, seed: 14, sell: 42, ic: I16(0, 7), sic: I16(1, 7) },
+  abobora: { n: 'Abóbora', row: 5, min: 1440, seed: 25, sell: 95, ic: I16(0, 6), sic: I16(1, 6) }
+};
+const FISH = [['lambari', 'Lambari', 0, 30, 12], ['piaba', 'Piaba', 1, 24, 14], ['tilapia', 'Tilápia', 2, 18, 22], ['pacu', 'Pacu', 3, 12, 30], ['traira', 'Traíra', 4, 8, 38], ['bagre', 'Bagre', 7, 6, 45], ['pirarucu', 'Pirarucu', 5, 1.5, 120], ['dourado', 'Dourado', 6, .5, 200]];
+const ITEMS = {};
+Object.entries(CROPS).forEach(([k, c]) => { ITEMS[k] = { n: c.n, ic: c.ic, sell: c.sell }; ITEMS['s_' + k] = { n: 'Semente de ' + c.n.toLowerCase(), ic: c.sic, sell: 0, seed: k }; });
+FISH.forEach(([k, n, c, , v]) => ITEMS[k] = { n, ic: I16(c, 2), sell: v, fish: 1 });
+ITEMS.ovo = { n: 'Ovo', ic: I16(6, 1), sell: 14 }; ITEMS.leite = { n: 'Leite', ic: I16(7, 0), sell: 20 };
+ITEMS.la = { n: 'Lã', ic: { s: 'res16', x: 16, y: 80, w: 16 }, sell: 40 }; ITEMS.pena = { n: 'Pena', ic: { s: 'res16', x: 48, y: 64, w: 16 }, sell: 18 }; ITEMS.trufa = { n: 'Trufa', ic: I16(4, 0), sell: 65 };
+const RECIPES = [
+  { k: 'ovofrito', n: 'Ovo frito', ic: F32(30), need: { ovo: 1 }, sell: 30 },
+  { k: 'pao', n: 'Pão caseiro', ic: F32(12), need: { trigo: 2 }, sell: 34 },
+  { k: 'salada', n: 'Salada fresquinha', ic: F32(142), need: { repolho: 1, tomate: 1 }, sell: 60 },
+  { k: 'sopa', n: 'Sopa de legumes', ic: F32(6), need: { cenoura: 1, batata: 1, tomate: 1 }, sell: 80 },
+  { k: 'peixe', n: 'Peixe assado', ic: F32(144), need: { fish: 1, batata: 1 }, sell: 75 },
+  { k: 'bolo', n: 'Bolo de morango', ic: F32(97), need: { morango: 2, ovo: 1, trigo: 1, leite: 1 }, sell: 150 },
+  { k: 'torta', n: 'Torta de abóbora', ic: F32(153), need: { abobora: 1, ovo: 1, trigo: 1 }, sell: 170 },
+  { k: 'omelete', n: 'Omelete de trufa', ic: F32(31), need: { ovo: 2, trufa: 1 }, sell: 160 },
+  { k: 'queijo', n: 'Pizza da casa', ic: F32(58), need: { trigo: 2, tomate: 1, leite: 1 }, sell: 120 }
+];
+RECIPES.forEach(r => ITEMS[r.k] = { n: r.n, ic: r.ic, sell: r.sell, dish: 1 });
+const P32 = n => ({ s: 'farm32', x: (n % 10) * 32, y: Math.floor(n / 10) * 32, w: 32 });
+const ICONS = { bag: P32(204), order: P32(168), shop: P32(27), cook: F32(6), deco: { s: 'd_House_Plants', x: 32, y: 6, w: 22 } };
+const icoHtml = (ic, px) => { if (!ic) return ''; const im = IMG[ic.s]; const k = px / ic.w; return `<i class="ico" style="width:${px}px;height:${px}px;background-image:url(faz/${ic.s}.png);background-size:${im.width * k}px ${im.height * k}px;background-position:-${ic.x * k}px -${ic.y * k}px"></i>`; };
+const coinSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" class="coin"><circle cx="12" cy="12" r="10" fill="#F2B705"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#B88400" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#B88400" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* ================= mapa ================= */
+const W = 34, H = 22, TS = 16;
+const PLOTS = []; for (let y = 14; y <= 17; y++) for (let x = 3; x <= 8; x++) PLOTS.push({ x, y });
+const POND = { x0: 15, y0: 14, x1: 21, y1: 18 };
+const HOUSE = { x: 2, y: 1, w: 9, h: 8, door: { x: 8, y: 9 } };
+const COOP = { x: 17, y: 1, w: 5, h: 8, door: { x: 19, y: 9 } };
+const CRATE = { x: 11, y: 10 };
+const PEN = { x0: 14, y0: 9, x1: 22, y1: 11 };
+const block = new Uint8Array(W * H);
+const B = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) block[y * W + x] = 1; };
+const isBlocked = (x, y) => x < 0 || y < 0 || x >= W || y >= H || block[y * W + x] === 1;
+const inPond = (x, y) => x >= POND.x0 && x <= POND.x1 && y >= POND.y0 && y <= POND.y1;
+const isWater = (x, y) => x > POND.x0 && x < POND.x1 && y > POND.y0 && y < POND.y1;
+const plotAt = (x, y) => PLOTS.findIndex(p => p.x === x && p.y === y);
+const TREES = [];
+for (let x = 0; x < W; x += 2) { TREES.push({ x, y: 0, f: (x / 2) % 2 }); TREES.push({ x, y: H - 1, f: (x / 2 + 1) % 2 }); }
+for (let y = 2; y < H - 1; y += 2) { TREES.push({ x: 0, y, f: (y / 2) % 2 }); TREES.push({ x: W - 1, y, f: (y / 2 + 1) % 2 }); }
+TREES.push({ x: 12, y: 3, f: 2 }, { x: 13, y: 6, f: 2 }, { x: 11, y: 18, f: 1 });
+TREES.forEach(t => { B(t.x, t.y); });
+for (let y = 5; y <= 8; y++) for (let x = HOUSE.x; x < HOUSE.x + HOUSE.w; x++) B(x, y);
+for (let y = 5; y <= 8; y++) for (let x = COOP.x; x < COOP.x + COOP.w; x++) B(x, y);
+for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) if (isWater(x, y)) B(x, y);
+B(CRATE.x, CRATE.y);
+const DECOR = [{ t: 'hay', x: 16, y: 9, f: 0 }, { t: 'hay', x: 22, y: 8, f: 1 }, { t: 'bench', x: 13, y: 17 }, { t: 'lantern', x: 10, y: 9 }, { t: 'lantern', x: 14, y: 13 },
+  ...[[2, 10], [3, 10], [5, 10], [11, 14], [10, 19], [22, 4], [27, 8], [14, 2], [22, 18], [30, 5], [29, 18], [26, 12]].map(([x, y], i) => ({ t: 'flower', x, y, f: i }))];
+DECOR.forEach(d => { if (d.t !== 'flower') B(d.x, d.y); });
+/* caminhos de terra */
+const PATH = new Set(); const pth = (x, y) => PATH.add(x + ',' + y);
+for (let y = 9; y <= 12; y++) { pth(8, y); pth(9, y); } for (let x = 3; x <= 24; x++) { pth(x, 11); pth(x, 12); } for (let y = 9; y <= 10; y++) { pth(19, y); pth(20, y); }
+for (let y = 6; y <= 16; y++) { pth(22, y); pth(23, y); } [[24, 6], [24, 7], [24, 15], [24, 16]].forEach(([x, y]) => pth(x, y)); pth(5, 13); pth(6, 13);
+/* cercas: horta, pasto e chiqueiro (o portão fica aberto) */
+const FENCES = [{ x0: 2, y0: 13, x1: 9, y1: 18, g: [[5, 13], [6, 13]] }, { x0: 24, y0: 3, x1: 32, y1: 10, g: [[24, 6], [24, 7]] }, { x0: 24, y0: 13, x1: 32, y1: 19, g: [[24, 15], [24, 16]] }];
+const FT = []; FENCES.forEach(F => { const gate = (a, b) => F.g.some(([gx, gy]) => gx === a && gy === b);
+  for (let y = F.y0; y <= F.y1; y++) for (let x = F.x0; x <= F.x1; x++) { if (!(x === F.x0 || x === F.x1 || y === F.y0 || y === F.y1) || gate(x, y)) continue;
+    const top = y === F.y0, bot = y === F.y1, lef = x === F.x0, rig = x === F.x1; let p;
+    if (top && lef) p = [1, 1]; else if (top && rig) p = [3, 1]; else if (bot && lef) p = [1, 3]; else if (bot && rig) p = [3, 3];
+    else if (top || bot) { const L = !gate(x - 1, y), Rr = !gate(x + 1, y); p = L && Rr ? [2, 0] : L ? [3, 0] : [1, 0]; }
+    else { const U = !gate(x, y - 1), D = !gate(x, y + 1); p = U && D ? [0, 1] : U ? [0, 2] : [0, 0]; }
+    FT.push({ x, y, p }); B(x, y); } });
+
+/* ================= estado do casal ================= */
+const NOW = () => Date.now();
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const blank = () => ({ v: 1, coins: 200, xp: 0, plots: PLOTS.map(() => null), inv: { s_cenoura: 6, s_trigo: 6, s_morango: 2, ovo: 1 }, eggs: [0, 0, 0], milk: 0, home: null, orders: null, pos: {}, log: [], caught: {} });
+let S = read();
+function read() { if (EMBED) { const s = REM && REM.v === 1 ? JSON.parse(JSON.stringify(REM)) : blank(); s.plots = PLOTS.map((_, i) => (s.plots || [])[i] || null); s.coins = PC; return s; } try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { s.plots = PLOTS.map((_, i) => s.plots[i] || null); return s; } } catch (e) {} return blank(); }
+function save(s) { S = s; if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0 }; parent.postMessage({ t: 'fzSave', s: REM, dc }, '*'); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'fzState') return; if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); if (typeof d.snd === 'boolean') APPSND = d.snd;
+  const was = GOT ? S.log : null; REM = d.s || null; PC = Math.max(0, Math.floor(d.coins || 0)); const first = !GOT; GOT = true; S = read(); if (was) newsFrom(was); hud(); if (sheetK) renderSheet(); if (first) { makeOrdersView(); setPos(); } });
+window.addEventListener('storage', e => { if (EMBED) return; if (e.key === KEY) { const was = S.log; S = read(); newsFrom(was); if (sheetK) renderSheet(); hud(); } });
+/* toda ação relê, aplica e grava: os dois mexem na mesma fazenda */
+function act(fn, logTxt) { if (!GOT) { toast('Carregando a fazenda…'); return false; } const s = read(); const r = fn(s); if (r === false) return false; if (logTxt && EMBED) try { parent.postMessage({ t: 'fzEv', txt: logTxt }, '*'); } catch (e) {}
+  if (logTxt) s.log = [{ id: NOW().toString(36) + Math.random().toString(36).slice(2, 5), w: ME, t: logTxt, at: NOW() }, ...s.log].slice(0, 40); save(s); hud(); if (sheetK) renderSheet(); return r === undefined ? true : r; }
+const add = (s, k, n) => { s.inv[k] = (s.inv[k] || 0) + n; if (s.inv[k] <= 0) delete s.inv[k]; };
+const has = (s, k, n) => (s.inv[k] || 0) >= n;
+const fishCount = s => FISH.reduce((a, [k]) => a + (s.inv[k] || 0), 0);
+function newsFrom(was) { const seen = new Set((was || []).map(l => l.id)); const nw = S.log.filter(l => !seen.has(l.id) && l.w === THEM && NOW() - l.at < 60000); if (nw.length) toast(nw[0].w + ' ' + nw[0].t + ' 💕'); }
+
+/* plantas: crescem só enquanto a terra tá molhada (regar dura 1 dia) */
+const WET = 24 * 60 * T;
+function cropState(p, now) { if (!p) return null; const c = CROPS[p.c]; const tot = c.min * T; const g = p.g + Math.max(0, Math.min(now, p.wu || 0) - p.t); const prog = Math.min(1, g / tot); return { c, prog, wet: (p.wu || 0) > now, ready: prog >= 1, left: Math.max(0, tot - g) }; }
+const freeze = (p, now) => { const st = cropState(p, now); return { ...p, g: Math.min(CROPS[p.c].min * T, p.g + Math.max(0, Math.min(now, p.wu || 0) - p.t)), t: now }; };
+const tLeft = ms => { const m = Math.ceil(ms / T); return FAST ? (m < 60 ? m + 's' : Math.floor(m / 60) + 'm' + String(m % 60).padStart(2, '0')) : (m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '')); };
+const EGG = 8 * 60 * T, MILK = 12 * 60 * T;
+
+/* pedidos do dia (iguais pros dois) */
+function makeOrders(s) { const d = dayKey(); if (s.orders && s.orders.d === d) return; let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; const R = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  const pick = a => a[Math.floor(R() * a.length)];
+  const L = [{ need: { [pick(['cenoura', 'trigo', 'batata'])]: 3 + Math.floor(R() * 3) }, rew: 60 }, { need: { ovo: 2, [pick(['trigo', 'morango', 'tomate'])]: 2 }, rew: 90 }, { need: { [pick(['pao', 'ovofrito', 'salada', 'sopa'])]: 1, fish: 1 }, rew: 140 }];
+  s.orders = { d, L: L.map((o, i) => ({ ...o, id: i, done: null })) }; }
+
+/* ================= personagens ================= */
+const pl = { x: 8, y: 10, px: 8 * TS + 8, py: 10 * TS + 10, dir: 0, flip: false, path: [], anim: 'idle', at: 0, act: null, after: null };
+const mate = { px: 13 * TS, py: 11 * TS, tx: 0, ty: 0, dir: 0, flip: false, anim: 'idle', vis: false, actUntil: 0, actRow: 6 };
+const ROWS = { idle: 0, walk: 3, hoe: 6, water: 9, cast: 12, reel: 15, grab: 18 }, NF = { idle: 6, walk: 6, hoe: 6, water: 6, cast: 9, reel: 8, grab: 4 };
+function setPos(extra) { if (!GOT) return; const s = read(); s.pos = s.pos || {}; s.pos[ME] = { x: pl.x, y: pl.y, d: pl.dir, f: pl.flip, ts: NOW(), a: extra || '', sc: scene }; save(s); }
+const online = n => { const p = (S.pos || {})[n]; return p && NOW() - p.ts < 3 * 60000; };
+
+/* animais */
+const chickens = [0, 1, 2].map(i => ({ i, px: (15 + i * 2) * TS, py: 10 * TS + 4, tx: 0, ty: 0, wait: 0, flip: false, moving: false, sp: i === 1 ? 'chicken2' : 'chicken' }));
+const PAST = { x0: 25, y0: 4, x1: 31, y1: 9 }, PIGP = { x0: 25, y0: 14, x1: 31, y1: 18 }, LAKE = { x0: 16.3, y0: 15.3, x1: 20.2, y1: 17.4 }, GOOSEA = { x0: 12, y0: 14, x1: 14, y1: 18 };
+const H_ = 60;
+const ANIMALS = [
+  { id: 'mimosa', n: 'Mimosa', t: 'vaca', sp: 'cow', a: PAST, prod: ['leite', 12 * H_], idle: [0, 2], walk: [3, 8], spd: 8 },
+  { id: 'nuvem', n: 'Nuvem', t: 'ovelha', sp: 'sheep', a: PAST, prod: ['la', 24 * H_], idle: [0, 2], walk: [3, 8], spd: 8 },
+  { id: 'floco', n: 'Floquinho', t: 'ovelha', sp: 'sheep2', a: PAST, prod: ['la', 24 * H_], idle: [0, 2], walk: [3, 8], spd: 8 },
+  { id: 'pe', n: 'Pé de Pano', t: 'cavalo', sp: 'horse', a: PAST, prod: null, idle: [0, 2], walk: [3, 6], spd: 13 },
+  { id: 'torresmo', n: 'Torresmo', t: 'porquinho', sp: 'pig', a: PIGP, prod: ['trufa', 24 * H_], idle: [0, 2], walk: [3, 8], spd: 9 },
+  { id: 'pipoca', n: 'Pipoca', t: 'porquinha', sp: 'pig2', a: PIGP, prod: ['trufa', 24 * H_], idle: [0, 2], walk: [3, 8], spd: 9 },
+  { id: 'fuba', n: 'Fubá', t: 'pata', sp: 'duck', a: LAKE, swim: 1, prod: ['pena', 12 * H_], idle: [7, 2], walk: [8, 4], spd: 6 },
+  { id: 'pacoca', n: 'Paçoca', t: 'pato', sp: 'duck2', a: LAKE, swim: 1, prod: ['pena', 12 * H_], idle: [7, 2], walk: [8, 4], spd: 6 },
+  { id: 'neve', n: 'Neve', t: 'cisne', sp: 'swan', a: LAKE, swim: 1, prod: null, idle: [7, 2], walk: [8, 3], spd: 5 },
+  { id: 'gustavo', n: 'Gustavo', t: 'ganso', sp: 'goose', a: GOOSEA, prod: ['pena', 12 * H_], idle: [0, 2], walk: [2, 12], spd: 10 }];
+ANIMALS.forEach((a, i) => { a.px = (a.a.x0 + .5 + ((i * 37) % 10) / 10 * (a.a.x1 - a.a.x0)) * TS; a.py = (a.a.y0 + .6 + ((i * 53) % 10) / 10 * (a.a.y1 - a.a.y0)) * TS; a.wait = 1 + i % 4; a.moving = false; a.flip = false; });
+const anS = (s, id) => { s.an = s.an || {}; return s.an[id] = s.an[id] || { p: 0, h: 0, pet: '' }; };
+const anReady = (a, now) => a.prod && now - ((S.an || {})[a.id] || { p: 0 }).p >= a.prod[1] * T;
+const capi = { x: 18 * TS, y: 16 * TS + 6 };
+
+/* ================= tela ================= */
+const cv = $('cv'), cx = cv.getContext('2d'); let SC = 3, DPR = 1, VW = 0, VH = 0, cam = { x: 0, y: 0 };
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR; SC = Math.max(2, Math.round(Math.min(VW, 620) / (16 * 11))); }
+addEventListener('resize', resize);
+let BG = null;
+function seedR(x, y) { let h = x * 374761393 + y * 668265263; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function buildBG() { const c = document.createElement('canvas'); c.width = W * TS; c.height = H * TS; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = seedR(x, y); g.drawImage(IMG.g1, x * TS, y * TS); if (r > .9 && !inPond(x, y)) g.drawImage(IMG.grass, (5 + Math.floor(r * 100) % 3) * 16, 9 * 16, 16, 16, x * TS, y * TS, 16, 16); }
+  /* caminhos de terra com borda de grama: cada piso é montado em 4 pedaços de 8px conforme os vizinhos */
+  const P = (x, y) => PATH.has(x + ',' + y);
+  PATH.forEach(k => { const [x, y] = k.split(',').map(Number);
+    [[0, 0, -1, -1], [8, 0, 1, -1], [0, 8, -1, 1], [8, 8, 1, 1]].forEach(([qx, qy, dx, dy]) => {
+      const h = P(x + dx, y), v = P(x, y + dy);
+      /* bloco 3x3 da areia no Grass_Tiles_1: colunas 0-2, linhas 5-7 */
+      const col = h ? 1 : dx < 0 ? 0 : 2, row = v ? 6 : dy < 0 ? 5 : 7;
+      const sx = col * 16 + (col === 1 ? qx : dx < 0 ? 8 : 0), sy = row * 16 + (row === 6 ? qy : dy < 0 ? 8 : 0);
+      g.drawImage(IMG.grass, sx, sy, 8, 8, x * TS + qx, y * TS + qy, 8, 8); }); });
+  /* canteiros com borda (9 pedaços) */
+  BG = c; }
+const nine = (img, ox, oy, x0, y0, x1, y1, x, y) => { const cxI = x === x0 ? 0 : x === x1 ? 2 : 1, cyI = y === y0 ? 0 : y === y1 ? 2 : 1; return [img, (ox + cxI) * 16, (oy + cyI) * 16]; };
+function drawSoil(now) { const x0 = 3, y0 = 14, x1 = 8, y1 = 17;
+  for (const [i, p] of PLOTS.entries()) { const st = cropState(S.plots[i], now); const img = st && st.wet ? IMG.soil_wet : IMG.soil; const [im, sx, sy] = nine(img, 4, 0, x0, y0, x1, y1, p.x, p.y); cx.drawImage(im, sx, sy, 16, 16, p.x * TS, p.y * TS, 16, 16); } }
+function drawPond(t) { const fr = Math.floor(t / 220) % 8;
+  for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) cx.drawImage(IMG.water, fr * 16, 0, 16, 16, x * TS, y * TS, 16, 16);
+  const ff = Math.floor(t / 120) % 16; cx.drawImage(IMG.fish, ff * 16, 0, 16, 16, 17 * TS, 15 * TS, 16, 16);
+  const ff2 = Math.floor(t / 140 + 7) % 16; cx.drawImage(IMG.fish, ff2 * 16, 0, 16, 16, 20 * TS, 17 * TS, 16, 16);
+  for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) { if (isWater(x, y)) continue; const [im, sx, sy] = nine(IMG.grass, 0, 0, POND.x0, POND.y0, POND.x1, POND.y1, x, y); cx.drawImage(im, sx, sy, 16, 16, x * TS, y * TS, 16, 16); } }
+function fenceTile(x, y) { const L = PEN.x0, R = PEN.x1, Tp = PEN.y0 - 0, Bt = PEN.y1 + 1; }
+function drawChar(img, a, frame, px, py, flip) { const row = ROWS[a] + (a === 'idle' || a === 'walk' || true ? 0 : 0); return { img, row, frame, px, py, flip }; }
+const ents = [];
+function frameFor(a, t, t0) { const n = NF[a]; const sp = a === 'walk' ? 110 : a === 'idle' ? 180 : a === 'cast' || a === 'reel' ? 120 : 90; return Math.floor((t - t0) / sp) % n; }
+function charRow(a, dir) { return ROWS[a] + dir; }
+function pushChar(img, a, dir, flip, px, py, t, t0, label) { ents.push({ y: py, d: () => { const fr = frameFor(a, t, t0), row = charRow(a, dir); cx.save(); cx.translate(Math.round(px), Math.round(py)); if (flip) cx.scale(-1, 1); cx.drawImage(img, fr * 64, row * 64, 64, 64, -32, -40, 64, 64); cx.restore(); if (label) nameTag(label, px, py - 26); } }); }
+function nameTag(txt, x, y) { cx.save(); cx.font = '900 5px Nunito, sans-serif'; const w = cx.measureText(txt).width + 6; cx.fillStyle = 'rgba(255,255,255,.92)'; const rx = Math.round(x - w / 2), ry = Math.round(y - 5); cx.beginPath(); cx.roundRect ? cx.roundRect(rx, ry, w, 7, 3.5) : cx.rect(rx, ry, w, 7); cx.fill(); cx.fillStyle = '#C2185B'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, x, y - 1.3); cx.restore(); }
+let floats = [];
+function float(icOrTxt, wx, wy) { floats.push({ v: icOrTxt, x: wx, y: wy, t0: performance.now() }); }
+
+function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#6AAF4C'; cx.fillRect(0, 0, cv.width, cv.height);
+  const k = SC * DPR; const vw = cv.width / k, vh = cv.height / k;
+  cam.x = Math.max(0, Math.min(W * TS - vw, pl.px - vw / 2)); cam.y = Math.max(-40, Math.min(H * TS - vh + 30, pl.py - vh / 2));
+  if (W * TS < vw) cam.x = (W * TS - vw) / 2;
+  cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); cx.imageSmoothingEnabled = false;
+  cx.drawImage(BG, 0, 0); drawPond(t); drawSoil(now);
+  /* plantas */
+  PLOTS.forEach((p, i) => { const st = cropState(S.plots[i], now); if (!st) return; const stage = st.ready ? 3 : Math.min(2, Math.floor(st.prog * 3)); const col = 2 + stage;
+    cx.drawImage(IMG.crops, col * 16, st.c.row * 32, 16, 32, p.x * TS, p.y * TS - 18, 16, 32);
+    if (st.ready) { const b = Math.sin(t / 250) * 1.2; cx.globalAlpha = .9; drawIc(st.c.ic, p.x * TS + 4, p.y * TS - 22 + b, 8); cx.globalAlpha = 1; }
+    else if (!st.wet) { cx.fillStyle = 'rgba(80,170,255,.9)'; const b = Math.sin(t / 300 + i) * .8; cx.beginPath(); cx.arc(p.x * TS + 12, p.y * TS - 4 + b, 2, 0, 7); cx.fill(); } });
+  ents.length = 0;
+  /* casa e galinheiro */
+  ents.push({ y: (HOUSE.y + HOUSE.h) * TS, d: () => cx.drawImage(IMG.house, HOUSE.x * TS, HOUSE.y * TS) });
+  ents.push({ y: (COOP.y + COOP.h) * TS, d: () => cx.drawImage(IMG.coop, COOP.x * TS, COOP.y * TS) });
+  /* ovos prontos aparecem na porta */
+  const eggsReady = S.eggs.filter(e => now - e >= EGG).length; if (eggsReady) ents.push({ y: 9 * TS + 1, d: () => { for (let i = 0; i < eggsReady; i++) drawIc(ITEMS.ovo.ic, (COOP.door.x) * TS - 4 + i * 6, 8 * TS + 9 + Math.sin(t / 300 + i), 8); } });
+  TREES.forEach(tr => ents.push({ y: tr.y * TS + 15, d: () => { if (tr.f === 2) cx.drawImage(IMG.fruit, 32, 0, 32, 64, tr.x * TS - 8, tr.y * TS - 46, 32, 64); else cx.drawImage(IMG.oak, 32 + (tr.f ? 32 : 0), 0, 32, 48, tr.x * TS - 8, tr.y * TS - 32, 32, 48); } }));
+  DECOR.forEach(dc => ents.push({ y: dc.y * TS + 14, d: () => { const X = dc.x * TS, Y = dc.y * TS;
+    if (dc.t === 'hay') cx.drawImage(IMG.hay, dc.f * 16, 0, 16, 16, X, Y, 16, 16);
+    else if (dc.t === 'bench') cx.drawImage(IMG.bench, 0, 0, 32, 32, X - 8, Y - 16, 32, 32);
+    else if (dc.t === 'lantern') { cx.drawImage(IMG.lantern, X, Y - 2); }
+    else if (dc.t === 'flower') { const c = dc.f % 10, r = Math.floor(dc.f / 10) * 2; cx.drawImage(IMG.flowers, c * 16, r * 16, 16, 16, X, Y, 16, 16); } } }));
+  ents.push({ y: CRATE.y * TS + 14, d: () => { cx.drawImage(IMG.crate, 0, 0, 48, 48, CRATE.x * TS - 16, CRATE.y * TS - 18, 48, 48); const open = (S.orders && S.orders.d === dayKey()) ? S.orders.L.filter(o => !o.done).length : 3; if (open) { const b = Math.sin(t / 260) * 1; cx.fillStyle = '#E6336E'; cx.beginPath(); cx.arc(CRATE.x * TS + 13, CRATE.y * TS - 6 + b, 3.4, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = '900 5px Nunito'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(open), CRATE.x * TS + 13, CRATE.y * TS - 5.6 + b); } } });
+  /* cerquinha do galinheiro */
+  for (let x = PEN.x0; x <= PEN.x1; x++) { const top = x === PEN.x0 || x === PEN.x1; }
+  /* galinhas, vaca e capivara */
+  chickens.forEach(c => ents.push({ y: c.py, d: () => { const row = c.moving ? 2 : 0, n = c.moving ? 8 : 2; const fr = Math.floor(t / (c.moving ? 90 : 400) + c.i) % n; cx.save(); cx.translate(Math.round(c.px), Math.round(c.py)); if (c.flip) cx.scale(-1, 1); cx.drawImage(IMG[c.sp], fr * 32, row * 32, 32, 32, -16, -24, 32, 32); cx.restore(); } }));
+  FT.forEach(ft => ents.push({ y: ft.y * TS + 13, d: () => cx.drawImage(IMG.fence, ft.p[0] * 16, ft.p[1] * 16, 16, 16, ft.x * TS, ft.y * TS, 16, 16) }));
+  ANIMALS.forEach((a, i) => ents.push({ y: a.py, d: () => { const [row, n] = a.moving ? a.walk : a.idle; const fr = Math.floor(t / (a.moving ? 110 : 450) + i) % n; cx.save(); cx.translate(Math.round(a.px), Math.round(a.py)); if (a.flip) cx.scale(-1, 1); cx.drawImage(IMG[a.sp], fr * 32, row * 32, 32, 32, -16, -26, 32, 32); cx.restore();
+    if (anReady(a, now)) drawIc(ITEMS[a.prod[0]].ic, a.px - 4, a.py - 32 + Math.sin(t / 300 + i), 8); } }));
+  ents.push({ y: capi.y, d: () => { const fr = Math.floor(t / 160) % 9; cx.drawImage(IMG.capi, fr * 32, 0, 32, 32, capi.x - 16, capi.y - 24, 32, 32); } });
+  /* nós dois */
+  const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';
+  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, '');
+  if (mate.vis) pushChar(charImg(THEM), mate.anim, mate.dir, mate.flip, mate.px, mate.py, t, mate.t0 || 0, THEM);
+  ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
+  /* alvo do toque */
+  if (tapMark && t - tapMark.t < 500) { cx.strokeStyle = 'rgba(255,255,255,' + (1 - (t - tapMark.t) / 500) + ')'; cx.lineWidth = 1; cx.strokeRect(tapMark.x * TS + .5, tapMark.y * TS + .5, 15, 15); }
+  /* ícones subindo */
+  floats = floats.filter(f => t - f.t0 < 1100); floats.forEach(f => { const p = (t - f.t0) / 1100; cx.globalAlpha = 1 - p * p; if (typeof f.v === 'string') { cx.font = '900 7px Nunito'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.strokeStyle = '#7A2A4E'; cx.lineWidth = 2; cx.strokeText(f.v, f.x, f.y - p * 18); cx.fillText(f.v, f.x, f.y - p * 18); } else drawIc(f.v, f.x - 5, f.y - 8 - p * 18, 10); cx.globalAlpha = 1; });
+  /* noite de verdade (pelo relógio) */
+  const h = new Date().getHours() + new Date().getMinutes() / 60; const dark = h >= 19.5 || h < 5.5 ? .42 : h >= 18 ? (h - 18) / 1.5 * .42 : h < 7 ? (7 - h) / 1.5 * .42 : 0;
+  if (dark > 0) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = `rgba(28,24,80,${dark})`; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); cx.globalCompositeOperation = 'lighter';
+    DECOR.filter(d => d.t === 'lantern').forEach(d => { const gr = cx.createRadialGradient(d.x * TS + 8, d.y * TS + 4, 1, d.x * TS + 8, d.y * TS + 4, 30); gr.addColorStop(0, `rgba(255,200,110,${dark * .9})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); cx.fillStyle = gr; cx.fillRect(d.x * TS - 30, d.y * TS - 30, 76, 76); });
+    cx.globalCompositeOperation = 'source-over'; }
+}
+function drawIc(ic, x, y, s) { cx.drawImage(IMG[ic.s], ic.x, ic.y, ic.w, ic.w, x, y, s, s); }
+
+/* ================= andar ================= */
+function bfs(sx, sy, goal) { const W = GW(), H = GH(), isBlocked = BLK(); const prev = new Int32Array(W * H).fill(-1), q = [sy * W + sx]; prev[q[0]] = q[0];
+  while (q.length) { const c = q.shift(), x = c % W, y = (c - x) / W; if (goal(x, y)) { const out = []; let k = c; while (k !== prev[k]) { out.unshift([k % W, (k - k % W) / W]); k = prev[k]; } return out; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (isBlocked(nx, ny)) continue; const n = ny * W + nx; if (prev[n] !== -1) continue; prev[n] = c; q.push(n); } } return null; }
+function walkTo(goal, then) { pl.act = null; const p = bfs(pl.x, pl.y, goal); if (!p) { toast('Não dá pra chegar ali'); return; } pl.path = p; pl.after = then || null; if (!p.length && then) { pl.after = null; then(); } }
+function face(tx, ty) { const dx = tx - pl.x, dy = ty - pl.y; if (Math.abs(dx) > Math.abs(dy)) { pl.dir = 1; pl.flip = dx < 0; } else { pl.dir = dy > 0 ? 0 : 2; } }
+function doAnim(a, ms, cb) { pl.act = { a, t0: performance.now(), until: performance.now() + ms, cb }; setPos(a); }
+function step(dt) { const sp = 64 * dt; if (pl.path.length) { const [nx, ny] = pl.path[0], tx = nx * TS + 8, ty = ny * TS + 10; const dx = tx - pl.px, dy = ty - pl.py, d = Math.hypot(dx, dy);
+    if (Math.abs(dx) > Math.abs(dy)) { pl.dir = 1; pl.flip = dx < 0; } else if (d > .1) pl.dir = dy > 0 ? 0 : 2;
+    if (d <= sp) { pl.px = tx; pl.py = ty; pl.x = nx; pl.y = ny; pl.path.shift(); if (!pl.path.length) { setPos(); if (pl.after) { const f = pl.after; pl.after = null; f(); } } } else { pl.px += dx / d * sp; pl.py += dy / d * sp; } }
+  if (pl.act && performance.now() > pl.act.until) { const cb = pl.act.cb; pl.act = null; cb && cb(); }
+  /* teu amor: vai até onde tá (posição gravada) */
+  const mp = (S.pos || {})[THEM]; const vis = !!(mp && NOW() - mp.ts < 3 * 60000 && (mp.sc || 'out') === scene); if (vis && !mate.vis) mate.init = 0; mate.vis = vis;
+  if (mate.vis) { const tx = mp.x * TS + 8, ty = mp.y * TS + 10; if (!mate.init) { mate.px = tx; mate.py = ty; mate.init = 1; } const dx = tx - mate.px, dy = ty - mate.py, d = Math.hypot(dx, dy);
+    if (d > 1) { mate.anim = 'walk'; if (Math.abs(dx) > Math.abs(dy)) { mate.dir = 1; mate.flip = dx < 0; } else mate.dir = dy > 0 ? 0 : 2; const s2 = Math.min(d, sp); mate.px += dx / d * s2; mate.py += dy / d * s2; }
+    else { mate.dir = mp.d || 0; mate.flip = !!mp.f; const fresh = NOW() - mp.ts < 1500 && mp.a && ROWS[mp.a] != null; if (fresh) { if (mate.anim !== mp.a) mate.t0 = performance.now(); mate.anim = mp.a; } else if (mate.anim !== 'idle' && !(mp.a && ROWS[mp.a] != null && NOW() - mp.ts < 1500)) mate.anim = 'idle'; } }
+  /* bichos passeando */
+  chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; c.flip = dx < 0; } }
+    else if ((c.wait -= dt) <= 0) { c.tx = (PEN.x0 + .5 + Math.random() * (PEN.x1 - PEN.x0)) * TS; c.ty = (PEN.y0 + .6 + Math.random() * (PEN.y1 - PEN.y0)) * TS; c.moving = true; } });
+  ANIMALS.forEach(a => { if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; a.flip = dx < 0; } }
+    else if ((a.wait -= dt) <= 0) { a.tx = (a.a.x0 + Math.random() * (a.a.x1 - a.a.x0) + .5) * TS; a.ty = (a.a.y0 + Math.random() * (a.a.y1 - a.a.y0) + .6) * TS; a.moving = true; } });
+}
+
+/* ================= tocar no mapa ================= */
+let tapMark = null, down = null;
+cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return; down = null; const k = SC; const wx = e.clientX / k + cam.x, wy = e.clientY / k + cam.y; tap(wx, wy); });
+const near = (x, y) => (a, b) => Math.abs(a - x) + Math.abs(b - y) === 1;
+function tap(wx, wy) { if (scene === 'in') return tapIn(wx, wy); const x = Math.floor(wx / TS), y = Math.floor(wy / TS); tapMark = { x, y, t: performance.now() };
+  /* bichos e o teu amor primeiro (são pequenos, então aceita perto) */
+  const ch = chickens.find(c => Math.hypot(c.px - wx, c.py - 8 - wy) < 12); if (ch) return walkTo(near(Math.floor(ch.px / TS), Math.floor(ch.py / TS)), () => { face(Math.floor(ch.px / TS), Math.floor(ch.py / TS)); doAnim('grab', 520, () => { float('💗', ch.px, ch.py - 20); collectEggs(true); }); });
+  const an = ANIMALS.find(a => Math.hypot(a.px - wx, a.py - 10 - wy) < 13); if (an) { const ax = Math.floor(an.px / TS), ay = Math.floor(an.py / TS);
+    const goal = an.swim ? (a, b) => !isBlocked(a, b) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWater(a + dx, b + dy)) && Math.abs(a - ax) + Math.abs(b - ay) <= 3 : (a, b) => Math.abs(a - ax) + Math.abs(b - ay) <= 1 && !isBlocked(a, b);
+    return walkTo(goal, () => { face(ax, ay); doAnim('grab', 560, () => careAnimal(an)); }); }
+  if (mate.vis && Math.hypot(mate.px - wx, mate.py - 12 - wy) < 12) return walkTo(near(Math.floor(mate.px / TS), Math.floor(mate.py / TS)), () => { float('💕', mate.px, mate.py - 26); act(() => {}, 'te deu um abraço na fazenda'); });
+  const pi = plotAt(x, y); if (pi >= 0) return walkTo((a, b) => a === x && b === y || near(x, y)(a, b), () => { face(x, y); plotAction(pi); });
+  if (isWater(x, y) || (inPond(x, y) && !isBlocked(x, y) && false)) return walkTo((a, b) => !isBlocked(a, b) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWater(a + dx, b + dy)) && Math.abs(a - x) + Math.abs(b - y) <= 3, () => { const w = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => isWater(pl.x + dx, pl.y + dy)); face(pl.x + w[0], pl.y + w[1]); startFishing(); });
+  if (x >= HOUSE.x && x < HOUSE.x + HOUSE.w && y >= HOUSE.y && y <= 8) return walkTo((a, b) => a === HOUSE.door.x && b === HOUSE.door.y, () => { pl.dir = 2; enterHouse(); });
+  if (x >= COOP.x && x < COOP.x + COOP.w && y >= COOP.y && y <= 8) return walkTo((a, b) => a === COOP.door.x && b === COOP.door.y, () => { pl.dir = 2; collectEggs(); });
+  if (x === CRATE.x && y === CRATE.y) return walkTo(near(x, y), () => { face(x, y); openSheet('orders'); });
+  if (!isBlocked(x, y)) return walkTo((a, b) => a === x && b === y);
+  walkTo(near(x, y));
+}
+
+/* ================= ações ================= */
+let lastSeed = null;
+function plotAction(i) { const now = NOW(), p = S.plots[i], st = cropState(p, now);
+  if (!p) { const seeds = Object.keys(S.inv).filter(k => ITEMS[k] && ITEMS[k].seed); if (!seeds.length) { toast('Sem sementes. Compra na lojinha 🌱'); openSheet('shop'); return; }
+    if (lastSeed && S.inv['s_' + lastSeed]) return plant(i, lastSeed); pickPlot = i; openSheet('seeds'); return; }
+  if (st.ready) return doAnim('grab', 520, () => { const ok = act(s => { const q = s.plots[i]; if (!q || !cropState(q, NOW()).ready) return false; add(s, q.c, 1); s.plots[i] = null; s.xp += 3; }, 'colheu ' + st.c.n.toLowerCase()); if (ok) { float(st.c.ic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('pop'); } });
+  if (!st.wet) return doAnim('water', 700, () => { act(s => { const q = s.plots[i]; if (!q) return false; s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; }, 'regou ' + st.c.n.toLowerCase()); float('💧', PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('water'); });
+  hint(`${st.c.n}: ${Math.round(st.prog * 100)}% · fica pronta em ${tLeft(st.left)}`); }
+let pickPlot = -1;
+function plant(i, k) { doAnim('hoe', 450, () => { const ok = act(s => { if (s.plots[i] || !has(s, 's_' + k, 1)) return false; add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; s.xp += 1; }, 'plantou ' + CROPS[k].n.toLowerCase()); if (ok) { lastSeed = k; float(CROPS[k].sic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); hint('Agora rega pra ela crescer 💧'); sfx('pop'); } }); }
+window.plantAll = k => { closeSheet(); let n = 0; act(s => { PLOTS.forEach((_, i) => { if (!s.plots[i] && has(s, 's_' + k, 1)) { add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; n++; } }); if (!n) return false; s.xp += n; }, 'plantou ' + CROPS[k].n.toLowerCase()); lastSeed = k; doAnim('hoe', 450); toast(n ? `${n} canteiros com ${CROPS[k].n.toLowerCase()} 🌱` : 'Nenhum canteiro vazio'); };
+window.plantOne = k => { closeSheet(); if (pickPlot >= 0) plant(pickPlot, k); };
+window.waterAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && !cropState(q, NOW()).ready && (q.wu || 0) <= NOW()) { s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; n++; } }); if (!n) return false; }, 'regou a horta toda'); doAnim('water', 700); toast(n ? `Regou ${n} canteiros 💧` : 'Tá tudo regadinho'); };
+window.harvestAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && cropState(q, NOW()).ready) { add(s, q.c, 1); s.plots[i] = null; s.xp += 3; n++; } }); if (!n) return false; }, 'colheu a horta'); doAnim('grab', 520); toast(n ? `Colheu ${n} 🧺` : 'Nada pronto ainda'); };
+function collectEggs(petted) { const now = NOW(); const r = S.eggs.filter(e => now - e >= EGG).length; if (!r) { if (petted) return; const nx = Math.min(...S.eggs.map(e => EGG - (now - e))); hint('Próximo ovo em ' + tLeft(nx) + ' 🥚'); return; }
+  doAnim('grab', 520, () => { act(s => { let n = 0; s.eggs = s.eggs.map(e => { if (NOW() - e >= EGG) { n++; return NOW(); } return e; }); if (!n) return false; add(s, 'ovo', n); s.xp += n * 2; }, 'pegou ovos no galinheiro'); float(ITEMS.ovo.ic, pl.px, pl.py - 24); sfx('pop'); toast(`+${r} ${r === 1 ? 'ovo' : 'ovos'} 🥚`); }); }
+function careAnimal(a) { const now = NOW(); let got = false;
+  act(s => { const st = anS(s, a.id); if (a.prod && now - st.p >= a.prod[1] * T) { st.p = now; add(s, a.prod[0], 1); s.xp += 3; got = true; } const d = dayKey(); if (st.pet !== d) { st.pet = d; st.h = Math.min(5, (st.h || 0) + 1); s.xp += 2; } }, got ? '' : '');
+  const st = (S.an || {})[a.id] || { h: 0 }; if (got) { float(ITEMS[a.prod[0]].ic, a.px, a.py - 30); sfx('pop'); act(() => {}, 'pegou ' + ITEMS[a.prod[0]].n.toLowerCase() + ' d' + (a.t.endsWith('a') ? 'a ' : 'o ') + a.n); }
+  else float('💗', a.px, a.py - 30);
+  hint(`${a.n}, ${a.t} · ${'❤️'.repeat(st.h || 0)}${'🤍'.repeat(5 - (st.h || 0))}${a.prod && !got ? ' · ' + ITEMS[a.prod[0]].n.toLowerCase() + ' em ' + tLeft(a.prod[1] * T - (NOW() - st.p)) : ''}`); }
+function milkCow() { const now = NOW(); if (now - (S.milk || 0) < MILK) { hint('A Mimosa dá leite de novo em ' + tLeft(MILK - (now - S.milk))); float('💗', cow.px, cow.py - 30); return; }
+  doAnim('grab', 640, () => { act(s => { if (NOW() - (s.milk || 0) < MILK) return false; s.milk = NOW(); add(s, 'leite', 1); s.xp += 3; }, 'tirou leite da Mimosa'); float(ITEMS.leite.ic, cow.px, cow.py - 30); sfx('pop'); }); }
+
+/* ================= pesca ================= */
+let fishing = null;
+function startFishing() { doAnim('cast', 9 * 120, () => { pl.act = { a: 'cast', t0: performance.now() - 8 * 120, until: 1e15 }; });
+  fishing = { st: 'wait', hits: 0, need: 3, until: performance.now() + 1500 + Math.random() * 2200, duo: online(THEM) }; renderFish(); }
+function rollFish(duo) { const tot = FISH.reduce((a, f) => a + f[3] * (duo && f[3] < 5 ? 3 : 1), 0); let r = Math.random() * tot; for (const f of FISH) { r -= f[3] * (duo && f[3] < 5 ? 3 : 1); if (r <= 0) return f; } return FISH[0]; }
+function renderFish() { const b = $('fbox'), box = $('fishBox'); if (!fishing) { box.classList.remove('on'); return; } box.classList.add('on');
+  if (fishing.st === 'wait') b.innerHTML = `<h3>Esperando beliscar…</h3><p class="mut" style="margin:0">Fica de olho na boia 🎣${fishing.duo ? `<br><b style="color:var(--lil)">${esc(THEM)} tá na fazenda: chance de peixe raro em dobro!</b>` : ''}</p><div style="font-size:40px;margin:14px 0">🎣</div><button class="btn sec" onclick="stopFish()">Guardar a vara</button>`;
+  else if (fishing.st === 'bite') { b.innerHTML = `<h3>Puxa! Toca quando o tracinho tiver no verde</h3><div class="fdots">${Array.from({ length: fishing.need }, (_, i) => `<i class="${i < fishing.hits ? 'ok' : ''}"></i>`).join('')}</div><div class="ftrack"><div class="fzone" id="fzone"></div><div class="fneedle" id="fneedle"></div></div><button class="btn full" onclick="reel()" style="height:54px;font-size:17px">Puxar!</button>`; placeZone(); }
+  else if (fishing.st === 'got') { const f = fishing.f; b.innerHTML = `<h3>Pescou ${esc(f[1])}!</h3>${icoHtml(ITEMS[f[0]].ic, 72)}<p class="mut" style="margin:6px 0 14px">${f[3] < 5 ? '✨ Peixe raro! ' : ''}Vale ${f[4]} moedas</p><div class="row" style="justify-content:center"><button class="btn" onclick="startFishing()">Pescar de novo</button><button class="btn sec" onclick="stopFish()">Pronto</button></div>`; }
+  else if (fishing.st === 'lost') b.innerHTML = `<h3>Escapou! 🐟💨</h3><p class="mut">Acontece. Bora de novo?</p><div class="row" style="justify-content:center"><button class="btn" onclick="startFishing()">Tentar de novo</button><button class="btn sec" onclick="stopFish()">Pronto</button></div>`; }
+function placeZone() { const z = $('fzone'); if (!z) return; fishing.zw = Math.max(14, 30 - fishing.hits * 6); fishing.zx = 10 + Math.random() * (80 - fishing.zw); z.style.left = fishing.zx + '%'; z.style.width = fishing.zw + '%'; }
+window.reel = () => { if (!fishing || fishing.st !== 'bite') return; const p = fishing.np; if (p >= fishing.zx && p <= fishing.zx + fishing.zw) { fishing.hits++; sfx('pop'); if (fishing.hits >= fishing.need) { const f = rollFish(fishing.duo); fishing.f = f; fishing.st = 'got'; pl.act = { a: 'reel', t0: performance.now(), until: performance.now() + 900 };
+      act(s => { add(s, f[0], 1); s.caught = s.caught || {}; s.caught[f[0]] = (s.caught[f[0]] || 0) + 1; s.xp += f[3] < 5 ? 15 : 5; }, 'pescou ' + (f[3] < 5 ? 'um ' + f[1].toLowerCase() + ' raro ✨' : 'um ' + f[1].toLowerCase())); sfx('fish'); renderFish(); }
+    else { const d = $('fbox').querySelectorAll('.fdots i'); d[fishing.hits - 1] && d[fishing.hits - 1].classList.add('ok'); placeZone(); } }
+  else { fishing.miss = (fishing.miss || 0) + 1; sfx('err'); if (fishing.miss >= 2) { fishing.st = 'lost'; pl.act = null; renderFish(); } } };
+window.stopFish = () => { fishing = null; pl.act = null; renderFish(); setPos(); };
+function fishTick(t) { if (!fishing) return; if (fishing.st === 'wait' && performance.now() > fishing.until) { fishing.st = 'bite'; fishing.t0 = t; sfx('bite'); renderFish(); }
+  if (fishing.st === 'bite') { const sp = .0011 + fishing.hits * .00035; fishing.np = (Math.sin((t - fishing.t0) * sp * Math.PI) * .5 + .5) * 100; const n = $('fneedle'); if (n) n.style.left = fishing.np + '%'; } }
+
+/* ================= folhas ================= */
+let sheetK = null, shopTab = 'buy';
+window.openSheet = k => { sheetK = k; $('ov').classList.add('on'); renderSheet(); sfx('tap'); };
+window.closeSheet = () => { sheetK = null; $('ov').classList.remove('on'); };
+const hd = (t, p) => `<div class="sh-hd"><div><h3>${t}</h3>${p ? `<p>${p}</p>` : ''}</div><button class="x" onclick="closeSheet()" aria-label="Fechar">×</button></div>`;
+const needHtml = (s, need) => Object.entries(need).map(([k, n]) => { const have = k === 'fish' ? fishCount(s) : s.inv[k] || 0; const ic = k === 'fish' ? ITEMS.tilapia.ic : ITEMS[k].ic; return `<span class="${have >= n ? 'ok' : ''}">${icoHtml(ic, 18)}${have}/${n} ${k === 'fish' ? 'peixe' : esc(ITEMS[k].n.toLowerCase())}</span>`; }).join('');
+const canPay = (s, need) => Object.entries(need).every(([k, n]) => (k === 'fish' ? fishCount(s) : s.inv[k] || 0) >= n);
+const pay = (s, need) => Object.entries(need).forEach(([k, n]) => { if (k === 'fish') { let left = n; for (const [f] of FISH) { while (left && s.inv[f]) { add(s, f, -1); left--; } } } else add(s, k, -n); });
+function renderSheet() { const s = S, el = $('sheet'); let h = '';
+  if (sheetK === 'bag') { const L = Object.entries(s.inv).filter(([k, n]) => n > 0 && ITEMS[k]).sort((a, b) => (ITEMS[a[0]].seed ? 1 : 0) - (ITEMS[b[0]].seed ? 1 : 0));
+    h = hd('Mochila do casal', 'Tudo aqui é dos dois. Toca num item pra vender.') + (L.length ? `<div class="grid">${L.map(([k, n]) => `<button class="slot" onclick="sellOne('${k}')" ${ITEMS[k].sell ? '' : 'disabled'}>${icoHtml(ITEMS[k].ic, 36)}<span class="n">${n}</span><b>${esc(ITEMS[k].n)}</b><small>${ITEMS[k].sell ? coinSvg(11) + ' ' + ITEMS[k].sell : 'semente'}</small></button>`).join('')}</div>` : '<p class="mut">A mochila tá vazia.</p>')
+      + `<div class="row" style="margin-top:14px"><button class="btn sec sm" onclick="harvestAll()">🧺 Colher tudo</button><button class="btn sec sm" onclick="waterAll()">💧 Regar tudo</button></div>`; }
+  if (sheetK === 'seeds') { const L = Object.keys(CROPS).filter(k => s.inv['s_' + k]); h = hd('O que vamos plantar?', 'Depois é só regar uma vez por dia.') + L.map(k => `<div class="card row">${icoHtml(CROPS[k].sic, 40)}<div style="flex:1"><b>${CROPS[k].n}</b><div class="mut" style="font-size:12.5px">${s.inv['s_' + k]} sementes · cresce em ${tLeft(CROPS[k].min * T)}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="plantOne('${k}')">Plantar</button><button class="btn sec sm" onclick="plantAll('${k}')">Em todos</button></div></div>`).join(''); }
+  if (sheetK === 'shop') { h = hd('Lojinha de sementes', 'As moedas são as mesmas do Tchamagotchi e da Lontrinha.') + `<div class="row" style="justify-content:flex-end;margin:-4px 0 10px"><span class="pill">${coinSvg(18)} ${s.coins}</span></div>`
+      + Object.entries(CROPS).map(([k, c]) => `<div class="card row">${icoHtml(c.ic, 40)}<div style="flex:1"><b>${c.n}</b><div class="mut" style="font-size:12.5px">cresce em ${tLeft(c.min * T)} · vende por ${c.sell}</div></div><button class="btn sm" ${s.coins < c.seed ? 'disabled' : ''} onclick="buySeed('${k}')">${coinSvg(14)} ${c.seed}</button></div>`).join(''); }
+  if (sheetK === 'cook') { h = hd('Cozinha da casinha', 'Cozinhem com o que os dois colheram, pescaram e pegaram dos bichos.') + RECIPES.map(r => { const ok = canPay(s, r.need); return `<div class="card"><div class="row">${icoHtml(r.ic, 44)}<div style="flex:1"><b>${r.n}</b><div class="mut" style="font-size:12.5px">${s.inv[r.k] ? 'Vocês têm ' + s.inv[r.k] + ' · ' : ''}vale ${r.sell}</div></div><button class="btn sm" ${ok ? '' : 'disabled'} onclick="cook('${r.k}')">Cozinhar</button></div><div class="need">${needHtml(s, r.need)}</div>${s.inv[r.k] ? `<button class="btn sec sm" style="margin-top:8px" onclick="gift('${r.k}')">🎁 Dar pra ${esc(THEM)}</button>` : ''}</div>`; }).join(''); }
+  if (sheetK === 'orders') { makeOrdersView(); const L = (S.orders || { L: [] }).L; h = hd('Pedidos do dia', 'Os mesmos pros dois. Renovam à meia-noite.') + L.map(o => `<div class="card"><div class="row"><div style="flex:1"><b>${o.done ? '✅ Entregue' : 'Encomenda ' + (o.id + 1)}</b><div class="need">${needHtml(s, o.need)}</div></div><div style="text-align:right"><b style="display:flex;align-items:center;gap:4px">${coinSvg(16)} ${o.rew}</b>${o.done ? `<small class="mut">por ${esc(o.done)}</small>` : `<button class="btn sm" style="margin-top:6px" ${canPay(s, o.need) ? '' : 'disabled'} onclick="deliver(${o.id})">Entregar</button>`}</div></div></div>`).join('')
+      + `<p class="mut" style="font-size:12.5px;text-align:center">Fiquem de olho no caixote perto da casa 📦</p>`; }
+  if (sheetK === 'diary') { h = hd('Diário da fazenda', 'O que cada um fez por aqui.') + (S.log.length ? S.log.slice(0, 15).map(l => `<div class="row" style="padding:7px 0;border-bottom:1px solid rgba(150,100,140,.12)"><b style="color:${l.w === ME ? 'var(--pri2)' : 'var(--lil)'}">${l.w === ME ? 'Você' : esc(l.w)}</b><span style="flex:1">${esc(l.t)}</span><small class="mut">${ago(l.at)}</small></div>`).join('') : '<p class="mut">Ainda nada por aqui.</p>'); }
+  if (sheetK === 'fishbook') h = hd('Coleção de peixes', 'Tudo que vocês já pescaram juntos.') + `<div class="grid">${FISH.map(([k, n, , r]) => { const c = (s.caught || {})[k] || 0; return `<div class="slot" style="${c ? '' : 'opacity:.45;filter:grayscale(1)'}">${icoHtml(ITEMS[k].ic, 36)}<b>${c ? esc(n) : '???'}</b><small>${c ? c + 'x' : r < 5 ? 'raro' : 'não pescado'}</small></div>`; }).join('')}</div>`;
+  if (sheetK === 'look') h = lookSheet(s);
+  if (sheetK === 'deco') h = decoSheet(s);
+  if (sheetK === 'furn') h = furnSheet(s);
+  if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+const ago = t => { const m = Math.floor((NOW() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h'; };
+function makeOrdersView() { if (!S.orders || S.orders.d !== dayKey()) act(s => { makeOrders(s); }); }
+window.buySeed = k => { const c = CROPS[k]; act(s => { if (s.coins < c.seed) return false; s.coins -= c.seed; add(s, 's_' + k, 1); }); sfx('coin'); };
+window.sellOne = k => { const it = ITEMS[k]; if (!it.sell) return; act(s => { if (!has(s, k, 1)) return false; add(s, k, -1); s.coins += it.sell; }, 'vendeu ' + it.n.toLowerCase()); sfx('coin'); };
+window.cook = k => { const r = RECIPES.find(x => x.k === k); const ok = act(s => { if (!canPay(s, r.need)) return false; pay(s, r.need); add(s, k, 1); s.xp += 8; }, 'cozinhou ' + r.n.toLowerCase() + ' 🍳'); if (ok) { toast(r.n + ' prontinho! 🍳'); sfx('cook'); float(r.ic, pl.px, pl.py - 24); } };
+window.gift = k => { const r = ITEMS[k]; act(s => { if (!has(s, k, 1)) return false; add(s, k, -1); s.xp += 10; }, 'te deu ' + r.n.toLowerCase() + ' 🎁'); toast(`${r.n} foi pra ${THEM} 💝 (no app vira cartãozinho no chat)`); };
+window.deliver = id => { const ok = act(s => { makeOrders(s); const o = s.orders.L[id]; if (!o || o.done || !canPay(s, o.need)) return false; pay(s, o.need); o.done = ME; s.coins += o.rew; s.xp += 20; }, 'entregou uma encomenda 📦'); if (ok) { toast('Encomenda entregue! 🎉'); sfx('coin'); } };
+
+/* ================= dentro de casa ================= */
+let scene = 'out';
+const IW = 12, IH = 10, WALLR = 3;            /* 3 fileiras de parede em cima */
+const DOOR = [5, 6];                           /* tapetinho da porta na última fileira */
+const FURN = [{"k": "cama_bege", "n": "Cama de casal bege", "cat": "moveis", "p": 140, "s": "d_Beds", "r": [3, 1, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "cama_azul", "n": "Cama de casal azul", "cat": "moveis", "p": 140, "s": "d_Beds", "r": [3, 33, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "cama_verde", "n": "Cama de casal verde", "cat": "moveis", "p": 140, "s": "d_Beds", "r": [3, 65, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "cama_rosa", "n": "Cama de casal rosa", "cat": "moveis", "p": 0, "s": "d_Beds", "r": [3, 97, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "cama_amarela", "n": "Cama de casal amarela", "cat": "moveis", "p": 140, "s": "d_Beds", "r": [3, 129, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "cama_vermelha", "n": "Cama de casal vermelha", "cat": "moveis", "p": 140, "s": "d_Beds", "r": [3, 161, 25, 31], "fw": 2, "fd": 2, "kind": "obj"}, {"k": "mesa_clara", "n": "Mesa de madeira clara", "cat": "moveis", "p": 0, "s": "d_Tables", "r": [8, 24, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_clara", "n": "Mesinha de madeira clara", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 24, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "mesa_escura", "n": "Mesa de madeira escura", "cat": "moveis", "p": 70, "s": "d_Tables", "r": [8, 88, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_escura", "n": "Mesinha de madeira escura", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 88, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "mesa_branca", "n": "Mesa com toalha branca", "cat": "moveis", "p": 70, "s": "d_Tables", "r": [8, 216, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_branca", "n": "Mesinha com toalha branca", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 216, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "mesa_rosa", "n": "Mesa com toalha rosa", "cat": "moveis", "p": 70, "s": "d_Tables", "r": [8, 408, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_rosa", "n": "Mesinha com toalha rosa", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 408, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "mesa_xadrezazul", "n": "Mesa xadrez azul", "cat": "moveis", "p": 70, "s": "d_Tables", "r": [8, 600, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_xadrezazul", "n": "Mesinha xadrez azul", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 600, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "mesa_xadrezverm", "n": "Mesa xadrez vermelha", "cat": "moveis", "p": 70, "s": "d_Tables", "r": [8, 856, 48, 33], "fw": 3, "fd": 1, "kind": "obj"}, {"k": "mesinha_xadrezverm", "n": "Mesinha xadrez vermelha", "cat": "moveis", "p": 45, "s": "d_Tables", "r": [72, 856, 34, 33], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "cadeira_madeira", "n": "Cadeira de madeira", "cat": "moveis", "p": 0, "s": "d_Chairs", "r": [1, 8, 12, 23], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "cadeira_alta", "n": "Cadeira de encosto alto", "cat": "moveis", "p": 30, "s": "d_Chairs", "r": [18, 8, 12, 23], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "sofa_bege", "n": "Sofá bege", "cat": "moveis", "p": 150, "s": "d_Chairs", "r": [81, 140, 33, 19], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "poltrona_bege", "n": "Poltrona bege", "cat": "moveis", "p": 70, "s": "d_Chairs", "r": [17, 140, 14, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "sofa_azul", "n": "Sofá azul", "cat": "moveis", "p": 150, "s": "d_Chairs", "r": [81, 204, 33, 19], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "poltrona_azul", "n": "Poltrona azul", "cat": "moveis", "p": 70, "s": "d_Chairs", "r": [17, 204, 14, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "sofa_verde", "n": "Sofá verde", "cat": "moveis", "p": 150, "s": "d_Chairs", "r": [81, 268, 33, 19], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "poltrona_verde", "n": "Poltrona verde", "cat": "moveis", "p": 70, "s": "d_Chairs", "r": [17, 268, 14, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "sofa_rosa", "n": "Sofá rosa", "cat": "moveis", "p": 150, "s": "d_Chairs", "r": [81, 332, 33, 19], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "poltrona_rosa", "n": "Poltrona rosa", "cat": "moveis", "p": 70, "s": "d_Chairs", "r": [17, 332, 14, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "sofa_amarelo", "n": "Sofá amarelo", "cat": "moveis", "p": 150, "s": "d_Chairs", "r": [81, 396, 33, 19], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "poltrona_amarelo", "n": "Poltrona amarelo", "cat": "moveis", "p": 70, "s": "d_Chairs", "r": [17, 396, 14, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "tapete_branco", "n": "Tapete branco", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 1, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_branco", "n": "Tapete redondo branco", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 49, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_azul", "n": "Tapete azul", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 81, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_azul", "n": "Tapete redondo azul", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 129, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_verde", "n": "Tapete verde", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 161, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_verde", "n": "Tapete redondo verde", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 209, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_rosa", "n": "Tapete rosa", "cat": "tapetes", "p": 0, "s": "d_Carpets", "r": [1, 241, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_rosa", "n": "Tapete redondo rosa", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 289, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_amarelo", "n": "Tapete amarelo", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 321, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_amarelo", "n": "Tapete redondo amarelo", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 369, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_vermelho", "n": "Tapete vermelho", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 401, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_vermelho", "n": "Tapete redondo vermelho", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 449, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_realazul", "n": "Tapete real azul", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 481, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_realazul", "n": "Tapete redondo real azul", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 529, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "tapete_realvermelho", "n": "Tapete real vermelho", "cat": "tapetes", "p": 60, "s": "d_Carpets", "r": [1, 561, 46, 46], "fw": 3, "fd": 3, "kind": "floor"}, {"k": "tapeter_realvermelho", "n": "Tapete redondo real vermelho", "cat": "tapetes", "p": 35, "s": "d_Carpets", "r": [1, 609, 30, 30], "fw": 2, "fd": 2, "kind": "floor"}, {"k": "planta0", "n": "Cacto", "cat": "plantas", "p": 30, "s": "d_House_Plants", "r": [1, 5, 14, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar0", "n": "Cacto (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [1, 389, 14, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "planta1", "n": "Espada-de-são-jorge", "cat": "plantas", "p": 30, "s": "d_House_Plants", "r": [18, 3, 13, 29], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar1", "n": "Espada-de-são-jorge (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [18, 387, 13, 29], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "planta2", "n": "Costela-de-adão", "cat": "plantas", "p": 0, "s": "d_House_Plants", "r": [32, 2, 16, 30], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar2", "n": "Costela-de-adão (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [32, 386, 16, 30], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "planta4", "n": "Girassol no vaso", "cat": "plantas", "p": 30, "s": "d_House_Plants", "r": [64, 0, 16, 32], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar4", "n": "Girassol no vaso (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [64, 384, 16, 32], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "planta5", "n": "Lavanda", "cat": "plantas", "p": 30, "s": "d_House_Plants", "r": [82, 3, 12, 29], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar5", "n": "Lavanda (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [82, 387, 12, 29], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "planta7", "n": "Hortênsia azul", "cat": "plantas", "p": 30, "s": "d_House_Plants", "r": [112, 1, 16, 31], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "plantar7", "n": "Hortênsia azul (vaso rosa)", "cat": "plantas", "p": 40, "s": "d_House_Plants", "r": [112, 385, 16, 31], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "monstera", "n": "Planta grandona", "cat": "plantas", "p": 60, "s": "d_House_Plants", "r": [141, 2, 19, 30], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "abajur0", "n": "Abajur creme", "cat": "luz", "p": 50, "s": "d_Standing_Lamps", "r": [3, 4, 11, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "abajur2", "n": "Abajur azul", "cat": "luz", "p": 50, "s": "d_Standing_Lamps", "r": [35, 4, 11, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "abajur4", "n": "Abajur verde", "cat": "luz", "p": 50, "s": "d_Standing_Lamps", "r": [67, 4, 11, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "abajur6", "n": "Abajur rosa", "cat": "luz", "p": 50, "s": "d_Standing_Lamps", "r": [99, 4, 11, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "abajur8", "n": "Abajur amarelo", "cat": "luz", "p": 50, "s": "d_Standing_Lamps", "r": [131, 4, 11, 27], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "lareira_pedra", "n": "Lareira de pedra", "cat": "moveis", "p": 200, "s": "d_Fireplaces", "r": [0, 0, 32, 48], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "lareira_tijolo", "n": "Lareira de tijolo", "cat": "moveis", "p": 200, "s": "d_Fireplaces", "r": [32, 0, 32, 48], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "fogao", "n": "Fogão a lenha", "cat": "cozinha", "p": 0, "s": "d_Kitchen_Furniture", "r": [16, 13, 16, 19], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "pia", "n": "Pia", "cat": "cozinha", "p": 40, "s": "d_Kitchen_Furniture", "r": [0, 42, 16, 22], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "geladeira", "n": "Geladeira", "cat": "cozinha", "p": 90, "s": "d_Kitchen_Furniture", "r": [0, 64, 16, 32], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "relogio", "n": "Relógio de pé", "cat": "moveis", "p": 80, "s": "d_Clocks", "r": [1, 1, 14, 30], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "estante", "n": "Estante de livros", "cat": "moveis", "p": 60, "s": "d_BookShelves", "r": [1, 1, 14, 30], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "estante2", "n": "Estante grande", "cat": "moveis", "p": 110, "s": "d_BookShelves", "r": [17, 1, 30, 30], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "piano", "n": "Piano", "cat": "moveis", "p": 260, "s": "d_Furniture_Other", "r": [0, 320, 32, 32], "fw": 2, "fd": 1, "kind": "obj"}, {"k": "violao", "n": "Violão", "cat": "moveis", "p": 90, "s": "d_Furniture_Other", "r": [35, 327, 10, 24], "fw": 1, "fd": 1, "kind": "obj"}, {"k": "janela0", "n": "Janela de tarde", "cat": "parede", "p": 0, "s": "d_windows", "r": [1, 7, 14, 21], "fw": 1, "fd": 1, "kind": "wall"}, {"k": "janelag0", "n": "Janelão de tarde", "cat": "parede", "p": 80, "s": "d_windows", "r": [49, 7, 30, 21], "fw": 2, "fd": 1, "kind": "wall"}, {"k": "janela1", "n": "Janela de noite", "cat": "parede", "p": 40, "s": "d_windows", "r": [1, 39, 14, 19], "fw": 1, "fd": 1, "kind": "wall"}, {"k": "janelag1", "n": "Janelão de noite", "cat": "parede", "p": 80, "s": "d_windows", "r": [49, 39, 30, 19], "fw": 2, "fd": 1, "kind": "wall"}, {"k": "janela2", "n": "Janela clara", "cat": "parede", "p": 40, "s": "d_windows", "r": [1, 71, 14, 21], "fw": 1, "fd": 1, "kind": "wall"}, {"k": "janelag2", "n": "Janelão clara", "cat": "parede", "p": 80, "s": "d_windows", "r": [49, 71, 30, 21], "fw": 2, "fd": 1, "kind": "wall"}, {"k": "janela3", "n": "Janela branca", "cat": "parede", "p": 40, "s": "d_windows", "r": [1, 103, 14, 21], "fw": 1, "fd": 1, "kind": "wall"}, {"k": "janelag3", "n": "Janelão branca", "cat": "parede", "p": 80, "s": "d_windows", "r": [49, 103, 30, 21], "fw": 2, "fd": 1, "kind": "wall"}];
+const FK = Object.fromEntries(FURN.map(f => [f.k, f]));
+const FLOORS = { taco: ['Taco escuro', 0, 0, 0], clara: ['Madeira clara', 32, 0, 60], parquet: ['Parquet', 64, 0, 80], espinha: ['Espinha de peixe', 96, 0, 80], azulejo: ['Azulejo azul', 0, 64, 90], vermelho: ['Ladrilho vermelho', 32, 64, 90], celeste: ['Azulejo claro', 64, 64, 90], losango: ['Losango', 96, 64, 120] };
+const WALLS = { gesso: ['Gesso', 16, 0], madeira: ['Tijolinho de madeira', 48, 70], pedra: ['Pedra', 64, 70], tijolo: ['Tijolo', 80, 70] };
+const CATS = [['moveis', 'Móveis'], ['cozinha', 'Cozinha'], ['tapetes', 'Tapetes'], ['plantas', 'Plantas'], ['luz', 'Abajures'], ['parede', 'Janelas'], ['piso', 'Piso e parede']];
+const homeDefault = () => ({ floor: 'taco', wall: 'gesso', bought: {}, items: [
+  { id: 'a', k: 'tapete_rosa', x: 4, y: 5 }, { id: 'b', k: 'cama_rosa', x: 1, y: 3 }, { id: 'c', k: 'fogao', x: 9, y: 3 }, { id: 'd', k: 'pia', x: 10, y: 3 },
+  { id: 'e', k: 'mesa_clara', x: 4, y: 6 }, { id: 'f', k: 'cadeira_madeira', x: 3, y: 6 }, { id: 'g', k: 'cadeira_madeira', x: 7, y: 6 }, { id: 'h', k: 'planta2', x: 11, y: 7 },
+  { id: 'i', k: 'janela0', x: 4, y: 0 }, { id: 'j', k: 'janela0', x: 7, y: 0 }] });
+const HOME = () => S.home || homeDefault();
+const GW = () => scene === 'in' ? IW : W, GH = () => scene === 'in' ? IH : H;
+const BLK = () => scene === 'in' ? blockedIn : isBlocked;
+function blockedIn(x, y) { if (x < 0 || y < 0 || x >= IW || y >= IH || y < WALLR) return true; return HOME().items.some(it => { const f = FK[it.k]; return f && f.kind === 'obj' && x >= it.x && x < it.x + f.fw && y >= it.y && y < it.y + f.fd; }); }
+/* quantos de cada um vocês têm (os grátis vêm 1 de cada, os comprados somam) e quantos estão em uso */
+const baseN = k => Math.max(FK[k] && FK[k].p === 0 ? 1 : 0, homeDefault().items.filter(i => i.k === k).length);
+const ownedN = (h, k) => baseN(k) + ((h.bought || {})[k] || 0);
+const usedN = (h, k) => h.items.filter(i => i.k === k).length;
+window.enterHouse = () => { scene = 'in'; document.body.classList.add('inside'); pl.path = []; pl.act = null; pl.x = 6; pl.y = 8; pl.px = 6 * TS + 8; pl.py = 8 * TS + 10; pl.dir = 2; mate.init = 0; setPos(); hint('Bem-vindos em casa 🏡 Toca em Decorar pra arrumar do jeito de vocês'); };
+window.exitHouse = () => { deco = false; cancelPlace(); scene = 'out'; document.body.classList.remove('inside'); pl.path = []; pl.act = null; pl.x = HOUSE.door.x; pl.y = HOUSE.door.y; pl.px = pl.x * TS + 8; pl.py = pl.y * TS + 10; pl.dir = 0; mate.init = 0; setPos(); };
+
+/* ----- desenho ----- */
+function furnRect(it) { const f = FK[it.k]; const [sx, sy, w, h] = f.r; let dx, dy;
+  if (f.kind === 'wall') { dx = it.x * TS + (f.fw * TS - w) / 2; dy = TS * 2.6 - h; }
+  else if (f.kind === 'floor') { dx = it.x * TS + (f.fw * TS - w) / 2; dy = it.y * TS + (f.fd * TS - h) / 2; }
+  else { dx = it.x * TS + (f.fw * TS - w) / 2; dy = (it.y + f.fd) * TS - h - 1; }
+  return { f, sx, sy, w, h, dx: Math.round(dx), dy: Math.round(dy) }; }
+function drawFurn(it, alpha) { const r = furnRect(it); cx.globalAlpha = alpha || 1; cx.drawImage(IMG[r.f.s], r.sx, r.sy, r.w, r.h, r.dx, r.dy, r.w, r.h); cx.globalAlpha = 1; }
+function drawIn(t) { const h = HOME(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#2B1B2E'; cx.fillRect(0, 0, cv.width, cv.height);
+  const k = SC * DPR, vw = cv.width / k, vh = cv.height / k; cam.x = (IW * TS - vw) / 2; cam.y = Math.min(Math.max(-60, pl.py - vh / 2), IH * TS - vh + 60); if (IH * TS + 120 < vh) cam.y = (IH * TS - vh) / 2 + 10;
+  cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); cx.imageSmoothingEnabled = false;
+  /* piso */
+  const F = FLOORS[h.floor] || FLOORS.taco; for (let y = WALLR * TS; y < IH * TS; y += 32) for (let x = 0; x < IW * TS; x += 32) cx.drawImage(IMG.d_floor, F[1], F[2], 32, Math.min(32, IH * TS - y), x, y, 32, Math.min(32, IH * TS - y));
+  /* parede */
+  const Wl = WALLS[h.wall] || WALLS.gesso; for (let x = 0; x < IW * TS; x += 16) cx.drawImage(IMG.d_walls, Wl[1], 48, 16, 48, x, 0, 16, 48);
+  cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0, WALLR * TS, IW * TS, 3);
+  cx.fillStyle = '#5A3A2A'; cx.fillRect(-4, -6, IW * TS + 8, 6); cx.fillRect(-4, -6, 4, IH * TS + 10); cx.fillRect(IW * TS, -6, 4, IH * TS + 10); cx.fillRect(-4, IH * TS, IW * TS + 8, 4);
+  /* porta: tapetinho */
+  cx.fillStyle = '#B5603A'; cx.fillRect(DOOR[0] * TS + 3, (IH - 1) * TS + 4, 26, 11); cx.fillStyle = '#E3A35C'; cx.fillRect(DOOR[0] * TS + 5, (IH - 1) * TS + 6, 22, 7);
+  cx.fillStyle = '#5A3A2A'; cx.fillRect(DOOR[0] * TS, IH * TS, 32, 4);
+  /* janelas e tapetes, depois o resto por profundidade */
+  h.items.filter(i => FK[i.k] && FK[i.k].kind === 'wall').forEach(i => drawFurn(i));
+  h.items.filter(i => FK[i.k] && FK[i.k].kind === 'floor').forEach(i => drawFurn(i));
+  ents.length = 0;
+  h.items.filter(i => FK[i.k] && FK[i.k].kind === 'obj').forEach(i => ents.push({ y: (i.y + FK[i.k].fd) * TS - 1, d: () => drawFurn(i, deco && moving && moving.id === i.id ? .35 : 1) }));
+  const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';
+  pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, '');
+  if (mate.vis) pushChar(charImg(THEM), mate.anim, mate.dir, mate.flip, mate.px, mate.py, t, mate.t0 || 0, THEM);
+  ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
+  /* modo decorar: grade e a peça fantasma */
+  if (deco) { cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = .5; for (let x = 0; x <= IW; x++) { cx.beginPath(); cx.moveTo(x * TS, WALLR * TS); cx.lineTo(x * TS, IH * TS); cx.stroke(); } for (let y = WALLR; y <= IH; y++) { cx.beginPath(); cx.moveTo(0, y * TS); cx.lineTo(IW * TS, y * TS); cx.stroke(); } }
+  if (ghost) { const ok = canPlace(ghost); const f = FK[ghost.k]; drawFurn(ghost, .75); cx.strokeStyle = ok ? 'rgba(80,220,130,.95)' : 'rgba(255,80,90,.95)'; cx.lineWidth = 1; const gy = f.kind === 'wall' ? 0 : ghost.y; cx.strokeRect(ghost.x * TS + .5, gy * TS + .5, f.fw * TS - 1, (f.kind === 'wall' ? 2 : f.fd) * TS - 1); }
+  floats = floats.filter(f => t - f.t0 < 1100); floats.forEach(f => { const p = (t - f.t0) / 1100; cx.globalAlpha = 1 - p * p; if (typeof f.v === 'string') { cx.font = '900 7px Nunito'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.strokeStyle = '#7A2A4E'; cx.lineWidth = 2; cx.strokeText(f.v, f.x, f.y - p * 18); cx.fillText(f.v, f.x, f.y - p * 18); } else drawIc(f.v, f.x - 5, f.y - 8 - p * 18, 10); cx.globalAlpha = 1; });
+}
+
+/* ----- tocar dentro de casa ----- */
+let deco = false, ghost = null, moving = null;
+const itemAt = (x, y) => { const L = HOME().items.slice().reverse(); return L.find(i => { const f = FK[i.k]; if (!f) return false; if (f.kind === 'wall') return y < WALLR && x >= i.x && x < i.x + f.fw; return x >= i.x && x < i.x + f.fw && y >= i.y - (f.kind === 'obj' && f.r[3] > 20 ? 1 : 0) && y < i.y + f.fd; }) || L.find(i => FK[i.k] && FK[i.k].kind === 'floor' && x >= i.x && x < i.x + FK[i.k].fw && y >= i.y && y < i.y + FK[i.k].fd); };
+function tapIn(wx, wy) { const x = Math.floor(wx / TS), y = Math.floor(wy / TS);
+  if (ghost) { const f = FK[ghost.k]; ghost = { ...ghost, x: Math.max(0, Math.min(IW - f.fw, x - Math.floor((f.fw - 1) / 2))), y: f.kind === 'wall' ? 0 : Math.max(WALLR, Math.min(IH - f.fd, y)) };
+    if (ghost.armed && ghost.ax === ghost.x && ghost.ay === ghost.y) { placeNow(); return; } ghost.armed = true; ghost.ax = ghost.x; ghost.ay = ghost.y; $('placeT').textContent = canPlace(ghost) ? 'Toca de novo no mesmo lugar pra confirmar' : 'Não cabe aqui. Toca em outro lugar'; return; }
+  if (y >= IH - 1 && DOOR.includes(x) && !deco) return walkTo((a, b) => b === IH - 1 && DOOR.includes(a), () => exitHouse());
+  const it = itemAt(x, y);
+  if (deco) { if (it) { furnPick = it.id; openSheet('furn'); } return; }
+  if (it && FK[it.k].kind !== 'floor') { const f = FK[it.k]; const goal = (a, b) => !blockedIn(a, b) && a >= it.x - 1 && a <= it.x + f.fw && b >= Math.max(WALLR, it.y - 1) && b <= it.y + f.fd;
+    return walkTo(goal, () => { face(it.x, it.y); useFurn(it); }); }
+  if (!blockedIn(x, y)) walkTo((a, b) => a === x && b === y);
+}
+function useFurn(it) { const f = FK[it.k];
+  if (['fogao', 'pia', 'geladeira'].includes(it.k)) return doAnim('grab', 420, () => openSheet('cook'));
+  if (it.k.startsWith('cama')) { float('💤', pl.px, pl.py - 26); return hint('Que caminha gostosa… 💤'); }
+  if (it.k === 'piano' || it.k === 'violao') { float('🎵', pl.px, pl.py - 26); sfx('fish'); return; }
+  if (f.kind === 'wall') return hint('Que vista bonita 🌤️');
+  float('💗', pl.px, pl.py - 26); }
+
+/* ----- colocar, mover e guardar ----- */
+function canPlace(g) { const f = FK[g.k]; if (!f) return false; const h = HOME(); const others = h.items.filter(i => i.id !== g.id && FK[i.k]);
+  if (f.kind === 'wall') return g.x >= 0 && g.x + f.fw <= IW && !others.some(i => FK[i.k].kind === 'wall' && g.x < i.x + FK[i.k].fw && i.x < g.x + f.fw);
+  if (g.x < 0 || g.x + f.fw > IW || g.y < WALLR || g.y + f.fd > IH) return false;
+  if (f.kind === 'floor') return true;
+  for (let y = g.y; y < g.y + f.fd; y++) for (let x = g.x; x < g.x + f.fw; x++) { if (y === IH - 1 && DOOR.includes(x)) return false; if (x === pl.x && y === pl.y) return false; if (others.some(i => { const o = FK[i.k]; return o.kind === 'obj' && x >= i.x && x < i.x + o.fw && y >= i.y && y < i.y + o.fd; })) return false; }
+  return true; }
+function startPlace(k, id) { const f = FK[k]; closeSheet(); deco = true; const cur = id ? HOME().items.find(i => i.id === id) : null; moving = cur;
+  ghost = { id: id || 'n' + NOW().toString(36) + Math.random().toString(36).slice(2, 4), k, x: cur ? cur.x : Math.max(0, Math.floor((IW - f.fw) / 2)), y: cur ? cur.y : (f.kind === 'wall' ? 0 : 5) };
+  decoBar(); }
+window.cancelPlace = () => { ghost = null; moving = null; decoBar(); };
+function decoBar() { const on = deco && scene === 'in'; $('place').classList.toggle('on', on); if (!on) return; $('placeT').textContent = ghost ? 'Toca onde quer colocar ' + FK[ghost.k].n.toLowerCase() : 'Modo decorar: toca num móvel pra mudar ou guardar'; $('pcB').textContent = ghost ? 'Cancelar' : 'Catálogo'; $('pcB').onclick = ghost ? cancelPlace : () => openSheet('deco'); $('pdB').style.display = ghost ? 'none' : ''; }
+function placeNow() { if (!canPlace(ghost)) { toast('Não cabe aí 😅'); sfx('err'); return; } const g = ghost;
+  act(s => { const h = s.home || homeDefault(); const i = h.items.findIndex(x => x.id === g.id); if (i >= 0) h.items[i] = { ...h.items[i], x: g.x, y: g.y }; else { if (ownedN(h, g.k) - usedN(h, g.k) <= 0) return false; h.items.push({ id: g.id, k: g.k, x: g.x, y: g.y }); } s.home = h; }, (moving ? 'mudou ' : 'colocou ') + FK[g.k].n.toLowerCase() + ' na casa 🏡');
+  float('✨', g.x * TS + FK[g.k].fw * 8, (FK[g.k].kind === 'wall' ? 1 : g.y) * TS); sfx('pop'); cancelPlace(); }
+let furnPick = null;
+window.furnMove = () => { const it = HOME().items.find(i => i.id === furnPick); if (it) startPlace(it.k, it.id); };
+window.furnStore = () => { const id = furnPick; act(s => { const h = s.home || homeDefault(); h.items = h.items.filter(i => i.id !== id); s.home = h; }); closeSheet(); toast('Guardado no depósito 📦'); };
+window.decoBuy = k => { const f = FK[k]; const ok = act(s => { if (s.coins < f.p) return false; const h = s.home || homeDefault(); h.bought = h.bought || {}; h.bought[k] = (h.bought[k] || 0) + 1; s.coins -= f.p; s.home = h; }, 'comprou ' + f.n.toLowerCase() + ' pra casa'); if (ok) { sfx('coin'); startPlace(k); } else toast('Moedas insuficientes'); };
+window.decoUse = k => startPlace(k);
+window.setFloor = k => { const F = FLOORS[k]; act(s => { const h = s.home || homeDefault(); h.fl = h.fl || {}; if (!h.fl[k] && F[3]) { if (s.coins < F[3]) return false; s.coins -= F[3]; h.fl[k] = 1; } h.floor = k; s.home = h; }, 'trocou o piso da casa'); sfx('pop'); };
+window.setWall = k => { const Wv = WALLS[k]; act(s => { const h = s.home || homeDefault(); h.wl = h.wl || {}; if (!h.wl[k] && Wv[2]) { if (s.coins < Wv[2]) return false; s.coins -= Wv[2]; h.wl[k] = 1; } h.wall = k; s.home = h; }, 'trocou a parede da casa'); sfx('pop'); };
+let decoCat = 'moveis';
+window.decoTab = c => { decoCat = c; renderSheet(); };
+window.decoDone = () => { deco = false; cancelPlace(); closeSheet(); hint('Casa arrumadinha ✨'); };
+const oClose = window.closeSheet; window.closeSheet = () => { oClose(); decoBar(); };
+const sprHtml = (f, max) => { const [sx, sy, w, h] = f.r; const k = Math.min(max / Math.max(w, h), 3); const im = IMG[f.s]; return `<i class="ico" style="width:${w * k}px;height:${h * k}px;background-image:url(faz/${f.s}.png);background-size:${im.width * k}px ${im.height * k}px;background-position:-${sx * k}px -${sy * k}px"></i>`; };
+function decoSheet(s) { const h = s.home || homeDefault();
+  let body = '';
+  if (decoCat === 'piso') { const fl = h.fl || {}, wl = h.wl || {};
+    body = `<b style="display:block;margin:2px 0 8px">Piso</b><div class="grid">${Object.entries(FLOORS).map(([k, F]) => { const im = IMG.d_floor; return `<button class="it" onclick="setFloor('${k}')" style="${h.floor === k ? 'outline:3px solid var(--pri)' : ''}"><span class="pv" style="background:url(faz/d_floor.png) -${F[1] * 2}px -${F[2] * 2}px/${im.width * 2}px ${im.height * 2}px;image-rendering:pixelated"></span><b>${F[0]}</b><small>${h.floor === k ? 'Em uso' : !F[3] || fl[k] ? 'Já é de vocês' : coinSvg(11) + ' ' + F[3]}</small></button>`; }).join('')}</div>
+      <b style="display:block;margin:14px 0 8px">Parede</b><div class="grid">${Object.entries(WALLS).map(([k, Wv]) => `<button class="it" onclick="setWall('${k}')" style="${h.wall === k ? 'outline:3px solid var(--pri)' : ''}"><span class="pv" style="background:url(faz/d_walls.png) -${Wv[1] * 2}px -96px/448px 192px;image-rendering:pixelated"></span><b>${Wv[0]}</b><small>${h.wall === k ? 'Em uso' : !Wv[2] || wl[k] ? 'Já é de vocês' : coinSvg(11) + ' ' + Wv[2]}</small></button>`).join('')}</div>`; }
+  else { const L = FURN.filter(f => f.cat === decoCat);
+    body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${L.map(f => { const free = ownedN(h, f.k) - usedN(h, f.k); return `<div class="it"><span class="pv">${sprHtml(f, 60)}</span><b>${esc(f.n)}</b>${free > 0 ? `<button class="btn sm full" onclick="decoUse('${f.k}')">Colocar${free > 1 ? ' (' + free + ')' : ''}</button>` : f.p === 0 ? `<button class="btn sec sm full" disabled>Já tá na casa</button>` : `<button class="btn sec sm full" ${s.coins < f.p ? 'disabled' : ''} onclick="decoBuy('${f.k}')">${coinSvg(13)} ${f.p}</button>`}</div>`; }).join('')}</div>`; }
+  return hd('Decorar a casinha', 'O que um coloca, o outro vê na hora. Pra mover ou guardar, toca no móvel com o Decorar aberto.') + `<div class="row" style="justify-content:space-between;margin:-4px 0 8px"><span class="pill">${coinSvg(18)} ${s.coins}</span><button class="btn sm" onclick="decoDone()">Pronto</button></div>`
+    + `<div class="chips">${CATS.map(([k, n]) => `<button class="${decoCat === k ? 'on' : ''}" onclick="decoTab('${k}')">${n}</button>`).join('')}</div>` + body; }
+function furnSheet(s) { const it = (s.home || homeDefault()).items.find(i => i.id === furnPick); if (!it) return hd('Móvel', '') ; const f = FK[it.k];
+  return hd(esc(f.n), 'O que fazer com ele?') + `<div class="row" style="justify-content:center;margin:6px 0 14px">${sprHtml(f, 90)}</div><div class="row"><button class="btn full" onclick="furnMove()">↔️ Mudar de lugar</button><button class="btn sec full" onclick="furnStore()">📦 Guardar</button></div>`; }
+const oOpen = window.openSheet; window.openSheet = k => { if (k === 'deco') { deco = true; } oOpen(k); };
+
+/* ================= visual dos bonecos ================= */
+const LOOKCAT = {"hair": {"1": ["Black", "Brown", "Blonde", "Ginger", "Grey"], "2": ["Black", "Brown", "Blonde", "Ginger", "Grey"], "3": ["Black", "Brown", "Blonde", "Ginger", "Grey"], "4": ["Black", "Brown", "Blonde", "Ginger", "Grey"], "5": ["Black", "Brown", "Blonde", "Ginger", "Grey"], "6": ["Black", "Brown", "Blonde", "Ginger", "Grey"]}, "shirt": {"og": ["Black", "Blue", "Brown", "Green", "Orange", "Pink", "Purple", "Red"], "farmer": ["Black", "Blue", "Green", "Orange", "Pink", "Purple", "Red", "White_and_Brown"], "lenhador": ["Black", "Blue", "Brown", "Green", "Orange", "Pink", "Purple", "Red", "White"], "real": ["Black", "Blue", "Green", "Orange", "Purple", "Red", "White"]}, "pants": {"og": ["Black", "Blue", "Brown", "Green", "Orange", "Pink", "Purple", "Red"], "farmer": ["Black", "Blue", "Green", "Orange", "Pink", "Purple", "Red", "White_and_Brown"], "real": ["Black", "Blue", "Green", "Orange", "Purple", "White", "Red"]}, "shoes": {"1": ["Black", "Blue", "Brown", "Green", "Orange", "Pink", "Purple", "Red", "White"]}};
+const LOOK_DEF = { Rapha: { hair: '2', hc: 'Black', shirt: 'lenhador', sc: 'Red', pants: 'farmer', pc: 'Blue', shoes: 'Brown', hat: 0 }, Grid: { hair: '5', hc: 'Brown', shirt: 'farmer', sc: 'Pink', pants: 'og', pc: 'Purple', shoes: 'Pink', hat: 0 } };
+const lookOf = n => Object.assign({}, LOOK_DEF[n] || LOOK_DEF.Rapha, (S.looks || {})[n] || {});
+const layers = L => ['base', 'shoes_' + L.shoes, 'pants_' + L.pants + '_' + L.pc, 'shirt_' + L.shirt + '_' + L.sc, 'hair' + L.hair + '_' + L.hc].concat(L.hat ? ['hat_farmer'] : [], ['hands', 'tools']);
+const LIMG = {}, LCV = {};
+const limg = n => LIMG[n] || (LIMG[n] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'faz/look/' + n + '.png'; }));
+function buildLook(L) { const key = layers(L).join('|'); if (LCV[key]) return LCV[key]; const c = document.createElement('canvas'); c.width = 576; c.height = 64 * 21; c.ready = false; LCV[key] = c;
+  Promise.all(layers(L).map(limg)).then(ims => { const g = c.getContext('2d'); ims.forEach(im => im && g.drawImage(im, 0, 0)); c.ready = true; }); return c; }
+function charImg(n) { const c = buildLook(lookOf(n)); return c.ready ? c : IMG['p_' + (n === 'Grid' ? 'grid' : 'rapha')]; }
+
+const COLORS = { Black: '#2E2A2B', Brown: '#7A4A2A', Blonde: '#F2CF63', Ginger: '#D9692B', Grey: '#B5B5B5', Blue: '#3F72D6', Green: '#4CAF50', Orange: '#F28C28', Pink: '#F48FB1', Purple: '#8E63E8', Red: '#D9342B', White: '#F4F4F4', White_and_Brown: 'linear-gradient(135deg,#F4F4F4 50%,#7A4A2A 50%)' };
+const CNAME = { Black: 'Preto', Brown: 'Castanho', Blonde: 'Loiro', Ginger: 'Ruivo', Grey: 'Grisalho', Blue: 'Azul', Green: 'Verde', Orange: 'Laranja', Pink: 'Rosa', Purple: 'Roxo', Red: 'Vermelho', White: 'Branco', White_and_Brown: 'Branco e marrom' };
+const SHIRTS = { og: 'Camiseta', farmer: 'Jardineira', lenhador: 'Xadrez', real: 'Social' }, PANTS = { og: 'Calça', farmer: 'Calça de roça', real: 'Calça social' };
+let draftL = null, lookDir = 0, lookTimer = null;
+window.lookSet = (k, v) => { draftL[k] = v;
+  if (k === 'shirt' && !LOOKCAT.shirt[v].includes(draftL.sc)) draftL.sc = LOOKCAT.shirt[v][0];
+  if (k === 'pants' && !LOOKCAT.pants[v].includes(draftL.pc)) draftL.pc = LOOKCAT.pants[v][0];
+  renderSheet(); };
+window.lookSave = () => { const L = { ...draftL }; act(s => { s.looks = s.looks || {}; s.looks[ME] = L; }, 'mudou o visual ✨'); toast('Visual novo salvo! Ficou lindo ✨'); sfx('cook'); closeSheet(); };
+window.lookRandom = () => { const pick = a => a[Math.floor(Math.random() * a.length)]; const hs = Object.keys(LOOKCAT.hair), ss = Object.keys(LOOKCAT.shirt), ps = Object.keys(LOOKCAT.pants);
+  draftL.hair = pick(hs); draftL.hc = pick(LOOKCAT.hair[draftL.hair]); draftL.shirt = pick(ss); draftL.sc = pick(LOOKCAT.shirt[draftL.shirt]); draftL.pants = pick(ps); draftL.pc = pick(LOOKCAT.pants[draftL.pants]); draftL.shoes = pick(LOOKCAT.shoes['1']); draftL.hat = Math.random() < .3 ? 1 : 0; renderSheet(); };
+function lookPreview() { const cvp = document.getElementById('lookCv'); if (!cvp) { clearInterval(lookTimer); lookTimer = null; return; } const g = cvp.getContext('2d'); g.imageSmoothingEnabled = false;
+  const c = buildLook(draftL); g.clearRect(0, 0, cvp.width, cvp.height); if (!c.ready) return; const t = performance.now(); const dir = Math.floor(t / 1600) % 4, row = dir === 3 ? 4 : [3, 4, 5][dir] ?? 3, flip = dir === 3; const fr = Math.floor(t / 120) % 6;
+  g.save(); if (flip) { g.translate(cvp.width, 0); g.scale(-1, 1); } g.drawImage(c, fr * 64 + 19, row * 64 + 14, 26, 31, 0, 0, cvp.width, cvp.height); g.restore(); }
+function lookSheet(s) { if (!draftL || lookSheet._for !== sheetOpenAt) { draftL = lookOf(ME); lookSheet._for = sheetOpenAt; }
+  if (!lookTimer) lookTimer = setInterval(lookPreview, 60);
+  const L = draftL; const sw = (k, list) => `<div class="sws">${list.map(c => `<button class="sw ${L[k] === c ? 'on' : ''}" style="background:${COLORS[c] || '#ccc'}" aria-label="${CNAME[c] || c}" onclick="lookSet('${k}','${c}')"></button>`).join('')}</div>`;
+  const chips = (k, obj) => `<div class="chips">${Object.entries(obj).map(([v, n]) => `<button class="${L[k] === v ? 'on' : ''}" onclick="lookSet('${k}','${v}')">${n}</button>`).join('')}</div>`;
+  return hd('Visual de ' + esc(ME), 'Escolhe cabelo e roupa. ' + esc(THEM) + ' vê teu boneco novo na fazenda.')
+    + `<div class="lk-top"><div class="lk-pv"><canvas id="lookCv" width="160" height="192" class="px"></canvas></div><div class="lk-act"><button class="btn sec sm" onclick="lookRandom()">🎲 Surpresa</button><button class="btn sm" onclick="lookSave()">Salvar visual</button></div></div>`
+    + `<div class="lk-sec"><b>Cabelo</b>${chips('hair', Object.fromEntries(Object.keys(LOOKCAT.hair).map(k => [k, 'Estilo ' + k])))}${sw('hc', LOOKCAT.hair[L.hair])}</div>`
+    + `<div class="lk-sec"><b>Blusa</b>${chips('shirt', SHIRTS)}${sw('sc', LOOKCAT.shirt[L.shirt])}</div>`
+    + `<div class="lk-sec"><b>Calça</b>${chips('pants', PANTS)}${sw('pc', LOOKCAT.pants[L.pants])}</div>`
+    + `<div class="lk-sec"><b>Sapato</b>${sw('shoes', LOOKCAT.shoes['1'])}</div>`
+    + `<div class="lk-sec"><b>Chapéu de palha</b><div class="chips"><button class="${L.hat ? '' : 'on'}" onclick="lookSet('hat',0)">Sem chapéu</button><button class="${L.hat ? 'on' : ''}" onclick="lookSet('hat',1)">Com chapéu 👒</button></div></div>`; }
+let sheetOpenAt = 0;
+const oOpen2 = window.openSheet; window.openSheet = k => { sheetOpenAt = performance.now(); oOpen2(k); };
+
+/* ================= topo ================= */
+function hud() { const xp = S.xp || 0, lvl = Math.floor(Math.sqrt(xp / 30)) + 1, a = 30 * (lvl - 1) ** 2, b = 30 * lvl ** 2;
+  $('coins').textContent = S.coins.toLocaleString('pt-BR'); $('lvlL').textContent = 'NÍVEL ' + lvl; $('xpI').style.width = Math.round((xp - a) / (b - a) * 100) + '%';
+  const on = online(THEM); $('duo').innerHTML = `<span class="av" style="background:${THEM === 'Grid' ? '#8E63E8' : '#E6336E'}">${esc(THEM[0])}</span><i class="dot ${on ? '' : 'off'}"></i><i class="rbl">${on ? 'aqui' : esc(THEM)}</i>`;
+  const d = new Date(); $('clock').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const open = S.orders && S.orders.d === dayKey() ? S.orders.L.filter(o => !o.done).length : 3; const e = $('ordN'); e.style.display = open ? 'flex' : 'none'; e.textContent = open; }
+window.goTo = w => { if (scene === 'in') { if (w === 'casa') return; exitHouse(); }
+  if (w === 'casa') return goHome(); if (w === 'horta') return walkTo((a, b) => a === 6 && b === 13, () => hint('Horta do casal 🌾'));
+  if (w === 'bichos') return walkTo((a, b) => a === 26 && b === 7, () => hint('Pasto: Mimosa, Nuvem, Floquinho e Pé de Pano 🐮🐑🐴'));
+  if (w === 'lago') return tap(18 * TS + 8, 16 * TS + 8); };
+window.goHome = () => { if (scene === 'in') return; walkTo((a, b) => a === HOUSE.door.x && b === HOUSE.door.y, () => { pl.dir = 2; enterHouse(); }); };
+let hintT; function hint(t) { const e = $('hint'); e.textContent = t; e.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => e.classList.remove('on'), 2600); }
+let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
+
+/* ================= sons ================= */
+let AC = null; const ac = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume(); return AC; };
+function tn(f0, f1, d, v, at, type) { const c = ac(); if (!c) return; const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02); }
+function sfx(k) { if (!APPSND) return; try { ({ tap: () => tn(600, 900, .06, .08), pop: () => { tn(500, 900, .09, .14); tn(900, 1300, .08, .1, .07); }, water: () => { for (let i = 0; i < 6; i++) tn(700 + Math.random() * 600, 1500, .07, .07, i * .06); }, coin: () => { tn(988, 988, .07, .08, 0, 'square'); tn(1319, 1319, .2, .08, .07, 'square'); }, fish: () => [523, 659, 784, 1047].forEach((f, i) => tn(f, f, .15, .12, i * .09, 'triangle')), bite: () => { tn(300, 200, .12, .15, 0, 'triangle'); tn(300, 200, .12, .15, .16, 'triangle'); }, err: () => tn(260, 170, .2, .12, 0, 'triangle'), cook: () => [659, 784, 988].forEach((f, i) => tn(f, f, .2, .1, i * .1)) })[k](); } catch (e) {} }
+
+/* ================= laço ================= */
+let last = 0;
+function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); fishTick(t); draw(t); requestAnimationFrame(loop); }
+if (EMBED) document.querySelectorAll('.emb').forEach(e => e.style.display = '');
+if (EMBED) parent.postMessage({ t: 'fzHello' }, '*');
+Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = icoHtml(ICONS[e.dataset.ic], 28)); if (GOT) { makeOrdersView(); setPos(); } hud(); requestAnimationFrame(loop);
+  setInterval(() => { S = read(); hud(); if (sheetK && sheetK !== 'seeds') renderSheet(); }, 2000); setInterval(() => setPos(pl.act ? pl.act.a : ''), 20000);
+  setTimeout(() => hint(`Oi, ${ME}! Toca no chão pra andar e nas coisas pra interagir`), 600); });
+</script>
+</body>
+</html>
