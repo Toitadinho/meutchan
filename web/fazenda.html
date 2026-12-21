@@ -464,7 +464,7 @@ function step(dt) { const sp = 64 * dt; if (pl.path.length) { const [nx, ny] = p
   /* bichos passeando */
   chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; c.flip = dx < 0; } }
     else if ((c.wait -= dt) <= 0) { c.tx = (PEN.x0 + .5 + Math.random() * (PEN.x1 - PEN.x0)) * TS; c.ty = (PEN.y0 + .6 + Math.random() * (PEN.y1 - PEN.y0)) * TS; c.moving = true; } });
-  ANIMALS.forEach(a => { if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; a.flip = dx < 0; } }
+  ANIMALS.forEach(a => { if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; if (Math.abs(dx) > .5) a.flip = dx > 0; /* os desenhos dos bichos olham pra esquerda */ } }
     else if ((a.wait -= dt) <= 0) { a.tx = (a.a.x0 + Math.random() * (a.a.x1 - a.a.x0) + .5) * TS; a.ty = (a.a.y0 + Math.random() * (a.a.y1 - a.a.y0) + .6) * TS; a.moving = true; } });
 }
 

@@ -162,6 +162,13 @@
     if (dn >= 1 && dn <= 2 && S.cyRem !== M.next) { S.cyRem = M.next; save(); try { pingEv('cicloPrev', 'Menstruação chegando 🍫', 'A da ' + (S.me || 'Grid') + ' deve vir em ' + dn + (dn === 1 ? ' dia' : ' dias') + '. Capricha no carinho 💗'); } catch (e) {} } }
   setTimeout(() => { try { remind(); } catch (e) {} }, 4000); setInterval(() => { try { remind(); } catch (e) {} }, 30 * 6e4);
 
+  /* previsão dia a dia pros widgets: texto curto, sem nomes */
+  window.cyForecast = N => { const M = model(), o = owner(); if (!o) return null; if (!M.last) return { o, d: {} }; const d = {}, t = today();
+    for (let i = 0; i < (N || 40); i++) { const k = add(t, i), ph = i === 0 ? phaseOf(k, M) : (M.marks[k] === 'pp' ? 'men' : phaseOf(k, M)), inf = PH[ph]; if (!inf) continue;
+      const st = [M.last.s].concat(M.starts || []).filter(s => diff(s, k) >= 0).pop(), nx = (M.starts || []).find(s => diff(k, s) > 0), dn = nx ? diff(k, nx) : 0;
+      let tx; if (ph === 'men') tx = 'Dia ' + (diff(st, k) + 1) + ' de menstruação'; else if (ph === 'atr') tx = 'Atrasada ' + M.late + (M.late === 1 ? ' dia' : ' dias'); else tx = 'Menstruação em ' + dn + (dn === 1 ? ' dia' : ' dias');
+      d[k] = { e: inf.e, n: inf.n, t: tx, c: inf.c }; }
+    return { o, d }; };
   window.cySub = () => { const o = owner(), cp = cyPhase(); if (!cp) return iAmOwner() || !o ? 'Calendário menstrual do casal' : 'Ciclo da ' + o; const M = cp.M, dn = M.next ? diff(today(), M.next) : 0;
     return cp.info.e + ' ' + (cp.ph === 'men' ? 'Dia ' + (diff(M.last.s, today()) + 1) + ' de menstruação' : M.late ? 'Atrasada ' + M.late + (M.late === 1 ? ' dia' : ' dias') : (cp.ph === 'tpm' ? 'Menstruação em ' + dn + (dn === 1 ? ' dia' : ' dias') : cp.info.n + ' · próxima em ' + dn + (dn === 1 ? ' dia' : ' dias'))); };
 
