@@ -43,6 +43,24 @@
   }
   const START = new Date(2026, 11, 14);
   const dayN = d => Math.max(0, Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 864e5));
-  function talks(date, seed) { const sc = schedule(seed || 'meutchan'), n = dayN(date), a = sc.sessions[(2 * n) % sc.sessions.length], b = sc.sessions[(2 * n + 1) % sc.sessions.length]; return [a, b].map(x => Object.assign({ e: THEMES[x.theme].e, n: THEMES[x.theme].n }, x)); }
+  /* ---------- perguntas novas (21/12/2026 em diante): pra escrever, concorda?, quem de nós e desenhos ----------
+     entram como extras nos papos, sem mexer na agenda antiga (os dias anteriores continuam iguais) */
+  const NEW0 = dayN(new Date(2026, 11, 21)), X = window.DT2X || {};
+  const XP = THEMES.map((t, ti) => { const x = X[t.n] || {}, es = [], ot = [], ad = (arr, q) => { q.id = 'x' + hsh(q.t); if (USED[q.id]) return; USED[q.id] = 1; q.theme = ti; ALL[q.id] = q; arr.push(q); };
+    sp(x.esc).forEach(s => ad(es, { k: 'esc', t: s }));
+    sp(x.op).forEach(s => { ad(ot, { k: 'opc', t: `“${s}.” Você concorda?`, o: AGREE }); ad(ot, { k: 'opc', g: 1, t: `“${s}.” O que você acha que eu responderia?`, o: AGREE }); });
+    sp(x.quem).forEach(s => ad(ot, { k: 'quem', t: `Quem de nós ${s}?` }));
+    const a = shuffled(es, 'xe' + ti), b = shuffled(ot, 'xo' + ti), out = []; /* alterna: escrever, outra, escrever... */
+    for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); } return out; });
+  const DES = sp(window.DT2DES).map(t => { const q = { k: 'des', t, id: 'w' + hsh(t) }; ALL[q.id] = q; return q; });
+  const DUP = (window.DT2DUP || '').split(';').map(x => x.split('|').map(y => y.trim())).filter(x => x.length === 3).map(([w, a, b]) => { const q = { k: 'dup', t: `Desenho em dupla: ${w}!`, w, a, b, id: 'w' + hsh('dup' + w) }; ALL[q.id] = q; return q; });
+  function talks(date, seed) { const sc = schedule(seed || 'meutchan'), n = dayN(date), L = sc.sessions.length, T = THEMES.length, si = [(2 * n) % L, (2 * n + 1) % L];
+    return si.map((s, j) => { const x = sc.sessions[s], o = Object.assign({ e: THEMES[x.theme].e, n: THEMES[x.theme].n }, x);
+      if (n >= NEW0) { const p = XP[x.theme], qs = x.qs.slice();
+        if (p.length) qs.splice(Math.min(qs.length, 1 + (n + j) % 2), 0, p[Math.floor(s / T) % p.length]);
+        /* um desenho por dia, alternando o papo: dia sim dia não é em dupla */
+        if (j === n % 2) { const dd = (n - NEW0) % 2 ? DUP : DES, k = Math.floor((n - NEW0) / 2); if (dd.length) qs.push(shuffled(dd, 'dw' + (seed || 'meutchan') + Math.floor(k / dd.length))[k % dd.length]); }
+        o.qs = qs; }
+      return o; }); }
   window.DT2GEN = { THEMES, ALL, talks, schedule, dayN };
 })();
