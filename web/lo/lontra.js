@@ -1,0 +1,300 @@
+/* ===== Lontrinha 2: sala decorada, loja, comer, banho, sono, viagem (minigames em lo/jogos.js) =====
+   Estado compartilhado do casal em S.lontra (v:2). Moedas do pet = moedas do casal (S.coins). Fichas do gacha via gx. */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMBED = /embed=1/.test(location.search);
+const NOW = () => Date.now();
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ---------- sons (sintetizados) ---------- */
+let APPSND = true, LOSND = (() => { try { return localStorage.getItem('mt_lo_snd') !== '0'; } catch (e) { return true; } })();
+const sndOn = () => APPSND && LOSND;
+let AC = null, MS = null;
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); MS = AC.createGain(); MS.gain.value = .5; MS.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (sndOn()) ac(); }, { passive: true, capture: true }));
+function tn(type, f0, f1, dur, vol, at) { const c = ac(); if (!c) return; const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .25, t + Math.min(.015, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(MS); o.start(t); o.stop(t + dur + .03); }
+function nz(dur, vol, at, f, q, f2) { const c = ac(); if (!c) return; const t = c.currentTime + (at || 0), n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(f || 1200, t); if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur); bp.Q.value = q || 1; const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(bp); bp.connect(g); g.connect(MS); s.start(t); s.stop(t + dur + .02); }
+const SFX = {
+  pop: () => tn('sine', 520, 880, .09, .18),
+  eat: () => { for (let i = 0; i < 4; i++) { nz(.07, .28, i * .16, 900, 2.5, 500); tn('square', 180, 120, .05, .05, i * .16); } tn('sine', 660, 990, .14, .16, .7); },
+  bath: () => { for (let i = 0; i < 9; i++) { const f = 500 + Math.random() * 900; tn('sine', f, f * 1.9, .09, .14, i * .09 + Math.random() * .04); } nz(.6, .06, 0, 3000, .7); },
+  sleep: () => [784, 659, 523, 392].forEach((f, i) => tn('sine', f, f, .45, .13, i * .32)),
+  wake: () => [523, 659, 784, 1047].forEach((f, i) => tn('triangle', f, f, .22, .16, i * .1)),
+  coin: () => { tn('square', 988, 988, .08, .1); tn('square', 1319, 1319, .3, .1, .08); },
+  buy: () => { SFX.coin(); [784, 988, 1175].forEach((f, i) => tn('sine', f, f, .2, .12, .3 + i * .08)); },
+  wear: () => { nz(.18, .12, 0, 2500, 1.2, 5000); tn('sine', 880, 1760, .18, .12, .14); },
+  car: () => { tn('sawtooth', 70, 140, .9, .09); tn('sawtooth', 72, 150, .9, .06); tn('square', 440, 440, .12, .1, .95); tn('square', 440, 440, .12, .1, 1.12); },
+  claim: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tn('triangle', f, f, i === 5 ? .5 : .14, .17, i * .12)); setTimeout(SFX.coin, 820); },
+  level: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tn('square', f, f, .16, .08, i * .09)); tn('triangle', 1568, 1568, .6, .14, .6); },
+  hit: () => { tn('triangle', 330, 220, .18, .16); tn('triangle', 262, 175, .22, .14, .16); },
+  score: () => tn('sine', 880, 1320, .08, .12),
+  flip: () => tn('triangle', 600, 900, .06, .1),
+  slice: () => nz(.12, .2, 0, 3500, 2, 1500)
+};
+const sfx = k => { if (!sndOn()) return; try { SFX[k] && SFX[k](); } catch (e) {} };
+
+/* ---------- imagens ---------- */
+const IMG = {};
+function img(src) { if (!IMG[src]) { const i = new Image(); i.src = src; IMG[src] = i; } return IMG[src]; }
+const SPR = { idle: { s: 'lo/idle.png', w: 72, h: 72, n: 8, ms: 120 }, sad: { s: 'lo/sad.png', w: 84, h: 84, n: 8, ms: 150 }, drive: { s: 'lo/drive.png', w: 80, h: 80, n: 9, ms: 110 },
+  eat: { s: 'lo/eat.png', w: 30, h: 31, n: 8, ms: 150 }, bath: { s: 'lo/bath.png', w: 84, h: 84, n: 9, ms: 130 }, sleep: { s: 'lo/sleep.png', w: 76, h: 76, n: 9, ms: 260 } };
+Object.values(SPR).forEach(p => img(p.s)); img('lo/decor.png');
+const ok = i => i && i.complete && i.naturalWidth > 0;
+/* desenha o pet (cx = centro, by = base) */
+function drawPet(g, mode, cx, by, sc, t, wear) {
+  const p = SPR[mode] || SPR.idle, im = img(p.s); if (!ok(im)) return; const f = Math.floor(t / p.ms) % p.n, w = p.w * sc, h = p.h * sc, x = Math.round(cx - w / 2), y = Math.round(by - h);
+  g.drawImage(im, f * p.w, 0, p.w, p.h, x, y, w, h);
+  if (wear && (mode === 'idle' || mode === 'sad')) { const o = img('lo/roupa/' + wear + (mode === 'sad' ? '-s' : '-i') + '.png'); if (ok(o)) g.drawImage(o, f * p.w, 0, p.w, p.h, x, y, w, h); }
+}
+function drawDecor(g, k, x, y, sc, sy) { const a = img('lo/decor.png'); if (!ok(a)) return; g.drawImage(a, (k % 16) * 48, Math.floor(k / 16) * 48, 48, 48, Math.round(x), Math.round(y), 48 * (sc || 1), 48 * (sy || sc || 1)); }
+
+/* ---------- catálogo ---------- */
+const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const CAT = [
+  { k: 'roupa', n: 'Roupas', e: '👕' }, { k: 'sofa', n: 'Sofás', e: '🛋️', ids: R(128, 143).concat(R(0, 4)), p: 2400 }, { k: 'mesa', n: 'Mesas', e: '🪑', ids: R(5, 16), p: 1500 },
+  { k: 'lustre', n: 'Lustres', e: '💡', ids: R(84, 98).concat(R(170, 177)), p: 1800 }, { k: 'janela', n: 'Janelas', e: '🪟', ids: R(144, 156), p: 2100 }, { k: 'porta', n: 'Portas', e: '🚪', ids: R(29, 59), p: 1200 },
+  { k: 'tapete', n: 'Tapetes', e: '🟫', ids: R(112, 127).concat(R(157, 169)), p: 1200 }, { k: 'brinq', n: 'Brinquedos', e: '🧸', ids: R(69, 83).concat(R(99, 111)), p: 1200 },
+  { k: 'deco', n: 'Decoração', e: '🪴', ids: R(17, 28).concat(R(60, 68)), p: 1800 }, { k: 'chao', n: 'Chão', e: '🟨' }, { k: 'parede', n: 'Parede', e: '🧱' }];
+const WALLDECO = [20, 60, 63];
+const PRICE = { 0: 3600, 1: 3600, 2: 3600, 3: 3600, 4: 3600, 26: 3000, 28: 2700, 27: 2700, 104: 900, 106: 900, 83: 900 };
+const ROUPAS = [['astronaut', 'Astronauta', 2700], ['autumn', 'Look de outono', 1500], ['barbarianfullc', 'Bárbara', 2400], ['beach', 'Praiana', 1200], ['blackcutedrago', 'Dragãozinho', 3600], ['brazilfulljers', 'Camisa do Brasil', 1800],
+  ['crackledeggcos', 'Ovinho', 2100], ['dinossaursleep', 'Dino pijama', 2700], ['etcostume', 'ET', 2400], ['farmstylefullc', 'Fazendeira', 1500], ['ghostcostume', 'Fantasminha', 1800], ['greenbaypacker', 'Futebol americano', 1800],
+  ['halloween', 'Abóbora', 2100], ['heartcostumewi', 'Coração', 2400], ['itguy', 'Pessoa de TI', 1500], ['iceglacialfull', 'Rainha do gelo', 3000], ['idolkpopfullst', 'Idol de K-pop', 2700], ['kingfullcostum', 'Realeza', 4500],
+  ['luffy', 'Pirata de chapéu de palha', 3000], ['militaryfullco', 'Militar', 1800], ['ninjacostumefu', 'Ninja', 2400], ['pandastylepaja', 'Pijama de panda', 2400], ['pikachucostume', 'Ratinho elétrico', 3000], ['pinkhairtierib', 'Vestido florido', 2100],
+  ['pixeltamagotch', 'Tamagotchi', 2700], ['santafullcostu', 'Mamãe Noel', 2400], ['sheldoncostume', 'Nerd', 1800], ['winterfullcost', 'Inverno', 1800], ['zorofullcostum', 'Espadachim', 3000], ['greenextraterr', 'Alien verde', 2700]];
+const FLOORS = [['madeira', 'Madeira clara', 0], ['escura', 'Madeira escura', 2400], ['mrosa', 'Madeira rosada', 2700], ['taco', 'Taco', 2700], ['xadrez', 'Xadrez preto e branco', 2700], ['xadrosa', 'Xadrez rosa', 2700], ['xadverde', 'Xadrez verde', 2700], ['azulejo', 'Azulejo azul', 2400], ['azrosa', 'Azulejo rosa', 2400], ['carpete', 'Carpete rosa', 2100], ['carpazul', 'Carpete azul', 2100], ['carplilas', 'Carpete lilás', 2100], ['grama', 'Gramadinho', 3000], ['marmore', 'Mármore', 3600]];
+const WALLS = [['rosa', 'Listrado rosa', 0], ['listazul', 'Listrado azul', 2100], ['listverde', 'Listrado verde', 2100], ['listlilas', 'Listrado lilás', 2100], ['creme', 'Creme com lambri', 2100], ['azul', 'Azul de bolinhas', 2400], ['rosab', 'Rosa de bolinhas', 2400], ['menta', 'Menta xadrez', 2400], ['tijolo', 'Tijolinho', 3000], ['tijbranco', 'Tijolinho branco', 3000], ['tabua', 'Tábuas', 2700], ['tabbranca', 'Tábuas brancas', 2700], ['noite', 'Céu estrelado', 3600], ['flores', 'Florzinhas', 2700]];
+const DEF = { sofa: 129, mesa: 11, lustre: 175, janela: 146, porta: 43, tapete: 113, brinq: 106, deco: 21, chao: 'madeira', parede: 'rosa' };
+const SLOTNAME = { sofa: 'Sofá', mesa: 'Mesa', lustre: 'Lustre', janela: 'Janela', porta: 'Porta', tapete: 'Tapete', brinq: 'Brinquedo', deco: 'Decoração' };
+function itemsOf(k) { if (k === 'roupa') return ROUPAS.map(([id, n, p]) => ({ id: 'r' + id, v: id, n, p })); if (k === 'chao') return FLOORS.map(([id, n, p]) => ({ id: 'f' + id, v: id, n, p }));
+  if (k === 'parede') return WALLS.map(([id, n, p]) => ({ id: 'w' + id, v: id, n, p })); const c = CAT.find(x => x.k === k); return c.ids.map((d, i) => ({ id: 'd' + d, v: d, n: SLOTNAME[k] + ' ' + (i + 1), p: PRICE[d] || c.p })); }
+
+/* ---------- estado ---------- */
+let REM = null, COINS = 0, GOT = false, ME = 'Eu', THEM = 'Amor', PM = '', PT = '';
+const LS = 'mt_lontra2_teste';
+function fresh() { const n = NOW(), own = {}; Object.entries(DEF).forEach(([k, v]) => { own[typeof v === 'number' ? 'd' + v : (k === 'chao' ? 'f' : 'w') + v] = 1; });
+  return { v: 2, name: 'Lontrinha', st: { fome: 80, energia: 80, higiene: 80, feliz: 80, saude: 100 }, lt: n, xp: 0, wear: '', own, room: Object.assign({}, DEF), sleep: null, trip: null, games: {}, born: n, al: {}, msgAt: n + 2 * 36e5, log: {} }; }
+function cur() { if (REM && REM.v === 2) return REM; return null; }
+const RATE = { awake: { fome: 5, energia: 3.5, higiene: 3, feliz: 4 }, sleep: { fome: 1.5, energia: -12.5, higiene: 1, feliz: 0 } };
+/* aplica o tempo que passou (sem salvar) */
+function tick(s0, now) { const s = JSON.parse(JSON.stringify(s0)); now = now || NOW(); if (s.trip) { s.lt = now; return s; }
+  let t = s.lt || now;
+  if (s.sleep) { const end = Math.min(now, s.sleep.until); if (end > t) { dec(s, RATE.sleep, (end - t) / 36e5); t = end; } if (now >= s.sleep.until) { if (!s.sleep.night) s.st.energia = 100; s.sleep = null; } }
+  if (!s.sleep && now > t) dec(s, RATE.awake, (now - t) / 36e5);
+  s.lt = now; return s; }
+function dec(s, r, h) { const st = s.st; Object.keys(r).forEach(k => { st[k] = clamp((st[k] == null ? 80 : st[k]) - r[k] * h, 0, 100); });
+  const zero = ['fome', 'higiene', 'energia'].filter(k => st[k] <= 0).length; if (zero) st.saude = clamp((st.saude == null ? 100 : st.saude) - 5 * zero * h, 0, 100); else if (st.fome >= 40 && st.higiene >= 40 && st.energia >= 30) st.saude = clamp((st.saude == null ? 100 : st.saude) + 3 * h, 0, 100); }
+const lvlOf = xp => Math.floor(Math.sqrt((xp || 0) / 40)) + 1, xpAt = l => 40 * (l - 1) * (l - 1);
+function mood(s) { const st = s.st; if (st.saude < 40) return 'doente'; const m = Math.min(st.fome, st.higiene, st.feliz, st.energia); return m < 30 ? 'triste' : m < 55 ? 'ok' : 'feliz'; }
+const sleepy = () => { const h = new Date().getHours(); return h >= 22 || h < 6; };
+
+/* salvar: muda o estado e manda pro app */
+function commit(fn, o) { o = o || {}; let s = cur(); if (!s) { toast('Carregando…'); return false; } s = tick(s); const lv0 = lvlOf(s.xp); const r = fn(s); if (r === false) return false;
+  if (o.xp) s.xp = (s.xp || 0) + o.xp; if (o.log) { const id = NOW().toString(36) + Math.random().toString(36).slice(2, 5); s.log[id] = { at: NOW(), w: ME, k: o.log, x: o.x || '' }; const ks = Object.keys(s.log).sort((a, b) => s.log[a].at - s.log[b].at); while (ks.length > 30) delete s.log[ks.shift()]; }
+  REM = s; const dc = o.dc || 0; COINS = Math.max(0, COINS + dc);
+  if (EMBED) parent.postMessage({ t: 'loSave', s, dc, gx: o.gx || 0 }, '*'); else { try { localStorage.setItem(LS, JSON.stringify({ s, coins: COINS })); } catch (e) {} }
+  if (o.log && EMBED) parent.postMessage({ t: 'loEv', k: o.log, x: o.x || '', name: s.name }, '*');
+  if (lvlOf(s.xp) > lv0) { setTimeout(() => { sfx('level'); toast('Subiu pro nível ' + lvlOf(s.xp) + '! 🎉'); }, 400); }
+  render(); return true; }
+function pay(p) { if (COINS < p) { toast('Moedas insuficientes 🪙'); sfx('hit'); return false; } return true; }
+
+/* ---------- ponte com o app ---------- */
+window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
+  COINS = d.coins || 0; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
+  const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null;
+  if (!REM && first) { REM = fresh(); parent.postMessage({ t: 'loSave', s: REM, dc: 0 }, '*'); }
+  render(); });
+if (EMBED) { parent.postMessage({ t: 'loHello' }, '*'); setTimeout(() => { if (!GOT) parent.postMessage({ t: 'loHello' }, '*'); }, 1500); }
+else { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); REM = j && j.s && j.s.v === 2 ? j.s : fresh(); COINS = j ? j.coins : 6000; } catch (e) { REM = fresh(); COINS = 6000; } GOT = true; }
+
+/* ---------- utilidades de tela ---------- */
+let toastT = null;
+function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2600); }
+const hms = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}h${String(m).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
+function openF(id) { document.querySelectorAll('.full').forEach(f => f.classList.toggle('on', f.id === id)); }
+function closeF() { document.querySelectorAll('.full').forEach(f => f.classList.remove('on')); anim.extra = null; render(); }
+const backBtn = (fn) => `<button class="ib" onclick="${fn || 'closeF()'}" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+const fmt = n => Number(n || 0).toLocaleString('pt-BR');
+const coinPill = () => `<span class="pill"><i>🪙</i>${fmt(COINS)}</span>`;
+
+/* ---------- pisos e paredes (desenhados) ---------- */
+const RW = 192, RH = 160, FLOORY = 96;
+function wallPaint(g, id, w, h) {
+  const F = (c, x, y, ww, hh) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); };
+  const ST = { rosa: ['#F8C9D6', '#F3B5C6'], listazul: ['#CFE6F7', '#B8D8F0'], listverde: ['#D6F0D8', '#BFE5C3'], listlilas: ['#E6DAFA', '#D3C2F3'] }, DOT = { azul: ['#BFDDF2', '#FFFFFF'], rosab: ['#FAD0DD', '#FFFFFF'] }, BR = { tijolo: ['#C9714F', '#E0D2C0', '#B8603F'], tijbranco: ['#EFEAE4', '#C9C1B6', '#E0D8CE'] }, TB = { tabua: ['#C99A6B', '#BE8D5E', '#D2A675', '#9C6E45'], tabbranca: ['#F1ECE6', '#E6DFD6', '#F8F4EF', '#CFC6BA'] };
+  if (ST[id]) { F(ST[id][0], 0, 0, w, h); for (let x = 0; x < w; x += 16) F(ST[id][1], x, 0, 8, h); }
+  else if (id === 'creme') { F('#F4E6CC', 0, 0, w, h); F('#E2CBA5', 0, h - 30, w, 30); for (let x = 4; x < w; x += 22) F('#D4BB93', x, h - 26, 16, 22); F('#C9AE85', 0, h - 31, w, 2); }
+  else if (DOT[id]) { F(DOT[id][0], 0, 0, w, h); g.fillStyle = DOT[id][1]; for (let y = 6; y < h; y += 14) for (let x = (y / 14 % 2) * 7 + 4; x < w; x += 14) g.fillRect(x, y, 3, 3); }
+  else if (id === 'menta') { F('#C9EDDD', 0, 0, w, h); g.fillStyle = '#B2E0CB'; for (let y = 0; y < h; y += 12) for (let x = 0; x < w; x += 12) if ((x + y) / 12 % 2 === 0) g.fillRect(x, y, 12, 12); g.fillStyle = '#E5F7EF'; for (let x = 0; x < w; x += 12) g.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += 12) g.fillRect(0, y, w, 1); }
+  else if (BR[id]) { const c = BR[id]; F(c[0], 0, 0, w, h); g.fillStyle = c[1]; for (let y = 0; y < h; y += 8) { g.fillRect(0, y, w, 1); for (let x = (y / 8 % 2) * 8; x < w; x += 16) g.fillRect(x, y, 1, 8); } g.fillStyle = c[2]; for (let y = 1; y < h; y += 8) for (let x = (y / 8 % 2) * 8 + 3; x < w; x += 32) g.fillRect(x, y + 3, 6, 2); }
+  else if (TB[id]) { const c = TB[id]; F(c[0], 0, 0, w, h); for (let x = 0; x < w; x += 12) { F(x / 12 % 2 ? c[1] : c[2], x, 0, 12, h); F(c[3], x, 0, 1, h); } g.fillStyle = c[3]; for (let x = 5; x < w; x += 24) g.fillRect(x, 20 + x % 30, 2, 2); }
+  else if (id === 'noite') { F('#2C3164', 0, 0, w, h); const r = mulberry(7); g.fillStyle = '#FFF4B8'; for (let i = 0; i < 60; i++) { const x = r() * w | 0, y = r() * h | 0; g.fillRect(x, y, 1, 1); if (i % 7 === 0) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } } }
+  else { F('#FFF1B8', 0, 0, w, h); const c = ['#F7A6C1', '#A8D8F0', '#B8E0A0']; for (let y = 8; y < h; y += 18) for (let x = (y / 18 % 2) * 12 + 6; x < w; x += 24) { g.fillStyle = c[(x + y) % 3]; g.fillRect(x - 2, y, 5, 1); g.fillRect(x, y - 2, 1, 5); g.fillStyle = '#F5C542'; g.fillRect(x, y, 1, 1); } }
+}
+function floorPaint(g, id, w, h, y0) {
+  const F = (c, x, y, ww, hh) => { g.fillStyle = c; g.fillRect(x, y0 + y, ww, hh); };
+  const WD = { madeira: ['#D9A66E', '#CF9A62', '#E2B07A', '#B98450'], escura: ['#7A4E33', '#6F452C', '#865839', '#55331F'], mrosa: ['#E9B3B8', '#E0A3AA', '#F0C2C6', '#C98790'] }, CK = { xadrez: ['#2D2A35', '#F1ECE4'], xadrosa: ['#F49BB8', '#FFF0F5'], xadverde: ['#6DBB7A', '#EAF7EC'] }, AZ = { azulejo: ['#D9EEF8', '#BFE1F2', '#E8F5FB'], azrosa: ['#F9DDE6', '#F3C5D4', '#FDEEF3'] }, CP = { carpete: ['#EFA3BE', '#E68EAD', '#F6B8CE'], carpazul: ['#9CC8EE', '#86B8E6', '#B4D6F3'], carplilas: ['#C7B2F0', '#B59CE8', '#D7C7F5'] };
+  if (WD[id]) { const a = WD[id]; for (let y = 0, r = 0; y < h; y += 7, r++) { F(a[r % 3], 0, y, w, 7); F(a[3], 0, y + 6, w, 1); for (let x = (r * 23) % 40; x < w; x += 40) F(a[3], x, y, 1, 7); } }
+  else if (id === 'taco') { F('#C98E5A', 0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 16) { const o = (x / 16 + y / 8) % 2; F(o ? '#D69C66' : '#BE8250', x, y, 16, 8); if (o) for (let i = 4; i < 16; i += 4) F('#B07545', x + i, y, 1, 8); else for (let i = 2; i < 8; i += 3) F('#A86F40', x, y + i, 16, 1); } }
+  else if (CK[id]) { for (let y = 0; y < h; y += 9) for (let x = 0; x < w; x += 9) F((x / 9 + y / 9) % 2 ? CK[id][0] : CK[id][1], x, y, 9, 9); }
+  else if (AZ[id]) { const c = AZ[id]; F(c[0], 0, 0, w, h); for (let y = 0; y < h; y += 10) for (let x = 0; x < w; x += 10) { F((x + y) / 10 % 2 ? c[1] : c[2], x + 1, y + 1, 9, 9); } }
+  else if (CP[id]) { const c = CP[id]; F(c[0], 0, 0, w, h); const r = mulberry(3); for (let i = 0; i < 260; i++) F(r() > .5 ? c[1] : c[2], r() * w | 0, r() * h | 0, 1, 1); }
+  else if (id === 'grama') { F('#8CCB5E', 0, 0, w, h); const r = mulberry(5); for (let i = 0; i < 200; i++) { const x = r() * w | 0, y = r() * h | 0; F('#6FB348', x, y, 1, 2); if (i % 17 === 0) { F('#FFFFFF', x, y, 1, 1); F('#F7D046', x + 1, y + 1, 1, 1); } } }
+  else { F('#EEEAF0', 0, 0, w, h); g.strokeStyle = '#C9C3CF'; g.lineWidth = 1; const r = mulberry(11); for (let i = 0; i < 9; i++) { g.beginPath(); let x = r() * w, y = y0 + r() * h; g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 8 + r() * 14; y += (r() - .5) * 10; g.lineTo(x, y); } g.stroke(); } for (let y = 0; y < h; y += 18) F('#DCD6DE', 0, y, w, 1); }
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- sala ---------- */
+let bgC = null, bgKey = '';
+function roomBg(room) { const k = room.parede + '|' + room.chao; if (bgC && bgKey === k) return bgC; bgC = document.createElement('canvas'); bgC.width = RW; bgC.height = RH; const g = bgC.getContext('2d');
+  wallPaint(g, room.parede, RW, FLOORY); floorPaint(g, room.chao, RW, RH - FLOORY, FLOORY);
+  g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, FLOORY, RW, 3); g.fillStyle = '#FFFFFF'; g.fillRect(0, FLOORY - 4, RW, 4); g.fillStyle = '#D9C9D0'; g.fillRect(0, FLOORY - 1, RW, 1);
+  const sh = g.createLinearGradient(0, 0, 0, FLOORY); sh.addColorStop(0, 'rgba(0,0,0,.10)'); sh.addColorStop(.25, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, RW, FLOORY); bgKey = k; return bgC; }
+const SL = { janela: [6, 16], porta: [144, 50], lustre: [56, -8], sofa: [2, 64], deco: [42, 50], decoW: [56, 20], mesa: [104, 84], tapete: [56, 112], brinq: [26, 134] };
+function drawRoom(g, room, t, pet, opt) { opt = opt || {}; g.imageSmoothingEnabled = false; g.drawImage(roomBg(room), 0, 0);
+  const D = (k, x, y, sy) => { if (k != null && k !== '') drawDecor(g, +k, x, y, 1, sy); };
+  D(room.janela, SL.janela[0], SL.janela[1]); D(room.porta, SL.porta[0], SL.porta[1]);
+  if (WALLDECO.includes(+room.deco)) D(room.deco, SL.decoW[0], SL.decoW[1]);
+  D(room.tapete, SL.tapete[0], SL.tapete[1], .72);
+  D(room.sofa, SL.sofa[0], SL.sofa[1]); if (!WALLDECO.includes(+room.deco)) D(room.deco, SL.deco[0], SL.deco[1]); D(room.mesa, SL.mesa[0], SL.mesa[1]);
+  if (pet) { g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(80, 150, 20, 4, 0, 0, 7); g.fill(); drawPet(g, pet.mode, 80, 153 + (pet.mode === 'sad' ? 6 : 0), 1, t, pet.wear); }
+  if (room.brinq != null && room.brinq !== '') drawDecor(g, +room.brinq, SL.brinq[0], SL.brinq[1], .5); D(room.lustre, SL.lustre[0], SL.lustre[1]);
+  if (opt.night) { g.fillStyle = 'rgba(20,20,60,.35)'; g.fillRect(0, 0, RW, RH); } }
+
+/* quarto (sono) */
+function drawBedroom(g, t, w, h) { g.imageSmoothingEnabled = false; g.fillStyle = '#2C3164'; g.fillRect(0, 0, w, h); const r = mulberry(9); g.fillStyle = '#FFF4B8'; for (let i = 0; i < 40; i++) g.fillRect(r() * w | 0, r() * 70 | 0, 1, 1);
+  g.fillStyle = '#4A3B6B'; g.fillRect(128, 14, 52, 46); g.fillStyle = '#1B1E44'; g.fillRect(132, 18, 44, 38); g.fillStyle = '#FFF4B8'; g.beginPath(); g.arc(162, 30, 8, 0, 7); g.fill(); g.fillStyle = '#1B1E44'; g.beginPath(); g.arc(158, 27, 7, 0, 7); g.fill(); g.fillStyle = '#4A3B6B'; g.fillRect(153, 18, 2, 38); g.fillRect(132, 36, 44, 2);
+  floorPaint(g, 'escura', w, h - 92, 92); g.fillStyle = 'rgba(10,10,40,.45)'; g.fillRect(0, 92, w, h - 92); g.fillStyle = '#3A2F5A'; g.fillRect(0, 88, w, 4);
+  g.fillStyle = 'rgba(255,240,180,.10)'; g.beginPath(); g.moveTo(128, 60); g.lineTo(180, 60); g.lineTo(130, 150); g.lineTo(70, 150); g.fill();
+  drawPet(g, 'sleep', 84, 156, 2, t); }
+/* banheiro */
+function drawBath(g, t, w, h) { g.imageSmoothingEnabled = false; for (let y = 0; y < h; y += 12) for (let x = 0; x < w; x += 12) { g.fillStyle = (x + y) / 12 % 2 ? '#CFEAF7' : '#E9F6FC'; g.fillRect(x, y, 12, 12); g.fillStyle = '#B5DBEE'; g.fillRect(x, y, 12, 1); g.fillRect(x, y, 1, 12); }
+  g.fillStyle = '#9FD0E8'; g.fillRect(0, 110, w, h - 110); for (let x = 0; x < w; x += 10) { g.fillStyle = '#8CC4DF'; g.fillRect(x, 110, 1, h - 110); } g.fillStyle = '#FFFFFF'; g.fillRect(0, 108, w, 3);
+  const r = mulberry(Math.floor(t / 300)); for (let i = 0; i < 8; i++) { const x = 40 + r() * 140, y = 20 + ((t / 12 + i * 37) % 90); g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x, y, 2 + (i % 3), 0, 7); g.stroke(); }
+  drawPet(g, 'bath', 112, 152, 1.6, t); }
+/* estrada (viagem): de norte a sul, o carrinho vem na direção da tela */
+const TRIPS = {
+  praia: { n: 'Praia', e: '🏖️', h: [3, 6], xp: [40, 70], d: 'Sol, areia e mar', L: [['Copacabana', 'Brasil', '🇧🇷'], ['Jericoacoara', 'Brasil', '🇧🇷'], ['Fernando de Noronha', 'Brasil', '🇧🇷'], ['Bondi Beach', 'Austrália', '🇦🇺'], ['Maldivas', 'Maldivas', '🇲🇻'], ['Bora Bora', 'Polinésia Francesa', '🇵🇫'], ['Cancún', 'México', '🇲🇽'], ['Algarve', 'Portugal', '🇵🇹'], ['Santorini', 'Grécia', '🇬🇷'], ['Waikiki', 'Estados Unidos', '🇺🇸'], ['Phuket', 'Tailândia', '🇹🇭'], ['Bali', 'Indonésia', '🇮🇩'], ['Zanzibar', 'Tanzânia', '🇹🇿'], ['Punta Cana', 'República Dominicana', '🇩🇴'], ['Amalfi', 'Itália', '🇮🇹'], ['Okinawa', 'Japão', '🇯🇵']] },
+  montanha: { n: 'Montanha e campo', e: '🏔️', h: [4, 8], xp: [50, 80], d: 'Ar puro e paisagem', L: [['Alpes Suíços', 'Suíça', '🇨🇭'], ['Patagônia', 'Argentina', '🇦🇷'], ['Campos do Jordão', 'Brasil', '🇧🇷'], ['Chapada Diamantina', 'Brasil', '🇧🇷'], ['Monte Fuji', 'Japão', '🇯🇵'], ['Banff', 'Canadá', '🇨🇦'], ['Toscana', 'Itália', '🇮🇹'], ['Highlands', 'Escócia', '🏴'], ['Himalaia', 'Nepal', '🇳🇵'], ['Machu Picchu', 'Peru', '🇵🇪'], ['Capadócia', 'Turquia', '🇹🇷'], ['Fiordes', 'Noruega', '🇳🇴'], ['Serra Gaúcha', 'Brasil', '🇧🇷'], ['Andes', 'Chile', '🇨🇱']] },
+  cidade: { n: 'Cidade', e: '🏙️', h: [1, 3], xp: [15, 35], d: 'Passeio rapidinho', L: [['Paris', 'França', '🇫🇷'], ['Tóquio', 'Japão', '🇯🇵'], ['Nova York', 'Estados Unidos', '🇺🇸'], ['Londres', 'Inglaterra', '🇬🇧'], ['Seul', 'Coreia do Sul', '🇰🇷'], ['Lisboa', 'Portugal', '🇵🇹'], ['Buenos Aires', 'Argentina', '🇦🇷'], ['Rio de Janeiro', 'Brasil', '🇧🇷'], ['São Paulo', 'Brasil', '🇧🇷'], ['Barcelona', 'Espanha', '🇪🇸'], ['Amsterdã', 'Holanda', '🇳🇱'], ['Cidade do México', 'México', '🇲🇽'], ['Istambul', 'Turquia', '🇹🇷'], ['Sydney', 'Austrália', '🇦🇺'], ['Berlim', 'Alemanha', '🇩🇪']] },
+  turismo: { n: 'Pontos turísticos', e: '🗼', h: [2, 4], xp: [25, 50], d: 'Foto em lugar famoso', L: [['Torre Eiffel', 'França', '🇫🇷'], ['Cristo Redentor', 'Brasil', '🇧🇷'], ['Coliseu', 'Itália', '🇮🇹'], ['Muralha da China', 'China', '🇨🇳'], ['Taj Mahal', 'Índia', '🇮🇳'], ['Pirâmides de Gizé', 'Egito', '🇪🇬'], ['Estátua da Liberdade', 'Estados Unidos', '🇺🇸'], ['Sagrada Família', 'Espanha', '🇪🇸'], ['Big Ben', 'Inglaterra', '🇬🇧'], ['Ópera de Sydney', 'Austrália', '🇦🇺'], ['Petra', 'Jordânia', '🇯🇴'], ['Chichén Itzá', 'México', '🇲🇽'], ['Cataratas do Iguaçu', 'Brasil', '🇧🇷'], ['Angkor Wat', 'Camboja', '🇰🇭']] } };
+function drawRoad(g, t, w, h, k) { g.imageSmoothingEnabled = false; const sp = (t / 16) % 40;
+  const side = { praia: ['#F4DFA2', '#E8CC85'], montanha: ['#7CBF5A', '#6AAD4A'], cidade: ['#B9B6C2', '#A9A6B3'], turismo: ['#9FD37A', '#8CC466'] }[k] || ['#9FD37A', '#8CC466'];
+  g.fillStyle = side[0]; g.fillRect(0, 0, w, h); for (let y = -40 + (40 - sp); y < h; y += 20) { g.fillStyle = side[1]; g.fillRect(0, y, 56, 2); g.fillRect(w - 56, y + 10, 56, 2); }
+  if (k === 'praia') { g.fillStyle = '#4FB3E8'; g.fillRect(0, 0, 30, h); for (let y = -40 + (40 - sp); y < h; y += 14) { g.fillStyle = '#BFE7FA'; g.fillRect(22 + (y / 14 % 2) * 2, y, 8, 2); } }
+  const deco = { praia: ['🌴', '⛱️', '🐚'], montanha: ['🌲', '⛰️', '🌼'], cidade: ['🏢', '🏬', '🌳'], turismo: ['🏛️', '🌳', '📸'] }[k] || ['🌳'];
+  g.font = '20px serif'; g.textAlign = 'center'; for (let i = 0; i < 8; i++) { const y = ((i * 46 + (200 - t / 16 % 368)) % 368) - 30, L = i % 2 === 0; g.fillText(deco[i % deco.length], L ? (k === 'praia' ? 44 : 22 + (i % 3) * 6) : w - 24 - (i % 3) * 6, y); }
+  g.fillStyle = '#5B5868'; g.fillRect(56, 0, w - 112, h); g.fillStyle = '#4A4756'; g.fillRect(56, 0, 3, h); g.fillRect(w - 59, 0, 3, h);
+  g.fillStyle = '#F5D547'; for (let y = -40 + (40 - sp); y < h; y += 40) g.fillRect(w / 2 - 2, y, 4, 22);
+  drawPet(g, 'drive', w / 2, h - 10, 1.7, t); }
+
+/* ---------- animação ---------- */
+const anim = { extra: null };
+let raf = 0;
+function loop() { raf = requestAnimationFrame(loop); const t = performance.now(), s = cur(); if (!s) return; const v = tick(s);
+  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
+  if (anim.extra) try { anim.extra(t); } catch (e) {} }
+
+/* ---------- mensagens ---------- */
+const FOFAS = ['Amo morar com vocês dois 💗', 'Vocês são os melhores donos do mundo!', 'Hoje eu tô me sentindo muito amada 🥰', 'Bora brincar um pouquinho? 🎾', 'Sabia que lontras dormem de mãos dadas? Igual vocês 🦦💞', 'Tô com saudade de vocês!', 'Olha que sala linda a gente tem ✨', 'Um peixinho agora ia bem… 🐟', 'Vocês formam um casal muito fofo', 'Quando a gente viaja de novo? 🚗'];
+function bubble(v) { const st = v.st, h = new Date().getHours();
+  if (v.trip) return NOW() >= v.trip.end ? 'Voltei! Vem ver o que eu trouxe ✨' : null;
+  if (v.sleep) return null;
+  if (st.saude < 40) return 'Não tô me sentindo bem 🤒 Me dá um remedinho?';
+  if (st.fome < 25) return 'Tô com fominha… 🐟';
+  if (sleepy()) return 'Tô com soninho… me põe na caminha? 😴';
+  if (st.energia < 20) return 'Tô cansadinha 🥱';
+  if (st.higiene < 25) return 'Preciso de um banho 🛁';
+  if (st.feliz < 30) return 'Tô entediada… bora jogar? 🎮';
+  const L = Object.values(v.log || {}).filter(l => l.w !== ME).sort((a, b) => b.at - a.at)[0];
+  if (L && NOW() - L.at < 3 * 36e5) return THEM + ' ' + ({ feed: 'me deu comida', bath: 'me deu banho', sleep: 'me pôs pra dormir', wake: 'me acordou', play: 'brincou comigo', trip: 'me levou pra viajar', claim: 'me buscou da viagem', buy: 'comprou coisa nova', wear: 'trocou minha roupa' }[L.k] || 'cuidou de mim') + ' 💗';
+  return FOFAS[Math.floor(NOW() / 6e5) % FOFAS.length]; }
+
+/* ---------- tela principal ---------- */
+function bars(v) { const B = [['fome', '🐟', 'Barriga'], ['energia', '⚡', 'Energia'], ['higiene', '🫧', 'Higiene'], ['feliz', '💗', 'Felicidade']];
+  return `<div class="bars">${B.map(([k, e, n]) => `<div class="bar"><span class="e">${e}</span><div class="t">${n}<div class="tr"><i style="width:${Math.round(v.st[k])}%;background:var(--c-${k})"></i></div></div></div>`).join('')}</div>`; }
+function render() { const m = $('main'), s = cur(); if (!m) return; if (!s) { m.innerHTML = '<div class="card mut" style="text-align:center;margin-top:30px">Carregando a Lontrinha…</div>'; return; }
+  const v = tick(s), lv = lvlOf(v.xp), x0 = xpAt(lv), x1 = xpAt(lv + 1), md = mood(v), b = bubble(v);
+  const busy = v.sleep || v.trip, tr = v.trip, done = tr && NOW() >= tr.end;
+  let ctrl = '';
+  if (v.sleep) ctrl = `<div class="card col" style="display:flex;flex-direction:column;gap:10px;text-align:center"><b style="font-size:17px">😴 ${esc(v.name)} tá dormindo</b><span class="mut" style="font-weight:800;font-size:13.5px">${v.sleep.night ? 'Acorda sozinha às 6h. Se acordar antes, a energia não enche toda.' : 'Soneca: acorda com a energia cheia.'} Energia agora: ${Math.round(v.st.energia)}%</span><button class="btn w" onclick="wake()">☀️ Acordar</button></div>`;
+  else if (tr) { const T = TRIPS[tr.k], tot = tr.end - tr.start, el = NOW() - tr.start, pc = clamp(el / tot * 100, 0, 100);
+    ctrl = `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><span style="font-size:28px">${tr.f}</span><div class="sp"><b style="font-size:16px">${esc(v.name)} foi pra ${esc(tr.p)}</b><div class="mut" style="font-weight:800;font-size:13px">${esc(tr.c)} · ${T.e} ${T.n}</div></div></div>
+      <div class="prog"><i style="width:${pc}%"></i></div><div class="row mut" style="font-weight:800;font-size:13px"><span>${done ? 'Chegou! 🎉' : 'Volta em ' + hms(tr.end - NOW())}</span><span class="sp"></span><span>+${tr.rw.xp} XP · 🪙${tr.rw.c} · 🎟️${tr.rw.g}</span></div>
+      ${done ? `<button class="btn w" onclick="claimTrip()">✨ Receber ${esc(v.name)} e os presentes</button>` : el >= 30 * 6e4 ? `<button class="btn sec w" onclick="fastTrip()">⏩ Acelerar viagem (ganhos −10%)</button>` : `<div class="mut" style="font-size:12.5px;font-weight:800;text-align:center">O botão de acelerar aparece depois de 30 min de viagem</div>`}</div>`; }
+  const hot = k => ({ feed: v.st.fome < 35 || v.st.saude < 40, bath: v.st.higiene < 35, sleep: sleepy() || v.st.energia < 25, play: v.st.feliz < 35 }[k] ? ' hot' : '');
+  m.innerHTML = `<div class="row"><div class="sp" style="min-width:0"><input class="name" id="loName" value="${esc(v.name)}" maxlength="16" aria-label="Nome do pet" onchange="rename(this.value)"></div>${coinPill()}<button class="ib" onclick="openShop()" aria-label="Loja">🛍️</button><button class="ib" onclick="toggleSnd()" aria-label="Som">${sndOn() ? '🔊' : '🔇'}</button></div>
+    <div class="room"><canvas id="mainC" width="${RW}" height="${RH}"></canvas>${b ? `<div class="bub">${esc(b)}</div>` : ''}<div class="tag">${md === 'doente' && !busy ? '<span>🤒 Doente</span>' : ''}${v.wear && !busy ? '<span>👕 ' + esc((ROUPAS.find(r => r[0] === v.wear) || [0, ''])[1]) + '</span>' : ''}</div></div>
+    ${ctrl}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lvl">Nv ${lv}<div class="tr"><i style="width:${clamp((v.xp - x0) / (x1 - x0) * 100, 0, 100)}%"></i></div><span class="mut" style="font-size:12px">${v.xp - x0}/${x1 - x0} XP</span></div>${bars(v)}${v.st.saude < 70 ? `<div class="bar"><span class="e">❤️‍🩹</span><div class="t">Saúde<div class="tr"><i style="width:${Math.round(v.st.saude)}%;background:var(--c-saude)"></i></div></div></div>` : ''}</div>
+    ${busy ? '' : `<div class="acts"><button class="act${hot('feed')}" onclick="openFeed()"><span class="e">🐟</span>Comer</button><button class="act${hot('bath')}" onclick="openBath()"><span class="e">🛁</span>Banho</button><button class="act${hot('sleep')}" onclick="goSleep()"><span class="e">🌙</span>Dormir</button>
+      <button class="act${hot('play')}" onclick="openGames()"><span class="e">🎮</span>Brincar</button><button class="act" onclick="openTrip()"><span class="e">🚗</span>Viajar</button><button class="act" onclick="openShop()"><span class="e">🛍️</span>Loja</button></div>`}`;
+}
+window.rename = n => { n = String(n || '').trim().slice(0, 16); if (!n) return; commit(s => { s.name = n; }); };
+window.toggleSnd = () => { LOSND = !LOSND; try { localStorage.setItem('mt_lo_snd', LOSND ? '1' : '0'); } catch (e) {} if (LOSND) { ac(); sfx('pop'); } render(); if (!APPSND && LOSND) toast('Os sons do app tão desligados (Menu › Aparência e sons)'); };
+
+/* ---------- comer ---------- */
+const FOODS = [['peixe', '🐟', 'Peixinho', 120, { fome: 25 }], ['camarao', '🦐', 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', '🍣', 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', '🎂', 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', '🧃', 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', '💊', 'Remedinho', 360, { saude: 50 }]];
+window.openFeed = () => { const v = tick(cur()); $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Hora de comer</h2>${coinPill()}</div><div class="fbody"><div class="mut" style="font-weight:800">Barriga: ${Math.round(v.st.fome)}%${v.st.saude < 40 ? ' · tá doentinha, o remédio ajuda' : ''}</div>
+  <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')"><span class="e">${e}</span><span><b>${n}</b><small>🪙${fmt(p)} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
+window.eat = id => { const F = FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return;
+  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="150" height="130"></canvas></div><div class="big">${F[1]} ${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
+  sfx('eat'); const c = $('eatC').getContext('2d'); const t0 = performance.now();
+  anim.extra = t => { c.imageSmoothingEnabled = false; c.clearRect(0, 0, 150, 130); const p = SPR.eat, im = img(p.s); if (ok(im)) { const f = Math.floor((t - t0) / p.ms) % p.n; c.drawImage(im, f * p.w, 0, p.w, p.h, 15, 4, 120, 124); } };
+  setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: 5, log: 'feed', x: F[2] }); closeF(); toast(F[1] + ' Delícia!'); }, 2600); };
+
+/* ---------- banho ---------- */
+window.openBath = () => { const v = tick(cur()); if (v.st.higiene >= 96) { toast('Já tô cheirosinha! ✨'); return; }
+  $('fBath').innerHTML = `<div class="fhead"><h2>Banho!</h2></div><div class="fbody" style="justify-content:center"><div class="stage"><canvas id="bathC" width="224" height="160"></canvas></div><div class="big">🫧 Esfrega, esfrega…</div></div>`; openF('fBath');
+  sfx('bath'); setTimeout(() => sfx('bath'), 1800); const c = $('bathC').getContext('2d'); anim.extra = t => drawBath(c, t, 224, 160);
+  setTimeout(() => { anim.extra = null; commit(s => { s.st.higiene = 100; s.st.feliz = clamp(s.st.feliz + 5, 0, 100); }, { xp: 8, log: 'bath' }); closeF(); toast('Cheirosinha! 🛁'); }, 4000); };
+
+/* ---------- sono ---------- */
+window.goSleep = () => { const v = tick(cur()); const night = sleepy(); if (!night && v.st.energia >= 90) { toast('Tô sem sono agora 😄'); return; }
+  const d = new Date(); let until; if (night) { const u = new Date(d); if (d.getHours() >= 22) u.setDate(u.getDate() + 1); u.setHours(6, 0, 0, 0); until = +u; } else until = NOW() + 2 * 36e5;
+  commit(s => { s.sleep = { at: NOW(), until, night }; }, { xp: 5, log: 'sleep' }); sfx('sleep'); toast(night ? 'Boa noite! 🌙 Acorda às 6h' : 'Soneca de até 2h 😴'); };
+window.wake = () => { commit(s => { if (!s.sleep) return false; if (!s.sleep.night) s.st.energia = 100; s.sleep = null; }, { log: 'wake' }); sfx('wake'); };
+
+/* ---------- viagem ---------- */
+window.openTrip = () => { const v = tick(cur()); if (v.st.energia < 20) { toast('Tô cansada demais pra dirigir 🥱'); return; }
+  $('fTrip').innerHTML = `<div class="fhead">${backBtn()}<h2>Pra onde?</h2></div><div class="fbody"><div class="mut" style="font-weight:800">${esc(v.name)} sorteia um lugar do mundo. Cada viagem dá XP, 🪙 10 a 50 e 🎟️ 1 a 5 fichas do gacha.</div>
+    <div class="trip">${Object.entries(TRIPS).map(([k, T]) => `<button onclick="startTrip('${k}')"><span class="e">${T.e}</span><b>${T.n}</b><small>${T.d}<br>${T.h[0]} a ${T.h[1]} horas</small></button>`).join('')}</div></div>`; openF('fTrip'); };
+window.startTrip = k => { const T = TRIPS[k], L = pick(T.L), mins = rnd(T.h[0] * 60, T.h[1] * 60), n = NOW();
+  commit(s => { s.trip = { k, p: L[0], c: L[1], f: L[2], start: n, end: n + mins * 6e4, rw: { xp: rnd(T.xp[0], T.xp[1]), c: rnd(10, 50), g: rnd(1, 5) } }; s.st.energia = clamp(s.st.energia - 10, 0, 100); }, { log: 'trip', x: 'pra ' + L[0] + ', ' + L[1] });
+  closeF(); sfx('car'); toast(T.e + ' Partiu ' + L[0] + '!'); };
+window.fastTrip = () => { const s = cur(); if (!s || !s.trip || NOW() - s.trip.start < 30 * 6e4) return; commit(s => { const r = s.trip.rw; s.trip.rw = { xp: Math.round(r.xp * .9), c: Math.round(r.c * .9), g: Math.max(1, Math.round(r.g * .9)) }; s.trip.end = NOW(); s.trip.fast = 1; }); sfx('car'); };
+window.claimTrip = () => { const s = cur(); if (!s || !s.trip || NOW() < s.trip.end) return; const r = s.trip.rw, p = s.trip.p;
+  commit(s => { s.trip = null; s.st.feliz = clamp(s.st.feliz + 20, 0, 100); }, { dc: r.c, gx: r.g, xp: r.xp, log: 'claim', x: p }); sfx('claim'); toast(`+${r.xp} XP · +🪙${r.c} · +🎟️${r.g}`); };
+
+/* ---------- loja ---------- */
+let shopK = 'roupa', shopSel = null;
+window.openShop = () => { shopSel = null; drawShop(); openF('fShop'); };
+window.shopTab = k => { shopK = k; shopSel = null; drawShop(); };
+function owned(s, it) { return !!(s.own || {})[it.id] || it.p === 0; }
+function using(s, it) { if (shopK === 'roupa') return s.wear === it.v; return String(s.room[shopK]) === String(it.v); }
+function drawShop() { const s = tick(cur()), items = itemsOf(shopK), sel = shopSel ? items.find(i => i.id === shopSel) : null, c = CAT.find(x => x.k === shopK);
+  const act = sel ? (owned(s, sel) ? (using(s, sel) ? (shopK === 'roupa' ? `<button class="btn sec" onclick="useIt('')">Tirar</button>` : `<span class="chip">Usando</span>`) : `<button class="btn" onclick="useIt('${sel.id}')">Usar</button>`) : `<button class="btn" onclick="buyIt('${sel.id}')" ${COINS < sel.p ? 'disabled' : ''}>Comprar 🪙${fmt(sel.p)}</button>`) : '';
+  $('fShop').innerHTML = `<div class="fhead">${backBtn()}<h2>Loja</h2>${coinPill()}</div><div class="fbody"><div class="tabs">${CAT.map(x => `<button class="${x.k === shopK ? 'on' : ''}" onclick="shopTab('${x.k}')">${x.e} ${x.n}</button>`).join('')}</div>
+    <div class="prev"><canvas id="prevC" width="${shopK === 'roupa' ? 160 : RW}" height="${shopK === 'roupa' ? 110 : RH}"></canvas><div class="pn"><b>${sel ? esc(sel.n) : shopK === 'roupa' ? 'Toca numa roupa pra provar' : 'Toca num item pra ver na sala'}</b>${act}</div></div>
+    <div class="grid">${items.map(it => `<button class="it${it.id === shopSel ? ' sel' : ''}" onclick="shopPick('${it.id}')"><canvas data-it="${it.id}" width="48" height="48"></canvas><span class="${owned(s, it) ? 'own' : ''}">${owned(s, it) ? 'Seu' : '🪙' + fmt(it.p)}</span>${using(s, it) ? '<span class="use">usando</span>' : ''}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('#fShop canvas[data-it]').forEach(cv => thumb(cv, items.find(i => i.id === cv.dataset.it)));
+  const pc = $('prevC').getContext('2d');
+  anim.extra = t => { pc.imageSmoothingEnabled = false; if (shopK === 'roupa') { pc.fillStyle = '#FFE3EC'; pc.fillRect(0, 0, 160, 110); pc.fillStyle = '#F8C9D6'; for (let x = 0; x < 160; x += 16) pc.fillRect(x, 0, 8, 80); pc.fillStyle = '#E9B98A'; pc.fillRect(0, 80, 160, 30); drawPet(pc, 'idle', 80, 104, 1.3, t, sel ? sel.v : s.wear); }
+    else { const room = Object.assign({}, s.room); if (sel) room[shopK] = sel.v; drawRoom(pc, room, t, { mode: 'idle', wear: s.wear }); } }; }
+function thumb(cv, it) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const go = () => { g.clearRect(0, 0, 48, 48);
+    if (shopK === 'roupa') { const o = img('lo/roupa/' + it.v + '-i.png'), b = img(SPR.idle.s); if (ok(b)) g.drawImage(b, 0, 0, 72, 72, -12, -16, 72, 72); if (ok(o)) g.drawImage(o, 0, 0, 72, 72, -12, -16, 72, 72); }
+    else if (shopK === 'chao') { floorPaint(g, it.v, 48, 48, 0); } else if (shopK === 'parede') { wallPaint(g, it.v, 48, 48); } else drawDecor(g, it.v, 0, 0, 1); };
+  go(); const o = shopK === 'roupa' ? img('lo/roupa/' + it.v + '-i.png') : img('lo/decor.png'); if (!ok(o)) o.addEventListener('load', go, { once: true }); }
+window.shopPick = id => { shopSel = shopSel === id ? null : id; sfx('pop'); drawShop(); };
+window.buyIt = id => { const it = itemsOf(shopK).find(i => i.id === id); if (!it || !pay(it.p)) return; const k = shopK;
+  commit(s => { s.own[id] = 1; if (k === 'roupa') s.wear = it.v; else s.room[k] = it.v; }, { dc: -it.p, log: 'buy', x: it.n }); sfx('buy'); toast('Comprado! Já tá usando ✨'); drawShop(); };
+window.useIt = id => { const k = shopK; const it = id ? itemsOf(k).find(i => i.id === id) : null; commit(s => { if (k === 'roupa') s.wear = it ? it.v : ''; else s.room[k] = it.v; }, k === 'roupa' ? { log: 'wear' } : {}); sfx('wear'); drawShop(); };
+
+/* ---------- jogos (lo/jogos.js preenche) ---------- */
+window.openGames = () => { if (window.LOGAMES) LOGAMES.open(); };
+
+setInterval(() => { if (!document.querySelector('.full.on')) render(); }, 30000);
+render(); loop();

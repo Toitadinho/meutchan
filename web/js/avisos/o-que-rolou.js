@@ -26,7 +26,7 @@
     const e = S.themEta; const ek = e && e.on ? 'on' + e.at : ''; if (seenEta === null) seenEta = ek; else if (ek && ek !== seenEta) { seenEta = ek; add('them', 'eta', th + ' tá indo te encontrar 🚗', e.at, e.min != null ? 'chegada em ~' + e.min + ' min' : ''); } }
 
   /* tela */
-  const IC = { beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
+  const IC = { lontraMsg: '🦦', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
   window.FEED_IC = IC;
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   let filt = 'all';
