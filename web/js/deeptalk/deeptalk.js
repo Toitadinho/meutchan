@@ -1,4 +1,4 @@
-/* ===== Deep Talk: 3 perguntas por dia, as mesmas pros dois, em formato passo a passo ===== */
+/* ===== Deep Talk: 2 papos por dia, de 3 a 6 perguntas cada, com % de match ===== */
 (function () {
   const P = (n, a) => window.SFX && SFX.play(n, a);
   const G = window.DT2GEN, ALL = G.ALL;
@@ -7,7 +7,7 @@
   const dtNow = () => { const d = new Date(); if (d.getHours() >= 20) d.setDate(d.getDate() + 1); return d; };
   const seed = () => String(S.cid || S.start || 'meutchan');
   const dayTalks = date => G.talks(date, seed());
-  const LBL = { opc: 'Pergunta', quem: 'Quem de nós?', ou: 'Isto ou aquilo', esc: 'Pra escrever', des: 'Hora de desenhar', dup: 'Desenho em dupla' };
+  const LBL = { ve: 'Você ou eu?', sn: 'Sim ou não', opc: 'Pergunta', quem: 'Quem de nós?', ou: 'Isto ou aquilo', esc: 'Pra escrever', des: 'Hora de desenhar', dup: 'Desenho em dupla' };
   const isDraw = q => q && (q.k === 'des' || q.k === 'dup');
   window.DEEP = { dayTalks, ALL, now: dtNow };
 
@@ -16,13 +16,21 @@
   const mine = k => { S.dtMine = S.dtMine || {}; return S.dtMine[k] = S.dtMine[k] || {}; };
   const theirs = k => (S.themDt || {})[k] || {};
   const norm = (q, v) => { if (v == null) return null; if (typeof v === 'object') return v; if (q && q.k === 'quem' && typeof v === 'string') return { o: ['me', 'them', 'both', 'none'].indexOf(v) }; if (typeof v === 'number') return { o: v }; return { t: String(v) }; };
-  const optsOf = (q, who) => q.k === 'quem' ? (who === 'me' ? ['Eu', S.them || 'Você', 'Nós dois', 'Nenhum'] : [S.them || 'Ele(a)', 'Você', 'Nós dois', 'Nenhum']) : q.o;
-  const lab = (q, v, who) => { v = norm(q, v); if (!v) return ''; if (v.skip) return 'Pulou essa'; if (v.d) return 'Fez o desenho 🎨'; if (v.t != null) return '“' + v.t + '”'; const o = optsOf(q, who); return o[v.o] != null ? o[v.o] : ''; };
-  const match = (q, a, b) => { a = norm(q, a); b = norm(q, b); if (!a || !b || a.skip || b.skip || a.t != null || b.t != null || a.d || b.d || !q.o && q.k !== 'quem' || q.g) return null; if (q.k === 'quem') return a.o === [1, 0, 2, 3][b.o]; return a.o === b.o; };
+  const optsOf = (q, who) => q.k === 've' ? (who === 'me' ? ['Eu', S.them || 'Você'] : [S.them || 'Ele(a)', 'Você']) : q.k === 'quem' ? (who === 'me' ? ['Eu', S.them || 'Você', 'Nós dois', 'Nenhum'] : [S.them || 'Ele(a)', 'Você', 'Nós dois', 'Nenhum']) : q.o;
+  const lab = (q, v, who) => { v = norm(q, v); if (!v) return ''; if (q.k === 've' && v.o != null) return 'votou em ' + ((v.o === 0) === (who === 'me') ? S.me || 'você' : S.them || 'teu amor'); if (v.skip) return 'Pulou essa'; if (v.d) return 'Fez o desenho 🎨'; if (v.t != null) return '“' + v.t + '”'; const o = optsOf(q, who); return o[v.o] != null ? o[v.o] : ''; };
+  /* % de match de uma pergunta (null = não dá pra comparar). Escala conta a distância; escrita compara palavras-chave */
+  const SC = ['Nada a ver comigo', 'Concordo total'], NEAR = { 'De boa, tranquilo(a)|Feliz': 70, 'Inseguro(a)|Chateado(a), mas fico quieto(a)': 50, 'Chateado(a), mas fico quieto(a)|Chateado(a), e falo na hora': 70 };
+  const pct = (q, a, b) => { a = norm(q, a); b = norm(q, b); if (!q || !a || !b || a.skip || b.skip || a.d || b.d || q.g || isDraw(q)) return null;
+    if (a.t != null || b.t != null) { const o = optsOf(q, 'me') || [], x = a.t != null ? a.t : o[a.o], y = b.t != null ? b.t : (optsOf(q, 'them') || [])[b.o]; return mtMatchTxt(x, y); }
+    let p; if (q.k === 've') p = a.o !== b.o ? 100 : 0; else if (q.k === 'quem') p = a.o === [1, 0, 2, 3][b.o] ? 100 : (a.o === 2 || b.o === 2) && a.o !== 3 && b.o !== 3 ? 50 : 0;
+    else if (a.o === b.o) p = 100; else if (SC.includes(q.o[0]) && q.o.length === 5) p = 100 - 25 * Math.abs(a.o - b.o); else p = NEAR[q.o[a.o] + '|' + q.o[b.o]] || NEAR[q.o[b.o] + '|' + q.o[a.o]] || 0;
+    return { p, c: [] }; };
+  const pctTalk = (qs, k) => { const m = mine(k), h = theirs(k), L = qs.map(q => pct(q, m[q.id], h[q.id])).filter(Boolean); return L.length ? { p: Math.round(L.reduce((s, x) => s + x.p, 0) / L.length), n: L.length } : null; };
+  DEEP.pct = pct; DEEP.pctTalk = pctTalk;
   window.dtAns = (id, v) => { const k = curK || dKey(dtNow()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
     m[id] = v; if (!v.skip) { S.pts = S.pts || { me: 0, them: 0 }; S.pts.me += 10; if (window.earn) earn('pergunta', true); }
     save(); P(v.skip ? 'tap' : 'pop');
-    if (!window.CLOUD && !v.skip) setTimeout(() => { S.themDt = S.themDt || {}; S.themDt[k] = S.themDt[k] || {}; if (S.themDt[k][id] != null) return; let r; if (q.k === 'esc') r = { t: 'Resposta de teste do outro lado 💬' }; else if (isDraw(q)) r = { d: fakeDraw(q) }; else { const n = q.k === 'quem' ? 4 : q.o.length; r = { o: Math.floor(Math.random() * n) }; } S.themDt[k][id] = r; save(); render(); }, 3000); };
+    if (!window.CLOUD && !v.skip) setTimeout(() => { S.themDt = S.themDt || {}; S.themDt[k] = S.themDt[k] || {}; if (S.themDt[k][id] != null) return; let r; if (q.k === 'esc') r = { t: 'Resposta de teste do outro lado 💬' }; else if (isDraw(q)) r = { d: fakeDraw(q) }; else { const n = optsOf(q, 'them').length; r = { o: Math.floor(Math.random() * n) }; } S.themDt[k][id] = r; save(); render(); }, 3000); };
   /* só no teste sem nuvem: um rabisco pra simular o desenho do outro */
   function fakeDraw(q) { const c = document.createElement('canvas'); c.width = 600; c.height = q.k === 'dup' ? 450 : 600; const x = c.getContext('2d'); x.lineWidth = 9; x.lineCap = 'round'; x.strokeStyle = '#7B4FE0'; const H = c.height, top = q.k === 'dup' && !myTop(q);
     x.beginPath(); if (q.k === 'dup') { if (top) { x.arc(300, 210, 150, 0, Math.PI * 2); x.moveTo(250, 190); x.arc(240, 190, 10, 0, 7); x.moveTo(370, 190); x.arc(360, 190, 10, 0, 7); x.moveTo(240, 260); x.quadraticCurveTo(300, 310, 360, 260); x.moveTo(200, 340); x.lineTo(200, H * .88); x.moveTo(400, 340); x.lineTo(400, H * .88); } else { x.moveTo(200, H * .12); x.lineTo(170, 330); x.lineTo(430, 330); x.lineTo(400, H * .12); x.moveTo(230, 330); x.lineTo(220, 420); x.moveTo(370, 330); x.lineTo(380, 420); } } else { x.moveTo(300, 470); x.bezierCurveTo(60, 300, 170, 90, 300, 210); x.bezierCurveTo(430, 90, 540, 300, 300, 470); } x.stroke(); return c.toDataURL('image/png'); }
@@ -30,7 +38,7 @@
   /* ---------- tela do Deep Talk ---------- */
   const BB = (document.querySelector('#desenho .top') || {}).firstElementChild ? document.querySelector('#desenho .top').firstElementChild.outerHTML : '';
   document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="deep" style="gap:14px"><div class="top" style="margin:0">${BB}<h1>Deep Talk</h1></div>
-    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia (renovam às 20h), cada um sobre um tema. As perguntas são as mesmas pros dois, e a resposta de quem você ama aparece depois que você responder.</div>
+    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia, de 3 a 6 perguntas cada (renovam às 20h). Depois que os dois respondem, aparece o match de vocês. Nas escritas, ele é uma estimativa pelas palavras-chave.</div>
     <div class="col" id="dtToday" style="gap:12px"></div><h2 style="margin-top:6px">Dias anteriores</h2><div class="col" id="dtHist" style="gap:10px"></div></section>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="dtFlow" role="dialog" aria-modal="true" aria-label="Deep Talk"><div class="dtf-top"><button class="dtf-x" onclick="dtClose()" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dtf-bars" id="dtfBars"></div><span class="dtf-n" id="dtfN"></span></div><div class="dtf-body" id="dtfBody"></div><div class="dtf-foot" id="dtfFoot"></div></div>`);
   const css = document.createElement('style');
@@ -108,7 +116,7 @@
   window.dtSave = skip => { const q = fq[fi]; if (!q) return; let v = null; if (skip) v = { skip: 1 }; else if (sel === 'txt') { if (!txt.trim()) return; v = { t: txt.trim().slice(0, 240) }; } else if (sel != null) v = { o: sel }; if (!v) return;
     dtAns(q.id, v); const m = mine(curK || dKey(dtNow())); fi = fq.findIndex(x => m[x.id] == null); if (fi < 0) { fi = fq.length; showRes = true; } sel = null; txt = ''; otherOpen = false; drawFlow(); };
   function drawFlow() { const n = fq.length, k = curK || dKey(dtNow()); $('dtfBars').innerHTML = fq.map((q, i) => `<i class="${i <= Math.min(fi, n - 1) ? 'on' : ''}"></i>`).join(''); $('dtfN').textContent = Math.min(fi + 1, n) + '/' + n;
-    if (showRes || fi >= n) { $('dtfBody').innerHTML = `<div class="dtf-theme">${talk.e} ${esc(talk.n)}</div><div class="dtf-chip">Resultado</div><div class="dtf-q">Veja o que cada um respondeu</div>${fq.map(q => `<div class="card col" style="gap:8px;margin-bottom:10px;box-shadow:none;border:2px solid var(--line)"><div style="font-weight:900;font-size:16px">${esc(q.t)}</div>${resHtml(q, k)}</div>`).join('')}`;
+    if (showRes || fi >= n) { $('dtfBody').innerHTML = `<div class="dtf-theme">${talk.e} ${esc(talk.n)}</div><div class="dtf-chip" style="margin-bottom:12px">Resultado</div>${talkHtml(fq, k)}${fq.map(q => `<div class="card col" style="gap:8px;margin-bottom:10px;box-shadow:none;border:2px solid var(--line)"><div style="font-weight:900;font-size:16px">${esc(q.t)}</div>${resHtml(q, k)}</div>`).join('')}`;
       $('dtfFoot').innerHTML = '<button class="dtf-go" onclick="dtClose()">Fechar</button>'; return; }
     const q = fq[fi], o = optsOf(q, 'me');
     let body = `<div class="dtf-theme">${talk.e} ${esc(talk.n)}</div><div class="dtf-chip">${q.g ? 'Adivinha' : LBL[q.k]}</div><div class="dtf-q">${esc(q.t)}</div>`;
@@ -121,20 +129,28 @@
         <div class="dtd-tools" id="dtfTools"></div><div class="dtd-act"><button id="dtfUndo" onclick="dtUndo()">↩️ Desfazer</button><button onclick="dtClear()">🗑️ Limpar</button></div>`;
       $('dtfBody').innerHTML = body; $('dtfFoot').innerHTML = `<button class="dtf-go" id="dtfGo" onclick="dtDrawSave()" disabled>Guardar desenho</button><button class="dtf-skip" onclick="dtDrawSkip()">Hoje não</button>`;
       dwTools(); requestAnimationFrame(dwBind); return; }
+    if (q.k === 've' || q.k === 'sn') { const pic = (src, nm, bg) => { const u = src && window.mtSrc ? mtSrc(src) : src; return `<span class="ph" style="background-color:${bg}${u ? `;background-image:url('${u}')` : ''}">${u ? '' : esc((nm || '?').trim()[0].toUpperCase())}</span>`; };
+      body += `<div class="dtf-ve">${o.map((x, i) => `<button class="dtf-op${sel === i ? ' on' : ''}${q.k === 'sn' ? ' sn' : ''}" aria-pressed="${sel === i}" onclick="dtSel(${i})">${q.k === 've' ? (i ? pic(S.photoThem, S.them, '#F28AAE') : pic(S.photoMe, S.me, '#B98AE0')) : (i ? '<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".18"/><path d="M8.7 8.7l6.6 6.600M15.3 8.7l-6.6 6.600"/></svg>' : mtIco('heart2', 34))}<span>${esc(x)}</span></button>`).join('')}</div><div class="mut" style="font-size:14px;text-align:center">${q.k === 've' ? 'Os dois votam. Bateu o voto, 100% de match!' : 'Responde rapidinho, sem pensar muito.'}</div>`;
+      $('dtfBody').innerHTML = body; $('dtfFoot').innerHTML = `<button class="dtf-go" id="dtfGo" onclick="dtSave()" ${sel == null ? 'disabled' : ''}>Guardar</button><button class="dtf-skip" onclick="dtSave(1)">Hoje não</button>`; return; }
     if (q.k === 'ou') body += `<div class="dtf-ou">${o.map((x, i) => `<button class="dtf-op${sel === i ? ' on' : ''}" onclick="dtSel(${i})">${esc(x)}</button>`).join('')}</div>`;
     else body += o.map((x, i) => `<button class="dtf-op${sel === i ? ' on' : ''}" onclick="dtSel(${i})"><span class="rd">${sel === i ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span><span>${esc(x)}</span></button>`).join('');
     body += `<button class="dtf-other${otherOpen ? ' on' : ''}" onclick="dtOther()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${q.k === 'ou' ? '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/>' : '<path d="M12 5v14M5 12h14"/>'}</svg><span>${q.k === 'ou' ? 'Nenhuma das duas, deixa eu dizer do meu jeito' : 'Outra coisa, nas minhas palavras'}</span></button>${otherOpen ? `<textarea class="dtf-txt" id="dtfTxt" maxlength="240" placeholder="Escreve aqui..." oninput="dtTxt(this.value)"></textarea>` : ''}`;
     $('dtfBody').innerHTML = body;
     $('dtfFoot').innerHTML = `<button class="dtf-go" id="dtfGo" onclick="dtSave()" ${sel == null || (sel === 'txt' && !txt.trim()) ? 'disabled' : ''}>Guardar</button><button class="dtf-skip" onclick="dtSave(1)">Hoje não</button>`; }
 
-  function resHtml(q, k) { const a = mine(k)[q.id], b = theirs(k)[q.id], mt = match(q, a, b), them = esc(S.them || 'Teu amor');
+  /* anel com o match do papo inteiro */
+  const ring = p => `<svg aria-hidden="true" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="38" cy="38" r="31" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(p * 1.948).toFixed(1)} 194.8" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="inherit">${p}%</text></svg>`;
+  function talkHtml(qs, k) { const t = pctTalk(qs, k), th = theirs(k), them = esc(S.them || 'teu amor'), falta = qs.filter(q => th[q.id] == null).length;
+    if (!t) return falta ? `<div class="mpt w"><div><b>Match do papo</b><small>Aparece quando ${them} responder também.</small></div></div>` : '<div class="dtf-q">Veja o que cada um respondeu</div>';
+    return `<div class="mpt">${ring(t.p)}<div><b>${mtMatchWord(t.p)}</b><small>${falta ? `Parcial: ${falta === 1 ? 'falta 1 resposta' : 'faltam ' + falta + ' respostas'} de ${them}` : `Match de vocês em ${t.n} ${t.n === 1 ? 'pergunta' : 'perguntas'}`}</small></div></div>`; }
+  function resHtml(q, k) { const a = mine(k)[q.id], b = theirs(k)[q.id], mt = pct(q, a, b), them = esc(S.them || 'Teu amor');
     if (isDraw(q) && ((a && a.d) || (b && b.d))) { const wait = b == null ? `<div class="mut" style="font-size:13px">Esperando ${them} desenhar.</div>` : '';
       if (q.k === 'dup') { const top = myTop(q), ia = a && a.d ? a : null, ib = b && b.d ? b : null, up = top ? ia : ib, dn = top ? ib : ia, ph = t => `<div class="ph">${t}</div>`;
         return (ia && ib ? '<div style="font-weight:900;font-size:14px;color:var(--pri2)">Olha o que vocês criaram juntos! 🎨</div>' : '') + `<div class="dtd-duo">${up ? dImg(up, '') : ph((top ? 'Sua parte' : them) + ' ainda vai aparecer aqui')}${dn ? dImg(dn, '') : ph((top ? them : 'Sua parte') + ' ainda vai aparecer aqui')}</div>` + (b && b.skip ? `<div class="mut" style="font-size:13px">${them} pulou essa.</div>` : wait); }
       return `<div class="dtd-two"><span><div>Você</div>${a && a.d ? dImg(a) : '<div class="dtr">' + esc(lab(q, a, 'me')) + '</div>'}</span><span><div>${them}</div>${b && b.d ? dImg(b) : b ? '<div class="dtr">' + esc(lab(q, b, 'them')) + '</div>' : '<div class="dtr">Ainda não desenhou</div>'}</span></div>`; }
     return `<div class="dtr"><b style="color:var(--pri2)">Você:</b><span>${esc(lab(q, a, 'me'))}</span></div>` +
       (b == null ? `<div class="mut" style="font-size:13px">Esperando ${them} responder.</div>` : `<div class="dtr"><b style="color:var(--lil2,#6A3FD0)">${them}:</b><span>${esc(lab(q, b, 'them'))}</span></div>`) +
-      (mt === true ? '<div style="font-weight:900;color:#1C7A44;font-size:14px">Combinaram! 💞</div>' : mt === false ? '<div style="font-weight:900;color:#B4610E;font-size:14px">Pensam diferente, bora conversar sobre isso?</div>' : ''); }
+      (mt ? mtMatchPill(mt.p, mt.c.length ? 'em comum: ' + esc(mt.c.join(', ')) : '') : ''); }
   const stTxt = st => st.left === 0 ? 'Feito' : st.done ? 'Continuar' : 'Começar';
   function render2() { if (!$('dtToday')) return; const now = dtNow(), k = dKey(now), ts = dayTalks(now);
     $('dtToday').innerHTML = ts.map((t, i) => { const st = statusOf(t, k); return `<button class="dtt" onclick="dtOpen(${i})"><span class="em">${t.e}</span><span class="tx"><b>${esc(t.n)}</b><small>${t.qs.length} perguntas${st.done ? ' · ' + st.done + ' respondida' + (st.done > 1 ? 's' : '') : ''}</small></span><span class="go${st.left ? '' : ' ok'}">${stTxt(st)}</span></button>`; }).join('');
@@ -144,8 +160,8 @@
     /* dias anteriores: um card por tema (igual aos de hoje); toca e vê as respostas. 3 dias + "Ver mais" */
     const days = []; for (let i = 1; i <= 30; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), mm = (S.dtMine || {})[kk]; if (!mm) continue;
       const it = []; dayTalks(d).forEach((t, j) => { const qs = t.qs.filter(q => mm[q.id] != null); if (!qs.length) return; const th = theirs(kk);
-        const both = qs.filter(q => th[q.id] != null), comb = both.filter(q => match(q, mm[q.id], th[q.id]) === true).length, cmp = both.filter(q => match(q, mm[q.id], th[q.id]) != null).length;
-        it.push({ t, j, off: i, sub: !both.length ? 'Esperando ' + (S.them || 'teu amor') + ' responder' : cmp ? comb + ' de ' + cmp + ' combinaram' + (comb === cmp ? ' 💞' : '') : 'Os dois responderam' }); });
+        const both = qs.filter(q => th[q.id] != null);
+        it.push({ t, j, off: i, sub: !both.length ? 'Esperando ' + (S.them || 'teu amor') + ' responder' : pctTalk(qs, kk) ? pctTalk(qs, kk).p + '% de match' : 'Os dois responderam' }); });
       if (it.length) days.push([d, it]); }
     const dtLbl = (d, off) => off === 1 ? 'Ontem' : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][d.getDay()] + ' · ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
     const shown = dtMore ? days : days.slice(0, 3);

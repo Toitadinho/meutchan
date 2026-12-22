@@ -65,3 +65,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/base/icones-tchan.js`: ícones próprios (coraçãozinho escondido) e carinhas do humor. Gerado por `/home/claude/icones/aplica.py` a partir de `tabela.py`; usar `MTI.nome`, `mtIco`, `mtEmo(emoji)` e `mtKind(tipo do aviso)`.
 - `js/conteudo/area-hot.js`: textos da Área Hot (verdades, desafios e posições). O nome antigo era Área +18.
 - `js/visual/chat-novo.js`: o chat tem duas abas, Conversa (mensagens e fotos) e Avisos (o que rolou, com filtro).
+- `js/deeptalk/banco-f.js`: perguntas novas e 10 temas (a partir de 24/12/2026), com Você ou Eu e Sim ou Não. `js/deeptalk/match.js`: % de match. A agenda nova fica no fim de `gerador.js`; os dias antigos usam `talksOld`.
+- `js/deeptalk/banco-g.js`: reforço do banco pra 2 anos. Conferir repetição com `node t7/ano.js`.
+- O banco das Perguntas do dia (`js/conteudo/perguntas*.js`) também entra no Deep Talk, no tema que combina (fim de `gerador.js`). O card Perguntas do dia saiu da aba Jogos (a tela `perguntas` ficou no código, sem atalho).

@@ -108,6 +108,7 @@ function qOrder() {
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
   window.__qOrd = { n: P.length, o }; return o;
 }
+window.mtDayOrder = () => qOrder(); /* o Deep Talk usa pra não repetir uma pergunta do dia por perto */
 function dayQs() {
   const k = todayKey(), o = qOrder(), d = Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5);
   const ids = [o[(2 * d) % o.length], o[(2 * d + 1) % o.length]];
@@ -128,7 +129,7 @@ function renderPerg() {
   const nm = esc(S.them || 'teu amor');
   $('qCards').innerHTML = q.ids.slice(0, 2).map((id, i) => {
     const p = P[id] || { t: '', c: '' }; const a = q.ans[i], t = q.them[i];
-    const theirs = !window.CLOUD ? '' : t ? (a ? `<div style="background:var(--lilsoft,#EEE6FF);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--lil2,#6A3FD0)">${nm}:</b> ${esc(t)}</div>`
+    const theirs = !window.CLOUD ? '' : t ? (a ? `<div style="background:var(--lilsoft,#EEE6FF);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--lil2,#6A3FD0)">${nm}:</b> ${esc(t)}</div>${window.mtMatchTxt ? (m => mtMatchPill(m.p, m.c.length ? 'em comum: ' + esc(m.c.join(', ')) : ''))(mtMatchTxt(a, t)) : ''}`
         : `<div class="mut" style="font-size:12px">${nm} já respondeu. Responde a tua pra ver a resposta!</div>`)
       : (a ? `<div class="mut" style="font-size:12px">Esperando ${nm} responder…</div>` : '');
     return `<div class="card col"><div class="row" style="justify-content:space-between"><span style="font-size:12px;font-weight:900;color:var(--pri2)">${i === 0 ? 'PERGUNTA DO DIA' : 'PERGUNTA EXTRA'} · ${esc(p.c)}</span>${a ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44">Respondida</span>' : ''}</div>
