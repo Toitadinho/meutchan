@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client(this));
         web.setWebChromeClient(new Chrome(this));
         web.addJavascriptInterface(new Bridge(this), "Android");
-        web.setBackgroundColor(0xFFFFF1F5);
+        web.setBackgroundColor(0xFF5A2465);
         setContentView(web);
         new PageLoad(this).run();
         new Thread(new WebUpdate(this)).start();

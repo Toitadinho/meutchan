@@ -169,6 +169,10 @@ body.inside .out2{display:none}
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="fzL" role="status"><div class="fl-b"><div class="fl-g"><i></i></div><b>Carregando a fazenda…</b><span id="fzLs">Buscando as plantações de vocês</span></div><button onclick="parent.postMessage({t:'fzBack'},'*')">Voltar</button></div>
+<style>#fzL{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#3E8A47;transition:opacity .35s;font-family:inherit}#fzL.on{display:flex}#fzL.fim{opacity:0;pointer-events:none}.fl-b{width:min(300px,82vw);box-sizing:border-box;background:linear-gradient(#FFF8E6,#F3DFB6);border:6px solid #7A4320;border-radius:28px;box-shadow:0 8px 0 #5B2F14,0 18px 30px rgba(0,0,0,.25);padding:20px 18px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#5A2E12}.fl-b b{font-size:20px;margin-top:14px}.fl-b span{font-size:14.5px;font-weight:700;margin-top:4px;color:#7A4A28}
+.fl-g{width:100%;height:112px;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(#8CCBF2 0 58%,#4E9C52 58%)}.fl-g::after{content:"";position:absolute;left:-40px;right:0;bottom:12px;height:5px;background:repeating-linear-gradient(90deg,#3B8244 0 14px,transparent 14px 40px);animation:flG .8s linear infinite}@keyframes flG{to{transform:translateX(40px)}}.fl-g i{position:absolute;left:50%;top:-14px;width:32px;height:32px;margin-left:-16px;background:url(faz/chicken.png) 0 -32px;image-rendering:pixelated;transform:scale(4);transform-origin:50% 0;animation:flW .6s steps(6) infinite}@keyframes flW{to{background-position:-192px -32px}}
+#fzL button{border:4px solid #7A4320;background:#FFF8E6;color:#5A2E12;font:inherit;font-weight:900;font-size:16px;border-radius:18px;min-height:50px;padding:0 26px}</style>
 <div class="hud">
   <div class="gp" id="coinsP"><span class="gi coinbig"></span><span class="gt"><small>MOEDAS</small><b id="coins">0</b></span></div>
   <div class="gp" id="lvlP"><span class="gi star">★</span><span class="gt"><small id="lvlL">NÍVEL 1</small><span class="xpb"><i id="xpI"></i></span></span></div>
@@ -341,6 +345,7 @@ let S = read();
 function read() { if (EMBED) { const s = REM && REM.v === 1 ? JSON.parse(JSON.stringify(REM)) : blank(); s.plots = PLOTS.map((_, i) => (s.plots || [])[i] || null); s.coins = PC; s.pos = POS; return s; } try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { s.plots = PLOTS.map((_, i) => s.plots[i] || null); return s; } } catch (e) {} return blank(); }
 function save(s) { S = s; if (EMBED) { const dc = s.coins - PC; PC = s.coins; REM = { ...s, coins: 0, plots: Object.fromEntries(s.plots.map((p, i) => [i, p]).filter(([, p]) => p)) }; delete REM.pos; /* canteiros como objeto: se os dois plantarem juntos, a nuvem junta os dois */ parent.postMessage({ t: 'fzSave', s: REM, dc }, '*'); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'fzState') return; if (d.me) ME = String(d.me).slice(0, 16); if (d.them) THEM = String(d.them).slice(0, 16); setPhoto(ME, typeof d.pm === 'string' ? d.pm : ''); setPhoto(THEM, typeof d.pt === 'string' ? d.pt : ''); if (typeof d.snd === 'boolean') APPSND = d.snd;
+  if (!GOT) fzLoaded();
   const was = GOT ? S.log : null; REM = d.s || null; if (d.pos && typeof d.pos === 'object') { const mine = POS[ME]; POS = { ...d.pos }; if (mine) POS[ME] = mine; } PC = Math.max(0, Math.floor(d.coins || 0)); const first = !GOT; GOT = true; S = read(); if (was) newsFrom(was); hud(); if (sheetK) renderSheet(); if (first) { makeOrdersView(); setPos(); } });
 window.addEventListener('storage', e => { if (EMBED) return; if (e.key === KEY) { const was = S.log; S = read(); newsFrom(was); if (sheetK) renderSheet(); hud(); } });
 /* toda ação relê, aplica e grava: os dois mexem na mesma fazenda */
@@ -797,6 +802,9 @@ function sfx(k) { if (!APPSND) return; try { ({ tap: () => tn(600, 900, .06, .08
 let last = 0;
 function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); fishTick(t); draw(t); requestAnimationFrame(loop); }
 if (EMBED) document.querySelectorAll('.emb').forEach(e => e.style.display = '');
+function fzLoaded() { const l = $('fzL'); if (!l) return; l.classList.add('fim'); setTimeout(() => l.remove(), 400); }
+/* até os dados do casal chegarem, mostra só o carregando (nunca a fazenda zerada) */
+if (EMBED && !GOT) { $('fzL').classList.add('on'); setTimeout(() => { const e = $('fzLs'); if (e && !GOT) e.textContent = 'Tá demorando mais que o normal. Vê se a internet tá boa'; }, 10000); } else fzLoaded();
 if (EMBED) parent.postMessage({ t: 'fzHello' }, '*');
 Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = icoHtml(ICONS[e.dataset.ic], 28)); if (GOT) { makeOrdersView(); setPos(); } hud(); requestAnimationFrame(loop);
   setInterval(() => { S = read(); hud(); if (sheetK && sheetK !== 'seeds') renderSheet(); }, 2000); setInterval(() => setPos(pl.act ? pl.act.a : ''), 20000);
