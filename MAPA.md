@@ -7,6 +7,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `gacha.html` · gacha, coleção, perfil/cartão (abre dentro do app em quadro próprio).
 - `pet.html` · Tchamagotchi (imagens em `sp/`).
 - `config.js` · chaves do Firebase. `fontes.css` + `fonts/` · fontes do gacha e do chat. `leaflet/` · biblioteca do mapa.
+- `gx/` · imagens paradas das bordas, banners e a folha de ícones do Gatchan. As animações ficam em `an1/` na raiz do repositório (fora da atualização): cada celular baixa uma vez, quando a peça aparece, e guarda.
 
 ## js/ (por assunto, na ordem em que carregam)
 | Pasta | Arquivo | O que faz |
@@ -18,7 +19,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 | telas | `sono-missu-desenha-adivinha.js` | tela de sono, calendários, Miss U, Desenha e Adivinha |
 | mapa | `lugares.js` | lugares salvos (casa, trabalho…) |
 | pet | `pet-e-moedas.js` | moedas do pet, tela do pet, card na tela inicial |
-| gacha | `molduras-kit.js`, `visual-3d.js` | molduras do gacha usadas no mapa e o visual 3D |
+| gacha | `pecas.js` | bordas, banners e ícones em 3D, cores/fontes/balões novos; anima só o que tá na tela (loja, cartão, mapa e chat) |
 | mapa | `mapa.js` | mapa real, pins, rótulos, "Ver os dois" |
 | vendor | `firebase.js` | Firebase empacotado (gerado, não editar) |
 | nuvem | `sincronizacao.js` | login, pareamento, sincronização com mesclagem, localização |

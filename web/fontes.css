@@ -30,3 +30,24 @@ html body .ft-tubo{font-family:'MT Tubo',sans-serif!important;font-weight:400!im
 html body .ft-bolha{font-family:'MT Bolha',sans-serif!important;font-weight:600!important;font-size:1.06em;letter-spacing:1px;-webkit-text-stroke:0;text-shadow:0 1px 0 #ffffff66,0 3px 0 #0000004d,0 0 8px #ffffff33}
 html body .ft-pixel{font-family:'MT Pixel',monospace!important;font-weight:700!important;letter-spacing:.5px}
 html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:900!important;letter-spacing:.5px}
+
+@font-face{font-family:'MT Bilhete';src:url(fonts/gx-bilhete.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Diario';src:url(fonts/gx-diario.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Desenho';src:url(fonts/gx-desenho.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Canetao';src:url(fonts/gx-canetao.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Futuro';src:url(fonts/gx-futuro.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Faroeste';src:url(fonts/gx-faroeste.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Praiana';src:url(fonts/gx-praiana.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Convite';src:url(fonts/gx-convite.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Gotica';src:url(fonts/gx-gotica.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Letreiro';src:url(fonts/gx-letreiro.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Redondinha';src:url(fonts/gx-redondinha.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Palito';src:url(fonts/gx-palito.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Rabisco';src:url(fonts/gx-rabisco.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Giz';src:url(fonts/gx-giz.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Setenta';src:url(fonts/gx-setenta.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Lanchonete';src:url(fonts/gx-lanchonete.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Heroi';src:url(fonts/gx-heroi.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Fadas';src:url(fonts/gx-fadas.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Turbo';src:url(fonts/gx-turbo.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'MT Cassino';src:url(fonts/gx-cassino.woff2) format('woff2');font-display:swap}

@@ -48,7 +48,7 @@
   const eqOf = who => (((who === 'me' ? S.gx : S.themGx) || {}).eq) || {};
   const nmFx = (who, name) => { const e = eqOf(who), nc = e.nc || '', nf = e.nf || ''; if (!nc && !nf) return esc(name);
     const inner = nc === 'nm-danca' ? [...String(name)].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('') : esc(name);
-    return `<span class="nmx ${nc} ${GT.test(nc) ? 'gt' : ''} ${nf}">${inner}</span>`; };
+    return `<span class="nmx ${nc} ${GT.test(nc) || (window.PECAS && PECAS.gt.test(nc)) ? 'gt' : ''} ${nf}">${inner}</span>`; };
   const label = (name, p, who) => { if (!p) { const raw = window.CLOUD ? (who === 'me' ? S.myPos : S.themPos) : null; return nmFx(who, name) + esc(' · ' + (raw && raw.paused ? 'pausou' : window.CLOUD ? 'sem localização' : 'pausou')); }
     const pl = placeAt(p), mv = p.spd >= 7 && p.ts && Date.now() - p.ts < 3 * 6e4, zz = window.slpLabel ? slpLabel(who) : ''; const cut = t => t && t.length > 16 ? t.slice(0, 15).trim() + '…' : t; return nmFx(who, name) + esc(' · ' + cut(pl ? pl.n : short(p.addr) || 'por aí') + (zz ? ' · 😴 dormindo' : mv ? ' · ' + (p.spd >= 25 ? '🚗 ' : '') + p.spd + ' km/h' : p.since ? ' · há ' + ago(p.since) : '')); };
   const pinHtml = (name, photo, color, lab, off, who) => { const fr = who && eqOf(who).fr;

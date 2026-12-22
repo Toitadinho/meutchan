@@ -38,7 +38,7 @@
     const from = gf && e.source === gf.contentWindow ? 'gacha' : mf && e.source === mf.contentWindow ? 'card' : null; if (!from) return;
     if (d.t === 'gHello') { if (from === 'card') { cardReady = true; e.source.postMessage(data({ card: cardWho }), '*'); } else e.source.postMessage(data(), '*'); }
     if (d.t === 'gSave' && d.gx && window.CLOUD && window.__gxReady !== true) { held = d; return; }
-    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, S.b100 || (S.gx && S.gx.b100) ? { b100: 1 } : {}); save(); try { applyTheme(); } catch (x) {} }
+    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, ['b100', 'b200', 'b100c', 'b100d'].reduce((o, k) => { if (S[k] || (S.gx && S.gx[k])) o[k] = 1; return o; }, {})); save(); try { applyTheme(); } catch (x) {} }
     if (d.t === 'gClose') closeCard(); if (d.t === 'gGo' && d.id === 'missoesdia') { closeCard(); go(d.id); }
     if (d.t === 'gRx') { closeCard(); try { sendRx('🥰 Carinho'); } catch (x) {} P('send'); }
     if (d.t === 'gVisual') { closeCard(); openGacha('cole'); }
@@ -97,4 +97,17 @@
   } catch (e) { window.logErr && logErr('b100c', e); } };
   window.addEventListener('gxready', () => setTimeout(give, 1600));
   setTimeout(give, 6000); setTimeout(give, 17000);
+})();
+
+/* ===== presente único (22/12/2026, visual novo do Gatchan): +100 fichas pra cada um, mesmo esquema do +100 ===== */
+(function () {
+  const give = () => { try {
+    if (!window.Android) return; if (window.CLOUD && window.__gxReady !== true) return;
+    if (S.gx && S.gx.b100d) { S.b100d = 1; return; } if (S.b100d) return;
+    S.b100d = 1; if (S.gx) { S.gx.tok = (S.gx.tok || 0) + 100; S.gx.b100d = 1; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + 100;
+    save();
+    setTimeout(() => toast('Gatchan de cara nova! Presente: +100 fichas 🎁'), 3500);
+  } catch (e) { window.logErr && logErr('b100d', e); } };
+  window.addEventListener('gxready', () => setTimeout(give, 2000));
+  setTimeout(give, 7000); setTimeout(give, 18000);
 })();
