@@ -70,6 +70,9 @@
   function clearMenu() { const d = $('mnDiag'); if (!d || $('mnClr')) return; d.insertAdjacentHTML('afterend', '<button class="li" id="mnClr" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="otaClearErrs()"><span style="flex:1">Limpar erros<br><span class="mut" style="font-size:12px">Apaga a lista de erros deste celular</span></span><span class="mut">›</span></button>'); }
   setInterval(() => { try { diagBtn(); diagMenu(); clearMenu(); window.mnIcons && mnIcons(); } catch (e) {} }, 3000);
   setTimeout(check, 2500);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { Android.checkUpdate && Android.checkUpdate(); } catch (e) {} setTimeout(check, 4000); } });
+  /* o app já procura atualização quando abre. Pedir de novo com um download em andamento faz um apagar os arquivos do outro
+     e a versão fica pela metade, então só pede de novo depois de 15 min. */
+  let lastUp = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - lastUp > 15 * 6e4) { lastUp = Date.now(); try { Android.checkUpdate && Android.checkUpdate(); } catch (e) {} } setTimeout(check, 4000); } });
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { themWarn(); } catch (e) {} return r; };
 })();

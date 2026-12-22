@@ -36,7 +36,10 @@ public class WebUpdate implements Runnable {
     static byte[] get(String u) throws Exception { HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setUseCaches(false);
         if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode()); return read(c.getInputStream()); }
 
-    @Override public void run() {
+    /* só um download por vez: dois ao mesmo tempo apagam os arquivos um do outro */
+    static final java.util.concurrent.atomic.AtomicBoolean BUSY = new java.util.concurrent.atomic.AtomicBoolean(false);
+    @Override public void run() { if (!BUSY.compareAndSet(false, true)) return; try { go(); } finally { BUSY.set(false); } }
+    void go() {
         if (BASE.length() == 0 || !BASE.startsWith("https://")) return;
         try {
             JSONObject m = new JSONObject(new String(get(BASE + "version.json?t=" + System.currentTimeMillis()), "UTF-8"));
