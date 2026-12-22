@@ -75,7 +75,7 @@
   .hx-feed em{font-style:normal;background:#FF3B6B;color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}`;
   document.head.appendChild(css);
 
-  const oGo = window.go; if (typeof oGo === 'function') window.go = function (id) { if (id === 'notifs') { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } return oGo.apply(this, arguments); };
+  const oGo = window.go; if (typeof oGo === 'function') window.go = function (id) { if (id === 'notifs') { mtAvisos(); return; } if (id === '__n') { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } return oGo.apply(this, arguments); };
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { cards(); feedBtn(); } catch (e) { window.logErr && logErr('cards', e); } return r; };
   setTimeout(() => { try { cards(); feedBtn(); } catch (e) {} }, 700);
   setInterval(() => { try { if (typeof cur === 'undefined' || cur === 'jogos') cards(); if (typeof cur === 'undefined' || cur === 'home') feedBtn(); } catch (e) {} }, 3000);

@@ -107,7 +107,7 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
   // jogos
   // chat
   $('chatName').textContent=S.them;setPin($('chatAv'),S.them,S.photoThem||'');const ms=$('msgs');ms.style.background=S.wallImg?`center/cover url(${S.wallImg})`:S.wall;
-  ms.innerHTML=S.msgs.map(m=>`<div class="msg ${m.me?'me':'ot'}" style="${m.me?'background:'+S.bub:''}">${m.img?(m.surprise?`<div class="surp" onclick="this.classList.add('open')"><img src="${m.img}"><span>${ic('camera','#fff',28)}<br>Foto surpresa<br>toque pra ver</span></div>`:`<img src="${m.img}">`):esc(m.t)}</div>`).join('');
+  ms.innerHTML=S.msgs.map(m=>`<div class="msg ${m.me?'me':'ot'}" style="${m.me?'background:'+S.bub:''}">${m.aud&&window.audHtml?audHtml(m):m.img?(m.surprise?`<div class="surp" onclick="this.classList.add('open')"><img src="${m.img}"><span>${ic('camera','#fff',28)}<br>Foto surpresa<br>toque pra ver</span></div>`:`<img src="${m.img}">`):esc(m.t)}</div>`).join('');
   const W=['#FFE9F0','#EEE6FF','#E3F5EA','#FFF0D9','#2A2140'],B=['#E6336E','#8E63E8','#1F8F6A','#F08A24','#2B1B2E'];
   $('wallDots').innerHTML=W.map(c=>`<button class="${!S.wallImg&&S.wall===c?'on':''}" style="background:${c}" onclick="S.wall='${c}';S.wallImg='';save();render()"></button>`).join('');
   $('bubDots').innerHTML=B.map(c=>`<button class="${S.bub===c?'on':''}" style="background:${c}" onclick="S.bub='${c}';save();render()"></button>`).join('');

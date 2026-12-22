@@ -116,7 +116,7 @@
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -146,7 +146,7 @@
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {
@@ -194,8 +194,8 @@
     if (Object.keys(up).length) F.updateDoc(D('couples', cid), up).catch(e => console.warn('sync', e));
     const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
     (S.msgs || []).forEach(x => { if (x._id || !x.me) return; x._id = 'm' + Date.now() + rnd(4); const at = x.at || Date.now();
-      F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at }).catch(() => {});
-      F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
+      F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at, ...(x.aud ? { aud: x.aud, dur: x.dur || 0, t: '🎤 Áudio (atualiza o app pra ouvir)' } : {}) }).catch(() => {});
+      F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.aud ? '🎤 Mensagem de voz' : x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
     const G = S.gartic || {};
     (G.sent || []).forEach(g => { const id = String(g.id); if (lastG[id]) return; lastG[id] = 1; S.gNewAt = g.ts;
       F.setDoc(D('couples', cid, 'gartic', id), { from: me, word: g.word, theme: g.theme, img: g.img, limit: g.limit, ts: g.ts, st: 'aberta', tries: 0 }).catch(() => {});
@@ -258,7 +258,7 @@
     startDraw();
     unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'msgs'), F.orderBy('at'), F.limitToLast(100)), s => {
-      applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.t, img: x.img || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
+      applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.aud ? '' : x.t, img: x.img || undefined, aud: x.aud || undefined, dur: x.dur || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
       if (cur === 'chat' && $('msgs')) $('msgs').scrollTop = 1e9; }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'gartic'), F.orderBy('ts'), F.limitToLast(40)), s => {
       applyNow(() => { const sc = (S.gartic || {}).score || { me: 0, them: 0 }; const sent = [], inbox = []; lastG = {}; lastGi = {};

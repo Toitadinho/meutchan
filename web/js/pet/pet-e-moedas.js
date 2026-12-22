@@ -81,7 +81,7 @@
     else if (d.t === 'coinDelta') { S.coins = Math.max(0, S.coins + d.d); save(); syncPet(); renderPetBits(); }
     else if (d.t === 'petState') { S.petSnap = d; save(); renderPetBits(); }
     else if (d.t === 'petAlert') { if (S.notif && S.notif.pet === false) return; if (typeof nlog === 'function') { try { nlog(d.msg); } catch (x) {} }
-      if (window.Android && Android.notifySimple) Android.notifySimple('Tchamagotchi', d.msg); else if (cur !== 'pet') toast(d.msg); }
+      if (window.Android && Android.notifySimple) Android[Android.notifyCalm ? "notifyCalm" : "notifySimple"]('Tchamagotchi', d.msg); else if (cur !== 'pet') toast(d.msg); }
   });
 
   /* ---------- tela inicial e jogos ---------- */

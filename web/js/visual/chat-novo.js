@@ -33,7 +33,7 @@
   /* ---------- Conversa | Avisos: a conversa fica só com mensagem e foto; o resto vai pros Avisos ---------- */
   let view = 'msg', cat = 'all', seen0 = 0;
   const CATS = [['all', 'Tudo'], ['car', 'Carinhos'], ['jog', 'Jogos'], ['dia', 'Dia a dia']];
-  const CAR = ['rx', 'beat', 'missu', 'mood', 'bn', 'bd', 'mimo', 'eta', 'chegou', 'fs'], JOG = ['draw', 'gRes', 'fcNew', 'fcRes', 'roleta', 'deep', 'dt', 'qd', 'lontra', 'lontraMsg', 'fazenda', 'farm', 'pet', 'semana'];
+  const CAR = ['rx', 'beat', 'missu', 'mood', 'bn', 'bd', 'mimo', 'eta', 'chegou', 'fs', 'pote', 'encontro', 'voz'], JOG = ['draw', 'gRes', 'fcNew', 'fcRes', 'roleta', 'deep', 'dt', 'qd', 'lontra', 'lontraMsg', 'fazenda', 'farm', 'pet', 'semana'];
   const catOf = k => CAR.includes(k) ? 'car' : JOG.includes(k) ? 'jog' : 'dia';
   const feed = () => (Array.isArray(S.feed) ? S.feed : []).filter(x => x.k !== 'online' && x.t && x.at);
   const news = () => feed().filter(x => x.who === 'them' && x.at > (S.feedSeenAt || 0)).length;

@@ -77,8 +77,8 @@
     if (d.bl) { const sag = 16, seg = W / d.sw, y0 = 3; const yy = x => y0 + sag * Math.abs(Math.sin(Math.PI * x / seg));
       cx.strokeStyle = 'rgba(40,60,40,.75)'; cx.lineWidth = 1.4; cx.beginPath(); for (let x = 0; x <= W; x += 6) cx.lineTo(x, yy(x)); cx.stroke();
       d.bl.forEach(b => { const y = yy(b.x) + 6, a = .55 + .45 * Math.sin(t * 2.2 + b.ph); blit(glow('rgba(' + b.c + ',.9)', 14), b.x, y, 0, 1, a * .8); cx.fillStyle = 'rgb(' + b.c + ')'; cx.beginPath(); cx.ellipse(b.x, y, 3.2, 4.6, 0, 0, TAU); cx.fill(); cx.fillStyle = 'rgba(30,40,30,.8)'; cx.fillRect(b.x - 2, y - 7, 4, 3); }); }
-    /* Natal: bolinhas de árvore penduradas com a foto de cada um */
-    if (d.or) d.or.forEach(o => { const sw = Math.sin(t * 1.3 + o.ph) * .12, ex = o.x + Math.sin(sw) * o.len, ey = 14 + Math.cos(sw) * o.len; cx.strokeStyle = 'rgba(200,170,90,.9)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(o.x, 12); cx.lineTo(ex, ey); cx.stroke();
+    /* Natal: bolinhas de árvore penduradas com a foto de cada um (só nas abas, pra não tampar título nem botão) */
+    if (d.or && ['home', 'nos', 'jogos', 'perfil'].includes(cur)) d.or.forEach(o => { const sw = Math.sin(t * 1.3 + o.ph) * .12, ex = o.x + Math.sin(sw) * o.len, ey = 14 + Math.cos(sw) * o.len; cx.strokeStyle = 'rgba(200,170,90,.9)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(o.x, 12); cx.lineTo(ex, ey); cx.stroke();
       cx.fillStyle = '#E0B84A'; cx.fillRect(ex - 4, ey - 2, 8, 6); const s = photoS(o.src || '', o.nm, o.col, 34); blit(s, ex, ey + 21, sw * .6, 1, 1);
       cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(ex - 8, ey + 12, 3, 5, -.5, 0, TAU); cx.fill(); });
     /* Réveillon: fogos (de vez em quando um com as iniciais) */

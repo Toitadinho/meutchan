@@ -54,7 +54,7 @@
     /* esconde o que saiu do layout (continua no app, só não fica no mapa) */
     const tog = $('togDays'); if (tog) tog.closest('#map > div').style.display = 'none';
     const pb = $('pauseBtn'); const col = pb && pb.parentNode;
-    map.insertAdjacentHTML('beforeend', `<div id="mtTop"><button class="mt-sq" id="mtFeedB" aria-label="O que rolou" onclick="mtTog('feed')"></button><span class="mt-pill" id="mtPill"></span><span style="flex:1"></span><button class="mt-sq" id="mtOptB" aria-label="Opções do mapa" onclick="mtTog('opt')"></button></div>
+    map.insertAdjacentHTML('beforeend', `<div id="mtTop"><button class="mt-sq" id="mtFeedB" aria-label="Avisos" onclick="mtClose();mtAvisos()"></button><span class="mt-pill" id="mtPill"></span><span style="flex:1"></span><button class="mt-sq" id="mtOptB" aria-label="Opções do mapa" onclick="mtTog('opt')"></button></div>
       <button id="mtEtaBan" onclick="try{mapFit()}catch(e){}"></button>
       <div class="mt-pop" id="mtFeed"></div>
       <div class="mt-pop mt-opt" id="mtOpt"><button onclick="mtClose();plStart()"><span class="mt-oi">${SV(P.spark, 18)}</span>Gerar novo lugar</button><button onclick="mtClose();go('lugares')"><span class="mt-oi">${SV(P.pin, 18)}</span>Lugares salvos</button><button onclick="mtClose();toggleLoc()"><span class="mt-oi" id="mtPauseI"></span><span id="mtPauseT">Pausar localização</span></button><button onclick="mtClose();try{mapFit()}catch(e){toast('Centralizado no casal')}"><span class="mt-oi">${SV(P.target, 18)}</span>Centralizar</button></div>`);

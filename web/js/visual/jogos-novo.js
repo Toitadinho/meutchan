@@ -17,7 +17,7 @@
   const myId = () => (window.CLOUD ? S.uid : 'me') || 'me';
   /* quantas coisas esperam por você em cada jogo (vira a bolinha com número) */
   const VEZ = {
-    gartic: () => ((S.gartic || {}).inbox || []).filter(x => x.st === 'aberta').length,
+    gartic: () => ((S.gartic || {}).inbox || []).filter(x => x.st === 'aberta').length + VEZ.desenho(),
     forca: () => ((S.forca || {}).ch || []).filter(c => c.st === 'jogando' && c.by !== myId()).length,
     desenho: () => { const ev = (S.themEv || []).filter(e => e.k === 'draw').slice(-1)[0]; return ev && Date.now() - ev.at < 30 * 6e4 ? 1 : 0; },
     gacha: () => 0, pet: () => 0, perguntas: () => 0, missoes: () => 0, roleta: () => 0
@@ -28,7 +28,7 @@
   const ICG = {}; [['gartic', 'gartic'], ['desenho', 'desenho'], ['forca', 'forca'], ['perguntas', 'perguntas'], ['roleta', 'roleta'], ['gacha', 'gacha'], ['pet', 'tama'], ['fazenda', 'sitio'], ['lontra', 'lontra']].forEach(([k, v]) => { ICG[k] = D(MTI[v]); });
   /* Lumi: bichinho de orelhas de folha e anteninha */
   const GAMES = [
-    ['gartic', 'Desenha & Adivinha', 'soft', 'pri'], ['desenho', 'Desenho do casal', 'lilsoft', 'lil2'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
+    ['gartic', 'Desenhar juntos', 'soft', 'pri'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
     ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2'], ['fazenda', 'Nosso Sítio', 'green', 'green2']
   ];
   /* ordem escolhida pelo casal (botão Organizar) */

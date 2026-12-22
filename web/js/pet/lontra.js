@@ -48,7 +48,7 @@
     else if (!v.sleep) { const need = [['saude', v.st.saude < 40, 'Não tô me sentindo bem 🤒 Preciso de um remedinho'], ['fome', v.st.fome < 25, 'Tô com fominha… me dá um peixinho? 🐟'], ['sono', h >= 22 || h < 1, 'Tô com soninho, me põe na caminha? 😴'], ['cansada', v.st.energia < 20, 'Tô cansadinha… 🥱'], ['banho', v.st.higiene < 20, 'Tô precisando de um banho 🛁']].find(x => x[1] && now - (al[x[0]] || 0) > 4 * 36e5);
       if (need) { key = need[0]; msg = need[2]; } else if (now >= (l.msgAt || 0) && h >= 9 && h < 22) { key = 'msg'; msg = CUTE[Math.floor(Math.random() * CUTE.length)]; } }
     if (!msg) return; if (key === 'msg') S.lontra.msgAt = now + (3 + Math.random() * 3) * 36e5; else { al[key] = now; S.lontra.al = al; } save();
-    try { if (window.Android && Android.notifySimple) Android.notifySimple(n + ' 🦦', msg); } catch (e) {} try { window.pingEv && pingEv('lontraMsg', n + ' 🦦', msg, 30); } catch (e) {} }
+    try { if (window.Android && Android.notifySimple) Android[Android.notifyCalm ? "notifyCalm" : "notifySimple"](n + ' 🦦', msg); } catch (e) {} try { window.pingEv && pingEv('lontraMsg', n + ' 🦦', msg, 30); } catch (e) {} }
   window.loAlerts = loAlerts; setTimeout(loAlerts, 8000); setInterval(loAlerts, 60000);
 
   /* ---------- navegação: some a barra de abas dentro da lontra ---------- */

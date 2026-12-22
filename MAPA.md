@@ -68,3 +68,16 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/deeptalk/banco-f.js`: perguntas novas e 10 temas (a partir de 24/12/2026), com Você ou Eu e Sim ou Não. `js/deeptalk/match.js`: % de match. A agenda nova fica no fim de `gerador.js`; os dias antigos usam `talksOld`.
 - `js/deeptalk/banco-g.js`: reforço do banco pra 2 anos. Conferir repetição com `node t7/ano.js`.
 - O banco das Perguntas do dia (`js/conteudo/perguntas*.js`) também entra no Deep Talk, no tema que combina (fim de `gerador.js`). O card Perguntas do dia saiu da aba Jogos (a tela `perguntas` ficou no código, sem atalho).
+
+## Web 59 + APK 1.2.0 (versionCode 37)
+- `js/base/icones-novos.js`: ícones potinho, pista, busca, mic, álbum... (entram no MTI)
+- `js/telas/missoes.js`: tela única `missoesdia` (dia, semana, casal, secreta); `mtAvisos()` (todos os sinos vão pra Chat > Avisos), `tabTo(id)`, `drMode()` (Adivinha | Quadro do casal)
+- `js/gacha/missoes-lista.js`: lista DAY/WEEK usada pelo app e pelo Gatchan. Resgate fica em `S.gx.fm`
+- `js/recursos/audio.js`: áudio no chat (`msg.aud`, `msg.dur`) e recado ao acordar (`S.wakeV[uid] = {at,d,u,dur,ok}`)
+- `js/visual/chat-busca-album.js`: busca em todas as mensagens e álbum
+- `js/recursos/match.js`: `S.mt = {d:{dia:{s,n,t}}, m:{mês}}`; só regrava o dia quando tem mais respostas (senão os dois celulares ficam trocando valor)
+- `js/recursos/potinho-encontro-metas.js`: `S.pote`, `S.enc`, `S.metas` (listas com id, mescladas)
+- `js/recursos/ha-um-ano.js`: respostas de cada mês em `couples/{cid}/media/mem-AAAA-MM`
+- `js/ajustes/widgets.js`: manda `Android.setWidgetData(json)`; prévias em `media/widgets`
+- Avisos calmos: `S.calmo` (padrão ligado), `S.resumoH`; no Android em `Extras.java`
+- Android: `G.java` (desenho de vidro), `WBase`/`W*.java`, `Cloud.java` (Miss U, carinho e petisco sem abrir o app), `Pet.java` (contas da Lontrinha e da horta), `WData2.java`, `Rec.java`, `Extras.java`

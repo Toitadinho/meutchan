@@ -6,8 +6,6 @@
   const today = () => dk(new Date());
   const yest = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dk(d); };
   const wkKey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dk(d); };
-  const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const pickN = (arr, n, seed) => { const a = arr.slice(); let h = hash(seed); for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
 
   /* ícones desenhados (sem emoji) */
   const I = {
@@ -36,36 +34,7 @@
   const ic = (k, bg) => `<span class="fz-ic" style="background:${bg || 'color-mix(in srgb,var(--pri) 14%,var(--card))'}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${I[k] || I.gift}</svg></span>`;
 
   /* missões */
-  const DAY = [
-    { id: 'rx', k: 'rx', n: 3, r: 2, t: 'Mande 3 reações', ic: 'rx' },
-    { id: 'chat', k: 'chat', n: 10, r: 2, t: 'Mande 10 mensagens no chat', ic: 'chat' },
-    { id: 'humor', k: 'humor', n: 1, r: 1, t: 'Registre teu humor do dia', ic: 'humor' },
-    { id: 'dtq', k: 'dtq', n: 3, r: 3, t: 'Responda 3 perguntas do Deep Talk', ic: 'dtq' },
-    { id: 'draw', k: 'draw', n: 1, r: 2, t: 'Mande um desenho no Desenha e Adivinha', ic: 'draw' },
-    { id: 'guess', k: 'guess', n: 1, r: 1, t: 'Tente adivinhar um desenho', ic: 'guess' },
-    { id: 'forca', k: 'forca', n: 1, r: 2, t: 'Jogue a forca', ic: 'forca' },
-    { id: 'roleta', k: 'roleta', n: 1, r: 1, t: 'Gire a roleta do casal', ic: 'roleta' },
-    { id: 'hist', k: 'hist', n: 1, r: 2, t: 'Guarde um momento na Nossa História', ic: 'hist' },
-    { id: 'list', k: 'list', n: 2, r: 1, t: 'Adicione 2 itens nas listas', ic: 'list' },
-    { id: 'req', k: 'req', n: 1, r: 1, t: 'Faça um pedido pro teu amor', ic: 'req' },
-    { id: 'sono7', k: 'sono7', n: 1, r: 2, t: 'Durma 7h ou mais', ic: 'moon' },
-    { id: 'bn', k: 'bn', n: 1, r: 1, t: 'Dê boa noite pro teu amor', ic: 'moon' },
-    { id: 'bd', k: 'bd', n: 1, r: 1, t: 'Mande um bom dia', ic: 'sun' },
-    { id: 'cama', k: 'cama', n: 1, r: 2, t: 'Até 15 min de celular depois de deitar', ic: 'phone' },
-    { id: 'sinc', k: 'sinc', n: 1, r: 2, t: 'Peguem no sono com até 30 min de diferença', ic: 'moon' },
-    { id: 'foto', k: 'foto', n: 1, r: 2, t: 'Mande a foto do dia', ic: 'hist' },
-    { id: 'beat', k: 'beat', n: 1, r: 1, t: 'Mande um batimento', ic: 'rx' }
-  ];
-  const WEEK = [
-    { id: 'w-days', k: 'days', n: 5, r: 8, t: 'Abra o app em 5 dias da semana', ic: 'days' },
-    { id: 'w-dtq', k: 'dtq', n: 15, r: 8, t: 'Responda 15 perguntas do Deep Talk', ic: 'dtq' },
-    { id: 'w-rx', k: 'rx', n: 25, r: 6, t: 'Mande 25 reações', ic: 'rx' },
-    { id: 'w-draw', k: 'draw', n: 4, r: 6, t: 'Mande 4 desenhos', ic: 'draw' },
-    { id: 'w-chat', k: 'chat', n: 80, r: 6, t: 'Mande 80 mensagens no chat', ic: 'chat' },
-    { id: 'w-hist', k: 'hist', n: 3, r: 6, t: 'Guarde 3 momentos na Nossa História', ic: 'hist' },
-    { id: 'w-meta', k: 'sonoMeta', n: 4, r: 8, t: 'Bata a meta de sono em 4 noites', ic: 'moon' },
-    { id: 'w-cama', k: 'camaDuo', n: 3, r: 8, t: 'Os dois com até 15 min de celular na cama em 3 noites', ic: 'phone' }
-  ];
+  const DAY = MSL.DAY, WEEK = MSL.WEEK;
   const ACH = [
     { id: 'seq7', t: 'Uma semana seguida', s: 'Pegar a presença 7 dias seguidos', n: 7, r: 5, v: () => FM().ck.best || 0, ic: 'fire' },
     { id: 'seq30', t: 'Um mês seguido', s: 'Pegar a presença 30 dias seguidos', n: 30, r: 20, v: () => FM().ck.best || 0, ic: 'fire' },
@@ -85,8 +54,8 @@
   const cnt = k => MS && MS.d === today() ? (MS.c[k] || 0) : 0;
   const wcnt = k => { if (k === 'days') { const f = FM(), w = wkKey(); return Math.max(MS && MS.wk === w ? MS.wd || 0 : 0, (f.wdays && f.wdays.w === w) ? f.wdays.n : 0); } return MS && MS.wk === wkKey() ? (MS.w[k] || 0) : 0; };
   const tot = k => Math.max(FM().tot[k] || 0, MS && MS.tot ? MS.tot[k] || 0 : 0);
-  const dayMissions = () => pickN(DAY, 3, 'd' + today());
-  const weekMissions = () => pickN(WEEK, 2, 'w' + wkKey());
+  const dayMissions = () => MSL.day();
+  const weekMissions = () => MSL.week();
 
   /* limpa resgates velhos pra não crescer pra sempre */
   function prune() { const f = FM(), t = today(), w = wkKey(); Object.keys(f.cl).forEach(k => { if (k !== t) delete f.cl[k]; }); Object.keys(f.wk).forEach(k => { if (k !== w) delete f.wk[k]; }); }
@@ -116,16 +85,14 @@
     const dots = [1, 2, 3, 4, 5, 6, 7].map(i => { const st = i < pos || (i === pos && got) ? 'on' : i === pos ? 'now' : ''; return `<div class="fz-d ${st}"><span>${i === 7 ? '<svg viewBox="0 0 24 24" width="22" height="22">' + I.gift + '</svg>' : '<span class="tok"></span>'}</span><small>${i === 7 ? '+5' : '+1'}</small></div>`; }).join('');
     const mb = monthBonus();
     const dm = dayMissions(), cl = f.cl[t] || {}, wm = weekMissions(), wc = f.wk[wkKey()] || {};
+    const okd = dm.filter(m => !cl[m.id] && cnt(m.k) >= m.n).length, okw = wm.filter(m => !wc[m.id] && wcnt(m.k) >= m.n).length, ok = okd + okw, dn = dm.filter(m => cl[m.id]).length + wm.filter(m => wc[m.id]).length;
     const achs = ACH.slice().sort((a, b) => (f.ach[a.id] ? 1 : 0) - (f.ach[b.id] ? 1 : 0) || (b.v() >= b.n) - (a.v() >= a.n));
     box.innerHTML = `
       <div class="card fz-hero"><div class="fz-hd">${ic('fire', 'linear-gradient(135deg,#FFB13B,#FF5A5A)')}<div><b>Presença diária</b><small class="mut">${f.ck.n && (got || f.ck.last === yest()) ? (got ? f.ck.n : f.ck.n) + (f.ck.n === 1 ? ' dia seguido' : ' dias seguidos') : 'Comece uma sequência hoje'}</small></div></div>
         <div class="fz-dots">${dots}</div>
         ${got ? '<div class="fz-wait">Pegou hoje. Volta amanhã pra não perder a sequência</div>' : `<button class="btn fz-big" onclick="fzCheck()">Pegar presença · <span class="tok"></span>+${pos === 7 ? 5 : 1}</button>`}</div>
       ${mb ? `<div class="card fz-month${f.mo[mb.key] ? ' done' : ''}">${ic('cake', 'linear-gradient(135deg,#FF8FC7,#FF5A8A)')}<div class="fz-tx"><b>${mb.t}!</b><small class="mut">${mb.s}</small></div>${f.mo[mb.key] ? '<span class="fz-ok">✓</span>' : `<button class="fz-go" onclick="fzMonth()">Pegar ${chip(mb.r)}</button>`}</div>` : ''}
-      <div class="fz-sec"><b>Missões de hoje</b><small class="mut">renovam em ${left()}</small></div>
-      <div class="card fz-list">${dm.map(m => row(m, cnt(m.k), !!cl[m.id], 'fzDay')).join('')}</div>
-      <div class="fz-sec"><b>Desafios da semana</b><small class="mut">renovam na segunda</small></div>
-      <div class="card fz-list">${wm.map(m => row(m, wcnt(m.k), !!wc[m.id], 'fzWeek')).join('')}</div>
+      <button class="card fz-mis" onclick="parent.postMessage({t:'gGo',id:'missoesdia'},'*')">${ic('trophy', 'linear-gradient(135deg,#FFE08A,#FFB13B)')}<span class="fz-tx"><b>Missões do dia e da semana</b><small class="mut">${ok ? ok + (ok === 1 ? ' recompensa pronta' : ' recompensas prontas') + ' pra pegar' : dn + ' de ' + (dm.length + wm.length) + ' feitas'}</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="fz-sec"><b>Conquistas</b><small class="mut">${Object.keys(f.ach).length}/${ACH.length}</small></div>
       <div class="card fz-list">${achs.map(a => row(a, a.v(), !!f.ach[a.id], 'fzAch')).join('')}</div>
       <div class="fz-sec"><b>Também rendem fichas sozinhos</b></div>
@@ -139,7 +106,8 @@
   function badge() { const b = document.querySelector('.tabs [data-t="fichas"]'); if (b) b.classList.toggle('fz-dot', !!ready()); }
 
   const css = document.createElement('style');
-  css.textContent = `#s-fichas{display:none}#s-fichas.on{display:block}
+  css.textContent = `.fz-mis{width:100%;border:0;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;margin-top:14px}.fz-mis .fz-tx{flex:1;min-width:0}
+  #s-fichas{display:none}#s-fichas.on{display:block}
   .fz-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 42px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.08)}
   .fz-ic svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
   .fz-hero{padding:16px}.fz-hd{display:flex;gap:12px;align-items:center}.fz-hd b,.fz-tx b{display:block;font-size:15px}.fz-hd small,.fz-tx small{display:block;font-size:12.5px;margin-top:2px}
