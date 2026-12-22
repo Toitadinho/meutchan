@@ -145,15 +145,17 @@
     mb.style.display = ks.length > 4 ? 'flex' : 'none';
     mb.innerHTML = (fdMore ? 'Mostrar só as últimas' : 'Ver mais antigas (' + (ks.length - 4) + ')') + `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${fdMore ? 180 : 0}deg)"><path d="M6 9l6 6 6-6"/></svg>`; }
   let fdMore = false; window.fdMoreT = () => { fdMore = !fdMore; drawFoto(); };
+  window.fdIsOpen = fotoOpen;
   function fotoCard() { if (!fotoOpen()) return ''; const k = today(), x = (S.fotoDia || {})[k] || {}; if (x.me && x.them) return '';
     return `<div class="hx-card foto" onclick="go('fotodia')">${ICON.cam}<div style="flex:1"><b>${x.me ? 'Esperando a foto de ' + esc(S.them) : 'Hora da foto do dia! 📸'}</b><small>${x.me ? 'Tua já foi' : x.them ? esc(S.them) + ' já mandou. Manda a tua pra ver' : 'Mostra o que você tá fazendo agora'}</small></div></div>`; }
 
   /* ================= retrospectiva ================= */
   scr('retro', 'Retrospectiva', '<div id="rtBox"></div>', 'padding:0;background:#120B1F;color:#fff');
   let rtP = null, rtI = 0, rtT = null;
-  window.rtOpen = p => { if (!isDec()) { toast('A retrospectiva do ano chega em dezembro 🎁'); return; } rtP = p || defPeriod(); rtI = 0; go('retro'); setTimeout(drawRetro, 30); };
+  window.rvOpen = p => { if (!isDec()) { toast('A retrospectiva do ano chega em dezembro 🎁'); return; } rtP = p || defPeriod(); rtI = 0; go('retro'); setTimeout(drawRetro, 30); };
+  window.rtMonth = (y, m) => { rtP = { y, m }; rtI = 0; const n = new Date(); if (y !== n.getFullYear() || m !== n.getMonth()) { S.rmSeen = y + '-' + pad(m + 1); save(); } go('retro'); setTimeout(drawRetro, 30); };
   window.rtClose = () => { clearTimeout(rtT); rtP = null; try { back(); } catch (e) { go('nos'); } };
-  window.rtNav = d => { rtI = Math.max(0, Math.min(rtSlides.length - 1, rtI + d)); drawRetro(); };
+  window.rvNav = d => { rtI = Math.max(0, Math.min(rtSlides.length - 1, rtI + d)); drawRetro(); };
   const defPeriod = () => ({ y: new Date().getFullYear(), m: null }); const isDec = () => new Date().getMonth() === 11;
   const inP = (k, p) => { if (!k) return false; const [y, m] = k.split('-').map(Number); return y === p.y && (p.m == null || m - 1 === p.m); };
   let rtSlides = [];
@@ -174,30 +176,33 @@
     return s; }
   const hm = h => h == null ? '—' : Math.floor(h) + 'h' + pad(Math.round((h % 1) * 60));
   function slidesFor(p) { const s = stats(p), me = esc(S.me || 'Você'), th = esc(S.them || 'Teu amor'), L = [];
-    L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#7B2FF7)', h: `<small>a retrospectiva de</small><h2>${me} & ${th}</h2><div class="rt-big" style="font-size:clamp(40px,13vw,64px);letter-spacing:-1px">${s.label}</div><small>toca pra continuar</small>` });
-    L.push({ bg: 'linear-gradient(160deg,#FF8A3D,#FF3D77)', h: `<small>vocês tão juntos há</small><div class="rt-big">${s.days.toLocaleString('pt-BR')}</div><h2>dias</h2><small>e contando 💞</small>` });
+    L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#7B2FF7)', h: `<small>${p.m == null ? 'a retrospectiva de' : 'o mês de'}</small><h2>${me} & ${th}</h2><div class="rt-big" style="font-size:clamp(40px,13vw,64px);letter-spacing:-1px">${s.label}</div><small>toca pra continuar</small>` });
+    if (p.m == null) L.push({ bg: 'linear-gradient(160deg,#FF8A3D,#FF3D77)', h: `<small>vocês tão juntos há</small><div class="rt-big">${s.days.toLocaleString('pt-BR')}</div><h2>dias</h2><small>e contando 💞</small>` });
     if (s.nights || s.slMe != null) L.push({ bg: 'linear-gradient(160deg,#2B2266,#5546B5)', h: `<small>noites dormindo juntos</small><div class="rt-big">${s.nights}</div><div class="rt-duo"><div><b>${hm(s.slMe)}</b><small>sono médio de ${me}</small></div><div><b>${hm(s.slThem)}</b><small>sono médio de ${th}</small></div></div>` });
     if (s.dt || s.dtThem) L.push({ bg: 'linear-gradient(160deg,#7B2FF7,#2D6BFF)', h: `<small>no Deep Talk vocês responderam</small><div class="rt-big">${s.dt + s.dtThem}</div><h2>perguntas</h2><div class="rt-duo"><div><b>${s.dt}</b><small>${me}</small></div><div><b>${s.dtThem}</b><small>${th}</small></div></div>` });
     if (s.muMe || s.muThem) L.push({ bg: 'linear-gradient(160deg,#FF5A8A,#FF9A3D)', h: `<small>corações de saudade no Miss U</small><div class="rt-big">${(s.muMe + s.muThem).toLocaleString('pt-BR')}</div><small>${s.muMe >= s.muThem ? me : th} sentiu mais saudade: ${Math.max(s.muMe, s.muThem)} corações</small>` });
     if (s.moodMe || s.moodThem) L.push({ bg: 'linear-gradient(160deg,#22A35A,#2BB5A4)', h: `<small>o humor que mais apareceu</small><div class="rt-duo mood"><div><span>${s.moodMe ? s.moodMe.m[0] : '—'}</span><b>${s.moodMe ? s.moodMe.m[1] : ''}</b><small>${me}${s.moodMe ? ' · ' + s.moodMe.n + 'x' : ''}</small></div><div><span>${s.moodThem ? s.moodThem.m[0] : '—'}</span><b>${s.moodThem ? s.moodThem.m[1] : ''}</b><small>${th}${s.moodThem ? ' · ' + s.moodThem.n + 'x' : ''}</small></div></div>` });
     if (s.stories.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#2D6BFF)', h: `<small>momentos guardados na Nossa História</small><div class="rt-big">${s.stories.length}</div>${s.photos.length ? `<div class="rt-ph">${s.photos.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}<small>${esc(s.stories[0].t)}${s.stories.length > 1 ? ' e mais ' + (s.stories.length - 1) : ''}</small>` });
+    const ex = window.mesExtra ? mesExtra(p) : {}; if (ex.farm || ex.pet || ex.duo) L.push({ bg: 'linear-gradient(160deg,#5BB85B,#1F8F84)', h: `<small>na fazendinha e com os pets</small><div class="rt-list">${[ex.farm ? '🌾 ' + ex.farm + (ex.farm === 1 ? ' planta colhida' : ' plantas colhidas') : '', ex.pet ? '🦦 ' + ex.pet + (ex.pet === 1 ? ' cuidado com os pets' : ' cuidados com os pets') : '', ex.duo ? '🎂 ' + ex.duo + (ex.duo === 1 ? ' prato feito a dois' : ' pratos feitos a dois') : ''].filter(Boolean).map(x => `<div>${x}</div>`).join('')}</div>` });
+    if (p.m != null) { const F = []; Object.entries(S.fotoDia || {}).filter(([k]) => inP(k, p)).sort((a, z) => z[0].localeCompare(a[0])).forEach(([, v]) => [v.me, v.them].forEach(u => { const q = typeof u === 'string' ? u : u && (u.img || u.u || u.src); if (q && F.length < 4) F.push(window.mtSrc ? mtSrc(q) : q); })); if (F.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#7B5BFF)', h: `<small>as fotos do dia de vocês</small><div class="rt-ph">${F.map(u => `<img src="${u}" alt="">`).join('')}</div>` }); }
+    if (L.length === 1) L.push({ bg: 'linear-gradient(160deg,#7B2FF7,#FF4D7A)', h: '<h2>Esse mês tá só começando</h2><small>volta mais pro fim pra ver o que vocês viveram</small>' });
     const extra = [s.fotos ? s.fotos + (s.fotos === 1 ? ' foto do dia juntos' : ' fotos do dia juntos') : '', s.draws ? s.draws + ' desenhos no Desenha e Adivinha' : '', s.caps ? s.caps + (s.caps === 1 ? ' cápsula lacrada' : ' cápsulas lacradas') : ''].filter(Boolean);
     if (extra.length) L.push({ bg: 'linear-gradient(160deg,#B48CFF,#FF8FC7)', h: `<small>e ainda teve</small><div class="rt-list">${extra.map(x => `<div>${x}</div>`).join('')}</div>` });
-    L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#FFB547)', h: `<div class="rt-big" style="font-size:64px">💞</div><h2>${p.m == null ? 'Que venha mais um ano' : 'Mês que vem tem mais'}</h2>${s.cds.length ? `<small>vem aí: ${s.cds.map(esc).join(' · ')}</small>` : '<small>obrigado por mais um capítulo</small>'}<div class="rt-btns"><button onclick="event.stopPropagation();rtOpen()">Ver de novo</button></div>` });
+    L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#FFB547)', h: `<div class="rt-big" style="font-size:64px">💞</div><h2>${p.m == null ? 'Que venha mais um ano' : 'Mês que vem tem mais'}</h2>${s.cds.length ? `<small>vem aí: ${s.cds.map(esc).join(' · ')}</small>` : '<small>obrigado por mais um capítulo</small>'}<div class="rt-btns"><button onclick="event.stopPropagation();${p.m == null ? 'rvOpen()' : 'rtMonth(' + p.y + ',' + p.m + ')'}">Ver de novo</button></div>` });
     return L; }
   function drawRetro() { const B = $('rtBox'); if (!B || !rtP) return; rtSlides = slidesFor(rtP); const sl = rtSlides[rtI];
     B.innerHTML = `<div class="rt" style="background:${sl.bg}"><div class="rt-bars">${rtSlides.map((x, i) => `<i class="${i < rtI ? 'done' : i === rtI ? 'now' : ''}"></i>`).join('')}</div><button class="rt-close" onclick="rtClose()" aria-label="Fechar">✕</button>
-      <div class="rt-tap l" onclick="rtNav(-1)"></div><div class="rt-tap r" onclick="rtNav(1)"></div><div class="rt-c">${sl.h}</div></div>`;
-    clearTimeout(rtT); if (rtI < rtSlides.length - 1) rtT = setTimeout(() => { if (typeof cur !== 'undefined' && cur === 'retro') rtNav(1); }, 6000); }
+      <div class="rt-tap l" onclick="rvNav(-1)"></div><div class="rt-tap r" onclick="rvNav(1)"></div><div class="rt-c">${sl.h}</div></div>`;
+    clearTimeout(rtT); if (rtI < rtSlides.length - 1) rtT = setTimeout(() => { if (typeof cur !== 'undefined' && cur === 'retro') rvNav(1); }, 6000); }
   function retroCard() { if (!isDec()) return ''; const k = String(new Date().getFullYear()); if ((S.rtSeen || '') === k) return '';
-    return `<div class="hx-card retro" onclick="S.rtSeen='${k}';save();rtOpen()">${ICON.star}<div style="flex:1"><b>A retrospectiva de ${k} tá pronta</b><small>toca pra ver o ano de vocês</small></div></div>`; }
+    return `<div class="hx-card retro" onclick="S.rtSeen='${k}';save();rvOpen()">${ICON.star}<div style="flex:1"><b>A retrospectiva de ${k} tá pronta</b><small>toca pra ver o ano de vocês</small></div></div>`; }
 
   /* ================= atalhos no "Nós" ================= */
   function nosTiles() { const g = document.querySelector('#nos .grid2'); if (!g || $('tlCaps')) return;
     const T = (id, bg, ic, t, s, fn) => `<button class="tile" id="${id}" style="background:${bg};min-height:110px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="${fn}">${ic}<span style="text-align:left"><b style="font-size:15px;display:block">${t}</b><span style="font-weight:700;opacity:.7">${s}</span></span></button>`;
     const O = (col, d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const oc = O('#7A52D6', '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><path d="M11 10h2v4h-2z"/>'), od = O('#C2502B', '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), of = O('#1F8F84', '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>'), orr = O('#B07A00', '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>');
-    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('contagem')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rtOpen()')); }
+    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('contagem')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rvOpen()')); }
 
   /* distância numa pílula fixa embaixo do "Juntos há", em vez de no meio dos pins */
   function distChip() { const map = document.querySelector('#home .map, #home #map, #map'); const a = S.myPos, b = S.themPos; let c = $('mapDist');

@@ -70,11 +70,14 @@
   document.head.appendChild(st);
 
   const fr = $('petFrame');
-  function syncPet() { try { fr.contentWindow.postMessage({ t: 'coins', n: S.coins }, '*'); } catch (e) {} }
+  function syncPet() { try { fr.contentWindow.postMessage({ t: 'coins', n: S.coins }, '*'); fr.contentWindow.postMessage({ t: 'petFarm', L: window.fzPetFood ? fzPetFood('tc') : [] }, '*'); } catch (e) {} }
   window.syncPet = syncPet;
+  setInterval(() => { if (typeof cur !== 'undefined' && cur === 'pet') try { fr.contentWindow.postMessage({ t: 'petFarm', L: window.fzPetFood ? fzPetFood('tc') : [] }, '*'); } catch (e) {} }, 2000);
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'petHello') syncPet();
+    else if (d.t === 'farmUse') { window.fzUseFood && fzUseFood(String(d.k || '')); syncPet(); }
+    else if (d.t === 'petCare') { window.semInc && semInc('pet'); }
     else if (d.t === 'coinDelta') { S.coins = Math.max(0, S.coins + d.d); save(); syncPet(); renderPetBits(); }
     else if (d.t === 'petState') { S.petSnap = d; save(); renderPetBits(); }
     else if (d.t === 'petAlert') { if (S.notif && S.notif.pet === false) return; if (typeof nlog === 'function') { try { nlog(d.msg); } catch (x) {} }

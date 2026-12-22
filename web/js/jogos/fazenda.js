@@ -6,18 +6,28 @@
     <iframe id="fzFrame" title="Nosso Sítio" style="flex:1;width:100%;height:100%;border:0;display:block;background:#6AAF4C"></iframe></section>`);
   const fr = $('fzFrame');
   let loaded = false;
-  const ensure = () => { if (!loaded) { loaded = true; mtFrame(fr, 'fazenda.html?embed=1'); } };
+  const ensure = () => { if (!loaded) { loaded = true; mtFrame(fr, 'fazenda.html?embed=1'); setTimeout(() => { try { weather(); } catch (e) {} }, 1500); } };
   const snd = () => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } };
 
   /* ---------- ponte ---------- */
   let lastSig = '';
   function push(force) {
     if (window.CLOUD && window.__gxReady !== true) return; /* espera a nuvem carregar antes de mostrar a fazenda */
-    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null } };
+    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep }; })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
   window.fzPush = push;
+  /* ---------- clima de verdade (Open-Meteo, sem chave) pela localização de um de vocês ---------- */
+  let WX = null, wxAt = 0;
+  function wxPos() { const a = S.myPos, b = S.themPos; const ok = p => p && p.lat != null && p.lng != null; if (!window.CLOUD) return { lat: -23.55, lng: -46.63 }; return ok(a) ? a : ok(b) ? b : null; }
+  async function weather() { const p = wxPos(); if (!p || Date.now() - wxAt < 15 * 6e4) return; wxAt = Date.now();
+    try { const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + (+p.lat).toFixed(2) + '&longitude=' + (+p.lng).toFixed(2) + '&current=precipitation,rain,showers,weather_code,is_day,temperature_2m&timezone=auto';
+      const r = await fetch(u); const j = await r.json(); const c = j.current || {}, code = c.weather_code | 0;
+      const rain = (c.precipitation || 0) > 0.05 || (c.rain || 0) > 0 || (c.showers || 0) > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+      WX = { rain, code, temp: c.temperature_2m, at: Date.now() }; lastSig = ''; push(); } catch (e) { wxAt = Date.now() - 10 * 6e4; } }
+  window.fzWeather = () => WX;
+  setInterval(() => { if (loaded) weather(); }, 60000);
   window.addEventListener('gxready', () => setTimeout(() => push(true), 300));
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
@@ -28,9 +38,17 @@
     }
     else if (d.t === 'fzPos' && d.p && typeof d.p === 'object') { S.fzPos = d.p; save(); }
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na fazendinha de vocês 🌾', 2); }
+    else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; window.semInc && semInc(k, Math.max(1, Math.min(30, d.n | 0))); }
+    else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
   setInterval(() => { if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
+
+  /* ---------- comidinhas feitas na fazenda, pros pets (a mochila é do casal) ---------- */
+  const PETF = [['lo_petisco', 'Petisco de peixe', 216, { fome: 45, feliz: 10 }], ['lo_sushi', 'Sushi da fazenda', 217, { fome: 70, feliz: 15 }], ['lo_bolinho', 'Bolinho de peixe e mel', 218, { fome: 55, feliz: 25 }],
+    ['tc_papinha', 'Papinha de abóbora', 219, { fome: 50, feliz: 10 }], ['tc_bolinho', 'Bolinho de cenoura', 220, { fome: 40, feliz: 20 }], ['tc_salada', 'Saladinha de frutas', 221, { fome: 35, feliz: 25 }]];
+  window.fzPetFood = kind => { const inv = (S.farm && S.farm.inv) || {}; return PETF.filter(p => p[0].startsWith(kind + '_') && inv[p[0]] > 0).map(([k, n, ic, fx]) => ({ k, n, ic, fx, q: inv[k] })); };
+  window.fzUseFood = k => { const inv = S.farm && S.farm.inv; if (!inv || !(inv[k] > 0) || !PETF.some(p => p[0] === k)) return false; inv[k]--; if (inv[k] <= 0) delete inv[k]; save(); push(true); return true; };
 
   /* ---------- navegação: tela cheia, sem barra de abas ---------- */
   const oGo = window.go;

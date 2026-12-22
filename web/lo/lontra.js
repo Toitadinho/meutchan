@@ -73,6 +73,7 @@ function itemsOf(k) { if (k === 'roupa') return ROUPAS.map(([id, n, p]) => ({ id
   if (k === 'parede') return WALLS.map(([id, n, p]) => ({ id: 'w' + id, v: id, n, p })); const c = CAT.find(x => x.k === k); return c.ids.map((d, i) => ({ id: 'd' + d, v: d, n: SLOTNAME[k] + ' ' + (i + 1), p: PRICE[d] || c.p })); }
 
 /* ---------- estado ---------- */
+let FARM = []; /* comidinhas feitas na fazenda */
 let REM = null, COINS = 0, GOT = false, ME = 'Eu', THEM = 'Amor', PM = '', PT = '';
 const LS = 'mt_lontra2_teste';
 function fresh() { const n = NOW(), own = {}; Object.entries(DEF).forEach(([k, v]) => { own[typeof v === 'number' ? 'd' + v : (k === 'chao' ? 'f' : 'w') + v] = 1; });
@@ -93,7 +94,7 @@ const sleepy = () => { const h = new Date().getHours(); return h >= 22 || h < 6;
 
 /* salvar: muda o estado e manda pro app */
 function commit(fn, o) { o = o || {}; let s = cur(); if (!s) { toast('Carregando…'); return false; } s = tick(s); const lv0 = lvlOf(s.xp); const r = fn(s); if (r === false) return false;
-  if (o.xp) s.xp = (s.xp || 0) + o.xp; if (o.log) { const id = NOW().toString(36) + Math.random().toString(36).slice(2, 5); s.log[id] = { at: NOW(), w: ME, k: o.log, x: o.x || '' }; const ks = Object.keys(s.log).sort((a, b) => s.log[a].at - s.log[b].at); while (ks.length > 30) delete s.log[ks.shift()]; }
+  if (o.xp) s.xp = (s.xp || 0) + o.xp; if (o.log) { const id = NOW().toString(36) + Math.random().toString(36).slice(2, 5); s.log[id] = { at: NOW(), w: ME, k: o.log, x: o.x || '' }; const ks = Object.keys(s.log).sort((a, b) => s.log[a].at - s.log[b].at); while (ks.length > 90) delete s.log[ks.shift()]; }
   REM = s; const dc = o.dc || 0; COINS = Math.max(0, COINS + dc);
   if (EMBED) parent.postMessage({ t: 'loSave', s, dc, gx: o.gx || 0 }, '*'); else { try { localStorage.setItem(LS, JSON.stringify({ s, coins: COINS })); } catch (e) {} }
   if (o.log && EMBED) parent.postMessage({ t: 'loEv', k: o.log, x: o.x || '', name: s.name }, '*');
@@ -103,7 +104,7 @@ function pay(p) { if (COINS < p) { toast('Moedas insuficientes 🪙'); sfx('hit'
 
 /* ---------- ponte com o app ---------- */
 window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
-  COINS = d.coins || 0; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
+  COINS = d.coins || 0; FARM = Array.isArray(d.farm) ? d.farm : []; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
   const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null;
   if (!REM && first) { REM = fresh(); parent.postMessage({ t: 'loSave', s: REM, dc: 0 }, '*'); }
   render(); });
@@ -216,7 +217,7 @@ function bubble(v) { const st = v.st, h = new Date().getHours();
   if (st.higiene < 25) return 'Preciso de um banho 🛁';
   if (st.feliz < 30) return 'Tô entediada… bora jogar? 🎮';
   const L = Object.values(v.log || {}).filter(l => l.w !== ME).sort((a, b) => b.at - a.at)[0];
-  if (L && NOW() - L.at < 3 * 36e5) return THEM + ' ' + ({ feed: 'me deu comida', bath: 'me deu banho', sleep: 'me pôs pra dormir', wake: 'me acordou', play: 'brincou comigo', trip: 'me levou pra viajar', claim: 'me buscou da viagem', buy: 'comprou coisa nova', wear: 'trocou minha roupa' }[L.k] || 'cuidou de mim') + ' 💗';
+  if (L && NOW() - L.at < 3 * 36e5) return THEM + ' ' + ({ feed: 'me deu comida', bath: 'me deu banho', sleep: 'me pôs pra dormir', wake: 'me acordou', play: 'brincou comigo', trip: 'me levou pra viajar', claim: 'me buscou da viagem', buy: 'comprou coisa nova', wear: 'trocou minha roupa', farm: 'brincou comigo no lago da fazenda' }[L.k] || 'cuidou de mim') + ' 💗';
   return FOFAS[Math.floor(NOW() / 6e5) % FOFAS.length]; }
 
 /* ---------- tela principal ---------- */
@@ -237,20 +238,34 @@ function render() { const m = $('main'), s = cur(); if (!m) return; if (!s) { m.
     ${ctrl}
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lvl">Nv ${lv}<div class="tr"><i style="width:${clamp((v.xp - x0) / (x1 - x0) * 100, 0, 100)}%"></i></div><span class="mut" style="font-size:12px">${v.xp - x0}/${x1 - x0} XP</span></div>${bars(v)}${v.st.saude < 70 ? `<div class="bar"><span class="e">❤️‍🩹</span><div class="t">Saúde<div class="tr"><i style="width:${Math.round(v.st.saude)}%;background:var(--c-saude)"></i></div></div></div>` : ''}</div>
     ${busy ? '' : `<div class="acts"><button class="act${hot('feed')}" onclick="openFeed()"><span class="e">🐟</span>Comer</button><button class="act${hot('bath')}" onclick="openBath()"><span class="e">🛁</span>Banho</button><button class="act${hot('sleep')}" onclick="goSleep()"><span class="e">🌙</span>Dormir</button>
-      <button class="act${hot('play')}" onclick="openGames()"><span class="e">🎮</span>Brincar</button><button class="act" onclick="openTrip()"><span class="e">🚗</span>Viajar</button><button class="act" onclick="openShop()"><span class="e">🛍️</span>Loja</button></div>`}`;
+      <button class="act${hot('play')}" onclick="openGames()"><span class="e">🎮</span>Brincar</button><button class="act" onclick="openTrip()"><span class="e">🚗</span>Viajar</button><button class="act" onclick="openShop()"><span class="e">🛍️</span>Loja</button></div>`}
+    ${diaryBtn(v)}`;
 }
 window.rename = n => { n = String(n || '').trim().slice(0, 16); if (!n) return; commit(s => { s.name = n; }); };
 window.toggleSnd = () => { LOSND = !LOSND; try { localStorage.setItem('mt_lo_snd', LOSND ? '1' : '0'); } catch (e) {} if (LOSND) { ac(); sfx('pop'); } render(); if (!APPSND && LOSND) toast('Os sons do app tão desligados (Menu › Aparência e sons)'); };
 
+/* ---------- diário: o que cada um fez, contado por ela ---------- */
+const DTX = { feed: x => 'me deu ' + (x ? x.toLowerCase() : 'comida'), bath: () => 'me deu banho', sleep: () => 'me pôs pra dormir', wake: () => 'me acordou', play: x => 'jogou ' + (x || 'comigo') + (x ? ' comigo' : ''), trip: x => 'me levou pra viajar ' + (x || ''), claim: x => 'me buscou de ' + (x || 'viagem'), buy: x => 'comprou ' + (x || 'um presente') + ' pra mim', wear: () => 'trocou minha roupa', farm: () => 'brincou comigo no lago da fazenda' };
+const DEM = { feed: '🍽️', bath: '🛁', sleep: '🌙', wake: '☀️', play: '🎮', trip: '🚗', claim: '✨', buy: '🛍️', wear: '👕', farm: '🌾' };
+const dLog = v => Object.values(v.log || {}).filter(l => l && DTX[l.k]).sort((a, b) => b.at - a.at);
+function diaryBtn(v) { const l = dLog(v)[0]; return `<button class="card diab" onclick="openDiary()"><span style="font-size:24px">📔</span><span class="sp"><b>Meu diário</b><small>${l ? esc(l.w + ' ' + DTX[l.k](l.x)) : 'Ainda tá em branco'}</small></span><span>›</span></button>`; }
+function dayMood(L) { const n = L.length, ws = new Set(L.map(l => l.w)); return ws.size > 1 ? 'Hoje os dois cuidaram de mim. Dia perfeito 💗' : n >= 4 ? 'Que dia cheio! Tô mimada.' : L.some(l => l.k === 'claim' || l.k === 'trip') ? 'Dia de aventura!' : 'Um dia gostosinho.'; }
+window.openDiary = () => { const v = tick(cur()), L = dLog(v), G = {}; L.forEach(l => { const k = new Date(l.at).toDateString(); (G[k] = G[k] || []).push(l); });
+  const td = new Date().toDateString(), yd = new Date(NOW() - 864e5).toDateString(), nm = k => k === td ? 'Hoje' : k === yd ? 'Ontem' : new Date(k).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Diário</h2></div><div class="fbody">${Object.entries(G).map(([k, A]) => `<div class="card dia"><b class="dd">${nm(k)}</b><p>${dayMood(A).replace(/^Hoje os/, k === td ? 'Hoje os' : 'Os')}</p>${A.map(l => `<div class="dl"><span>${DEM[l.k]}</span><span class="sp">${esc(l.w)} ${esc(DTX[l.k](l.x))}</span><small>${new Date(l.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('')}</div>`).join('') || '<div class="card mut" style="text-align:center">Querido diário… ainda não aconteceu nada. Cuida de mim que eu escrevo aqui!</div>'}</div>`; openF('fFeed'); };
+{ const st = document.createElement('style'); st.textContent = `.fic{flex:none;display:inline-block;image-rendering:pixelated}.diab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit}.diab b,.diab small{display:block}.diab small{opacity:.7;margin-top:2px}.dia .dd{display:block;text-transform:capitalize;margin-bottom:2px}.dia p{margin:0 0 8px;opacity:.75}.dl{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:2px dashed rgba(120,70,60,.18)}.dl small{opacity:.6}`; document.head.appendChild(st); }
+
 /* ---------- comer ---------- */
-const FOODS = [['petisco', '🍙', 'Bolinho de arroz', 0, { fome: 10 }], ['peixe', '🐟', 'Peixinho', 120, { fome: 25 }], ['camarao', '🦐', 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', '🍣', 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', '🎂', 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', '🧃', 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', '💊', 'Remedinho', 360, { saude: 50 }]];
+const FOODS = [['petisco', 222, 'Bolinho de arroz', 0, { fome: 10 }], ['peixe', 223, 'Peixinho', 120, { fome: 25 }], ['camarao', 224, 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', 225, 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', 226, 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', 227, 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', 228, 'Remedinho', 360, { saude: 50 }]];
+const fIc = (n, z) => `<i class="fic" style="width:${z}px;height:${z}px;background:url(faz/food32.png) -${n % 10 * z}px -${Math.floor(n / 10) * z}px/${z * 10}px auto"></i>`;
 window.openFeed = () => { const v = tick(cur()); $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Hora de comer</h2>${coinPill()}</div><div class="fbody"><div class="mut" style="font-weight:800">Barriga: ${Math.round(v.st.fome)}%${v.st.saude < 40 ? ' · tá doentinha, o remédio ajuda' : ''}</div>
-  <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')"><span class="e">${e}</span><span><b>${n}</b><small>${p ? '🪙' + fmt(p) : 'Grátis'} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
-window.eat = id => { const F = FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return;
-  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="150" height="130"></canvas></div><div class="big">${F[1]} ${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
+  ${FARM.some(f => f.q > 0) ? `<b>🌾 Da fazendinha</b><div class="feed">${FARM.filter(f => f.q > 0).map(f => `<button class="food" onclick="eat('${f.k}')">${fIc(f.ic, 48)}<span><b>${esc(f.n)} ×${f.q}</b><small>+${f.fx.fome} barriga, +${f.fx.feliz} felicidade</small></span></button>`).join('')}</div>` : '<div class="mut">Dica: cozinha na fazendinha pra ter comida especial aqui 🌾</div>'}
+  <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')">${fIc(e, 48)}<span><b>${n}</b><small>${p ? '🪙' + fmt(p) : 'Grátis'} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
+window.eat = id => { const fz = FARM.find(f => f.k === id), F = fz ? [fz.k, fz.ic, fz.n, 0, fz.fx] : FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return; if (fz) { fz.q--; if (EMBED) parent.postMessage({ t: 'loUse', k: fz.k }, '*'); }
+  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="150" height="130"></canvas></div><div style="text-align:center">${fIc(F[1], 64)}</div><div class="big">${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
   sfx('eat'); const c = $('eatC').getContext('2d'); const t0 = performance.now();
   anim.extra = t => { c.imageSmoothingEnabled = false; c.clearRect(0, 0, 150, 130); const p = SPR.eat, im = img(p.s); if (ok(im)) { const f = Math.floor((t - t0) / p.ms) % p.n; c.drawImage(im, f * p.w, 0, p.w, p.h, 15, 4, 120, 124); } };
-  setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: F[3] ? 5 : 1, log: 'feed', x: F[2] }); closeF(); toast(F[1] + ' Delícia!'); }, 2600); };
+  setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: fz ? 10 : F[3] ? 5 : 1, log: 'feed', x: F[2] }); closeF(); toast(F[2] + '? Delícia! 😋'); }, 2600); };
 
 /* ---------- banho ---------- */
 window.openBath = () => { const v = tick(cur()); if (v.st.higiene >= 96) { toast('Já tô cheirosinha! ✨'); return; }

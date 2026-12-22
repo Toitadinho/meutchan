@@ -7,7 +7,7 @@
     if (!g || typeof g !== 'object') g = S.gm = { d: t, c: {}, wk: w, w: {}, wd: [], t: {} };
     if (g.d !== t) { g.d = t; g.c = {}; } if (g.wk !== w) { g.wk = w; g.w = {}; g.wd = []; } g.t = g.t || {}; g.wd = g.wd || [];
     if (g.wd.indexOf(t) < 0) g.wd.push(t); return g; };
-  const inc = (k, n) => { try { const g = G(); n = n || 1; g.c[k] = (g.c[k] || 0) + n; g.w[k] = (g.w[k] || 0) + n; g.t[k] = (g.t[k] || 0) + n; save(); } catch (e) { window.logErr && logErr('missoes', e); } };
+  const inc = (k, n) => { try { const g = G(); n = n || 1; g.c[k] = (g.c[k] || 0) + n; g.w[k] = (g.w[k] || 0) + n; g.t[k] = (g.t[k] || 0) + n; save(); window.semInc && semInc(k, n); } catch (e) { window.logErr && logErr('missoes', e); } };
   window.msInc = inc;
   window.msData = () => { const g = G(); return { d: g.d, c: g.c, wk: g.wk, w: g.w, wd: g.wd.length, tot: Object.assign({}, g.t, { rx: Math.max(S.rxN || 0, g.t.rx || 0) }) }; };
 

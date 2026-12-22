@@ -421,7 +421,7 @@ cv.addEventListener('pointermove', e => { if (mode === 'pegar' && game && !game.
 document.addEventListener('keydown', e => { if (mode === 'pegar' && game && !game.over) { if (e.key === 'ArrowLeft') game.x = Math.max(0, game.x - 3); if (e.key === 'ArrowRight') game.x = Math.min(W - 13, game.x + 3); } });
 
 /* ============ AÇÕES ============ */
-function anim(k, dur, done, f) { A = { k, t0: performance.now(), dur, done, f }; }
+function anim(k, dur, done, f) { if (EMBED && k !== 'hatch') parent.postMessage({ t: 'petCare' }, '*'); A = { k, t0: performance.now(), dur, done, f }; }
 function apply(st, c) { Object.entries(st).forEach(([s, v]) => S.st[s] = clamp(S.st[s] + v)); if (c) S.cnt[c]++; S.xp++; evolve(); save(); renderUI(); }
 const busy = () => { if (S.stage === 0) { toast('Toque no ovo pra chocar'); return true; } if (S.sleep) { toast('Shhh, tá dormindo. Acende a luz primeiro'); return true; } if (A) return true; if (mode !== 'pet') { mode = 'pet'; } return false; };
 window.doAct = a => {
@@ -437,6 +437,9 @@ window.doAct = a => {
   if (a === 'remedio') anim('injecao', 2600, () => { apply({ saude: 30, feliz: -5 }, 'saude'); toast('Ai! Mas tá melhor. Saúde +30'); });
   if (a === 'estudar') { if (S.st.energia < 8) { toast('Cansado demais pra estudar'); return; } anim('estudo', 2800, () => { apply({ intel: 20, energia: -6, feliz: -3 }, 'intel'); toast('Aprendeu! Inteligência +20'); }); }
 };
+let FARMF = []; /* comidinhas feitas na fazenda do casal */
+if (EMBED) window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petFarm' && Array.isArray(d.L) && JSON.stringify(d.L) !== JSON.stringify(FARMF)) { FARMF = d.L; if (sub === 'comer') renderUI(); } });
+window.eatFarm = i => { if (busy()) return; const f = FARMF[i]; if (!f) return; sub = null; parent.postMessage({ t: 'farmUse', k: f.k }, '*'); renderUI(); anim('comer', 2600, () => { S.peso += .1; S.eaten++; apply(f.fx, 'fome'); toast(f.n + '! Fome +' + f.fx.fome); }); A.f = 'bolo'; };
 window.eat = i => { if (busy()) return; const f = FOODS[i]; sub = null; renderUI(); anim('comer', 2600, () => { S.peso += .1; S.eaten++; apply(f[2], 'fome'); toast(f[1] + '! Fome +' + f[2].fome); }); A.f = f[0]; };
 const today = () => new Date().toLocaleDateString('pt-BR');
 function record() { return { name: S.name, k: curKey(), bicho: curName(), fase: STAGES[S.stage], linha: LINES[Math.max(0, S.line)][0], dias: Math.floor(S.age / 24), data: today() }; }
@@ -552,7 +555,7 @@ function renderUI() {
   if (mode === 'rip') { sr.style.setProperty('--n', 2); sr.innerHTML = `<button class="act" onclick="openPanel('memorial')">Memorial</button><button class="act" onclick="newAfterRip()">Novo ovo</button>`; }
   else if (sub === 'info') { sr.style.setProperty('--n', 3); sr.innerHTML = `<button class="act" onclick="openPanel('memorial')">Memorial</button><button class="act" onclick="openPanel('aposentados')">Aposentados</button><button class="act" onclick="askRetire()" ${S.stage < 3 ? 'disabled' : ''}>Aposentar</button>`; }
   else if (S.line < 0) { sr.style.setProperty('--n', 4); sr.innerHTML = LINES.map((L, i) => `<button class="act" style="height:64px;flex-direction:column;gap:2px;font-size:9px" aria-label="${L[2][0][0]}" onclick="pickEgg(${i})"><img src="sp/${L[2][0][1]}.png" alt="" style="height:40px;width:auto;max-width:56px;object-fit:contain">${L[0]}</button>`).join(''); }
-  else if (sub === 'comer') { sr.style.setProperty('--n', 7); sr.innerHTML = FOODS.map((f, i) => `<button class="act" aria-label="${f[1]}" title="${f[1]}" onclick="eat(${i})"><canvas data-f="${f[0]}"></canvas></button>`).join(''); }
+  else if (sub === 'comer') { sr.style.setProperty('--n', 7); sr.innerHTML = FOODS.map((f, i) => `<button class="act" aria-label="${f[1]}" title="${f[1]}" onclick="eat(${i})"><canvas data-f="${f[0]}"></canvas></button>`).join('') + FARMF.map((f, i) => `<button class="act" style="position:relative" aria-label="${f.n} da fazendinha, tem ${f.q}" title="${f.n}" onclick="eatFarm(${i})"><i style="width:32px;height:32px;image-rendering:pixelated;background:url(faz/food32.png) -${f.ic % 10 * 32}px -${Math.floor(f.ic / 10) * 32}px"></i><small style="position:absolute;right:2px;bottom:1px;font-size:10px">${f.q}</small></button>`).join(''); }
   else if (sub === 'rps') { sr.style.setProperty('--n', 3); sr.innerHTML = RPS.map((r, i) => `<button class="act" aria-label="${RPSN[i]}" onclick="rpsPick(${i})"><canvas data-x="${r}"></canvas>${RPSN[i]}</button>`).join(''); }
   sr.classList.toggle('on', !!sub || S.line < 0 || mode === 'rip'); sr.querySelectorAll('canvas[data-egg]').forEach(c => { const t = sprCanvas(c.dataset.egg, 2); c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }); sr.querySelectorAll('canvas[data-f]').forEach(c => drawIcon(c, IC[c.dataset.f], 3)); sr.querySelectorAll('canvas[data-x]').forEach(c => drawIcon(c, FX[c.dataset.x], 2));
   document.querySelectorAll('.gc').forEach(e => e.classList.toggle('cur', e.dataset.k === curKey()));

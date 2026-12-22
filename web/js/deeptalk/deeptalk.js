@@ -98,6 +98,7 @@
 
   /* ---------- fluxo passo a passo ---------- */
   let talk = null, fq = [], fi = 0, sel = null, txt = '', otherOpen = false, showRes = false;
+  window.dtLeftN = () => { const d = dtNow(), k = dKey(d); return dayTalks(d).reduce((a, t) => a + statusOf(t, k).left, 0); };
   const statusOf = (t, k) => { const m = mine(k), done = t.qs.filter(q => m[q.id] != null).length; return { done, left: t.qs.length - done }; };
   window.dtOpen = (i, off) => { dw = null; const dd = dtNow(); dd.setDate(dd.getDate() - (off || 0)); const k = curK = dKey(dd), m = mine(k); talk = dayTalks(dd)[i || 0]; fq = talk.qs; fi = fq.findIndex(q => m[q.id] == null); showRes = fi < 0; if (fi < 0) fi = fq.length; sel = null; txt = ''; otherOpen = false; $('dtFlow').classList.add('on'); drawFlow(); };
   window.dtClose = () => { dw = null; curK = null; $('dtFlow').classList.remove('on'); render(); try { render2(); } catch (e) {} };

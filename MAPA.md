@@ -56,3 +56,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 | visual | `chat-novo.js` | topo do chat, balões com horário, cartões de carinho, chips e caixa de mensagem |
 | visual | `menu-novo.js` | Menu com perfil no topo e seções em cartões |
 | gacha | `visual-novo.js` | gacha e perfil seguindo o tema do app |
+- `faz/mais.js`: extras da fazendinha (clima real, noite, abelhas, viajantes, álbum, receitas dos pets).
+- `faz/coz.png`, `faz/coz_bg.png` e as células 200+ de `faz/food32.png`: comidas e cozinha dos minijogos. Fontes: Free Pixel foods (ghostpixxells, CC0), Cute Food Sprites (cwendeku, CC0), LPC cakes (WhitePaperChan, CC0), Teapot (FSV, CC0), Breakfast Pixel Art (peony, CC-BY 3.0, recolorido), Cute Fantasy (Kenmi).
+- `faz/tempo.js`: cozinhar a dois, estações e festas, bilhetinho na horta e visita da Lontrinha. `faz/tops.png` (coberturas): M484 Games, CC0. `faz/fe_*.png` (festas): Cute Fantasy.
+- `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Nós.

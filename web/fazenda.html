@@ -233,8 +233,16 @@ const CROPS = {
   repolho: { n: 'Repolho', row: 7, min: 240, seed: 8, sell: 22, ic: I16(2, 5), sic: I16(3, 5) },
   morango: { n: 'Morango', row: 17, min: 360, seed: 12, sell: 34, ic: I16(0, 11), sic: I16(1, 11) },
   milho: { n: 'Milho', row: 4, min: 480, seed: 14, sell: 42, ic: I16(0, 7), sic: I16(1, 7) },
-  abobora: { n: 'Abóbora', row: 5, min: 1440, seed: 25, sell: 95, ic: I16(0, 6), sic: I16(1, 6) }
+  abobora: { n: 'Abóbora', row: 5, min: 1440, seed: 25, sell: 95, ic: I16(0, 6), sic: I16(1, 6) },
+  /* só na estação certa (o ícone vem da própria folha de plantações) */
+  melancia: { n: 'Melancia', row: 13, min: 600, seed: 16, sell: 60, se: 'verao', ic: { s: 'crops', x: 96, y: 224, w: 16 }, sic: { s: 'crops', x: 16, y: 224, w: 16 } },
+  uva: { n: 'Uva', row: 21, min: 480, seed: 15, sell: 52, se: 'outono', ic: { s: 'crops', x: 96, y: 224, w: 16 }, sic: { s: 'crops', x: 16, y: 224, w: 16 } },
+  beterraba: { n: 'Beterraba', row: 18, min: 300, seed: 11, sell: 36, se: 'inverno', ic: { s: 'crops', x: 96, y: 224, w: 16 }, sic: { s: 'crops', x: 16, y: 224, w: 16 } },
+  nabo: { n: 'Nabo roxo', row: 3, min: 300, seed: 11, sell: 36, se: 'primavera', ic: { s: 'crops', x: 96, y: 224, w: 16 }, sic: { s: 'crops', x: 16, y: 224, w: 16 } }
 };
+Object.values(CROPS).forEach(c => { if (c.se) { c.ic.y = c.row * 32 + 16; c.sic.y = c.row * 32 + 16; } });
+const SEASON = () => { const q = new URLSearchParams(location.search).get('estacao'); if (q) return q; const d = new Date(), n = (d.getMonth() + 1) * 100 + d.getDate(); return n >= 1221 || n < 320 ? 'verao' : n < 621 ? 'outono' : n < 922 ? 'inverno' : 'primavera'; };
+const inSeason = c => !c.se || c.se === SEASON();
 const FISH = [['lambari', 'Lambari', 0, 30, 12], ['piaba', 'Piaba', 1, 24, 14], ['tilapia', 'Tilápia', 2, 18, 22], ['pacu', 'Pacu', 3, 12, 30], ['traira', 'Traíra', 4, 8, 38], ['bagre', 'Bagre', 7, 6, 45], ['pirarucu', 'Pirarucu', 5, 1.5, 120], ['dourado', 'Dourado', 6, .5, 200]];
 const ITEMS = {};
 Object.entries(CROPS).forEach(([k, c]) => { ITEMS[k] = { n: c.n, ic: c.ic, sell: c.sell }; ITEMS['s_' + k] = { n: 'Semente de ' + c.n.toLowerCase(), ic: c.sic, sell: 0, seed: k }; });
@@ -242,15 +250,15 @@ FISH.forEach(([k, n, c, , v]) => ITEMS[k] = { n, ic: I16(c, 2), sell: v, fish: 1
 ITEMS.ovo = { n: 'Ovo', ic: I16(6, 1), sell: 14 }; ITEMS.leite = { n: 'Leite', ic: I16(7, 0), sell: 20 };
 ITEMS.la = { n: 'Lã', ic: { s: 'res16', x: 16, y: 80, w: 16 }, sell: 40 }; ITEMS.pena = { n: 'Pena', ic: { s: 'res16', x: 48, y: 64, w: 16 }, sell: 18 }; ITEMS.trufa = { n: 'Trufa', ic: I16(4, 0), sell: 65 };
 const RECIPES = [
-  { k: 'ovofrito', n: 'Ovo frito', ic: F32(30), need: { ovo: 1 }, sell: 30 },
-  { k: 'pao', n: 'Pão caseiro', ic: F32(12), need: { trigo: 2 }, sell: 34 },
-  { k: 'salada', n: 'Salada fresquinha', ic: F32(142), need: { repolho: 1, tomate: 1 }, sell: 60 },
-  { k: 'sopa', n: 'Sopa de legumes', ic: F32(6), need: { cenoura: 1, batata: 1, tomate: 1 }, sell: 80 },
-  { k: 'peixe', n: 'Peixe assado', ic: F32(144), need: { fish: 1, batata: 1 }, sell: 75 },
-  { k: 'bolo', n: 'Bolo de morango', ic: F32(97), need: { morango: 2, ovo: 1, trigo: 1, leite: 1 }, sell: 150 },
-  { k: 'torta', n: 'Torta de abóbora', ic: F32(153), need: { abobora: 1, ovo: 1, trigo: 1 }, sell: 170 },
-  { k: 'omelete', n: 'Omelete de trufa', ic: F32(31), need: { ovo: 2, trufa: 1 }, sell: 160 },
-  { k: 'queijo', n: 'Pizza da casa', ic: F32(58), need: { trigo: 2, tomate: 1, leite: 1 }, sell: 120 }
+  { k: 'ovofrito', n: 'Ovo frito', ic: F32(200), need: { ovo: 1 }, sell: 30 },
+  { k: 'pao', n: 'Pão caseiro', ic: F32(201), need: { trigo: 2 }, sell: 34 },
+  { k: 'salada', n: 'Salada fresquinha', ic: F32(202), need: { repolho: 1, tomate: 1 }, sell: 60 },
+  { k: 'sopa', n: 'Sopa de legumes', ic: F32(203), need: { cenoura: 1, batata: 1, tomate: 1 }, sell: 80 },
+  { k: 'peixe', n: 'Peixe assado', ic: F32(204), need: { fish: 1, batata: 1 }, sell: 75 },
+  { k: 'bolo', n: 'Bolo de morango', ic: F32(205), need: { morango: 2, ovo: 1, trigo: 1, leite: 1 }, sell: 150 },
+  { k: 'torta', n: 'Torta de abóbora', ic: F32(206), need: { abobora: 1, ovo: 1, trigo: 1 }, sell: 170 },
+  { k: 'omelete', n: 'Omelete de trufa', ic: F32(207), need: { ovo: 2, trufa: 1 }, sell: 160 },
+  { k: 'queijo', n: 'Pizza da casa', ic: F32(208), need: { trigo: 2, tomate: 1, leite: 1 }, sell: 120 }
 ];
 RECIPES.forEach(r => ITEMS[r.k] = { n: r.n, ic: r.ic, sell: r.sell, dish: 1 });
 const P32 = n => ({ s: 'farm32', x: (n % 10) * 32, y: Math.floor(n / 10) * 32, w: 32 });
@@ -397,7 +405,7 @@ function float(icOrTxt, wx, wy) { floats.push({ v: icOrTxt, x: wx, y: wy, t0: pe
 
 function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#6AAF4C'; cx.fillRect(0, 0, cv.width, cv.height);
   const k = SC * DPR; const vw = cv.width / k, vh = cv.height / k;
-  cam.x = Math.max(0, Math.min(W * TS - vw, pl.px - vw / 2)); cam.y = Math.max(-40, Math.min(H * TS - vh + 30, pl.py - vh / 2));
+  cam.x = Math.max(0, Math.min(W * TS - vw, pl.px - vw / 2)); cam.y = Math.max(-40, Math.min(H * TS - vh + 62, pl.py - vh / 2));
   if (W * TS < vw) cam.x = (W * TS - vw) / 2;
   cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); cx.imageSmoothingEnabled = false;
   cx.drawImage(BG, 0, 0); drawPond(t); drawSoil(now);
@@ -422,11 +430,13 @@ function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.s
   /* cerquinha do galinheiro */
   for (let x = PEN.x0; x <= PEN.x1; x++) { const top = x === PEN.x0 || x === PEN.x1; }
   /* galinhas, vaca e capivara */
-  chickens.forEach(c => ents.push({ y: c.py, d: () => { const row = c.moving ? 2 : 0, n = c.moving ? 8 : 2; const fr = Math.floor(t / (c.moving ? 90 : 400) + c.i) % n; cx.save(); cx.translate(Math.round(c.px), Math.round(c.py)); if (c.flip) cx.scale(-1, 1); cx.drawImage(IMG[c.sp], fr * 32, row * 32, 32, 32, -16, -24, 32, 32); cx.restore(); } }));
+  const ZZ = !!(window.FZX && FZX.sleep && FZX.sleep());
+  chickens.forEach(c => ents.push({ y: c.py, d: () => { const row = c.moving ? 2 : 0, n = c.moving ? 8 : 2; const fr = ZZ ? 0 : Math.floor(t / (c.moving ? 90 : 400) + c.i) % n; cx.save(); cx.translate(Math.round(c.px), Math.round(c.py)); if (c.flip) cx.scale(-1, 1); cx.drawImage(IMG[c.sp], fr * 32, row * 32, 32, 32, -16, -24, 32, 32); cx.restore(); if (ZZ) FZX.zz(c.px + 4, c.py - 20, t + c.i * 500); } }));
   FT.forEach(ft => ents.push({ y: ft.y * TS + 13, d: () => cx.drawImage(IMG.fence, ft.p[0] * 16, ft.p[1] * 16, 16, 16, ft.x * TS, ft.y * TS, 16, 16) }));
-  ANIMALS.forEach((a, i) => ents.push({ y: a.py, d: () => { const [row, n] = a.moving ? a.walk : a.idle; const fr = Math.floor(t / (a.moving ? 110 : 450) + i) % n; cx.save(); cx.translate(Math.round(a.px), Math.round(a.py)); if (a.flip) cx.scale(-1, 1); cx.drawImage(IMG[a.sp], fr * 32, row * 32, 32, 32, -16, -26, 32, 32); cx.restore();
-    if (anReady(a, now)) drawIc(ITEMS[a.prod[0]].ic, a.px - 4, a.py - 32 + Math.sin(t / 300 + i), 8); } }));
+  ANIMALS.forEach((a, i) => ents.push({ y: a.py, d: () => { const [row, n] = a.moving ? a.walk : a.idle; const fr = ZZ ? 0 : Math.floor(t / (a.moving ? 110 : 450) + i) % n; cx.save(); cx.translate(Math.round(a.px), Math.round(a.py)); if (a.flip) cx.scale(-1, 1); cx.drawImage(IMG[a.sp], fr * 32, row * 32, 32, 32, -16, -26, 32, 32); cx.restore();
+    if (ZZ && !a.swim) FZX.zz(a.px + 6, a.py - 26, t + i * 300); if (anReady(a, now)) drawIc(ITEMS[a.prod[0]].ic, a.px - 4, a.py - 32 + Math.sin(t / 300 + i), 8); } }));
   ents.push({ y: capi.y, d: () => { const fr = Math.floor(t / 160) % 9; cx.drawImage(IMG.capi, fr * 32, 0, 32, 32, capi.x - 16, capi.y - 24, 32, 32); } });
+  if (window.FZX && FZX.ents) FZX.ents(t, now);
   /* nós dois */
   const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';
   pushChar(charImg(ME), myA, pl.dir, pl.flip, pl.px, pl.py, t, pl.act ? pl.act.t0 : 0, ME);
@@ -436,12 +446,14 @@ function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.s
   if (tapMark && t - tapMark.t < 500) { cx.strokeStyle = 'rgba(255,255,255,' + (1 - (t - tapMark.t) / 500) + ')'; cx.lineWidth = 1; cx.strokeRect(tapMark.x * TS + .5, tapMark.y * TS + .5, 15, 15); }
   /* ícones subindo */
   floats = floats.filter(f => t - f.t0 < 1100); floats.forEach(f => { const p = (t - f.t0) / 1100; cx.globalAlpha = 1 - p * p; if (typeof f.v === 'string') { cx.font = '900 7px Nunito'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.strokeStyle = '#7A2A4E'; cx.lineWidth = 2; cx.strokeText(f.v, f.x, f.y - p * 18); cx.fillText(f.v, f.x, f.y - p * 18); } else drawIc(f.v, f.x - 5, f.y - 8 - p * 18, 10); cx.globalAlpha = 1; });
+  if (window.FZX && FZX.over) FZX.over(t, now);
   /* noite de verdade (pelo relógio) */
   const h = new Date().getHours() + new Date().getMinutes() / 60; const dark = h >= 19.5 || h < 5.5 ? .42 : h >= 18 ? (h - 18) / 1.5 * .42 : h < 7 ? (7 - h) / 1.5 * .42 : 0;
   if (dark > 0) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = `rgba(28,24,80,${dark})`; cx.fillRect(0, 0, cv.width, cv.height);
     cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); cx.globalCompositeOperation = 'lighter';
     DECOR.filter(d => d.t === 'lantern').forEach(d => { const gr = cx.createRadialGradient(d.x * TS + 8, d.y * TS + 4, 1, d.x * TS + 8, d.y * TS + 4, 30); gr.addColorStop(0, `rgba(255,200,110,${dark * .9})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); cx.fillStyle = gr; cx.fillRect(d.x * TS - 30, d.y * TS - 30, 76, 76); });
     cx.globalCompositeOperation = 'source-over'; }
+  if (window.FZX && FZX.screen) { cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); FZX.screen(t, now, k, dark); }
 }
 function drawIc(ic, x, y, s) { cx.drawImage(IMG[ic.s], ic.x, ic.y, ic.w, ic.w, x, y, s, s); }
 
@@ -461,10 +473,11 @@ function step(dt) { const sp = 64 * dt; if (pl.path.length) { const [nx, ny] = p
   if (mate.vis) { const tx = mp.x * TS + 8, ty = mp.y * TS + 10; if (!mate.init) { mate.px = tx; mate.py = ty; mate.init = 1; } const dx = tx - mate.px, dy = ty - mate.py, d = Math.hypot(dx, dy);
     if (d > 1) { mate.anim = 'walk'; if (Math.abs(dx) > Math.abs(dy)) { mate.dir = 1; mate.flip = dx < 0; } else mate.dir = dy > 0 ? 0 : 2; const s2 = Math.min(d, sp); mate.px += dx / d * s2; mate.py += dy / d * s2; }
     else { mate.dir = mp.d || 0; mate.flip = !!mp.f; const fresh = NOW() - mp.ts < 1500 && mp.a && ROWS[mp.a] != null; if (fresh) { if (mate.anim !== mp.a) mate.t0 = performance.now(); mate.anim = mp.a; } else if (mate.anim !== 'idle' && !(mp.a && ROWS[mp.a] != null && NOW() - mp.ts < 1500)) mate.anim = 'idle'; } }
-  /* bichos passeando */
-  chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; c.flip = dx < 0; } }
+  /* bichos passeando (à noite dormem) */
+  const zz = !!(window.FZX && FZX.sleep && FZX.sleep()); if (zz) { chickens.forEach(c => c.moving = false); ANIMALS.forEach(a => { if (!a.swim) a.moving = false; }); }
+  if (!zz) chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; c.flip = dx < 0; } }
     else if ((c.wait -= dt) <= 0) { c.tx = (PEN.x0 + .5 + Math.random() * (PEN.x1 - PEN.x0)) * TS; c.ty = (PEN.y0 + .6 + Math.random() * (PEN.y1 - PEN.y0)) * TS; c.moving = true; } });
-  ANIMALS.forEach(a => { if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; if (Math.abs(dx) > .5) a.flip = dx > 0; /* os desenhos dos bichos olham pra esquerda */ } }
+  ANIMALS.forEach(a => { if (zz && !a.swim) return; if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; if (Math.abs(dx) > .5) a.flip = dx > 0; /* os desenhos dos bichos olham pra esquerda */ } }
     else if ((a.wait -= dt) <= 0) { a.tx = (a.a.x0 + Math.random() * (a.a.x1 - a.a.x0) + .5) * TS; a.ty = (a.a.y0 + Math.random() * (a.a.y1 - a.a.y0) + .6) * TS; a.moving = true; } });
 }
 
@@ -474,6 +487,7 @@ cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY };
 cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return; down = null; const k = SC; const wx = e.clientX / k + cam.x, wy = e.clientY / k + cam.y; tap(wx, wy); });
 const near = (x, y) => (a, b) => Math.abs(a - x) + Math.abs(b - y) === 1;
 function tap(wx, wy) { if (scene === 'in') return tapIn(wx, wy); const x = Math.floor(wx / TS), y = Math.floor(wy / TS); tapMark = { x, y, t: performance.now() };
+  if (window.FZX && FZX.tap && FZX.tap(wx, wy, x, y)) return;
   /* bichos e o teu amor primeiro (são pequenos, então aceita perto) */
   const ch = chickens.find(c => Math.hypot(c.px - wx, c.py - 8 - wy) < 12); if (ch) return walkTo(near(Math.floor(ch.px / TS), Math.floor(ch.py / TS)), () => { face(Math.floor(ch.px / TS), Math.floor(ch.py / TS)); doAnim('grab', 520, () => { float('💗', ch.px, ch.py - 20); collectEggs(true); }); });
   const an = ANIMALS.find(a => Math.hypot(a.px - wx, a.py - 10 - wy) < 13); if (an) { const ax = Math.floor(an.px / TS), ay = Math.floor(an.py / TS);
@@ -496,17 +510,17 @@ function seedBtn() { const b = document.getElementById('seedBi'), l = document.g
   if (lastSeed && CROPS[lastSeed]) { b.innerHTML = icoHtml(CROPS[lastSeed].sic, 28) + `<em class="sn">${n}</em>`; l.textContent = CROPS[lastSeed].n; } else { b.innerHTML = icoHtml(ICONS.shop, 28); l.textContent = 'Sementes'; } }
 function plotAction(i) { const now = NOW(), p = S.plots[i], st = cropState(p, now);
   if (!p) { if (lastSeed && S.inv['s_' + lastSeed]) return plant(i, lastSeed); pickPlot = i; if (lastSeed) toast('Acabou a semente de ' + CROPS[lastSeed].n.toLowerCase() + ' 🌱'); openSheet('seeds'); return; }
-  if (st.ready) return doAnim('grab', 520, () => { const ok = act(s => { const q = s.plots[i]; if (!q || !cropState(q, NOW()).ready) return false; add(s, q.c, 1); s.plots[i] = null; s.xp += 3; }, 'colheu ' + st.c.n.toLowerCase()); if (ok) { float(st.c.ic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('pop'); } });
+  if (st.ready) return doAnim('grab', 520, () => { const ok = act(s => { const q = s.plots[i]; if (!q || !cropState(q, NOW()).ready) return false; add(s, q.c, 1); window.FZX && FZX.rare && FZX.rare(s, q.c, i); s.plots[i] = null; s.xp += 3; }, 'colheu ' + st.c.n.toLowerCase()); if (ok) { float(st.c.ic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('pop'); } });
   if (!st.wet) return doAnim('water', 700, () => { act(s => { const q = s.plots[i]; if (!q) return false; s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; }, 'regou ' + st.c.n.toLowerCase()); float('💧', PLOTS[i].x * TS + 8, PLOTS[i].y * TS); sfx('water'); });
   hint(`${st.c.n}: ${Math.round(st.prog * 100)}% · fica pronta em ${tLeft(st.left)}`); }
 let pickPlot = -1;
 function plant(i, k) { doAnim('hoe', 450, () => { const ok = act(s => { if (s.plots[i] || !has(s, 's_' + k, 1)) return false; add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; s.xp += 1; }, 'plantou ' + CROPS[k].n.toLowerCase()); if (ok) { lastSeed = k; float(CROPS[k].sic, PLOTS[i].x * TS + 8, PLOTS[i].y * TS); hint('Agora rega pra ela crescer 💧'); sfx('pop'); } }); }
 window.plantAll = k => { closeSheet(); let n = 0; act(s => { PLOTS.forEach((_, i) => { if (!s.plots[i] && has(s, 's_' + k, 1)) { add(s, 's_' + k, -1); s.plots[i] = { c: k, g: 0, t: NOW(), wu: 0, by: ME }; n++; } }); if (!n) return false; s.xp += n; }, 'plantou ' + CROPS[k].n.toLowerCase()); lastSeed = k; doAnim('hoe', 450); toast(n ? `${n} canteiros com ${CROPS[k].n.toLowerCase()} 🌱` : 'Nenhum canteiro vazio'); };
-window.seedPick = k => { if (!S.inv['s_' + k]) { if (S.coins < CROPS[k].seed) { toast('Moedas insuficientes'); return; } seedBuy(k); } pickSeed(k); closeSheet(); if (pickPlot >= 0 && !S.plots[pickPlot]) { const i = pickPlot; pickPlot = -1; plant(i, k); } else hint(CROPS[k].n + ' na mão 🌱 Toca nos canteiros vazios'); };
+window.seedPick = k => { if (!S.inv['s_' + k]) { if (S.coins < CROPS[k].seed) { toast('Moedas insuficientes'); return; } seedBuy(k); } try { pickSeed(k); } catch (e) {} setTimeout(() => { if (sheetK === 'seeds') renderSheet(); }, 0); if (pickPlot >= 0 && !S.plots[pickPlot]) { const i = pickPlot; pickPlot = -1; plant(i, k); } else hint(CROPS[k].n + ' na mão 🌱 Toca nos canteiros vazios'); };
 window.seedBuy = (k, n) => { const c = CROPS[k]; n = Math.max(1, n | 0 || 1); const ok = act(s => { if (s.coins < c.seed * n) return false; s.coins -= c.seed * n; add(s, 's_' + k, n); }); if (ok === false) { toast('Moedas insuficientes'); return; } sfx('coin'); if (n > 1) toast('+' + n + ' sementes de ' + c.n.toLowerCase() + ' 🌱'); seedBtn(); };
 window.plantOne = k => { closeSheet(); if (pickPlot >= 0) plant(pickPlot, k); };
 window.waterAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && !cropState(q, NOW()).ready && (q.wu || 0) <= NOW()) { s.plots[i] = { ...freeze(q, NOW()), wu: NOW() + WET, wby: ME }; n++; } }); if (!n) return false; }, 'regou a horta toda'); doAnim('water', 700); toast(n ? `Regou ${n} canteiros 💧` : 'Tá tudo regadinho'); };
-window.harvestAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && cropState(q, NOW()).ready) { add(s, q.c, 1); s.plots[i] = null; s.xp += 3; n++; } }); if (!n) return false; }, 'colheu a horta'); doAnim('grab', 520); toast(n ? `Colheu ${n} 🧺` : 'Nada pronto ainda'); };
+window.harvestAll = () => { let n = 0; act(s => { PLOTS.forEach((_, i) => { const q = s.plots[i]; if (q && cropState(q, NOW()).ready) { add(s, q.c, 1); window.FZX && FZX.rare && FZX.rare(s, q.c, i); s.plots[i] = null; s.xp += 3; n++; } }); if (!n) return false; }, 'colheu a horta'); doAnim('grab', 520); toast(n ? `Colheu ${n} 🧺` : 'Nada pronto ainda'); };
 function collectEggs(petted) { const now = NOW(); const r = S.eggs.filter(e => now - e >= EGG).length; if (!r) { if (petted) return; const nx = Math.min(...S.eggs.map(e => EGG - (now - e))); hint('Próximo ovo em ' + tLeft(nx) + ' 🥚'); return; }
   doAnim('grab', 520, () => { act(s => { let n = 0; s.eggs = s.eggs.map(e => { if (NOW() - e >= EGG) { n++; return NOW(); } return e; }); if (!n) return false; add(s, 'ovo', n); s.xp += n * 2; }, 'pegou ovos no galinheiro'); float(ITEMS.ovo.ic, pl.px, pl.py - 24); sfx('pop'); toast(`+${r} ${r === 1 ? 'ovo' : 'ovos'} 🥚`); }); }
 function careAnimal(a) { const now = NOW(); let got = false;
@@ -529,7 +543,7 @@ function renderFish() { const b = $('fbox'), box = $('fishBox'); if (!fishing) {
   else if (fishing.st === 'lost') b.innerHTML = `<h3>Escapou! 🐟💨</h3><p class="mut">Acontece. Bora de novo?</p><div class="row" style="justify-content:center"><button class="btn" onclick="startFishing()">Tentar de novo</button><button class="btn sec" onclick="stopFish()">Pronto</button></div>`; }
 function placeZone() { const z = $('fzone'); if (!z) return; fishing.zw = Math.max(14, 30 - fishing.hits * 6); fishing.zx = 10 + Math.random() * (80 - fishing.zw); z.style.left = fishing.zx + '%'; z.style.width = fishing.zw + '%'; }
 window.reel = () => { if (!fishing || fishing.st !== 'bite') return; const p = fishing.np; if (p >= fishing.zx && p <= fishing.zx + fishing.zw) { fishing.hits++; sfx('pop'); if (fishing.hits >= fishing.need) { const f = rollFish(fishing.duo); fishing.f = f; fishing.st = 'got'; pl.act = { a: 'reel', t0: performance.now(), until: performance.now() + 900 };
-      act(s => { add(s, f[0], 1); s.caught = s.caught || {}; s.caught[f[0]] = (s.caught[f[0]] || 0) + 1; s.xp += f[3] < 5 ? 15 : 5; }, 'pescou ' + (f[3] < 5 ? 'um ' + f[1].toLowerCase() + ' raro ✨' : 'um ' + f[1].toLowerCase())); sfx('fish'); renderFish(); }
+      act(s => { add(s, f[0], 1); s.caught = s.caught || {}; s.caught[f[0]] = (s.caught[f[0]] || 0) + 1; s.xp += f[3] < 5 ? 15 : 5; }, 'pescou ' + (f[3] < 5 ? 'um ' + f[1].toLowerCase() + ' raro ✨' : (f[1].endsWith('a') ? 'uma ' : 'um ') + f[1].toLowerCase())); sfx('fish'); renderFish(); }
     else { const d = $('fbox').querySelectorAll('.fdots i'); d[fishing.hits - 1] && d[fishing.hits - 1].classList.add('ok'); placeZone(); } }
   else { fishing.miss = (fishing.miss || 0) + 1; sfx('err'); if (fishing.miss >= 2) { fishing.st = 'lost'; pl.act = null; renderFish(); } } };
 window.stopFish = () => { fishing = null; pl.act = null; renderFish(); setPos(); };
@@ -550,10 +564,10 @@ function renderSheet() { const s = S, el = $('sheet'); let h = '';
       + `<div class="row" style="margin-top:14px"><button class="btn sec sm" onclick="harvestAll()">🧺 Colher tudo</button><button class="btn sec sm" onclick="waterAll()">💧 Regar tudo</button></div>`; }
   if (sheetK === 'seeds') { const empty = s.plots.filter(q => !q).length;
     h = hd('Escolhe a semente', 'Ela fica na mão: é só tocar nos canteiros vazios pra plantar.') + `<div class="row" style="justify-content:space-between;margin:-4px 0 10px"><span class="pill">${coinSvg(18)} ${s.coins}</span><span class="mut" style="font-size:13px;font-weight:600">${empty} ${empty === 1 ? 'canteiro vazio' : 'canteiros vazios'}</span></div>`
-      + `<div class="sgrid">${Object.entries(CROPS).map(([k, c]) => { const n = s.inv['s_' + k] || 0; return `<div class="sd ${lastSeed === k ? 'on' : ''} ${n ? '' : 'zero'}"><button class="sdp" onclick="seedPick('${k}')">${icoHtml(c.ic, 34)}<b>${c.n}</b><small>${tLeft(c.min * T)} · vende ${c.sell}</small><em>${n}</em></button><div class="sdbs"><span class="sdu">${coinSvg(11)}${c.seed} cada</span>${[1, 5, 10].map(q => `<button class="sdb" ${s.coins < c.seed * q ? 'disabled' : ''} onclick="seedBuy('${k}',${q})" aria-label="Comprar ${q} por ${c.seed * q} moedas">+${q}</button>`).join('')}</div></div>`; }).join('')}</div>`
+      + `<div class="sgrid">${Object.entries(CROPS).filter(([k, c]) => inSeason(c) || s.inv['s_' + k]).sort((a, b) => (b[1].se ? 1 : 0) - (a[1].se ? 1 : 0)).map(([k, c]) => { const n = s.inv['s_' + k] || 0; return `<div class="sd ${lastSeed === k ? 'on' : ''} ${n ? '' : 'zero'}"><button class="sdp" onclick="seedPick('${k}')">${icoHtml(c.ic, 34)}<b>${c.n}</b><small>${c.se ? '✨ da estação · ' : ''}${tLeft(c.min * T)} · vende ${c.sell}</small><em>${n}</em></button><div class="sdbs"><span class="sdu">${coinSvg(11)}${c.seed}</span>${[1, 5, 10].map(q => `<button class="sdb" ${s.coins < c.seed * q ? 'disabled' : ''} onclick="seedBuy('${k}',${q})" aria-label="Comprar ${q} por ${c.seed * q} moedas">+${q}</button>`).join('')}</div></div>`; }).join('')}</div>`
       + (lastSeed && s.inv['s_' + lastSeed] && empty ? `<button class="btn full" style="margin-top:12px" onclick="plantAll('${lastSeed}')">Plantar ${CROPS[lastSeed].n.toLowerCase()} em todos os vazios</button>` : ''); }
   if (sheetK === 'shop') { h = hd('Lojinha de sementes', 'As moedas são as mesmas do Tchamagotchi e da Lontrinha.') + `<div class="row" style="justify-content:flex-end;margin:-4px 0 10px"><span class="pill">${coinSvg(18)} ${s.coins}</span></div>`
-      + Object.entries(CROPS).map(([k, c]) => `<div class="card row">${icoHtml(c.ic, 40)}<div style="flex:1"><b>${c.n}</b><div class="mut" style="font-size:12.5px">cresce em ${tLeft(c.min * T)} · vende por ${c.sell}</div></div><button class="btn sm" ${s.coins < c.seed ? 'disabled' : ''} onclick="buySeed('${k}')">${coinSvg(14)} ${c.seed}</button></div>`).join(''); }
+      + Object.entries(CROPS).filter(e => inSeason(e[1])).map(([k, c]) => `<div class="card row">${icoHtml(c.ic, 40)}<div style="flex:1"><b>${c.n}</b><div class="mut" style="font-size:12.5px">cresce em ${tLeft(c.min * T)} · vende por ${c.sell}</div></div><button class="btn sm" ${s.coins < c.seed ? 'disabled' : ''} onclick="buySeed('${k}')">${coinSvg(14)} ${c.seed}</button></div>`).join(''); }
   if (sheetK === 'cook') { h = hd('Cozinha da casinha', 'Cozinhem com o que os dois colheram, pescaram e pegaram dos bichos.') + RECIPES.map(r => { const ok = canPay(s, r.need); return `<div class="card"><div class="row">${icoHtml(r.ic, 44)}<div style="flex:1"><b>${r.n}</b><div class="mut" style="font-size:12.5px">${s.inv[r.k] ? 'Vocês têm ' + s.inv[r.k] + ' · ' : ''}vale ${r.sell}</div></div><button class="btn sm" ${ok ? '' : 'disabled'} onclick="cook('${r.k}')">Cozinhar</button></div><div class="need">${needHtml(s, r.need)}</div>${s.inv[r.k] ? `<button class="btn sec sm" style="margin-top:8px" onclick="gift('${r.k}')">🎁 Dar pra ${esc(THEM)}</button>` : ''}</div>`; }).join(''); }
   if (sheetK === 'orders') { makeOrdersView(); const L = (S.orders || { L: [] }).L; h = hd('Pedidos do dia', 'Os mesmos pros dois. Renovam à meia-noite.') + L.map(o => `<div class="card"><div class="row"><div style="flex:1"><b>${o.done ? '✅ Entregue' : 'Encomenda ' + (o.id + 1)}</b><div class="need">${needHtml(s, o.need)}</div></div><div style="text-align:right"><b style="display:flex;align-items:center;gap:4px">${coinSvg(16)} ${o.rew}</b>${o.done ? `<small class="mut">por ${esc(o.done)}</small>` : `<button class="btn sm" style="margin-top:6px" ${canPay(s, o.need) ? '' : 'disabled'} onclick="deliver(${o.id})">Entregar</button>`}</div></div></div>`).join('')
       + `<p class="mut" style="font-size:12.5px;text-align:center">Fiquem de olho no caixote perto da casa 📦</p>`; }
@@ -756,5 +770,7 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
   setInterval(() => { S = read(); hud(); if (sheetK && sheetK !== 'seeds') renderSheet(); }, 2000); setInterval(() => setPos(pl.act ? pl.act.a : ''), 20000);
   setTimeout(() => hint(`Oi, ${ME}! Toca no chão pra andar e nas coisas pra interagir`), 600); });
 </script>
+<script src="faz/mais.js"></script>
+<script src="faz/tempo.js"></script>
 </body>
 </html>

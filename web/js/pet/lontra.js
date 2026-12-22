@@ -15,7 +15,7 @@
   /* ---------- ponte ---------- */
   let lastSig = '';
   function push(force) {
-    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
+    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, farm: window.fzPetFood ? fzPetFood('lo') : [], pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
@@ -23,8 +23,10 @@
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'loHello') push(true);
+    else if (d.t === 'loUse') { window.fzUseFood && fzUseFood(String(d.k || '')); push(true); }
     else if (d.t === 'loEv') { const n = String(d.name || 'Lontrinha').slice(0, 16), x = String(d.x || '').slice(0, 40), who = S.me || 'Teu amor';
       const T = { feed: 'deu ' + (x ? x.toLowerCase() : 'comida') + ' pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'jogou ' + x + ' com a ' + n + ' 🎮', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'mandou a ' + n + ' viajar ' + x + ' 🚗', claim: 'buscou a ' + n + ' de ' + x + ' ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕' }[d.k];
+      if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) window.semInc && semInc('pet');
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
