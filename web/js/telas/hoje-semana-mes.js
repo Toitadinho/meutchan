@@ -1,4 +1,4 @@
-/* ===== "Hoje" (só o que falta fazer), missão da semana do casal e resumo do mês. Aparecem na aba Nós =====
+/* ===== "Hoje" (só o que falta fazer), missão da semana do casal e resumo do mês. Aparecem na aba Dia a dia =====
    S.sem (compartilhado): { w: { 'segunda': { c: { Nome: { farm: 3 } }, cl: { Nome: 1 }, coin: 1 } }, m: { '2026-12': { Nome: { farm: 10 } } } } */
 (function () {
   const pad = n => String(n).padStart(2, '0');
@@ -35,6 +35,8 @@
     const rq = (S.reqs || []).filter(r => r.from === 'them' && r.st === 'pendente').length, rc = (S.reqs || []).filter(r => r.from === 'me' && r.st === 'feito').length; if (rq || rc) a('check', rq ? 'Pedido pra fazer' : 'Confirmar pedido', "go('pedidos')", rq ? rq + ' de ' + them() : rc + (rc === 1 ? ' feito' : ' feitos') + ' por ' + them());
     const ml = (S.moodLog || {})[t]; if (!ml || ml.me == null) a('smile', 'Humor do dia', "go('humor')", 'Conta como você tá');
     return L; }
+  /* bolinha da aba Dia a dia: falta alguma coisa hoje ou tem prêmio de missão pra pegar */
+  window.hojePend = () => items().length > 0 || !!(window.miReady && miReady());
   let more = false; window.hjMore = () => { more = !more; render(); };
   /* missão da semana do casal, usada pela tela Missões */
   window.semInfo = () => ({ G: goals().map(([k, n, t, fn]) => ({ n, t, fn, v: val(k), me: val(k, me()), th: val(k, them()) })), ok: done(), got: !!W().cl[me()] });

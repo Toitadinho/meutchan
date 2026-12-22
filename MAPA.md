@@ -36,7 +36,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 | ajustes | `permissoes-privacidade.js` | grupos de notificação, não perturbe, permissões, privacidade |
 | recursos | `batimento-caminho-capsula-foto-retro.js` | batimento, "tô indo aí", contagem, cápsula, foto do dia, retrospectiva |
 | ajustes | `organizacao-das-telas.js` | aba Jogos (mais usados), atalhos padronizados, Menu em seções |
-| telas | `aba-nos.js` | aba Nós (topo, Memórias, Carinho) e tela de widgets |
+| telas | `aba-nos.js` | abas Nós (topo e Um toque de carinho) e Dia a dia (Hoje, Missões e rotina) |
 | nuvem | `atualizacao.js` | atualização pela nuvem, versão de cada um, erros e diagnóstico |
 | avisos | `o-que-rolou.js` | linha do tempo "O que rolou" |
 | gacha | `fichas.js` | aba "Ganhar fichas" (carregado só no `gacha.html`) |
@@ -49,7 +49,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 ## Visual novo (redesenho de 16/12)
 | pasta | arquivo | o que faz |
 |---|---|---|
-| visual | `barra-de-abas.js` | abas Mapa · Nós · Jogos · Chat · Menu (aba ativa com bolinha rosa) |
+| visual | `barra-de-abas.js` | abas Mapa · Nós · Dia a dia · Jogos · Chat · Menu (aba ativa com bolinha rosa) |
 | visual | `estilo-global.js` | estilo novo em todas as telas (cartões, botões em degrau, voltar em quadradinho) |
 | visual | `mapa-novo.js` | mapa em tela cheia, sino "O que rolou", opções, Momentos, batimento em pop-up, faixa "a caminho", aviso do pet |
 | visual | `jogos-novo.js` | Desafio do dia, grade "Jogar juntos", Área +18 |
@@ -59,7 +59,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `faz/mais.js`: extras da fazendinha (clima real, noite, abelhas, viajantes, álbum, receitas dos pets).
 - `faz/coz.png`, `faz/coz_bg.png` e as células 200+ de `faz/food32.png`: comidas e cozinha dos minijogos. Fontes: Free Pixel foods (ghostpixxells, CC0), Cute Food Sprites (cwendeku, CC0), LPC cakes (WhitePaperChan, CC0), Teapot (FSV, CC0), Breakfast Pixel Art (peony, CC-BY 3.0, recolorido), Cute Fantasy (Kenmi).
 - `faz/tempo.js`: cozinhar a dois, estações e festas, bilhetinho na horta e visita da Lontrinha. `faz/tops.png` (coberturas): M484 Games, CC0. `faz/fe_*.png` (festas): Cute Fantasy.
-- `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Nós.
+- `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Dia a dia.
 - Publicação: depois de copiar pra `web/`, rodar `webpack.py web` (embute js/css nas páginas) e só então `webver.py`.
 - `js/base/digitando.js`: não deixa o redesenho das telas apagar o que a pessoa tá escrevendo (carrega primeiro em todas as páginas).
 - `js/base/icones-tchan.js`: ícones próprios (coraçãozinho escondido) e carinhas do humor. Gerado por `/home/claude/icones/aplica.py` a partir de `tabela.py`; usar `MTI.nome`, `mtIco`, `mtEmo(emoji)` e `mtKind(tipo do aviso)`.

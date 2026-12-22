@@ -40,7 +40,7 @@ let stack=[],cur='';
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;
   const ti=TABS.findIndex(t=>t[0]===id);$('tabbar').classList.toggle('on',S.paired&&S.logged);
   if(ti>=0)moveBubble(ti);if(id==='chat')setTimeout(()=>{const m=$('msgs');m.scrollTop=m.scrollHeight},30);if(id==='desenho')setupCv();render()}
-function moveBubble(i){const w=document.body.clientWidth/5;$('bubble').style.left=(w*i+w/2-30)+'px';document.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('on',j===i))}
+function moveBubble(i){const w=document.body.clientWidth/TABS.length;$('bubble').style.left=(w*i+w/2-30)+'px';document.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('on',j===i))}
 function tab(i){stack=[];show(TABS[i][0])}
 function go(id){stack.push(cur);show(id)}
 function back(){if(document.querySelector('.modal.on')){closeModal();return true}if(stack.length){show(stack.pop());return true}if(cur!=='home'&&S.paired){show('home');return true}return false}
