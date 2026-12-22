@@ -60,3 +60,4 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `faz/coz.png`, `faz/coz_bg.png` e as células 200+ de `faz/food32.png`: comidas e cozinha dos minijogos. Fontes: Free Pixel foods (ghostpixxells, CC0), Cute Food Sprites (cwendeku, CC0), LPC cakes (WhitePaperChan, CC0), Teapot (FSV, CC0), Breakfast Pixel Art (peony, CC-BY 3.0, recolorido), Cute Fantasy (Kenmi).
 - `faz/tempo.js`: cozinhar a dois, estações e festas, bilhetinho na horta e visita da Lontrinha. `faz/tops.png` (coberturas): M484 Games, CC0. `faz/fe_*.png` (festas): Cute Fantasy.
 - `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Nós.
+- Publicação: depois de copiar pra `web/`, rodar `webpack.py web` (embute js/css nas páginas) e só então `webver.py`.

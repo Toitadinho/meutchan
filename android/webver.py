@@ -7,6 +7,9 @@ for d, _, fs in os.walk(root):
         p = os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/')
         if p == 'version.json': continue
         files[p] = hashlib.sha256(open(os.path.join(d, f), 'rb').read()).hexdigest()
+# as páginas ficam por último: se dois downloads se atropelarem no celular, são elas que sobrevivem
+LAST = ['pet.html', 'gacha.html', 'lontra.html', 'fazenda.html', 'index.html']
+files = {**{k: v for k, v in files.items() if k not in LAST}, **{k: files[k] for k in LAST if k in files}}
 out = {'web': web, 'minApk': min_apk, 'files': files}
 if len(sys.argv) > 5: out['apk'] = {'code': int(sys.argv[4]), 'url': sys.argv[5]}
 json.dump(out, open(os.path.join(root, 'version.json'), 'w'), separators=(',', ':'))
