@@ -246,7 +246,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ================= imagens ================= */
-const IMG = {}; const NAMES = ['crops', 'soil', 'soil_wet', 'grass', 'g1', 'g2', 'g3', 'g4', 'path', 'water', 'fish', 'house', 'coop', 'oak', 'fruit', 'flowers', 'fence', 'hay', 'crate', 'bench', 'chicken', 'chicken2', 'cow', 'capi', 'ic16', 'food32', 'p_rapha', 'p_grid', 'farm32', 'res16', 'pig', 'pig2', 'sheep', 'sheep2', 'horse', 'duck', 'duck2', 'goose', 'swan', 'd_Beds', 'd_Tables', 'd_Chairs', 'd_Carpets', 'd_House_Plants', 'd_Standing_Lamps', 'd_Fireplaces', 'd_Kitchen_Furniture', 'd_Clocks', 'd_BookShelves', 'd_windows', 'd_Furniture_Other', 'd_walls', 'd_floor', 'lantern', 'cattail', 'bunting'];
+const IMG = {}; const NAMES = ['crops', 'soil', 'soil_wet', 'grass', 'g1', 'g2', 'g3', 'g4', 'path', 'water', 'fish', 'house', 'coop', 'oak', 'fruit', 'flowers', 'fence', 'hay', 'crate', 'bench', 'chicken', 'chicken2', 'cow', 'capi_b', 'ic16', 'food32', 'p_rapha', 'p_grid', 'farm32', 'res16', 'pig', 'pig2', 'sheep', 'sheep2', 'horse', 'duck', 'duck2', 'goose', 'swan', 'd_Beds', 'd_Tables', 'd_Chairs', 'd_Carpets', 'd_House_Plants', 'd_Standing_Lamps', 'd_Fireplaces', 'd_Kitchen_Furniture', 'd_Clocks', 'd_BookShelves', 'd_windows', 'd_Furniture_Other', 'd_walls', 'd_floor', 'lantern', 'cattail', 'bunting'];
 const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(IMG[n] = i); i.onerror = () => ok(IMG[n] = i); i.src = 'faz/' + n + '.png'; });
 
 /* ================= itens ================= */
@@ -389,9 +389,9 @@ const ANIMALS = [
 ANIMALS.forEach((a, i) => { a.px = (a.a.x0 + .5 + ((i * 37) % 10) / 10 * (a.a.x1 - a.a.x0)) * TS; a.py = (a.a.y0 + .6 + ((i * 53) % 10) / 10 * (a.a.y1 - a.a.y0)) * TS; a.wait = 1 + i % 4; a.moving = false; a.flip = false; });
 const anS = (s, id) => { s.an = s.an || {}; return s.an[id] = s.an[id] || { p: 0, h: 0, pet: '' }; };
 const anReady = (a, now) => a.prod && now - ((S.an || {})[a.id] || { p: 0 }).p >= a.prod[1] * T;
-const capi = { x: 16 * TS + 2, y: 17 * TS + 10 };
+const capi = { x: 16 * TS + 8, y: 17 * TS + 8 };
 /* quem nada desvia da capivara, da lontra e dos outros */
-function swimApart(dt) { const lo = window.FZX && FZX.lo ? FZX.lo() : null, W = ANIMALS.filter(a => a.swim), ob = [capi, ...(lo ? [lo] : [])].map(o => ({ px: o.x, py: o.y, r: 25 }));
+function swimApart(dt) { const lo = window.FZX && FZX.lo ? FZX.lo() : null, W = ANIMALS.filter(a => a.swim), ob = [{ px: capi.x, py: capi.y, r: 25 }, ...(lo ? [{ px: lo.x, py: lo.y - 6, r: 30 }] : [])];
   W.forEach(a => { [...ob, ...W.filter(b => b !== a)].forEach(o => { const dx = a.px - o.px || .1, dy = (a.py - o.py) * 1.5, d = Math.hypot(dx, dy), R = o.r || 21; if (d >= R) return; const f = (R - d) * 2.4 * dt; a.px += dx / d * f; a.py += dy / d * f; if (a.moving) { a.moving = false; a.wait = .5 + Math.random(); } if (Math.abs(dx) > 4) a.flip = dx > 0; });
     a.px = Math.max((a.a.x0 + .3) * TS, Math.min((a.a.x1 + .7) * TS, a.px)); a.py = Math.max((a.a.y0 + .3) * TS, Math.min((a.a.y1 + .9) * TS, a.py)); }); }
 
@@ -466,7 +466,7 @@ function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.s
   FT.forEach(ft => ents.push({ y: ft.y * TS + 13, d: () => cx.drawImage(IMG.fence, ft.p[0] * 16, ft.p[1] * 16, 16, 16, ft.x * TS, ft.y * TS, 16, 16) }));
   ANIMALS.forEach((a, i) => ents.push({ y: a.py, d: () => { const [row, n] = a.moving ? a.walk : a.idle; const fr = ZZ ? 0 : Math.floor(t / (a.moving ? 110 : 450) + i) % n; cx.save(); cx.translate(Math.round(a.px), Math.round(a.py)); if (a.flip) cx.scale(-1, 1); cx.drawImage(IMG[a.sp], fr * 32, row * 32, 32, 32, -16, -26, 32, 32); cx.restore();
     if (ZZ && !a.swim) FZX.zz(a.px + 6, a.py - 26, t + i * 300); if (anReady(a, now)) drawIc(ITEMS[a.prod[0]].ic, a.px - 4, a.py - 32 + Math.sin(t / 300 + i), 8); } }));
-  ents.push({ y: capi.y, d: () => { const fr = Math.floor(t / 160) % 9; cx.drawImage(IMG.capi, fr * 32, 0, 32, 32, capi.x - 16, capi.y - 24, 32, 32); } });
+  ents.push({ y: capi.y, d: () => { const fr = Math.floor(t / 160) % 9; cx.drawImage(IMG.capi_b, fr * 32, 0, 32, 32, capi.x - 16, capi.y - 24, 32, 32); } });
   if (window.FZX && FZX.ents) FZX.ents(t, now);
   /* nós dois */
   const myA = pl.act ? pl.act.a : pl.path.length ? 'walk' : 'idle';

@@ -81,3 +81,4 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/ajustes/widgets.js`: manda `Android.setWidgetData(json)`; prévias em `media/widgets`
 - Avisos calmos: `S.calmo` (padrão ligado), `S.resumoH`; no Android em `Extras.java`
 - Android: `G.java` (desenho de vidro), `WBase`/`W*.java`, `Cloud.java` (Miss U, carinho e petisco sem abrir o app), `Pet.java` (contas da Lontrinha e da horta), `WData2.java`, `Rec.java`, `Extras.java`
+- Trocou um desenho (png)? Dá nome novo ao arquivo: o celular reaproveita a imagem antiga se o nome for igual (foi o caso da capivara, web 61 → `capi_b.png`).
