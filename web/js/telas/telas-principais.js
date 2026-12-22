@@ -9,8 +9,11 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const fill = (t, a, b) => t.replace(/\{A\}/g, a).replace(/\{B\}/g, b);
 
 /* ---------- dados ---------- */
-window.MOODS = [['😍','Apaixonada(o)'],['😊','Feliz'],['🥺','Carente'],['🥹','Com saudade'],['🤩','Animada(o)'],['😌','Tranquila(o)'],['😴','Cansada(o)'],['😤','Estressada(o)'],['😢','Triste'],['😠','Chateada(o)'],['💔','Magoada(o)'],['😳','Surpresa(o)'],['😏','Safadinha(o)'],['😰','Ansiosa(o)'],['🤒','Doentinha(o)'],['🥳','Comemorando'],['🤔','Pensativa(o)'],['🙄','Entediada(o)'],['😋','Com fome'],['🌸','Sensível'],['🩸','De TPM'],['💪','Motivada(o)'],['🤯','Sobrecarregada(o)'],['🫶','Grata(o)']];
-const RX = [['😘','Beijo'],['🤗','Abraço'],['💆','Cafuné'],['❤️','Te amo'],['🥹','Saudade'],['👉','Toque'],['😏','Quero você'],['🔥','Sexo'],['🤤','Te desejando'],['😳','Surpreso'],['😒','Chateado'],['😢','Triste'],['💔','Magoado'],['💼','Trabalhando'],['🚽','No banheiro'],['🪫','Sem bateria'],['🎧','Curtindo música'],['📺','Assistindo'],['🍔','Faminto'],['🌸','Sensível'],['🩸','TPM'],['😴','Indo dormir'],['🚗','A caminho'],['📞','Me liga']];
+window.MOODS = [['😍','Apaixonada(o)'],['😊','Feliz'],['🥺','Carente'],['🥹','Com saudade'],['🤩','Animada(o)'],['😌','Tranquila(o)'],['😴','Cansada(o)'],['😤','Estressada(o)'],['😢','Triste'],['😠','Chateada(o)'],['💔','Magoada(o)'],['😳','Surpresa(o)'],['😏','Safadinha(o)'],['😰','Ansiosa(o)'],['🤒','Doentinha(o)'],['🥳','Comemorando'],['🤔','Pensativa(o)'],['🙄','Entediada(o)'],['😋','Com fome'],['🌸','Sensível'],['🩸','De TPM'],['💪','Motivada(o)'],['🤯','Sobrecarregada(o)'],['🫶','Grata(o)'],
+  /* novos entram sempre no fim: o calendário guarda a posição */
+  ['🥰','Derretida(o)'],['😎','Confiante'],['🥱','Com sono'],['🤭','Com vergonha'],['😇','Em paz'],['🤪','Bagunceira(o)'],['🤓','Focada(o)'],['👀','Com ciúme'],['😬','Nervosa(o)'],['😭','Chorando'],['🫠','Com preguiça'],['😐','Neutra(o)'],['🥵','Com calor'],['🥶','Com frio'],['🤧','Gripada(o)'],['🥴','De ressaca']];
+const RX = [['😘','Beijo'],['🤗','Abraço'],['💆','Cafuné'],['❤️','Te amo'],['🥹','Saudade'],['👉','Toque'],['😏','Quero você'],['🔥','Sexo'],['🤤','Te desejando'],['😳','Surpreso'],['😒','Chateado'],['😢','Triste'],['💔','Magoado'],['💼','Trabalhando'],['🚽','No banheiro'],['🪫','Sem bateria'],['🎧','Curtindo música'],['📺','Assistindo'],['🍔','Faminto'],['🌸','Sensível'],['🩸','TPM'],['😴','Indo dormir'],['🚗','A caminho'],['📞','Me liga'],
+  ['💋','Beijão'],['🥰','Derreti'],['🙏','Obrigada(o)'],['🙈','Desculpa'],['😂','Morri de rir'],['🤭','Que vergonha'],['👀','Tô de olho'],['☀️','Bom dia'],['🌹','Flor pra você'],['🎁','Tenho surpresa'],['🍀','Boa sorte'],['🎉','Parabéns'],['🏠','Cheguei'],['🛒','No mercado'],['🏋️','No treino'],['☕','Cafezinho?'],['🍫','Quero doce'],['🎬','Bora ver filme'],['🎮','Bora jogar'],['🛁','Banho juntos?'],['📸','Manda foto']];
 
 const CORPO = [['👄','Boca'],['🦒','Pescoço'],['👂','Orelha'],['🫱','Mãos'],['🦶','Pés'],['🍑','Bumbum'],['🫃','Barriga'],['🦵','Coxas'],['🫀','Peito'],['🔙','Costas'],['💫','Nuca'],['🎲','Onde quiser']];
 const ACAO = [['💋','Beijar'],['👅','Lamber'],['😬','Mordiscar'],['💆','Massagear'],['🌬️','Soprar'],['🪶','Acariciar'],['🤏','Apertar'],['🧊','Passar gelo'],['💦','Chupar'],['🫦','Sussurrar perto'],['⏳','Provocar por 1 min'],['🎁','Você escolhe']];
@@ -23,7 +26,9 @@ const VD = {
 3: { nome: 'Pegando fogo', v: ['Conte em detalhes uma fantasia com {B}','Qual posição você quer testar com {B} hoje?','Que brinquedo você toparia usar com {B}?','Qual a coisa mais safada que você já pensou em fazer com {B}?','Onde você mais gosta de ser tocado(a)?','Que limite seu você toparia rever junto com {B}?','Rapidinha ou devagar a noite toda?','Que role-play você toparia com {B}?','Que som de {B} te enlouquece?','O que você quer que {B} faça agora?','Qual foi a vez que {B} te deixou sem ar?','Em que lugar da casa vocês ainda não aproveitaram?'],
   d: ['Fique só de roupa íntima até o fim do jogo','Deixe {B} te prender de leve com algo macio por 3 minutos','Faça {B} se arrepiar sem usar as mãos','Sorteie uma posição no jogo de posições e testem','Beije o corpo de {B} do pescoço até a barriga','{B} escolhe onde você vai beijar por 1 minuto','Faça uma dança sensual no colo de {B}','Use só a boca pra provocar {B} por 1 minuto','Realize a fantasia que {B} contou nesse jogo','Deixe {B} comandar tudo pelos próximos 5 minutos','Vende {B} e provoque com o que tiver por perto','Tire a última peça de roupa'] }
 };
-const POS = [['Papai e mamãe','Fácil','Clássico de frente, muito olho no olho e beijo.'],['Por cima','Fácil','Quem tá por cima controla o ritmo e a profundidade.'],['Conchinha','Fácil','Deitados de lado, encaixados. Lento e carinhoso.'],['De quatro','Médio','Um apoiado nos joelhos e mãos, o outro por trás.'],['Lótus','Médio','Sentados de frente, abraçados e com as pernas entrelaçadas.'],['Por cima de costas','Médio','Como o "por cima", só que virado pros pés do outro.'],['Beira da cama','Fácil','Um deitado na beirada, o outro em pé ou ajoelhado.'],['Cadeirinha','Médio','Um sentado na cadeira ou sofá, o outro no colo.'],['Em pé','Desafio','Encostados na parede. Pede força e equilíbrio.'],['Pernas no ombro','Médio','Papai e mamãe com as pernas apoiadas nos ombros.'],['Borboleta','Médio','Quadril na beirada da cama, pernas pra cima, o outro em pé.'],['Tesoura','Médio','Deitados de lado, pernas cruzadas em X.'],['De bruços','Fácil','Um deitado de barriga pra baixo, o outro por cima.'],['Ajoelhados','Médio','Os dois de joelhos, um de costas pro outro.'],['69','Médio','Os dois se dando prazer ao mesmo tempo.'],['No chuveiro','Desafio','Em pé no banho. Cuidado com o chão escorregadio.'],['No sofá','Fácil','Um sentado, o outro por cima de frente.'],['Carrinho de mão','Desafio','Um apoiado nas mãos e o outro segurando as pernas.'],['Gangorra','Médio','Um deitado de pernas dobradas, o outro sentado de frente.'],['Escolha livre','Fácil','Quem tirar decide a posição da noite.']];
+/* textos novos em js/conteudo/area-hot.js */
+[1, 2, 3].forEach(l => { const h = window.HOT && HOT.vd[l]; if (h) { VD[l].v = VD[l].v.concat(h.v); VD[l].d = VD[l].d.concat(h.d); } });
+const POS = (window.HOT && HOT.pos) || [['Escolha livre', 'Fácil', 'Quem tirar decide a posição da noite.', '', '', 3, 1]];
 const FOTOS = ['Um close do teu sorriso mordendo o lábio','Foto no espelho com a roupa que {B} mais gosta','Só de toalha saindo do banho','Tua roupa íntima favorita, sem mostrar o rosto','Um close no teu pescoço e clavícula','Foto deitado(a) na cama com luz baixa','Usando uma peça de roupa de {B}','Só um detalhe: tua mão na tua coxa','As costas nuas de leve, de lado','Uma foto com um batom ou perfume na mão e o recado "hoje"','Um ombro de fora e um olhar de canto','Pernas cruzadas na cama, foto de cima','Foto com a legenda "adivinha o que tô vestindo"','Selfie com cara de quem tá pensando em {B}','Teu reflexo embaçado no espelho do banheiro','Uma peça de roupa no chão e a legenda "falta pouco"','Foto do teu sorriso com a legenda "vem logo"','Close na boca com gloss','Cabelo molhado depois do banho','Lençol enrolado no corpo','Foto da tua tatuagem ou pinta favorita de {B}','Uma meia-luz com sombra do teu corpo na parede','Foto só dos olhos e a legenda "tô te esperando"','Tua mão segurando a gola da camisa aberta','Um vídeo de 3 segundos mandando um beijo'];
 const DATE_IDEAS = ['Noite de pizza e filme','Piquenique no parque','Jantar à luz de velas em casa','Cinema','Karaokê','Fondue','Pôr do sol juntos','Cozinhar algo novo','Noite de jogos','Barzinho'];
 
@@ -32,7 +37,7 @@ const scr = (id, inner, extra) => `<section class="screen" id="${id}" style="gap
 const top = t => `<div class="top" style="margin:0">${BACKB}<h1>${t}</h1></div>`;
 const html = [
 scr('perguntas', `${top('Perguntas do dia')}<div class="mut" style="font-size:13px">Todo dia: a pergunta diária + 1 extra. Volta amanhã pra mais. Cada resposta vale +10 pts.</div><div class="col" id="qCards"></div><div class="mut" style="font-size:12px;text-align:center" id="qLeft"></div>`),
-scr('adulto', `${top('Área +18')}<div id="adGate"></div><div id="adHub" class="col" style="display:none"></div>`, 'background:#1C1420;color:#fff'),
+scr('adulto', `${top('Área Hot')}<div id="adGate"></div><div id="adHub" class="col" style="display:none"></div>`, 'background:#1C1420;color:#fff'),
 scr('dados', `${top('Dados eróticos')}<div class="mut" style="color:#E7C9D6">Joga os dois dados: um mostra onde, o outro o que fazer.</div>
   <div class="row" style="justify-content:center;gap:18px;margin:20px 0"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
   <div id="dTxt" style="text-align:center;font-size:22px;font-weight:900;min-height:60px"></div>
@@ -46,7 +51,8 @@ scr('vd', `${top('Verdade ou desafio')}<div class="row" style="gap:8px" id="vdLv
 scr('missoes', `${top('Missões secretas')}<div style="font-size:14px;color:#E7C9D6;font-weight:700">Cada um recebe uma missão secreta pro dia e tem que cumprir sem o outro perceber. Quando cumprir, revela e o outro confirma. Vale pontos!</div>
   <div class="row" style="gap:8px" id="msLv"></div><div id="msBody" class="col"></div>`, 'background:#1C1420;color:#fff'),
 scr('posicoes', `${top('Posição da noite')}<div class="card col" id="posCard" style="background:#2B1B2E;color:#fff;min-height:260px;justify-content:center;align-items:center;text-align:center"></div>
-  <button class="btn" onclick="drawPos()">Sortear posição</button><div style="font-size:12px;text-align:center;color:#E7C9D6" id="posHist"></div>`, 'background:#1C1420;color:#fff'),
+  <button class="btn" onclick="drawPos()">Sortear posição</button><div style="font-size:12px;text-align:center;color:#E7C9D6" id="posHist"></div>
+  <h2 style="margin:6px 0 0;font-size:19px">Todas as posições</h2><div class="ps-f" id="posF"></div><div class="col" id="posL" style="gap:8px"></div>`, 'background:#1C1420;color:#fff'),
 scr('fotosurp', `${top('Foto surpresa')}<div class="mut" style="color:#E7C9D6">Manda uma foto provocante. Ela chega embaçada no chat e só abre quando {B} tocar.</div>
   <div class="card col" style="background:#2B1B2E;color:#fff;text-align:center"><div style="font-size:12px;font-weight:900;color:#FF8FB3">SEM IDEIA? TENTA ESSA</div><div style="font-size:19px;font-weight:900;line-height:1.3" id="fsIdea"></div><button class="btn sec" style="background:#3A2840;color:#FFB3CB;height:44px" onclick="fsNew()">Outra sugestão</button></div>
   <label class="btn" style="display:flex;align-items:center;justify-content:center">Escolher foto e enviar<input type="file" accept="image/*" style="display:none" onchange="fsSend(this)"></label>`, 'background:#1C1420;color:#fff'),
@@ -81,14 +87,14 @@ window.toggleMd = () => { mdOpen = !mdOpen; render(); };
 window.toggleRx = () => { rxOpen = !rxOpen; render(); };
 function renderHumor() {
   const M = window.MOODS;
-  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1">${e}</span>${l}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
+  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1;display:grid">${mtEmo(e, 34)}</span>${l.replace('carregada(o)', 'carre&shy;gada(o)')}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
   const list = rxOpen ? RX : RX.slice(0, 6);
-  $('rxGrid').innerHTML = list.map(([e, r]) => `<button onclick="sendRx('${e} ${r}')" style="min-height:56px;border-radius:14px;border:0;background:var(--soft);color:var(--pri2);font-size:12px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:22px">${e}</span>${r}</button>`).join('') +
+  $('rxGrid').innerHTML = list.map(([e, r]) => `<button onclick="sendRx('${e} ${r}')" style="min-height:56px;border-radius:14px;border:0;background:var(--soft);color:var(--pri2);font-size:12px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:22px;display:grid">${mtEmo(e, 28)}</span>${r}</button>`).join('') +
     `<button class="rxmore" onclick="toggleRx()">${rxOpen ? 'Mostrar menos' : 'Mostrar mais reações (' + (RX.length - 6) + ')'}</button>`;
   const pm = M[S.themMood == null ? 3 : S.themMood] || M[3];
   $('hmVal').textContent = pm[0] + ' ' + pm[1];
   const big = document.querySelector('#humor [style*="font-size:20px;font-weight:900"]');
-  if (big) big.textContent = pm[0] + ' ' + pm[1];
+  if (big) big.innerHTML = `<span style="display:flex;align-items:center;gap:8px">${mtEmo(pm[0], 30)}${pm[1]}</span>`;
 }
 
 /* ---------- perguntas diárias ---------- */
@@ -153,7 +159,7 @@ function renderAdulto() {
       <button class="btn" onclick="adUnlock()">${S.adPin ? 'Entrar' : 'Criar PIN e entrar'}</button></div>`;
     return;
   }
-  const g = [['dice','Dados eróticos','Onde + o que fazer','dados'],['flame','Verdade ou desafio','3 níveis de hot','vd'],['mail','Missões secretas','Uma por dia','missoes'],['bed','Posição da noite','Sorteio de posição','posicoes'],['camera','Foto surpresa','Com sugestões','fotosurp']];
+  const g = [['dice','Dados eróticos','Onde + o que fazer','dados'],['mask','Verdade ou desafio',(VD[1].v.length * 6) + ' cartas em 3 níveis','vd'],['mail','Missões secretas','Uma por dia','missoes'],['bed','Posição da noite',POS.length + ' pra testar','posicoes'],['camera','Foto surpresa','Com sugestões','fotosurp']];
   $('adHub').innerHTML = `<div class="grid2">${g.map(([e, t, s, id]) => `<button onclick="go('${id}')" style="border:0;border-radius:22px;background:#2B1B2E;color:#fff;min-height:130px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left">${icTile(e, '#FF6B9A', '#3A2840')}<span><b style="font-size:15px">${t}</b><br><span style="font-size:12px;color:#FF9DBB;font-weight:800">${s}</span></span></button>`).join('')}</div>
     <button class="btn sec" style="background:#3A2840;color:#FFB3CB" onclick="adLock()">Trancar área</button>`;
 }
@@ -168,7 +174,9 @@ window.rollDice = () => {
 window.vdSetLv = l => { S.vdLv = l; save(); render(); };
 window.vdPlay = k => { const L = VD[S.vdLv || 1]; const [p1, p2] = who(); turn++;
   $('vdWho').textContent = (k === 'v' ? 'VERDADE' : 'DESAFIO') + ' · ' + L.nome.toUpperCase() + ' · vez de ' + p1;
-  $('vdTxt').textContent = fill(pick(L[k]), p1, p2); };
+  $('vdTxt').textContent = fill(vdNext(L[k], (S.vdLv || 1) + k), p1, p2); };
+/* não repete carta até acabar o monte */
+function vdNext(A, key) { S.vdU = S.vdU || {}; let u = S.vdU[key] || []; if (u.length >= A.length) u = u.slice(-3); const L = A.map((_, i) => i).filter(i => !u.includes(i)), i = pick(L); S.vdU[key] = u.concat(i); save(); return A[i]; }
 window.msSetLv = l => { S.msLv = l; save(); render(); };
 const MISS = {
 1: ['Faça {B} rir 3 vezes antes de dormir','Elogie {B} na frente de alguém hoje','Deixe um bilhetinho escondido pra {B} achar','Dê um beijo em {B} num cômodo onde vocês nunca se beijam','Mande uma foto de algo que te lembrou {B}, sem explicar','Faça {B} dizer "te amo" primeiro hoje, sem pedir','Prepare um lanchinho surpresa pra {B}','Faça {B} cantar um pedaço de música com você','Segure a mão de {B} por 1 minuto sem motivo','Coloque a música preferida de {B} pra tocar como se fosse sem querer'],
@@ -201,8 +209,24 @@ function renderMissao() {
 }
 const lvBtns = (cur, fn, names) => [1, 2, 3].map(l => `<button class="lvb ${cur === l ? 'on' : ''}" onclick="${fn}(${l})"><span style="display:inline-flex;vertical-align:-3px">${ic('flame','currentColor',14).repeat(l)}</span> ${(names || [0, VD[1].nome, VD[2].nome, VD[3].nome])[l]}</button>`).join('');
 let posLast = [];
-window.drawPos = () => { const p = pick(POS); posLast.unshift(p[0]); posLast = posLast.slice(0, 4);
-  $('posCard').innerHTML = `<div style="font-size:12px;font-weight:900;color:#FF8FB3">${p[1].toUpperCase()}</div><div style="font-size:28px;font-weight:900">${p[0]}</div><div style="font-size:15px;opacity:.9;max-width:280px">${p[2]}</div>`;
+/* clima = coração, esforço = raio; favoritas e "já rolou" ficam guardadas */
+const posM = (k, n, t) => `<span class="ps-m" aria-label="${t}: ${n} de 3">${t}<i>${[1, 2, 3].map(x => `<b style="opacity:${x <= n ? 1 : .25}">${window.mtIco ? mtIco(k, 15) : '•'}</b>`).join('')}</i></span>`;
+const posBody = p => `<div class="ps-ms">${posM('heart2', p[5] || 1, 'Clima')}${posM('bolt', p[6] || 1, 'Esforço')}</div>${p[3] ? `<div class="ps-t"><b>Como fazer</b><ol>${p[3].replace(/,? e o outro /g, '. O outro ').split(/(?<=\.)\s+/).map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}${p[4] ? `<div class="ps-t"><b>Dica</b>${p[4]}</div>` : ''}`;
+let posFil = 'todas', posOpen = '';
+window.posF = f => { posFil = f; posOpen = ''; renderPos(); };
+window.posO = i => { posOpen = posOpen === i ? '' : i; renderPos(); };
+window.posMk = (i, k) => { S.posMk = S.posMk || {}; const n = POS[i][0], m = Object.assign({}, S.posMk[n]); m[k] = m[k] ? 0 : 1; S.posMk[n] = m; save(); renderPos(); };
+function renderPos() { const F = $('posF'), B = $('posL'); if (!F || !B) return; const mk = p => (S.posMk || {})[p[0]] || {};
+  const FL = [['todas', 'Todas', () => 1], ['f', 'Fácil', p => p[1] === 'Fácil'], ['m', 'Médio', p => p[1] === 'Médio'], ['d', 'Desafio', p => p[1] === 'Desafio'], ['k', 'Kama Sutra', p => p[7]], ['q', 'Quero testar', p => mk(p).q], ['r', 'Já rolou', p => mk(p).r]];
+  F.innerHTML = FL.map(([k, t, fn]) => `<button class="${posFil === k ? 'on' : ''}" onclick="posF('${k}')">${t} <small>${POS.filter(fn).length}</small></button>`).join('');
+  const fn = (FL.find(x => x[0] === posFil) || FL[0])[2], L = POS.map((p, i) => [p, i]).filter(([p]) => fn(p));
+  B.innerHTML = L.length ? L.map(([p, i]) => { const m = mk(p), o = posOpen === i; return `<div class="ps-c"><button class="ps-h" aria-expanded="${o}" onclick="posO(${i})"><span><b>${p[0]}</b><small>${p[2]}</small></span><em>${p[1]}</em></button>${o ? posBody(p) + `<div class="ps-b"><button class="${m.q ? 'on' : ''}" onclick="posMk(${i},'q')">Quero testar</button><button class="${m.r ? 'on' : ''}" onclick="posMk(${i},'r')">Já rolou</button></div>` : ''}</div>`; }).join('') : '<div style="text-align:center;color:#E7C9D6;font-size:14px;padding:18px 8px">Nada marcado ainda. Abre uma posição e marca ela.</div>'; }
+document.head.insertAdjacentHTML('beforeend', `<style>.ps-f{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;flex:none}.ps-f::-webkit-scrollbar{display:none}.ps-f button{flex:none;height:40px;padding:0 14px;border:0;border-radius:14px;background:#2B1B2E;color:#FFB3CB;font:900 13.5px inherit;font-family:inherit}.ps-f button.on{background:#E6336E;color:#fff}.ps-f small{opacity:.75;font-size:12px}
+.ps-c{background:#2B1B2E;border-radius:18px;padding:4px 14px}.ps-h{width:100%;min-height:60px;border:0;background:none;color:#fff;font-family:inherit;text-align:left;display:flex;align-items:center;gap:12px;padding:8px 0}.ps-h span{flex:1;min-width:0}.ps-h b{display:block;font-size:15.5px}.ps-h small{display:block;font-size:13px;color:#E7C9D6;line-height:1.35;margin-top:2px}.ps-h em{font-style:normal;font-size:12px;font-weight:900;color:#FF9DBB;flex:none}
+.ps-ms{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px;color:#FF8FB3}.ps-m{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#E7C9D6}.ps-m i{display:flex;gap:2px;color:#FF6B9A}.ps-m b{display:flex}.ps-t{font-size:14.5px;line-height:1.45;color:#F6E6EC;margin-bottom:10px;text-align:left}.ps-t ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:p}.ps-t li{counter-increment:p;display:flex;gap:10px;padding:4px 0}.ps-t li::before{content:counter(p);flex:none;width:22px;height:22px;border-radius:50%;background:#E6336E;color:#fff;font-size:12.5px;font-weight:900;display:grid;place-items:center}.ps-t li:only-child::before{display:none}.ps-t b{display:block;font-size:13px;color:#FF9DBB;margin-bottom:2px}
+.ps-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 0 12px}.ps-b button{height:44px;border:0;border-radius:14px;background:#3A2840;color:#FFB3CB;font-family:inherit;font-weight:900;font-size:14px}.ps-b button.on{background:#E6336E;color:#fff}#posCard .ps-ms{justify-content:center;margin:6px 0 4px}#posCard .ps-t{width:100%;margin-bottom:4px}#moodGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 5px!important}#moodGrid>button:not(.rxmore){min-width:0;overflow-wrap:anywhere;text-align:center;letter-spacing:-.35px;padding-left:0!important;padding-right:0!important}</style>`);
+window.drawPos = () => { const p = pick(POS.filter(x => !posLast.includes(x[0]))); posLast.unshift(p[0]); posLast = posLast.slice(0, 4);
+  $('posCard').innerHTML = `<div style="font-size:12px;font-weight:900;color:#FF8FB3">${p[1].toUpperCase()}</div><div style="font-size:28px;font-weight:900">${p[0]}</div><div style="font-size:15px;opacity:.9;max-width:280px">${p[2]}</div>${posBody(p)}`;
   $('posHist').textContent = posLast.length > 1 ? 'Antes: ' + posLast.slice(1).join(', ') : ''; };
 window.fsNew = () => { $('fsIdea').textContent = fill(pick(FOTOS), S.me, S.them); };
 window.fsSend = inp => { const f = inp.files[0]; if (!f) return; shrink(f, 700, u => { S.msgs.push({ me: true, img: u, surprise: true }); S.msgs = S.msgs.slice(-80); save(); render(); toast('Foto surpresa enviada'); }); inp.value = ''; };
@@ -291,7 +315,7 @@ function renderWidgets() {
 /* ---------- render ---------- */
 window.renderExtra = function () {
   if (!S.dateIdeas) S.dateIdeas = DATE_IDEAS.slice();
-  renderHumor(); renderPerg(); renderDiceEdit(); renderAdulto(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
+  renderHumor(); renderPerg(); renderDiceEdit(); renderAdulto(); renderPos(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
   $('vdLv').innerHTML = lvBtns(S.vdLv || 1, 'vdSetLv'); $('msLv').innerHTML = lvBtns(S.msLv || 1, 'msSetLv', [0, 'Fofa', 'Ousada', 'Picante']);
   renderMissao();
   if (!$('fsIdea').textContent) fsNew();

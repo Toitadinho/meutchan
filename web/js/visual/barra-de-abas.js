@@ -2,11 +2,11 @@
    A aba ativa ganha uma bolinha rosa com o ícone branco.  O Pet fica dentro de Jogos. ===== */
 (function () {
   const IC = {
-    home: '<path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-    nos: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    jogos: '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="0.9" fill="currentColor"/><circle cx="17.5" cy="13.8" r="0.9" fill="currentColor"/>',
-    chat: '<path d="M5 18.5l-1.5 3 4-1.6A9 9 0 1 0 3 12a8.9 8.9 0 0 0 2 5.6"/>',
-    perfil: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'
+    home: MTI.pin,
+    nos: MTI.heart,
+    jogos: MTI.game,
+    chat: MTI.chat,
+    perfil: MTI.user
   };
   const NEW = [['home', 'Mapa'], ['nos', 'Nós'], ['jogos', 'Jogos'], ['chat', 'Chat'], ['perfil', 'Menu']];
   TABS.splice(0, TABS.length, ...NEW.map(([id, l]) => [id, l, '']));

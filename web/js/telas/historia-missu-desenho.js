@@ -47,7 +47,7 @@
       ${s.ph && s.ph.length ? `<div style="display:grid;grid-template-columns:${s.ph.length === 1 ? '1fr' : '1fr 1fr'};gap:8px">${s.ph.map((u, i) => `<img src="${u}" alt="Foto ${i + 1}" onclick="phOpen(${i})" style="width:100%;${s.ph.length === 3 && i === 0 ? 'grid-column:1/3;aspect-ratio:16/10' : 'aspect-ratio:1'};object-fit:cover;border-radius:16px;cursor:zoom-in">`).join('')}</div>` : ''}
       <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>
       <div class="mut" style="font-size:12px;font-weight:800">${thr ? esc(S.them) + ' reagiu ' + thr : 'Reage a esse momento'}</div>
-      <div class="row" style="justify-content:space-between">${RX.map(e => `<button class="rxBtn ${mine === e ? 'on' : ''}" onclick="hsReact('${e}')" aria-label="Reagir ${e}">${e}</button>`).join('')}</div>
+      <div class="row" style="justify-content:space-between">${RX.map(e => `<button class="rxBtn ${mine === e ? 'on' : ''}" onclick="hsReact('${e}')" aria-label="Reagir ${e}">${mtEmo(e, 28)}</button>`).join('')}</div>
       <div class="row"><button class="btn sec" onclick="hsEdit(${s.id})">Editar</button><button class="btn sec" style="color:#C62828" onclick="closeModal();hsDel(${s.id})">Apagar</button></div>`;
     openModal('mHs'); };
   window.hsReact = e => { const s = (S.stories || []).find(x => x.id === hsOpenId); if (!s) return; s.rx = s.rx || {}; if (s.rx[meKey()] === e) delete s.rx[meKey()]; else s.rx[meKey()] = e; save(); render(); hsOpen(hsOpenId);

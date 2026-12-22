@@ -5,18 +5,18 @@
   const $ = id => document.getElementById(id);
   const SV = (d, w) => `<svg aria-hidden="true" width="${w || 19}" height="${w || 19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const P = {
-    user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', cam: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
-    cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
-    pin: '<path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-    clip: '<rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5h6v2.5H9zM9 12h6M9 16h4"/>', shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
-    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', paw: '<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="15" cy="6.5" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/><path d="M12.5 12c3 0 5 3.2 5 5.2 0 1.6-1.4 2.3-3 2-1-.2-1.4-.6-2-.6s-1 .4-2 .6c-1.6.3-3-.4-3-2 0-2 2-5.2 5-5.2z"/>',
-    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-    bat: '<rect x="3" y="7.5" width="16" height="9" rx="2.5"/><path d="M21 10.5v3M6.5 10.5v3"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', chat: '<path d="M5 18.5l-1.5 3 4-1.6A9 9 0 1 0 3 12a8.9 8.9 0 0 0 2 5.6"/>',
-    game: '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/>', home: '<path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-5.5h-5v5.5H5a1 1 0 0 1-1-1z"/>',
-    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
-    down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>', key: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5 19 4M16 7l2.5 2.5"/>',
-    pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16.5 14.5 12 10 7.5M14.5 12H4"/>', trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/>', dot: '<circle cx="12" cy="12" r="3.5"/>'
+    user: MTI.user, cam: MTI.cam,
+    cal: MTI.cal, grid: MTI.grid,
+    pin: MTI.pin, eye: MTI.eye,
+    clip: MTI.clip, shield: MTI.shield,
+    bell: MTI.bell, paw: MTI.paw,
+    smile: MTI.smile, flag: MTI.flag,
+    bat: MTI.bat, moon: MTI.moon,
+    heart: MTI.heart, chat: MTI.chat,
+    game: MTI.game, home: MTI.home,
+    spark: MTI.spark, sound: MTI.sound,
+    down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>', key: MTI.key,
+    pen: MTI.pen, out: MTI.out, trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/>', dot: '<circle cx="12" cy="12" r="3.5"/>'
   };
   const MAP = [[/^meu nome/i, 'user'], [/meu perfil/i, 'user'], [/perfil de/i, 'heart'], [/widget/i, 'grid'], [/foto/i, 'cam'], [/data que/i, 'cal'], [/compartilhar loc/i, 'pin'], [/privacidade/i, 'eye'], [/diagn/i, 'clip'], [/limpar erros/i, 'trash'], [/permiss/i, 'shield'],
     [/fixa/i, 'bell'], [/pet/i, 'paw'], [/humor/i, 'smile'], [/chegada|lugares/i, 'flag'], [/bateria/i, 'bat'], [/sono|tema escuro|silêncio|não perturbe/i, 'moon'], [/carinho/i, 'heart'], [/^chat/i, 'chat'],

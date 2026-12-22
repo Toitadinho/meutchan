@@ -61,3 +61,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `faz/tempo.js`: cozinhar a dois, estações e festas, bilhetinho na horta e visita da Lontrinha. `faz/tops.png` (coberturas): M484 Games, CC0. `faz/fe_*.png` (festas): Cute Fantasy.
 - `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Nós.
 - Publicação: depois de copiar pra `web/`, rodar `webpack.py web` (embute js/css nas páginas) e só então `webver.py`.
+- `js/base/digitando.js`: não deixa o redesenho das telas apagar o que a pessoa tá escrevendo (carrega primeiro em todas as páginas).
+- `js/base/icones-tchan.js`: ícones próprios (coraçãozinho escondido) e carinhas do humor. Gerado por `/home/claude/icones/aplica.py` a partir de `tabela.py`; usar `MTI.nome`, `mtIco`, `mtEmo(emoji)` e `mtKind(tipo do aviso)`.
+- `js/conteudo/area-hot.js`: textos da Área Hot (verdades, desafios e posições). O nome antigo era Área +18.
+- `js/visual/chat-novo.js`: o chat tem duas abas, Conversa (mensagens e fotos) e Avisos (o que rolou, com filtro).

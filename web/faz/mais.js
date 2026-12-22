@@ -161,10 +161,13 @@
   setInterval(() => { if (rareMsg) { const m = rareMsg; rareMsg = null; toast('✨ Raridade! ' + m + ' entrou no álbum'); sfx('coin'); } }, 400);
 
   /* ---------- toques ---------- */
+  /* colmeia, favos flutuando em cima e a bordinha em volta do canteiro abrem o apiário */
+  const hiveArea = (x, y) => fpAt(x, y) < 0 && x >= 11 && x <= 16 && y >= 0 && y <= 6 && (y <= 3 ? x >= 12 && x <= 15 : true);
+  window.flOpen = i => { flPlot = i; openSheet('flores'); };
   FZX.tap = (wx, wy, x, y) => { if (scene !== 'out') return false;
     const tv = traveler(); if (tv && Math.hypot(wx - (STOP.x * TS + 8), wy - (STOP.y * TS - 4)) < 14) { walkTo((a, b) => Math.abs(a - STOP.x) + Math.abs(b - STOP.y) === 1 && !isBlocked(a, b), () => { face(STOP.x, STOP.y); TV = tv; storyI = 0; openSheet('viajante'); }); return true; }
     if (x === SIGN.x && y === SIGN.y) { walkTo((a, b) => Math.abs(a - x) + Math.abs(b - y) === 1 && !isBlocked(a, b), () => { const t2 = traveler(); hint(t2 ? t2.npc.n + ' tá esperando na estação 🚉' : 'Estação: passa um viajante a cada 3 horas, das 7h às 22h 🚉'); }); return true; }
-    if (Math.abs(x - HIVE.x - .5) <= 1 && (y === HIVE.y || y === HIVE.y - 1)) { walkTo((a, b) => a >= 12 && a <= 15 && b === 3 && !isBlocked(a, b), () => { face(HIVE.x, HIVE.y); if (visHere('abelha') && !((S.alb || {}).v || {}).abelha) meet('abelha', HIVE.x * TS + 12, HIVE.y * TS); openSheet('apiario'); }); return true; }
+    if (hiveArea(x, y)) { walkTo((a, b) => a >= 12 && a <= 15 && b === 3 && !isBlocked(a, b), () => { face(HIVE.x, HIVE.y); if (visHere('abelha') && !((S.alb || {}).v || {}).abelha) meet('abelha', HIVE.x * TS + 12, HIVE.y * TS); openSheet('apiario'); }); return true; }
     const fi = fpAt(x, y); if (fi >= 0) { walkTo((a, b) => (a === x && b === y) || (Math.abs(a - x) + Math.abs(b - y) === 1 && !isBlocked(a, b)), () => { face(x, y); flowerAction(fi); }); return true; }
     if (x === FIRE.x && y === FIRE.y) { walkTo((a, b) => Math.abs(a - x) + Math.abs(b - y) === 1 && !isBlocked(a, b), () => hint(isNight() ? 'Fogueirinha quentinha 🔥' : 'A fogueira acende quando escurece 🔥')); return true; }
     const vs = [['ratinho', MOUSE.x, MOUSE.y], ['capivara', CAPI.x, CAPI.y], ...frogs.map(f => ['sapo', f.x, f.y])].find(([k, vx, vy]) => visHere(k) && Math.hypot(wx - vx, wy - (vy - 8)) < 12);
@@ -174,8 +177,7 @@
     return false; };
   function flowerAction(i) { const now = NOW(), f = FLS(S)[i], st = flState(f, now);
     if (!st) { flPlot = i; openSheet('flores'); return; }
-    if (!st.bloom) return hint(`${st.c.n}: ${Math.round(st.prog * 100)}% · abre em ${tLeft(st.left)}`);
-    if (!st.pick) return hint(st.c.n + ' florida 🌸 As abelhas tão adorando');
+    if (!st.bloom || !st.pick) { openSheet('apiario'); hint(st.bloom ? st.c.n + ' abriu 🌸 As abelhas tão adorando' : `${st.c.n}: ${Math.round(st.prog * 100)}% · abre em ${tLeft(st.left)}`); return; }
     doAnim('grab', 520, () => { const ok = act(s => { const q = (s.fl || {})[i]; if (!q) return false; q.h = NOW(); add(s, 'fl_' + q.c, 1); }, 'colheu ' + st.c.n.toLowerCase()); if (ok) { float(st.c.ic, FP[i].x * TS + 8, FP[i].y * TS); sfx('pop'); } }); }
   let flPlot = -1, TV = null, storyI = 0;
   window.flPlant = k => { const i = flPlot, c = FLW[k]; closeSheet(); if (i < 0) return; const ok = act(s => { if (s.coins < c.seed) return false; s.fl = s.fl || {}; if (s.fl[i]) return false; s.coins -= c.seed; s.fl[i] = { c: k, t: NOW(), by: ME, h: 0 }; s.xp += 1; }, 'plantou ' + c.n.toLowerCase());
@@ -280,7 +282,7 @@
         + (favs.length ? `<h4 class="sec">Engarrafar e fazer o rótulo</h4>` + favs.map(k => `<div class="card row">${icoHtml(XI(5), 36)}<div style="flex:1"><b>${HONEY[k].n}</b><div class="mut" style="font-size:12.5px">${s.inv['favo_' + k]} favo${s.inv['favo_' + k] > 1 ? 's' : ''}</div></div><button class="btn sm" onclick="lbStart('${k}')">🏷️ Engarrafar</button></div>`).join('') : '')
         + `<h4 class="sec">Potes prontos (${jars.length})</h4>` + (jars.length ? `<div class="jars">${jars.map(([id, j]) => `<div class="jw">${jarHtml(j, 64)}<small>${HONEY[j.t].n.replace('Mel de ', '')}</small></div>`).join('')}</div>` : '<p class="mut" style="font-size:13px">Nenhum pote ainda.</p>')
         + `<button class="btn full" style="margin-top:12px" onclick="openSheet('feira')">🧺 Feirinha de domingo${isSunday() ? ' · aberta hoje!' : ''}</button>`
-        + `<h4 class="sec">Canteiro</h4><div class="fpl">${FP.map((p, i) => { const st = flState(FLS(s)[i], NOW()); return `<div class="fp">${st ? icoHtml(st.c.ic, 26) + `<small>${st.bloom ? 'aberta' : Math.round(st.prog * 100) + '%'}</small><button onclick="flRemove(${i})" aria-label="Arrancar">×</button>` : '<small>vazio</small>'}</div>`; }).join('')}</div><p class="mut" style="font-size:12px">Toca nos canteiros vazios do mapa pra plantar.</p>`; }
+        + `<h4 class="sec">Canteiro</h4><div class="fpl">${FP.map((p, i) => { const st = flState(FLS(s)[i], NOW()); return `<div class="fp">${st ? icoHtml(st.c.ic, 26) + `<small>${st.bloom ? 'aberta' : Math.round(st.prog * 100) + '%'}</small><button onclick="flRemove(${i})" aria-label="Arrancar">×</button>` : `<button class="fpv" onclick="flOpen(${i})">+ plantar</button>`}</div>`; }).join('')}</div><p class="mut" style="font-size:12px">As flores abertas decidem o sabor do mel.</p>`; }
     else if (sheetK === 'rotulo' && LB) { h = hd('🏷️ Rótulo do pote', HONEY[LB.t].n) + `<div class="lbw"><div id="lbPrev">${jarHtml({ t: LB.t, lab: LB }, 96)}</div><div style="flex:1;display:flex;flex-direction:column;gap:8px">
         <label class="mut" style="font-size:12px">Nome no rótulo<input class="lbi" maxlength="22" value="${esc(LB.txt)}" oninput="lbTxt(this.value)"></label>
         <div class="lbr">${['Pote', 'Garrafinha', 'Quadrado'].map((n, i) => `<button class="${LB.sh === i ? 'on' : ''}" onclick="lbSet('sh',${i})">${n}</button>`).join('')}</div>
@@ -316,6 +318,7 @@
   FZX.dbg = { start: (g, k, d) => mgStart(g, k, d, k), get TV() { return TV; }, traveler, get MG() { return MG; } };
   FZX.ents = ents2; FZX.over = over2; FZX.screen = screen2; FZX.sleep = sleepT; FZX.zz = zz;
   const css = document.createElement('style'); css.textContent = `
+  .fpv{all:unset;font-size:11.5px;font-weight:800;color:#2F8F46;padding:12px 4px;text-align:center;width:100%;box-sizing:border-box}
   .wx{font-size:14px;gap:4px;padding:4px 10px}.wx small{font-size:10px}
   h4.sec{margin:16px 0 8px;font-size:15px}
   .nd{display:inline-flex;align-items:center;gap:3px;margin:2px 6px 2px 0;font-size:12px;opacity:.55}.nd.ok{opacity:1}

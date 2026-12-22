@@ -55,7 +55,7 @@
 
   /* ---------- botão e cartão ---------- */
   let open = false, preview = null, pvBusy = false;
-  const CAR = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16v-3.2l1.9-4.1A2 2 0 0 1 7.2 7.5h7.4a2 2 0 0 1 1.5.7l3 3.6h.9A1.5 1.5 0 0 1 21.5 13.3V16h-2"/><path d="M8.5 16h6.6"/><path d="M5.5 11.8h13"/><circle cx="7" cy="16.3" r="1.9"/><circle cx="17" cy="16.3" r="1.9"/></svg>';
+  const CAR = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+MTI.car+'</svg>';
   const destOf = () => { const e = S.etaMe; if (e && e.on) return e.to; const t = S.themPos; return t && t.lat != null && !t.paused ? t : null; };
   window.rtOpen = v => { open = v == null ? !open : v; if (open) { const a = S.myPos, b = destOf(); if (!(S.etaMe && S.etaMe.on) && a && a.lat != null && b && (!preview || Date.now() - preview.at > 3 * 6e4) && !pvBusy) { pvBusy = true; fetchRoute(a, b).then(r => { pvBusy = false; preview = r; paint(); }); } } paint(); };
   window.rtNav = app => { const b = destOf(); if (!b) { toast('Precisa da localização de ' + (S.them || 'teu amor')); return; }

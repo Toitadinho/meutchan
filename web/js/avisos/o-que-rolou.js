@@ -28,6 +28,9 @@
   /* tela */
   const IC = { lontraMsg: '🦦', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
   window.FEED_IC = IC;
+  /* ícone do aviso (humor mostra a carinha) e texto sem emoji */
+  window.feedIco = (x, s) => { const m = x.k === 'mood' && (x.t || '').match(/\p{Extended_Pictographic}\uFE0F?/u); return m && window.MTF && MTF[m[0]] ? mtEmo(m[0], s + 4) : mtKind(x.k, s); };
+  window.feedTxt = t => String(t || '').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, '').trim();
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   let filt = 'all';
   window.feedF = f => { filt = f; draw(); };
@@ -40,13 +43,13 @@
     const today = kOf(new Date()), y = new Date(); y.setDate(y.getDate() - 1); const yest = kOf(y); let lastDay = '', h = '';
     L.forEach(x => { const d = new Date(x.at), k = kOf(d); if (k !== lastDay) { lastDay = k; h += `<div class="fd-day">${k === today ? 'Hoje' : k === yest ? 'Ontem' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}</div>`; }
       const nm = x.who === 'me' ? (S.me || 'Você') : (S.them || 'Amor');
-      h += `<div class="fd-it"><span class="fd-av ${x.who}">${esc(nm[0] || '?')}<i>${IC[x.k] || '✨'}</i></span><span class="fd-tx"><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span><span class="fd-at">${ago(x.at)}</span></div>`; });
+      h += `<div class="fd-it"><span class="fd-av ${x.who}">${esc(nm[0] || '?')}<i>${feedIco(x, 14)}</i></span><span class="fd-tx"><b>${esc(feedTxt(x.t))}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span><span class="fd-at">${ago(x.at)}</span></div>`; });
     box.innerHTML = h; }
   const css = document.createElement('style');
   css.textContent = `.fd-t{border:0;background:var(--card);color:var(--fg);box-shadow:var(--shadow);padding:8px 14px;font-weight:900}.fd-t.on{background:var(--pri);color:#fff}
   #nList .fd-day{font-size:12px;font-weight:900;color:var(--pri2);text-transform:uppercase;letter-spacing:.4px;padding:12px 0 4px}#nList .fd-day:first-child{padding-top:4px}
   .fd-it{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--pri) 8%,transparent)}.fd-av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:0 0 38px}.fd-av.me{background:var(--pri)}.fd-av.them{background:#8E6BEF}
-  .fd-av i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:14px;background:var(--card);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .fd-av i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:14px;background:var(--card);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;color:var(--pri2);box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .fd-tx{flex:1;min-width:0}.fd-tx b{display:block;font-size:14px;line-height:1.3}.fd-tx small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.fd-at{font-size:11.5px;color:var(--mut);white-space:nowrap}`;
   document.head.appendChild(css);
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { if (typeof cur !== 'undefined' && cur === 'notifs') draw(); } catch (e) { window.logErr && logErr('feed', e); } return r; };

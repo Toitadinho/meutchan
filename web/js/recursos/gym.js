@@ -6,7 +6,7 @@
   const today = () => kOf(new Date());
   const hm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const SVG = (p, s, w) => `<svg aria-hidden="true" width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const IC = { gym: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>', cam: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', crown: '<path d="M3.5 8l4.2 3.5L12 5l4.3 6.5L20.5 8l-1.8 10H5.3z" fill="currentColor" fill-opacity=".25"/>', fire: '<path d="M12 21c-4.2 0-7-2.9-7-6.8 0-3.5 2.4-5.6 3.8-8 .4 1.7 1.5 2.8 2.5 3.3C11 6.2 12.8 3.8 15 2.5c-.3 2.9 1 4.6 2.3 6.3 1 1.4 1.7 3 1.7 5.2 0 4.1-2.8 7-7 7z" fill="currentColor" fill-opacity=".22"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="M6 9l6 6 6-6"/>' };
+  const IC = { gym: MTI.gym, cam: MTI.cam, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', crown: MTI.crown, fire: MTI.flame, x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="M6 9l6 6 6-6"/>' };
 
   /* ---------- visualizador de foto (serve pro app todo) ---------- */
   document.body.insertAdjacentHTML('beforeend', `<div id="mtZoom" role="dialog" aria-modal="true" aria-label="Foto ampliada" onclick="if(event.target===this||event.target.id==='mtZoomImgW')mtZoomClose()"><button class="mz-x" onclick="mtZoomClose()" aria-label="Fechar">${SVG(IC.x, 22, 2.6)}</button><div id="mtZoomImgW"><img id="mtZoomImg" alt=""></div><div class="mz-cap" id="mtZoomCap"></div></div>`);

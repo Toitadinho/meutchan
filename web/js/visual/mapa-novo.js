@@ -8,16 +8,16 @@
   const $ = id => document.getElementById(id);
   const SV = (d, w, sw) => `<svg aria-hidden="true" width="${w || 19}" height="${w || 19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const P = {
-    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
-    spark: '<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', pause: '<path d="M9.5 6v12M14.5 6v12"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>',
-    target: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
-    pets: '<path d="M12 20.5s-6.5-3.7-6.5-8.3A3.6 3.6 0 0 1 12 10a3.6 3.6 0 0 1 6.5 2.2c0 4.6-6.5 8.3-6.5 8.3z" fill="currentColor" fill-opacity=".18"/><circle cx="4.6" cy="7.6" r="1.9"/><circle cx="9" cy="3.9" r="1.9"/><circle cx="15" cy="3.9" r="1.9"/><circle cx="19.4" cy="7.6" r="1.9"/>',
-    paw: '<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="15" cy="6.5" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/><path d="M12.5 12c3 0 5 3.2 5 5.2 0 1.6-1.4 2.3-3 2-1-.2-1.4-.6-2-.6s-1 .4-2 .6c-1.6.3-3-.4-3-2 0-2 2-5.2 5-5.2z"/>',
-    img: '<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>', beat: '<path d="M3 12h4l2-4 3 8 2.5-6 1.5 2H21"/>',
-    nav: '<path d="M4 11.5 20 4l-7.5 16-1.8-6.7z"/>', pin: '<path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>', game: '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/>',
-    car: '<path d="M5 16.5V12l2-5h10l2 5v4.5"/><path d="M4 16.5h16v2H4z"/><circle cx="8" cy="14" r=".8" fill="currentColor"/><circle cx="16" cy="14" r=".8" fill="currentColor"/>',
+    bell: MTI.bell, x: '<path d="M6 6l12 12M18 6L6 18"/>', layers: MTI.layers,
+    spark: MTI.spark, pause: '<path d="M9.5 6v12M14.5 6v12"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    target: MTI.target,
+    pets: MTI.paw,
+    paw: MTI.paw,
+    img: MTI.img, beat: MTI.beat,
+    nav: MTI.send, pin: MTI.pin,
+    heart: MTI.heart, moon: MTI.moon,
+    smile: MTI.smile, game: MTI.game,
+    car: MTI.car,
     chev: '<path d="M6 9l6 6 6-6"/>'
   };
   let open = '';   /* '' | 'feed' | 'opt' | 'mom' */
@@ -35,7 +35,7 @@
   const when = at => { const d = new Date(at), n = new Date(), h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); const y = new Date(n); y.setDate(n.getDate() - 1);
     return d.toDateString() === n.toDateString() ? 'Hoje, ' + h : d.toDateString() === y.toDateString() ? 'Ontem, ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ', ' + h; };
   function feedHtml() { const L = (Array.isArray(S.feed) ? S.feed : []).slice(-4).reverse();
-    const rows = L.length ? L.map(x => { const k = KIND[x.k] || ['heart', 'soft', 'pri']; return `<div class="mt-fr"><span class="mt-fi" style="background:var(--${k[1]});color:var(--${k[2]})">${SV(P[k[0]], 17)}</span><span class="mt-ft"><b>${esc((x.t || '').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, ''))}</b><small>${when(x.at)}</small></span></div>`; }).join('')
+    const rows = L.length ? L.map(x => { const k = KIND[x.k] || ['heart', 'soft', 'pri']; return `<div class="mt-fr"><span class="mt-fi" style="background:var(--${k[1]});color:var(--${k[2]})">${mtKind(x.k, 18)}</span><span class="mt-ft"><b>${esc((x.t || '').replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, ''))}</b><small>${when(x.at)}</small></span></div>`; }).join('')
       : '<div class="mut" style="font-size:13px;padding:6px 2px 4px">Tudo que vocês fizerem aparece aqui.</div>';
     return `<div class="mt-fh"><b>O que rolou</b><button onclick="mtClose();S.feedSeenAt=Date.now();save();go('notifs')">Ver tudo</button></div>${rows}`; }
 
@@ -82,7 +82,7 @@
     $('mtFeed').classList.toggle('on', open === 'feed'); if (open === 'feed') $('mtFeed').innerHTML = feedHtml();
     $('mtOpt').classList.toggle('on', open === 'opt');
     const sh = $('sheet'); if (sh) sh.classList.toggle('on', open === 'mom');
-    const hr = $('mtHer'); if (hr && open === 'mom') { const th = esc(S.them || 'teu amor'), mv = ($('hmVal') && $('hmVal').textContent.trim()) || '—';
+    const hr = $('mtHer'); if (hr && open === 'mom') { const th = esc(S.them || 'teu amor'), mv = (($('hmVal') && $('hmVal').textContent) || '').replace(/[\u{1F300}-\u{1FAFF}☀-➿]️?/gu, '').trim() || '—';
       hr.innerHTML = `<button onclick="mtClose();go('humor')"><span class="mt-hx">${SV(P.smile, 20)}</span><b>Humor</b><small>${th}: ${esc(mv)}</small></button><button onclick="mtClose();go('humor');setTimeout(()=>{const t=document.getElementById('rxTitle');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},250)"><span class="mt-hx">${SV(P.heart, 20)}</span><b>Reações</b><small>Mandar um carinho</small></button>`; }
     const hb = $('mtHist'); if (hb && open === 'mom') { const L = (S.stories || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || '')), pf = x => (Array.isArray(x.ph) ? x.ph[0] : x.ph) || x.img || '', ph = L.find(pf);
       const src = ph ? pf(ph) : '', u = src && window.mtSrc ? mtSrc(src) : src;

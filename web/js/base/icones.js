@@ -38,7 +38,10 @@ const FILL = {
   dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/>',
   heartf: '<path d="M12 20s-7.5-4.6-9.5-9.3C1 7 3.3 4 7 4c2.2 0 3.8 1.2 5 3 1.2-1.8 2.8-3 5-3 3.7 0 6 3 4.5 6.7C19.5 15.4 12 20 12 20z"/>'
 };
+/* nomes antigos -> desenho novo (js/base/icones-tchan.js) */
+const NOVO = { heart: 'heart2', hearts: 'hearts', pencil: 'pen', wheel: 'roleta', book: 'book', flame: 'flame', mail: 'mail', bed: 'bed', camera: 'cam', lock: 'lock', coin: 'coin', music: 'music', pin: 'pin', tree: 'tree', pumpkin: 'pumpkin', egg: 'egg', pizza: 'pizza', key: 'key', briefcase: 'brief', bolt: 'bolt', ring: 'ring', trophy: 'trophy', home: 'home', school: 'school', gym: 'gym', cart: 'cart', family: 'family', star: 'star', party: 'party', paw: 'paw', dice: 'dice', gear: 'gear', chat: 'chat', moon: 'moon', mask: 'mask' };
 window.ic = function (name, color, size, extra) {
+  if (window.MTI && NOVO[name]) return `<svg aria-hidden="true" width="${size || 24}" height="${size || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${color || 'currentColor'};${extra || ''}">${MTI[NOVO[name]]}</svg>`;
   size = size || 24; color = color || 'currentColor';
   if (FILL[name]) return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" style="color:${color};flex-shrink:0;${extra || ''}">${FILL[name]}</svg>`;
   return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;${extra || ''}"><path d="${P[name] || P.star}"/></svg>`;

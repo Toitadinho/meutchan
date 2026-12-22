@@ -98,9 +98,11 @@
   /* ================= telas ================= */
   const oRender = renderSheet; renderSheet = function () { const el = $('sheet');
     if (sheetK === 'bilhete') { const b = found || Object.values(S.bilH || {}).sort((a, z) => z.f - a.f)[0]; const h = hd('💌 Achou um bilhetinho!', 'Tava enterrado na horta.') + (b ? `<div class="bilp"><p>${esc(b.txt)}</p><small>com amor, ${esc(b.by)}</small></div>` : '') + `<button class="btn full" onclick="closeSheet()">Guardar no coração 💗</button>`; if (el._h !== h) { el._h = h; el.innerHTML = h; } return; }
+    if (sheetK === 'bil') { let b = $('bilBox'); const h0 = hd('💌 Bilhetinho', 'Um recado escondido pra ' + esc(THEM) + ' achar na colheita.'); if (!b || el._h !== h0) { el._h = h0; el.innerHTML = h0 + '<div id="bilBox"></div>'; b = $('bilBox'); } const h = bilBox(); if (b._h !== h) { b._h = h; b.innerHTML = h; } return; }
     const keep = $('bilTxt') && document.activeElement === $('bilTxt'); if (sheetK === 'orders' && keep) return; /* não apaga o que a pessoa tá escrevendo */
     const txt = $('bilTxt') ? $('bilTxt').value : ''; oRender();
     if (sheetK === 'orders') { let b = $('bilBox'); if (!b) { el.insertAdjacentHTML('beforeend', '<div id="bilBox"></div>'); b = $('bilBox'); } const h = bilBox(); if (b._h !== h) { b._h = h; b.innerHTML = h; if (txt) $('bilTxt').value = txt; } }
+    if (['seeds', 'bag'].includes(sheetK) && !$('bilGo')) el.insertAdjacentHTML('beforeend', '<button class="btn sec full" id="bilGo" style="margin-top:12px" onclick="openSheet(\'bil\')">💌 Esconder um bilhetinho na horta</button>');
     if (sheetK === 'cook') paint(); };
   setInterval(() => { if (sheetK === 'cook') paint(); }, 600);
   const oClose = window.closeSheet; window.closeSheet = () => { if (sheetK === 'bilhete') found = null; oClose(); };

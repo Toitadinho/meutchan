@@ -10,9 +10,9 @@
     book: O('#1E6FC0', '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6"/>'),
     cam: O('#1F8F84', '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>'),
     caps: O('#7A52D6', '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><path d="M11 10h2v4h-2z"/>'),
-    star: O('#B07A00', '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>'),
-    heart: O('#C2185B', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', 26),
-    cal: O('#fff', '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 17s-2.5-1.5-2.5-3a1.25 1.25 0 0 1 2.5-.4 1.25 1.25 0 0 1 2.5.4c0 1.5-2.5 3-2.5 3z"/>', 22),
+    star: O('#B07A00', MTI.star),
+    heart: O('#C2185B', MTI.heart, 26),
+    cal: O('#fff', ''+MTI.cal+'<path d="M12 17s-2.5-1.5-2.5-3a1.25 1.25 0 0 1 2.5-.4 1.25 1.25 0 0 1 2.5.4c0 1.5-2.5 3-2.5 3z"/>', 22),
     chev: O('currentColor', '<path d="M9 6l6 6-6 6"/>', 18)
   };
 
@@ -50,11 +50,11 @@
 
   /* ===== layout novo (canvas 16/12): marca + sino, "Oi, nome!", card em degradê com as fotos, Um toque de carinho ===== */
   const SV = (d, w, ex) => `<svg aria-hidden="true" width="${w || 21}" height="${w || 21}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${(ex && ex.sw) || 2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const P = { heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
-    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.5s-2.5 1.6-2.5 3.2a1.4 1.4 0 0 0 2.5.8 1.4 1.4 0 0 0 2.5-.8c0-1.6-2.5-3.2-2.5-3.2z"/>',
-    cam: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>', gym: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>', caps: '<path d="M7 3h10M7 21h10"/><path d="M8 3c0 4 4 5.5 4 9s-4 5-4 9M16 3c0 4-4 5.5-4 9s4 5 4 9"/>',
-    list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', check: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', star: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>', chev: '<path d="M9 6l6 6-6 6"/>' };
+  const P = { heart: MTI.heart, bell: MTI.bell,
+    book: MTI.book,
+    cam: MTI.cam, gym: MTI.gym, caps: MTI.caps,
+    list: MTI.list, check: MTI.check, moon: MTI.moon,
+    cal: MTI.cal, star: MTI.star, chev: '<path d="M9 6l6 6-6 6"/>' };
   const ph = (src, cls, nm, bg) => { const u = src && window.mtSrc ? mtSrc(src) : src; return `<div class="n3-ph ${cls}" style="background-color:${bg}${u ? `;background-image:url('${u}')` : ''}">${u ? '' : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</div>`; };
   let muHold = null; window.n3MuDown = e => { muHold = setTimeout(() => { muHold = 'done'; try { missU(); render(); toast('Saudade enviada 💗'); } catch (er) {} }, 450); };
   window.n3MuUp = e => { if (muHold === 'done') { muHold = null; return; } clearTimeout(muHold); muHold = null; if (e && e.type === 'pointerup') go('missu'); };
@@ -67,24 +67,21 @@
     const feedN = (Array.isArray(S.feed) ? S.feed : []).filter(x => x.who === 'them' && x.at > (S.feedSeenAt || 0)).length;
     const k = kOf(new Date()), mu = (S.missu || {})[k] || {}, pts = (($('ptsHome') && $('ptsHome').textContent) || '').replace(/\s*pts/, '') || '0';
     const sl = (($('sleepLine') && $('sleepLine').textContent) || '').match(/(\d+h\s*\d*m?)/), slp = sl ? 'Teu sono: ' + sl[1] : 'Como vocês dormiram';
-    const tile = (fn, bg, fg, ic, t, sub) => `<button class="n3-t" style="background:var(${bg})" onclick="${fn}"><span class="n3-ti" style="color:var(${fg})">${SV(ic)}</span><b>${t}</b><small>${sub}</small></button>`;
-    const btn = (cls, ic, col, t, fn, dot) => `<button class="n3-b ${cls}" onclick="${fn}"><span class="n3-bi" style="color:${col}">${SV(ic)}</span><span class="n3-bt">${t}</span>${dot ? '<i class="n3-dot"></i>' : ''}</button>`;
+    /* card pequeno: ícone, nome e uma informação curta */
+    const mini = (to, bg, fg, ic, t, sub, dot) => `<button class="n3-m" onclick="${to.includes('(') ? to : `go('${to}')`}"><span class="n3-mi" style="background:var(${bg});color:var(${fg})">${SV(MTI[ic], 26, { sw: 1.9 })}</span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}${dot ? '<i class="n3-dot"></i>' : ''}</button>`;
     box.innerHTML = `<div class="n3-hd"><div class="n3-hi"><h1>Oi, ${esc(S.me || 'você')}!</h1><p>Um espaço só de vocês dois.</p></div>
         <button class="n3-bell" aria-label="O que rolou" onclick="go('notifs')">${SV(P.bell, 19)}${feedN ? '<i></i>' : ''}</button></div>
       <div class="n3-card"><svg aria-hidden="true" class="n3-orb" width="230" height="230" viewBox="0 0 230 230"><ellipse cx="115" cy="115" rx="105" ry="60" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(-20 115 115)"/><ellipse cx="115" cy="115" rx="80" ry="100" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 5"/></svg>
         <div class="n3-cl"><span class="n3-pill">${SV(P.heart, 12, { sw: 2.4 })}${esc((S.me || '').toUpperCase())} + ${esc((S.them || '').toUpperCase())}</span>
           <span class="n3-lab">JUNTOS HÁ</span><div class="n3-big"><b>${days.toLocaleString('pt-BR')}</b><span>${days === 1 ? 'dia' : 'dias'}</span></div>
           ${st && days >= 1 ? `<span class="n3-ymd">${ymd(st)}</span><span class="n3-since">Juntos desde ${st.toLocaleDateString('pt-BR')}</span>` : '<span class="n3-since">Marca a data de início no Menu</span>'}</div>
-        <div class="n3-phs">${ph(S.photoMe, 'me', S.me, '#B98AE0')}${ph(S.photoThem, 'th', S.them, '#F28AAE')}<span class="n3-hrt"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#E6336E" stroke="#E6336E" stroke-width="2" stroke-linejoin="round">${P.heart}</svg></span></div></div>
+        <div class="n3-side"><div class="n3-phs">${ph(S.photoMe, 'me', S.me, '#B98AE0')}${ph(S.photoThem, 'th', S.them, '#F28AAE')}<span class="n3-hrt"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#E6336E" stroke="#E6336E" stroke-width="2" stroke-linejoin="round">${P.heart}</svg></span></div>
+          <button class="n3-mu" aria-label="Miss U: segura pra mandar saudade, toca pra ver" onpointerdown="n3MuDown(event)" onpointerup="n3MuUp(event)" onpointerleave="n3MuUp()" onpointercancel="n3MuUp()" oncontextmenu="return false">${SV(MTI.hearts, 22, { sw: 2.2 })}<b>Miss U</b></button><small class="n3-mus">${mu.me || mu.them ? 'hoje ' + (mu.me || 0) + ' × ' + (mu.them || 0) : 'segura pra mandar'}</small></div></div>
       ${window.hojeHtml ? hojeHtml() : ''}
       <div class="col" style="gap:12px"><h2 class="n3-h2">Um toque de carinho</h2>
-        <div class="n3-g3">${btn('pk', P.book, '#E6336E', 'Nossa História', "go('historia')")}${btn('lc', P.cam, 'var(--n3lil2)', 'Foto do dia', "go('fotodia')", fdDot)}${btn('pc', P.gym, 'var(--n3or2)', 'Gym Tchan', "go('gym')", window.gyDot && gyDot())}</div>
-        <button class="n3-mu" onpointerdown="n3MuDown(event)" onpointerup="n3MuUp(event)" onpointerleave="n3MuUp()" onpointercancel="n3MuUp()" oncontextmenu="return false">${SV(P.heart, 24, { sw: 2.4 })}<span><b>Miss U</b><small>Segura pra mandar saudade${mu.me || mu.them ? ' · hoje ' + (mu.me || 0) + ' × ' + (mu.them || 0) : ''}</small></span></button>
-        <button class="n3-row" onclick="go('capsulas')"><span class="n3-ri" style="background:var(--n3peach);color:var(--n3or2)">${SV(P.caps)}</span><span class="n3-rt"><b>Cápsula do tempo</b><small>${cpDot ? 'Tem cápsula pra abrir hoje! 💌' : 'Cartas pro futuro de vocês'}</small></span>${cpDot ? '<i class="n3-dot" style="position:static"></i>' : ''}<span class="n3-rc">${SV(P.chev, 18)}</span></button></div>
+        <div class="n3-g4">${mini('historia', '--soft', '--pri2', 'book', 'Nossa História')}${mini('fotodia', '--lilsoft', '--n3lil2', 'cam', 'Foto do dia', '', fdDot)}${mini('gym', '--n3peach', '--n3or2', 'gym', 'Gym Tchan', '', window.gyDot && gyDot())}${mini('capsulas', '--n3blue', '--n3blue2', 'caps', 'Cápsula do tempo', '', cpDot)}</div></div>
       <div class="col" style="gap:12px"><h2 class="n3-h2">Dia a dia</h2>
-        <div class="n3-g2">${tile("go('datas')", '--n3blue', '--n3blue2', P.cal, 'Nossas datas', nd[0] ? esc(nd[0].txt) : 'Marca as datas de vocês')}${tile("go('pedidos')", '--soft', '--pri2', P.check, 'Pedidos', pts + ' pts do casal')}${tile("go('listas')", '--n3peach', '--n3or2', P.list, 'Listas', 'Filmes, lugares, compras')}${tile("go('sono')", '--lilsoft', '--n3lil2', P.moon, 'Sono', slp)}</div>
-        <button class="n3-row" onclick="go('ciclo')"><span class="n3-ri" style="background:#FFE3EC;color:#E6336E"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></span><span class="n3-rt"><b>Ciclo</b><small>${esc(window.cySub ? cySub() : 'Calendário menstrual do casal')}</small></span><span class="n3-rc">${SV(P.chev, 18)}</span></button>${window.mesHtml ? mesHtml() : ''}</div>
-      ${new Date().getMonth() === 11 ? `<button class="n3-row n3-retro" onclick="rvOpen()"><span class="n3-ri">${SV(P.star)}</span><span class="n3-rt"><b>Retrospectiva de ${new Date().getFullYear()}</b><small>O ano de vocês em números</small></span><span class="n3-rc">${SV(P.chev, 18)}</span></button>` : ''}</div>`; }
+        <div class="n3-g4">${mini('datas', '--n3blue', '--n3blue2', 'cal', 'Datas', nd[0] ? (nd[0].n === 0 ? 'é hoje!' : nd[0].n + (nd[0].n === 1 ? ' dia' : ' dias')) : 'marcar')}${mini('pedidos', '--soft', '--pri2', 'check', 'Pedidos', pts + ' pts')}${mini('listas', '--n3peach', '--n3or2', 'list', 'Listas', (S.lists || []).length + ((S.lists || []).length === 1 ? ' lista' : ' listas'))}${mini('sono', '--lilsoft', '--n3lil2', 'moon', 'Sono', sl ? sl[1] : 'ver')}${mini('ciclo', '--soft', '--pri2', 'drop', 'Ciclo', window.cyWho && cyWho() ? 'da ' + esc(cyWho()) : 'do mês')}${mini('humor', '--n3peach', '--n3or2', 'smile', 'Humor', 'do dia')}${window.mesOpen ? mini('mesOpen()', '--lilsoft', '--n3lil2', 'bars', 'Resumo', 'do mês') : ''}${new Date().getMonth() === 11 ? mini('rvOpen()', '--n3gold', '--n3gold2', 'star', 'Retrô', String(new Date().getFullYear())) : ''}</div></div></div>`; }
 
   /* contagens dentro da tela de datas (Contagem e Nossas datas viram uma coisa só) */
   function datasCd() { const sc = $('datas'); if (!sc) return; let b = $('dtCdBox');
@@ -112,8 +109,8 @@
   .n2-cdn{min-width:54px;height:54px;border-radius:16px;background:linear-gradient(160deg,#FF8A65,#FF4D7A);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.n2-cdn b{font-size:21px}.n2-cdn small{font-size:10.5px;font-weight:800}
   .wg-st{display:flex;align-items:center;gap:10px}.wg-st b{display:block;color:#fff;font-size:15px}.wg-st small{color:rgba(255,255,255,.8);font-size:12px}#wgStat{background:linear-gradient(315deg,#4A2350,#2B1B3A)}.wg-ph{width:42px;height:42px;border-radius:50%;background:#8E6BEF;color:#fff;display:grid;place-items:center;font-weight:900}.wg-pill{background:rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:3px 9px;font-size:11px;font-weight:900}.wg-btn{background:linear-gradient(315deg,#E6336E,#FF7AA0);color:#fff;border-radius:16px;height:38px;display:grid;place-items:center;font-weight:900;font-size:14px}body.dark .n2-mu{background:color-mix(in srgb,#FF8FB3 22%,var(--card))}body.dark .n2-mu .n2-tx b,body.dark .n2-mu .n2-tx small{color:inherit}`;
   css.textContent += `
-  #nos{--n3peach:#FFE9D6;--n3blue:#E3EEFF;--n3blue2:#1F5FB5;--n3or2:#B4560B;--n3lil2:#6A3FD0;--n3glass:rgba(255,255,255,.75)}
-  body.dark #nos{--n3peach:#4A3428;--n3blue:#26355A;--n3blue2:#8DB8FF;--n3or2:#FFB27A;--n3lil2:#B79CFF;--n3glass:rgba(255,255,255,.10)}
+  #nos{--n3gold:#FFF1CC;--n3gold2:#8A5D00;--n3peach:#FFE9D6;--n3blue:#E3EEFF;--n3blue2:#1F5FB5;--n3or2:#B4560B;--n3lil2:#6A3FD0;--n3glass:rgba(255,255,255,.75)}
+  body.dark #nos{--n3gold:#4A3E1E;--n3gold2:#FFD97A;--n3peach:#4A3428;--n3blue:#26355A;--n3blue2:#8DB8FF;--n3or2:#FFB27A;--n3lil2:#B79CFF;--n3glass:rgba(255,255,255,.10)}
   #nos{padding-top:calc(22px + env(safe-area-inset-top))}
   .n3-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.n3-hd .n3-bell{flex:none;margin-top:2px}.n3-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--pri2)}
   .n3-logo{width:32px;height:32px;border-radius:10px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center}
@@ -125,15 +122,17 @@
   .n3-pill{align-self:flex-start;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:11px;font-weight:900;letter-spacing:.06em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .n3-lab{font-size:11px;font-weight:900;letter-spacing:.1em;color:#FFD3E1}.n3-big{display:flex;align-items:baseline;gap:6px}.n3-big b{font-size:46px;font-weight:900;line-height:1}.n3-big span{font-size:17px;font-weight:800}
   .n3-ymd{font-size:14px;font-weight:800}.n3-since{font-size:12.5px;font-weight:700;color:#FFD3E1}
-  .n3-phs{width:128px;height:132px;flex:none;position:relative}.n3-ph{position:absolute;width:78px;height:78px;border-radius:50%;border:4px solid var(--card);box-sizing:border-box;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff;box-shadow:0 8px 18px rgba(43,27,46,.25)}
-  .n3-ph.me{left:0;top:0}.n3-ph.th{right:0;bottom:0}.n3-hrt{position:absolute;left:47px;top:49px;width:34px;height:34px;border-radius:50%;background:var(--card);box-shadow:0 4px 12px rgba(194,24,91,.35);display:flex;align-items:center;justify-content:center}
+  .n3-side{width:128px;flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;position:relative}.n3-phs{width:112px;height:62px;flex:none;position:relative}.n3-ph{position:absolute;width:62px;height:62px;border-radius:50%;border:3px solid var(--card);box-sizing:border-box;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#fff;box-shadow:0 6px 14px rgba(43,27,46,.25)}
+  .n3-ph.me{left:0;top:0}.n3-ph.th{right:0;top:0}.n3-hrt{position:absolute;left:43px;bottom:-8px;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 3px 9px rgba(194,24,91,.35);display:flex;align-items:center;justify-content:center}
   .n3-h2{margin:0;font-size:20px;font-weight:900}.n3-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .n3-b{position:relative;height:92px;border:0;border-radius:20px;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;font-family:inherit}
   .n3-b.pk{background:var(--soft)}.n3-b.lc{background:var(--lilsoft)}.n3-b.pc{background:var(--n3peach)}
   .n3-bi{width:40px;height:40px;border-radius:13px;background:var(--n3glass);display:flex;align-items:center;justify-content:center}.n3-bt{font-size:13px;font-weight:800;line-height:1.15;text-align:center}
   .n3-dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
-  .n3-mu{height:64px;border:0;border-radius:20px;background:var(--pri);color:#fff;box-shadow:0 5px 0 var(--pri2);display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px;font-family:inherit;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-  .n3-mu:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pri2)}.n3-mu span{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.n3-mu b{font-size:18px;font-weight:900;line-height:1.1}.n3-mu small{font-size:12px;font-weight:700;color:#FFE3EC}
+  .n3-mu{width:100%;height:48px;margin-top:8px;border:0;border-radius:16px;background:#fff;color:#C2185B;box-shadow:0 4px 0 rgba(43,10,46,.35);display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .n3-mu:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(43,10,46,.35)}.n3-mu b{font-size:16px;font-weight:900}.n3-mus{font-size:12px;font-weight:800;color:#FFE3EC}
+  .n3-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.n3-m{position:relative;border:0;border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 4px 14px rgba(120,40,80,.08);font-family:inherit;padding:10px 4px 9px;min-height:92px;display:flex;flex-direction:column;align-items:center;gap:3px}.n3-m:active{transform:scale(.96)}
+  .n3-mi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:4px;flex:none}.n3-m b{font-size:12.5px;font-weight:900;line-height:1.15;text-align:center}.n3-m small{font-size:12px;font-weight:700;color:var(--mut);line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .n3-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .n3-t{border:0;border-radius:20px;padding:14px;text-align:left;font-family:inherit;color:var(--fg);display:flex;flex-direction:column;gap:3px;min-height:112px}
   .n3-t:active{transform:scale(.97)}.n3-ti{width:38px;height:38px;border-radius:12px;background:var(--n3glass);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
