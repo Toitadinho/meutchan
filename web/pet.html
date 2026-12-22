@@ -205,35 +205,45 @@ const LINES = [
 ];
 const AGE = [0, 0, 168, 480, 720];
 const IMGK = ['ovo_magma', 'brasinha', 'chama', 'magmago', 'vulcao', 'ovo_ciber', 'bitinho', 'nologico', 'tecnomago', 'nucleo', 'ovo_bot', 'broto', 'esporo', 'druida', 'anciao', 'ovo_abismo', 'sombra', 'espectro', 'arauto', 'soberano'];
-const IMG = {}; IMGK.forEach(k => { const i = new Image(); i.src = 'sp/' + k + '.png'; i.onload = () => { mkVars(k); if (window.renderGuideImgs) renderGuideImgs(); }; IMG[k] = i; if (i.complete && i.naturalWidth) setTimeout(() => mkVars(k)); });
+const IMG = {}; IMGK.forEach(k => { const i = new Image(); let tr = 0; i.onerror = () => { if (++tr > 4) return; setTimeout(() => { i.src = (tr > 1 ? 'https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/' : '') + 'sp/' + k + '.png?r=' + tr; }, 700 * tr); }; i.src = 'sp/' + k + '.png'; i.onload = () => { mkVars(k); if (window.renderGuideImgs) renderGuideImgs(); }; IMG[k] = i; if (i.complete && i.naturalWidth) setTimeout(() => mkVars(k)); });
 const cache = {}; const spr = k => cache[k] || (cache[k] = IMG[k] ? { img: IMG[k], fx: 15.5, fy: 16, noface: true, g: { g: new Uint8Array(N * N) } } : SP[k]());
 const SIZE = [17, 14, 18, 21, 23];
-const FACES = {"brasinha":{"dark":0,"e":[[28,85,45,105],[76,86,93,105]],"m":[49,107,53,112],"skin":[212,216,189],"eye":[35,38,17]},"chama":{"dark":0,"e":[[17,86,31,108],[56,86,74,108]],"m":[31,110,55,121],"skin":[212,216,191],"eye":[35,36,18]},"magmago":{"dark":1,"e":[[61,75,74,89],[94,76,106,88]],"m":null,"skin":[58,66,51],"eye":[242,251,232]},"bitinho":{"dark":0,"e":[[16,51,30,72],[59,51,73,72]],"m":[35,77,53,81],"skin":[202,206,179],"eye":[25,32,16]},"nologico":{"dark":1,"e":[[39,61,48,76],[78,61,87,76]],"m":null,"skin":[53,61,46],"eye":[235,243,222]},"tecnomago":{"dark":1,"e":[[70,54,81,69],[109,54,120,69]],"m":[85,74,104,78],"skin":[72,81,62],"eye":[237,242,219]},"broto":{"dark":0,"e":[[22,88,38,105],[66,89,81,105]],"m":[47,112,59,116],"skin":[198,204,170],"eye":[38,44,30]},"esporo":{"dark":0,"e":[[57,90,69,108],[91,90,104,108]],"m":[72,111,88,116],"skin":[211,215,188],"eye":[15,23,2]},"druida":{"dark":0,"e":[[86,74,101,90],[123,74,140,90]],"m":[101,103,121,108],"skin":[186,196,159],"eye":[6,18,0]},"anciao":{"dark":0,"e":[[85,97,104,114],[119,97,137,115]],"m":null,"skin":[189,190,159],"eye":[20,27,11]},"sombra":{"dark":1,"e":[[36,52,51,72],[78,51,94,73]],"m":[56,74,74,81],"skin":[44,50,40],"eye":[242,246,229]},"espectro":{"dark":1,"e":[[82,53,97,74],[119,53,135,74]],"m":[99,80,118,88],"skin":[41,49,36],"eye":[244,252,231]},"arauto":{"dark":1,"e":[[111,60,130,76],[146,60,162,76]],"m":null,"skin":[43,49,39],"eye":[241,249,228]},"soberano":{"dark":1,"e":[[122,66,140,79],[157,66,170,79]],"m":null,"skin":[47,55,40],"eye":[248,255,239]}};
+/* rosto de cada bicho, em pixels da imagem: olhos (e), boca pra apagar (m), ou só o centro da boca (c). p/mp = tamanho do quadradinho */
+const FACES = {"brasinha":{"e":[[27,85,46,107],[75,85,94,107]],"m":[47,105,74,118],"skin":[212,216,189],"eye":[35,38,17]},"chama":{"e":[[16,85,32,109],[55,85,75,110]],"m":[29,109,56,122],"skin":[212,216,191],"eye":[35,36,18]},"magmago":{"e":[[60,74,75,90],[93,74,107,90]],"m":[69,99,100,117],"skin":[58,66,51],"eye":[242,251,232],"dark":1,"ms":[115,124,104]},"vulcao":{"e":[[91,60,107,72],[119,60,137,72]],"m":null,"skin":[50,60,46],"eye":[240,245,225],"dark":1,"c":[114,79],"mp":4},"bitinho":{"e":[[15,50,31,73],[58,50,74,73]],"m":[33,75,55,82],"skin":[202,206,179],"eye":[25,32,16]},"nologico":{"e":[[38,60,49,77],[77,60,88,77]],"m":[51,79,76,87],"skin":[53,61,46],"eye":[235,243,222],"dark":1},"tecnomago":{"e":[[69,53,81,70],[108,53,120,70]],"m":[84,73,107,79],"skin":[72,81,62],"eye":[237,242,219],"dark":1,"mp":4},"nucleo":{"e":[[128,44,138,55],[155,44,166,55]],"m":null,"skin":[28,38,28],"eye":[248,252,240],"dark":1,"c":[147,54],"p":3,"mp":3},"broto":{"e":[[21,88,39,109],[65,88,83,109]],"m":[40,106,64,118],"skin":[198,204,170],"eye":[38,44,30]},"esporo":{"e":[[56,89,70,110],[90,89,105,110]],"m":[70,110,89,118],"skin":[211,215,188],"eye":[15,23,2]},"druida":{"e":[[84,73,102,91],[122,73,142,91]],"m":[95,97,127,110],"skin":[182,193,154],"eye":[6,18,0]},"anciao":{"e":[[84,96,104,115],[118,96,139,115]],"m":[95,121,127,131],"skin":[180,183,150],"eye":[20,27,11]},"sombra":{"e":[[34,50,52,74],[77,50,96,74]],"m":[54,73,76,83],"skin":[44,50,40],"eye":[242,246,229],"dark":1},"espectro":{"e":[[80,51,98,76],[118,51,137,76]],"m":[97,78,120,90],"skin":[41,49,36],"eye":[244,252,231],"dark":1},"arauto":{"e":[[110,58,132,79],[145,58,167,79]],"m":null,"skin":[43,49,39],"eye":[241,249,228],"dark":1,"c":[138,87]},"soberano":{"e":[[121,64,142,81],[156,64,176,81]],"m":null,"skin":[47,55,40],"eye":[248,255,239],"dark":1,"c":[149,89]}};
 const VAR = {};
 const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
 function mkVars(k) { const f = FACES[k], im = IMG[k]; if (!f || !im.naturalWidth || VAR[k]) return; VAR[k] = {};
-  const ew = f.e[0][2] - f.e[0][0], lw = Math.max(2.5, ew / 4.5);
+  const p = f.p || 5, PINK = f.dark ? 'rgba(232,128,146,.75)' : 'rgba(236,120,138,.62)';
   ['closed', 'happy', 'pain', 'open'].forEach(mode => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-    x.fillStyle = rgb(f.skin); x.strokeStyle = rgb(f.eye); x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round';
-    if (mode !== 'open') f.e.forEach(([x0, y0, x1, y1], i) => { const p = Math.max(4, Math.min(7, Math.round((x1 - x0) / 3.2))), m = Math.ceil(p / 2);
-      x.fillRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m); x.fillStyle = rgb(f.eye);
-      const bx = Math.round(x0), bw = Math.max(3 * p, Math.round((x1 - x0) / p) * p), cols = Math.round(bw / p), cy = Math.round((y0 + y1) / 2 - p / 2), q = (cx, cy2) => x.fillRect(bx + cx * p, cy2, p, p);
-      if (mode === 'closed') { q(0, cy); q(cols - 1, cy); for (let c = 1; c < cols - 1; c++) q(c, cy + p); }
-      if (mode === 'happy') { q(0, cy + p); q(cols - 1, cy + p); for (let c = 1; c < cols - 1; c++) q(c, cy); }
-      if (mode === 'pain') { const e0 = i === 0 ? 0 : cols - 1, e1 = i === 0 ? 1 : cols - 2; q(e0, cy - p); q(e1, cy); q(e0, cy + p); }
-      x.fillStyle = rgb(f.skin); });
-    else { const e = f.e, mx = f.m ? (f.m[0] + f.m[2]) / 2 : (e[0][2] + e[1][0]) / 2, my = f.m ? (f.m[1] + f.m[3]) / 2 + 2 : Math.max(e[0][3], e[1][3]) + (e[0][3] - e[0][1]) * .55, mw = Math.max(9, ew * .75), mh = mw * .8;
-      if (f.m) x.fillRect(f.m[0] - 2, f.m[1] - 2, f.m[2] - f.m[0] + 4, f.m[3] - f.m[1] + 4); x.fillStyle = rgb(f.eye); x.beginPath(); x.ellipse(mx, my, mw / 2, mh / 2, 0, 0, 7); x.fill(); }
+    if (mode !== 'open') f.e.forEach(([x0, y0, x1, y1], i) => { x.fillStyle = rgb(f.skin); x.fillRect(x0, y0, x1 - x0, y1 - y0); x.fillStyle = rgb(f.eye);
+      const n = Math.max(4, Math.round((x1 - x0 + 4) / p)), bx = Math.round((x0 + x1) / 2 - n * p / 2), cy = Math.round((y0 + y1) / 2 - p / 2), q = (a, b, w) => x.fillRect(bx + a * p, cy + b * p, (w || 1) * p, p);
+      if (mode === 'closed') { q(0, 0); q(n - 1, 0); q(1, 1, n - 2); }
+      if (mode === 'happy') { q(0, 1); q(n - 1, 1); q(1, 0, n - 2); }
+      if (mode === 'pain') { const s = i === 0 ? 0 : n - 1, d = i === 0 ? 1 : -1; q(s, -1); q(s + d, 0); q(s + 2 * d, 0); q(s, 1); q(s + d, -1); q(s + d, 1); }
+      /* bochecha rosinha */
+      if (mode !== 'pain') { x.fillStyle = PINK; x.fillRect(i === 0 ? bx - p : bx + (n - 1) * p, cy + p * 2 + Math.round(p / 2), p * 2, p); } });
+    else { const q = f.mp || 5, mx = f.m ? (f.m[0] + f.m[2]) / 2 : f.c[0], my = f.m ? (f.m[1] + f.m[3]) / 2 : f.c[1], X = Math.round(mx - q * 2), Y = Math.round(my - q * 1.6);
+      if (f.m) { x.fillStyle = rgb(f.ms || f.skin); x.fillRect(f.m[0], f.m[1], f.m[2] - f.m[0], f.m[3] - f.m[1]); }
+      x.fillStyle = rgb(f.ms ? f.skin : f.eye); x.fillRect(X + q, Y, q * 2, q * 4); x.fillRect(X, Y + q, q * 4, q * 2);
+      x.fillStyle = '#D9808C'; x.fillRect(X + q, Y + q * 2, q * 2, q); if (f.dark && !f.ms) { x.fillStyle = rgb(f.skin); x.fillRect(X + q, Y + q, q * 2, q); } }
     VAR[k][mode] = c; }); }
 const VMODE = { sleep: 'closed', blink: 'closed', happy: 'happy', pain: 'pain', open: 'open' };
 let imgs = [], extraPx = [], topPx = [];
 const iconTop = (m, x0, y0) => (topPx.push({ bg: [Math.round(x0), Math.round(y0), m[0].length, m.length] }), m).forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') topPx.push([Math.round(x0) + i, Math.round(y0) + j]); }));
+/* igual ao iconTop, mas sem o fundo; pode passar pra cima da área do jogo */
+const iconUp = (m, x0, y0) => m.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') topPx.push([Math.round(x0) + i, Math.round(y0) + j]); }));
 const tintCache = {};
 function tinted(k, col, srcIm, tag) { const id = k + col + (tag || ''); if (tintCache[id]) return tintCache[id]; const im = srcIm || IMG[k];
   const iw = im.naturalWidth || (im instanceof HTMLCanvasElement ? im.width : 0), ih = im.naturalHeight || (im instanceof HTMLCanvasElement ? im.height : 0); if (!iw || !ih) return im;
   const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = c.getContext('2d');
   x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .55; x.fillStyle = col; x.fillRect(0, 0, iw, ih); x.globalAlpha = .18; x.fillStyle = '#fff'; x.fillRect(0, 0, iw, ih);
   tintCache[id] = c; return c; }
+/* versão dormindo (escura, com contorno claro pra não sumir no fundo) e versão invertida (piscada), sem usar filtro */
+function shade(src, id, inv) { const key = 'sh|' + id + (inv ? '|i' : ''); if (tintCache[key]) return tintCache[key]; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return src;
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, a = mk(), x = a.getContext('2d');
+  x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = inv ? 'rgba(235,242,220,.85)' : 'rgba(18,26,16,.34)'; x.fillRect(0, 0, w, h);
+  if (!inv) { const o = mk(), y = o.getContext('2d'); y.drawImage(src, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#8FA07C'; y.fillRect(0, 0, w, h); const b = mk(), z = b.getContext('2d'); [[-3, 0], [3, 0], [0, -3], [0, 3]].forEach(([p, q]) => z.drawImage(o, p, q)); z.drawImage(a, 0, 0); tintCache[key] = b; return b; }
+  tintCache[key] = a; return a; }
 function imgBox(k, maxH) { const im = IMG[k]; if (!im || !im.naturalWidth) return null; const sc = Math.min(maxH / im.naturalHeight, 30 / im.naturalWidth); return { w: im.naturalWidth * sc, h: im.naturalHeight * sc }; }
 
 /* ============ ÍCONES ============ */
@@ -348,7 +358,7 @@ function face(x, y, m, s) { const put = (a, b, v = 1) => put0(a, b, s.inv ? (v ?
 }
 function drawPet(ox, oy, fm) { layer = 1; const r = drawPet0(ox, oy, fm); layer = 0; return r; }
 function drawPet0(ox, oy, fm) { const k = curKey(); if (IMG[k]) { const b = imgBox(k, SIZE[S.stage]); const s = spr(k); if (!b) return s; const sh = fm === 'pain' ? (((performance.now() / 60) | 0) % 2 ? 1 : -1) : 0;
-    const x = ox + (32 - b.w) / 2 + sh, y = oy + 32 - b.h; s.fy = 32 - b.h * .55; imgs.push({ k, x, y, w: b.w, h: b.h, flip: dir < 0 && S.stage > 1, pet: true, fm }); return s; }
+    const x = ox + (32 - b.w) / 2 + sh, y = oy + 32 - b.h; s.fy = 32 - b.h * .55; const br = fm === 'sleep' ? b.h * .025 * (1 + Math.sin(performance.now() / 900)) : 0; imgs.push({ k, x, y: y + br, w: b.w, h: b.h - br, flip: dir < 0 && S.stage > 1, pet: true, fm }); return s; }
   const s = spr(k); if (fm === 'o' && s.mood) fm = s.mood; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = s.g.g[j * N + i]; if (v) put(ox + i, oy + j, v); } if (!s.noface) face(ox + s.fx, oy + s.fy, fm, s); return s; }
 const ph = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function scenePet(now) {
@@ -358,27 +368,30 @@ function scenePet(now) {
     if (S.taps >= 1) { put(posX + 13, oy + 16); put(posX + 14, oy + 17); put(posX + 13, oy + 18); put(posX + 14, oy + 19); } if (S.taps >= 2) { put(posX + 18, oy + 22); put(posX + 19, oy + 21); put(posX + 18, oy + 20); put(posX + 19, oy + 23); } return; }
   if (dark) fm = 'sleep'; else if (now > nextBlink) { fm = 'blink'; if (now > nextBlink + 140) nextBlink = now + 2000 + Math.random() * 3000; }
   else if (S.st.saude < 30 || S.st.feliz < 25) fm = 'sad'; else if (S.st.feliz > 85) fm = 'happy';
-  let extra = () => {};
+  let extra = () => {}; const bb = imgBox(curKey(), SIZE[S.stage]) || { w: 20, h: 20 }, left0 = posX + (32 - bb.w) / 2, top = oy + 32 - bb.h; let shx = 0;
+  /* bichão largo dá um passinho pro lado pra não cobrir a comida, o brinquedo ou a bola */
+  if (A && A.k === 'bola') shx = Math.min(0, Math.max(-left0, W - 10 - (left0 + bb.w))); else if ((A && ['comer', 'cafe', 'pilula'].includes(A.k)) || S.toy) shx = Math.max(0, Math.min((A && A.k === 'cafe' ? 13 : 12) - left0, W - bb.w - left0)); shx = Math.round(shx);
+  const left = left0 + shx, right = left + bb.w, up = 1 - Math.min(6, Math.floor((EMBED ? topRows() : 0) / 3));
   if (A) { const t = (now - A.t0) / A.dur; const fx = Math.min(W - 13, posX + 29), lx = Math.max(0, posX - 12);
     if (A.k === 'comer') { const f = IC[A.f], bites = t < .3 ? 0 : t < .5 ? 1 : t < .7 ? 2 : t < .9 ? 3 : 4; fm = t > .25 && t < .92 ? (((now / 180) | 0) % 2 ? 'open' : 'o') : 'happy';
       if (bites < 4) extra = () => icon(f, lx + 1, 22, 1, (i, j) => i >= bites * 2.6); }
     else if (A.k === 'cafe') { fm = t > .3 && t < .85 ? (((now / 260) | 0) % 2 ? 'open' : 'o') : 'happy'; extra = () => { icon(IC.cafe, lx, 23); if (t < .8) { const s = ((now / 250) | 0) % 2; for (let k = 0; k < 3; k++) { put(lx + 3 + k * 2 + (s ^ (k % 2)), 18); put(lx + 3 + k * 2 + 1 - (s ^ (k % 2)), 19); put(lx + 3 + k * 2 + (s ^ (k % 2)), 20); } } }; }
     else if (A.k === 'banho') { fm = 'happy'; extra = () => { icon(FX.chuveiro, posX + 9, 0); if (t < .8) for (let c = 0; c < 6; c++) { const x = posX + 10 + c * 2, y0 = 6 + ((now / 30 + c * 7) % 22); put(x, y0); put(x, y0 + 1); }
         if (t > .45) [[3, 14], [27, 12], [5, 24], [26, 22], [15, 4]].forEach(([a, b], k) => { const yy = b - ((now / 80 + k * 5) % 6); put(posX + a, oy + yy); put(posX + a + 1, oy + yy - 1); put(posX + a + 2, oy + yy); put(posX + a + 1, oy + yy + 1); });
-        if (t > .85) icon(FX.brilho, posX + 26, oy + 4); }; }
-    else if (A.k === 'injecao') { const x = -16 + ph(t, 0, .35) * (posX + 2 + 16 - 14); fm = t > .35 && t < .7 ? 'pain' : t >= .7 ? 'happy' : 'o'; extra = () => { if (t < .75) icon(FX.seringa, x, oy + 20); if (t > .7) icon(FX.mais, posX + 26, oy + 6 - ph(t, .7, 1) * 6); }; }
-    else if (A.k === 'pilula') { const y = ph(t, 0, .5) * (oy + spr(curKey()).fy - 2); fm = t > .4 && t < .7 ? 'open' : t >= .7 ? 'happy' : 'o'; extra = () => { if (t < .55) icon(IC.vitamina, posX + spr(curKey()).fx - 4, y - 6); if (t > .7) icon(FX.mais, posX + 26, oy + 6 - ph(t, .7, 1) * 6); }; }
-    else if (A.k === 'estudo') { fm = t < .55 ? 'down' : 'happy'; extra = () => { iconTop(FX.livro, posX + 11, oy + 25 + (t < .55 ? Math.round(Math.sin(now / 300)) : 0)); if (t > .1 && t < .55) icon(FX.duvida, posX + 26, oy + 2); if (t >= .55) icon(FX.bulbo, posX + 25, oy); }; }
+        if (t > .85) iconUp(FX.brilho, Math.min(W - 6, right - 2), top - 4); }; }
+    else if (A.k === 'injecao') { const x = -16 + ph(t, 0, .35) * (left + 2); fm = t > .35 && t < .7 ? 'pain' : t >= .7 ? 'happy' : 'o'; extra = () => { if (t < .75) icon(FX.seringa, x, oy + 20); if (t > .7) iconUp(FX.mais, Math.min(W - 6, right - 3), top - 5 - ph(t, .7, 1) * 4); }; }
+    else if (A.k === 'pilula') { fm = t > .4 && t < .7 ? 'open' : t >= .7 ? 'happy' : 'o'; extra = () => { if (t < .55) icon(IC.vitamina, Math.round(ph(t, 0, .4) * Math.max(1, left - 9)), 21); if (t > .7) iconUp(FX.mais, Math.min(W - 6, right - 3), top - 5 - ph(t, .7, 1) * 4); }; }
+    else if (A.k === 'estudo') { fm = t < .55 ? 'o' : 'happy'; extra = () => { const by = Math.min(up, Math.floor(top) - 9), bx = Math.round(left + bb.w / 2 - 5); iconTop(FX.livro, bx, by + (t < .55 ? Math.round(Math.sin(now / 300)) : 0)); if (t > .1 && t < .55) iconUp(FX.duvida, bx - 8, by); if (t >= .55) iconUp(FX.bulbo, bx - 9, by); }; }
     else if (A.k === 'toy') { fm = 'happy'; hop = Math.round(Math.abs(Math.sin((now - A.t0) / 200)) * 2); }
     else if (A.k === 'bola') { fm = 'happy'; const b = Math.abs(Math.sin((now - A.t0) / 220)); hop = Math.round(b * 3); extra = () => { const bx = posX + 29 + Math.round(Math.sin((now - A.t0) / 600) * 2); icon(IC.bola, Math.min(W - 8, bx), 26 - Math.round((1 - b) * 12)); }; }
     if (t >= 1) { const k = A.k, done = A.done; A = null; hop = 0; if (done) done(); }
   }
   drawBg(now); if (S.toy && !(A && ['comer', 'cafe', 'injecao', 'pilula'].includes(A.k))) { const ty = H - 9 - (A && A.k === 'toy' ? Math.round(Math.abs(Math.sin((now - A.t0) / 150)) * 3) : 0); icon(TOYS.find(t => t[0] === S.toy)[3], 1, ty); }
-  drawPet(posX, oy, fm); extra();
+  drawPet(posX + shx, oy, fm); extra();
   if (S.st.higiene < 40) { icon(FX.coco, W - 11, H - 8); const s = ((now / 300) | 0) % 2; for (let k = 0; k < 2; k++) for (let j = 0; j < 4; j++) put(W - 9 + k * 4 + ((j + s) % 2), H - 13 + j); }
   if (S.st.saude < 30 && ((now / 500) | 0) % 2) icon(FX.caveira, 1, 1);
   if (S.st.feliz > 85 && !A && !dark && ((now / 700) | 0) % 2) icon(FX.coracao, W - 9, 2);
-  if (dark) { const k = ((now / 400) | 0) % 6; icon(FX.z, posX + 26 + (k % 2), oy + 6 - k); if (k > 2) icon(FX.z, posX + 29, oy + 3 - (k - 3)); }
+  if (dark) { const k = ((now / 400) | 0) % 6; const zx = Math.min(W - 10, right - 1); iconUp(FX.z, zx + (k % 2), top - 1 - k); if (k > 2) iconUp(FX.z, zx + 5, top - 5 - (k - 3)); }
 }
 function drawBg(now) { const b = S.bg, v = 5; if (!b || b === 'nenhum') return;
   if (b === 'quarto') { for (let i = 0; i < W; i++) put(i, H - 3, v); for (let i = 31; i < 41; i++) { put(i, 2, v); put(i, 10, v); put(i, 6, v); } for (let j = 2; j < 11; j++) { put(31, j, v); put(40, j, v); put(35, j, v); } for (let i = 2; i < 8; i++) { put(i, 4, v); put(i, 9, v); } for (let j = 4; j < 10; j++) { put(2, j, v); put(7, j, v); } put(4, 6, v); put(5, 7, v); }
@@ -454,9 +467,9 @@ function paint(now) { on = new Uint8Array(W * H); txt = []; imgs = []; extraPx =
   for (let j = -et; j < H + eb; j++) for (let i = -ex; i < W + ex; i++) { const inR = i >= 0 && j >= 0 && i < W && j < H; let v = inR ? on[j * W + i] : 0; if (inv) v = v ? 0 : 1;
     const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; x.fillStyle = v === 1 ? (dark ? '#9FB08C' : '#1E2A1C') : v === 2 ? (dark ? '#7D8E6C' : '#7E8C70') : v === 3 ? (dark ? '#B7C5A4' : pc[3]) : v === 4 ? (dark ? '#8C9C7B' : pc[4]) : v === 5 ? (dark ? 'rgba(255,255,255,.08)' : 'rgba(30,42,28,.2)') : (dark ? 'rgba(0,0,0,.12)' : 'rgba(30,42,28,.07)'); x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }
   if (extraPx.length) { x.fillStyle = dark ? '#9FB08C' : '#1E2A1C'; extraPx.forEach(([i, j]) => { if (i >= 0 && i < W && j >= -et && j < H + eb) x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }); }
-  imgs.forEach(o => { const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; const vm = VMODE[o.fm], base = (vm && VAR[o.k] && VAR[o.k][vm]) || IMG[o.k]; const src = o.pet && S.color !== 'classico' ? tinted(o.k, pc[3], base, vm) : base; x.save(); x.imageSmoothingEnabled = true; if (dark) x.filter = 'brightness(0.55)'; if (inv) x.filter = 'invert(1)';
-    if (o.flip) { x.translate((o.x + o.w) * cell, 0); x.scale(-1, 1); x.drawImage(src, 0, o.y * cell, o.w * cell, o.h * cell); } else x.drawImage(src, o.x * cell, o.y * cell, o.w * cell, o.h * cell); x.restore(); });
-  if (topPx.length) { topPx.forEach(o => { if (o.bg) { const [a, b, w, h] = o.bg; x.fillStyle = dark ? '#7E8C6C' : '#E4ECD2'; x.fillRect(a * cell - 1, b * cell - 1, w * cell + 1, h * cell + 1); } }); x.fillStyle = dark ? '#9FB08C' : '#1E2A1C'; topPx.filter(o => !o.bg).forEach(([i, j]) => { if (i >= 0 && i < W && j >= 0 && j < H) x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }); }
+  imgs.forEach(o => { const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; const vm = VMODE[o.fm], base = (vm && VAR[o.k] && VAR[o.k][vm]) || IMG[o.k]; const src = o.pet && S.color !== 'classico' ? tinted(o.k, pc[3], base, vm) : base; const sid = o.k + (o.pet ? S.color : '') + (vm || ''), im2 = dark || inv ? shade(src, sid, inv) : src; x.save(); x.imageSmoothingEnabled = true;
+    if (o.flip) { x.translate((o.x + o.w) * cell, 0); x.scale(-1, 1); x.drawImage(im2, 0, o.y * cell, o.w * cell, o.h * cell); } else x.drawImage(im2, o.x * cell, o.y * cell, o.w * cell, o.h * cell); x.restore(); });
+  if (topPx.length) { topPx.forEach(o => { if (o.bg) { const [a, b, w, h] = o.bg; x.fillStyle = dark ? '#7E8C6C' : '#E4ECD2'; x.fillRect(a * cell - 1, b * cell - 1, w * cell + 1, h * cell + 1); } }); x.fillStyle = dark ? '#9FB08C' : '#1E2A1C'; topPx.filter(o => !o.bg).forEach(([i, j]) => { if (i >= 0 && i < W && j >= -et && j < H) x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }); }
   x.fillStyle = '#1E2A1C'; txt.forEach(t => { x.font = `${t.b} ${t.sz * cell}px Silkscreen, monospace`; x.textAlign = t.al; x.textBaseline = 'middle'; x.fillText(t.s, t.x * cell, t.y * cell); });
   requestAnimationFrame(paint); }
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), cx = (e.clientX - r.left - OX) / cell, cy = (e.clientY - r.top - OY) / cell;
