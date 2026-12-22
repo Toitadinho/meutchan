@@ -1202,7 +1202,7 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
   const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + 11 + Math.cos(a) * 20, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
   const LOF = ['Que água boa! 💦', 'Vim nadar no lago de vocês!', 'Aqui tem muito peixe, viu? 🐟', 'Amo visitar a fazendinha 💗', 'Olha eu boiando!'];
   /* desenho original da lontra e a mesma roupa que ela tá usando no app (os arquivos da sala dela, em tamanho cheio pra ficar nítido) */
-  const RP = {}; const loImg = n => { if (!/^[a-z/-]+$/.test(n)) return null; if (!RP[n]) { RP[n] = new Image(); RP[n].src = 'lo/' + n + '.png'; } return RP[n].complete && RP[n].naturalWidth ? RP[n] : null; };
+  const RP = {}; const loImg = n => { if (!/^[a-z0-9/-]+$/.test(n)) return null; if (!RP[n]) { RP[n] = new Image(); RP[n].src = 'lo/' + n + '.png'; } return RP[n].complete && RP[n].naturalWidth ? RP[n] : null; };
   let loSay = null; FZX.lo = () => loHere() ? loPos(performance.now()) : null;
   function loTap() { const first = (S.loP || {})[ME] !== dayKey(), p = loPos(performance.now()); loSay = { x: pickR(LOF), t: performance.now() }; float('💗', p.x, p.y - 26); sfx('pop');
     if (!first) return;
