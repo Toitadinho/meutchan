@@ -179,11 +179,13 @@ const SPR = { idle: { s: 'lo/idle.png', w: 72, h: 72, n: 8, ms: 120 }, sad: { s:
   eat: { s: 'lo/eat.png', w: 30, h: 31, n: 8, ms: 150 }, bath: { s: 'lo/bath.png', w: 84, h: 84, n: 9, ms: 130 }, sleep: { s: 'lo/sleep.png', w: 76, h: 76, n: 9, ms: 260 } };
 Object.values(SPR).forEach(p => img(p.s)); img('lo/decor.png');
 const ok = i => i && i.complete && i.naturalWidth > 0;
+/* folhas da roupa: i parada, s triste, e comendo, d dirigindo (o Tamagotchi parado foi redesenhado: i2) */
+const roupa = (w, m) => 'lo/roupa/' + w + '-' + (m === 'i' && w === 'pixeltamagotch' ? 'i2' : m) + '.png';
 /* desenha o pet (cx = centro, by = base) */
 function drawPet(g, mode, cx, by, sc, t, wear) {
-  const p = SPR[mode] || SPR.idle, im = img(p.s); if (!ok(im)) return; const f = Math.floor(t / p.ms) % p.n, w = p.w * sc, h = p.h * sc, x = Math.round(cx - w / 2), y = Math.round(by - h);
+  const p = SPR[mode] || SPR.idle; let im = img(p.s); if (wear && mode === 'drive') { const o = img(roupa(wear, 'd')); if (ok(o)) im = o; } if (!ok(im)) return; const f = Math.floor(t / p.ms) % p.n, w = p.w * sc, h = p.h * sc, x = Math.round(cx - w / 2), y = Math.round(by - h);
   g.drawImage(im, f * p.w, 0, p.w, p.h, x, y, w, h);
-  if (wear && (mode === 'idle' || mode === 'sad')) { const o = img('lo/roupa/' + wear + (mode === 'sad' ? '-s' : '-i') + '.png'); if (ok(o)) g.drawImage(o, f * p.w, 0, p.w, p.h, x, y, w, h); }
+  if (wear && (mode === 'idle' || mode === 'sad')) { const o = img(roupa(wear, mode === 'sad' ? 's' : 'i')); if (ok(o)) g.drawImage(o, f * p.w, 0, p.w, p.h, x, y, w, h); }
 }
 function drawDecor(g, k, x, y, sc, sy) { const a = img('lo/decor.png'); if (!ok(a)) return; g.drawImage(a, (k % 16) * 48, Math.floor(k / 16) * 48, 48, 48, Math.round(x), Math.round(y), 48 * (sc || 1), 48 * (sy || sc || 1)); }
 
@@ -324,7 +326,7 @@ const TRIPS = {
   montanha: { n: 'Montanha e campo', e: '🏔️', h: [4, 8], xp: [50, 80], d: 'Ar puro e paisagem', L: [['Alpes Suíços', 'Suíça', '🇨🇭'], ['Patagônia', 'Argentina', '🇦🇷'], ['Campos do Jordão', 'Brasil', '🇧🇷'], ['Chapada Diamantina', 'Brasil', '🇧🇷'], ['Monte Fuji', 'Japão', '🇯🇵'], ['Banff', 'Canadá', '🇨🇦'], ['Toscana', 'Itália', '🇮🇹'], ['Highlands', 'Escócia', '🏴'], ['Himalaia', 'Nepal', '🇳🇵'], ['Machu Picchu', 'Peru', '🇵🇪'], ['Capadócia', 'Turquia', '🇹🇷'], ['Fiordes', 'Noruega', '🇳🇴'], ['Serra Gaúcha', 'Brasil', '🇧🇷'], ['Andes', 'Chile', '🇨🇱']] },
   cidade: { n: 'Cidade', e: '🏙️', h: [1, 3], xp: [15, 35], d: 'Passeio rapidinho', L: [['Paris', 'França', '🇫🇷'], ['Tóquio', 'Japão', '🇯🇵'], ['Nova York', 'Estados Unidos', '🇺🇸'], ['Londres', 'Inglaterra', '🇬🇧'], ['Seul', 'Coreia do Sul', '🇰🇷'], ['Lisboa', 'Portugal', '🇵🇹'], ['Buenos Aires', 'Argentina', '🇦🇷'], ['Rio de Janeiro', 'Brasil', '🇧🇷'], ['São Paulo', 'Brasil', '🇧🇷'], ['Barcelona', 'Espanha', '🇪🇸'], ['Amsterdã', 'Holanda', '🇳🇱'], ['Cidade do México', 'México', '🇲🇽'], ['Istambul', 'Turquia', '🇹🇷'], ['Sydney', 'Austrália', '🇦🇺'], ['Berlim', 'Alemanha', '🇩🇪']] },
   turismo: { n: 'Pontos turísticos', e: '🗼', h: [2, 4], xp: [25, 50], d: 'Foto em lugar famoso', L: [['Torre Eiffel', 'França', '🇫🇷'], ['Cristo Redentor', 'Brasil', '🇧🇷'], ['Coliseu', 'Itália', '🇮🇹'], ['Muralha da China', 'China', '🇨🇳'], ['Taj Mahal', 'Índia', '🇮🇳'], ['Pirâmides de Gizé', 'Egito', '🇪🇬'], ['Estátua da Liberdade', 'Estados Unidos', '🇺🇸'], ['Sagrada Família', 'Espanha', '🇪🇸'], ['Big Ben', 'Inglaterra', '🇬🇧'], ['Ópera de Sydney', 'Austrália', '🇦🇺'], ['Petra', 'Jordânia', '🇯🇴'], ['Chichén Itzá', 'México', '🇲🇽'], ['Cataratas do Iguaçu', 'Brasil', '🇧🇷'], ['Angkor Wat', 'Camboja', '🇰🇭']] } };
-function drawRoad(g, t, w, h, k) { g.imageSmoothingEnabled = false; const sp = (t / 16) % 40;
+function drawRoad(g, t, w, h, k, wear) { g.imageSmoothingEnabled = false; const sp = (t / 16) % 40;
   const side = { praia: ['#F4DFA2', '#E8CC85'], montanha: ['#7CBF5A', '#6AAD4A'], cidade: ['#B9B6C2', '#A9A6B3'], turismo: ['#9FD37A', '#8CC466'] }[k] || ['#9FD37A', '#8CC466'];
   g.fillStyle = side[0]; g.fillRect(0, 0, w, h); for (let y = -40 + (40 - sp); y < h; y += 20) { g.fillStyle = side[1]; g.fillRect(0, y, 56, 2); g.fillRect(w - 56, y + 10, 56, 2); }
   if (k === 'praia') { g.fillStyle = '#4FB3E8'; g.fillRect(0, 0, 30, h); for (let y = -40 + (40 - sp); y < h; y += 14) { g.fillStyle = '#BFE7FA'; g.fillRect(22 + (y / 14 % 2) * 2, y, 8, 2); } }
@@ -332,13 +334,13 @@ function drawRoad(g, t, w, h, k) { g.imageSmoothingEnabled = false; const sp = (
   g.font = '20px serif'; g.textAlign = 'center'; for (let i = 0; i < 8; i++) { const y = ((i * 46 + (200 - t / 16 % 368)) % 368) - 30, L = i % 2 === 0; g.fillText(deco[i % deco.length], L ? (k === 'praia' ? 44 : 22 + (i % 3) * 6) : w - 24 - (i % 3) * 6, y); }
   g.fillStyle = '#5B5868'; g.fillRect(56, 0, w - 112, h); g.fillStyle = '#4A4756'; g.fillRect(56, 0, 3, h); g.fillRect(w - 59, 0, 3, h);
   g.fillStyle = '#F5D547'; for (let y = -40 + (40 - sp); y < h; y += 40) g.fillRect(w / 2 - 2, y, 4, 22);
-  drawPet(g, 'drive', w / 2, h - 10, 1.7, t); }
+  drawPet(g, 'drive', w / 2, h - 10, 1.7, t, wear); }
 
 /* ---------- animação ---------- */
 const anim = { extra: null };
 let raf = 0;
 function loop() { raf = requestAnimationFrame(loop); const t = performance.now(), s = cur(); if (!s) return; const v = tick(s);
-  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
+  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
   if (anim.extra) try { anim.extra(t); } catch (e) {} }
 
 /* ---------- mensagens ---------- */
@@ -394,13 +396,19 @@ window.openDiary = () => { const v = tick(cur()), L = dLog(v), G = {}; L.forEach
 /* ---------- comer ---------- */
 const FOODS = [['petisco', 222, 'Bolinho de arroz', 0, { fome: 10 }], ['peixe', 223, 'Peixinho', 120, { fome: 25 }], ['camarao', 224, 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', 225, 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', 226, 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', 227, 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', 228, 'Remedinho', 360, { saude: 50 }]];
 const fIc = (n, z) => `<i class="fic" style="width:${z}px;height:${z}px;background:url(faz/food32.png) -${n % 10 * z}px -${Math.floor(n / 10) * z}px/${z * 10}px auto"></i>`;
-window.openFeed = () => { const v = tick(cur()); $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Hora de comer</h2>${coinPill()}</div><div class="fbody"><div class="mut" style="font-weight:800">Barriga: ${Math.round(v.st.fome)}%${v.st.saude < 40 ? ' · tá doentinha, o remédio ajuda' : ''}</div>
+/* comendo: linha 1 da folha = corpo vestido, depois a comida (4 mordidas), linha 2 = patinhas por cima */
+const COM = ['petisco', 'peixe', 'camarao', 'sushi', 'bolo', 'suco', 'remedio', 'lo_petisco', 'lo_sushi', 'lo_bolinho'], EW = 54, EH = 47, ETOP = [3, 3, 2, 1, 0, 0, 1, 2];
+const eatImgs = w => [img(roupa(w || 'nada', 'e')), img('lo/comidas.png')];
+function drawEat(g, wear, id, e, dur) { const [b, c] = eatImgs(wear), k = Math.floor(e / 150) % 8, st = Math.floor(e / (dur / 4.6)), f = COM.indexOf(id); g.imageSmoothingEnabled = false; g.clearRect(0, 0, EW, EH);
+  if (!ok(b)) { const im = img(SPR.eat.s); if (ok(im)) g.drawImage(im, k * 30, 0, 30, 31, 12, 16, 30, 31); return; }
+  g.drawImage(b, k * EW, 0, EW, EH, 0, 0, EW, EH); if (st < 4 && f >= 0 && ok(c)) g.drawImage(c, st * 28, f * 14, 28, 14, 10, 26 + ETOP[k] - (k > 1 && k < 5 ? 1 : 0), 28, 14); g.drawImage(b, k * EW, EH, EW, EH, 0, 0, EW, EH); }
+window.openFeed = () => { const v = tick(cur()); eatImgs(v.wear); $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Hora de comer</h2>${coinPill()}</div><div class="fbody"><div class="mut" style="font-weight:800">Barriga: ${Math.round(v.st.fome)}%${v.st.saude < 40 ? ' · tá doentinha, o remédio ajuda' : ''}</div>
   ${FARM.some(f => f.q > 0) ? `<b>🌾 Da fazendinha</b><div class="feed">${FARM.filter(f => f.q > 0).map(f => `<button class="food" onclick="eat('${f.k}')">${fIc(f.ic, 48)}<span><b>${esc(f.n)} ×${f.q}</b><small>+${f.fx.fome} barriga, +${f.fx.feliz} felicidade</small></span></button>`).join('')}</div>` : '<div class="mut">Dica: cozinha na fazendinha pra ter comida especial aqui 🌾</div>'}
   <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')">${fIc(e, 48)}<span><b>${n}</b><small>${p ? '🪙' + fmt(p) : 'Grátis'} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
 window.eat = id => { const fz = FARM.find(f => f.k === id), F = fz ? [fz.k, fz.ic, fz.n, 0, fz.fx] : FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return; if (fz) { fz.q--; if (EMBED) parent.postMessage({ t: 'loUse', k: fz.k }, '*'); }
-  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="150" height="130"></canvas></div><div style="text-align:center">${fIc(F[1], 64)}</div><div class="big">${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
+  $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="54" height="47"></canvas></div><div style="text-align:center">${fIc(F[1], 64)}</div><div class="big">${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
   sfx('eat'); const c = $('eatC').getContext('2d'); const t0 = performance.now();
-  anim.extra = t => { c.imageSmoothingEnabled = false; c.clearRect(0, 0, 150, 130); const p = SPR.eat, im = img(p.s); if (ok(im)) { const f = Math.floor((t - t0) / p.ms) % p.n; c.drawImage(im, f * p.w, 0, p.w, p.h, 15, 4, 120, 124); } };
+  anim.extra = t => drawEat(c, v.wear, id, t - t0, 2600);
   setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: fz ? 10 : F[3] ? 5 : 1, log: 'feed', x: F[2] }); closeF(); toast(F[2] + '? Delícia! 😋'); }, 2600); };
 
 /* ---------- banho ---------- */
@@ -442,9 +450,9 @@ function drawShop() { const s = tick(cur()), items = itemsOf(shopK), sel = shopS
   anim.extra = t => { pc.imageSmoothingEnabled = false; if (shopK === 'roupa') { pc.fillStyle = '#FFE3EC'; pc.fillRect(0, 0, 160, 110); pc.fillStyle = '#F8C9D6'; for (let x = 0; x < 160; x += 16) pc.fillRect(x, 0, 8, 80); pc.fillStyle = '#E9B98A'; pc.fillRect(0, 80, 160, 30); drawPet(pc, 'idle', 80, 104, 1.3, t, sel ? sel.v : s.wear); }
     else { const room = Object.assign({}, s.room); if (sel) room[shopK] = sel.v; drawRoom(pc, room, t, { mode: 'idle', wear: s.wear }); } }; }
 function thumb(cv, it) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const go = () => { g.clearRect(0, 0, 48, 48);
-    if (shopK === 'roupa') { const o = img('lo/roupa/' + it.v + '-i.png'), b = img(SPR.idle.s); if (ok(b)) g.drawImage(b, 0, 0, 72, 72, -12, -16, 72, 72); if (ok(o)) g.drawImage(o, 0, 0, 72, 72, -12, -16, 72, 72); }
+    if (shopK === 'roupa') { const o = img(roupa(it.v, 'i')), b = img(SPR.idle.s); if (ok(b)) g.drawImage(b, 0, 0, 72, 72, -12, -16, 72, 72); if (ok(o)) g.drawImage(o, 0, 0, 72, 72, -12, -16, 72, 72); }
     else if (shopK === 'chao') { floorPaint(g, it.v, 48, 48, 0); } else if (shopK === 'parede') { wallPaint(g, it.v, 48, 48); } else drawDecor(g, it.v, 0, 0, 1); };
-  go(); const o = shopK === 'roupa' ? img('lo/roupa/' + it.v + '-i.png') : img('lo/decor.png'); if (!ok(o)) o.addEventListener('load', go, { once: true }); }
+  go(); const o = shopK === 'roupa' ? img(roupa(it.v, 'i')) : img('lo/decor.png'); if (!ok(o)) o.addEventListener('load', go, { once: true }); }
 window.shopPick = id => { shopSel = shopSel === id ? null : id; sfx('pop'); drawShop(); };
 window.buyIt = id => { const it = itemsOf(shopK).find(i => i.id === id); if (!it || !pay(it.p)) return; const k = shopK;
   commit(s => { s.own[id] = 1; if (k === 'roupa') s.wear = it.v; else s.room[k] = it.v; }, { dc: -it.p, log: 'buy', x: it.n }); sfx('buy'); toast('Comprado! Já tá usando ✨'); drawShop(); };
