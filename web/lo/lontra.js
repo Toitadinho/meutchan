@@ -56,10 +56,10 @@ const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const CAT = [
   { k: 'roupa', n: 'Roupas', e: '👕' }, { k: 'sofa', n: 'Sofás', e: '🛋️', ids: R(128, 143).concat(R(0, 4)), p: 2400 }, { k: 'mesa', n: 'Mesas', e: '🪑', ids: R(5, 16), p: 1500 },
   { k: 'lustre', n: 'Lustres', e: '💡', ids: R(84, 98).concat(R(170, 177)), p: 1800 }, { k: 'janela', n: 'Janelas', e: '🪟', ids: R(144, 156), p: 2100 }, { k: 'porta', n: 'Portas', e: '🚪', ids: R(29, 59), p: 1200 },
-  { k: 'tapete', n: 'Tapetes', e: '🟫', ids: R(112, 127).concat(R(157, 169)), p: 1200 }, { k: 'brinq', n: 'Brinquedos', e: '🧸', ids: R(69, 83).concat(R(99, 111)), p: 1200 },
-  { k: 'deco', n: 'Decoração', e: '🪴', ids: R(17, 28).concat(R(60, 68)), p: 1800 }, { k: 'chao', n: 'Chão', e: '🟨' }, { k: 'parede', n: 'Parede', e: '🧱' }];
+  { k: 'tapete', n: 'Tapetes', e: '🟫', ids: R(112, 127).concat(R(157, 169), [25]), p: 1200 }, { k: 'brinq', n: 'Brinquedos', e: '🧸', ids: R(69, 83).concat(R(99, 111)), p: 1200 },
+  { k: 'deco', n: 'Decoração', e: '🪴', ids: R(17, 24).concat(R(26, 28), R(60, 68)), p: 1800 }, { k: 'chao', n: 'Chão', e: '🟨' }, { k: 'parede', n: 'Parede', e: '🧱' }];
 const WALLDECO = [20, 60, 63];
-const PRICE = { 0: 3600, 1: 3600, 2: 3600, 3: 3600, 4: 3600, 26: 3000, 28: 2700, 27: 2700, 104: 900, 106: 900, 83: 900 };
+const PRICE = { 0: 3600, 1: 3600, 2: 3600, 3: 3600, 4: 3600, 26: 3000, 28: 2700, 27: 2700, 25: 1500, 104: 900, 106: 900, 83: 900 };
 const ROUPAS = [['astronaut', 'Astronauta', 2700], ['autumn', 'Look de outono', 1500], ['barbarianfullc', 'Bárbara', 2400], ['beach', 'Praiana', 1200], ['blackcutedrago', 'Dragãozinho', 3600], ['brazilfulljers', 'Camisa do Brasil', 1800],
   ['crackledeggcos', 'Ovinho', 2100], ['dinossaursleep', 'Dino pijama', 2700], ['etcostume', 'ET', 2400], ['farmstylefullc', 'Fazendeira', 1500], ['ghostcostume', 'Fantasminha', 1800], ['greenbaypacker', 'Futebol americano', 1800],
   ['halloween', 'Abóbora', 2100], ['heartcostumewi', 'Coração', 2400], ['itguy', 'Pessoa de TI', 1500], ['iceglacialfull', 'Rainha do gelo', 3000], ['idolkpopfullst', 'Idol de K-pop', 2700], ['kingfullcostum', 'Realeza', 4500],
@@ -153,15 +153,21 @@ function roomBg(room) { const k = room.parede + '|' + room.chao; if (bgC && bgKe
   wallPaint(g, room.parede, RW, FLOORY); floorPaint(g, room.chao, RW, RH - FLOORY, FLOORY);
   g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, FLOORY, RW, 3); g.fillStyle = '#FFFFFF'; g.fillRect(0, FLOORY - 4, RW, 4); g.fillStyle = '#D9C9D0'; g.fillRect(0, FLOORY - 1, RW, 1);
   const sh = g.createLinearGradient(0, 0, 0, FLOORY); sh.addColorStop(0, 'rgba(0,0,0,.10)'); sh.addColorStop(.25, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, RW, FLOORY); bgKey = k; return bgC; }
-const SL = { janela: [6, 16], porta: [144, 50], lustre: [56, -8], sofa: [2, 64], deco: [42, 50], decoW: [56, 20], mesa: [104, 84], tapete: [56, 112], brinq: [26, 134] };
-function drawRoom(g, room, t, pet, opt) { opt = opt || {}; g.imageSmoothingEnabled = false; g.drawImage(roomBg(room), 0, 0);
-  const D = (k, x, y, sy) => { if (k != null && k !== '') drawDecor(g, +k, x, y, 1, sy); };
-  D(room.janela, SL.janela[0], SL.janela[1]); D(room.porta, SL.porta[0], SL.porta[1]);
-  if (WALLDECO.includes(+room.deco)) D(room.deco, SL.decoW[0], SL.decoW[1]);
-  D(room.tapete, SL.tapete[0], SL.tapete[1], .72);
-  D(room.sofa, SL.sofa[0], SL.sofa[1]); if (!WALLDECO.includes(+room.deco)) D(room.deco, SL.deco[0], SL.deco[1]); D(room.mesa, SL.mesa[0], SL.mesa[1]);
-  if (pet) { g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(80, 150, 20, 4, 0, 0, 7); g.fill(); drawPet(g, pet.mode, 80, 153 + (pet.mode === 'sad' ? 6 : 0), 1, t, pet.wear); }
-  if (room.brinq != null && room.brinq !== '') drawDecor(g, +room.brinq, SL.brinq[0], SL.brinq[1], .5); D(room.lustre, SL.lustre[0], SL.lustre[1]);
+/* encaixe de cada item pelo desenho de verdade (sem a margem transparente do sprite) */
+let BB = null;
+function bbs() { if (BB) return BB; const a = img('lo/decor.png'); if (!ok(a)) return null; const c = document.createElement('canvas'); c.width = a.naturalWidth; c.height = a.naturalHeight; const x = c.getContext('2d'); x.drawImage(a, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, W = c.width; BB = [];
+  for (let k = 0; k < 178; k++) { const ox = (k % 16) * 48, oy = Math.floor(k / 16) * 48; let x0 = 48, y0 = 48, x1 = -1, y1 = -1; for (let y = 0; y < 48; y++) for (let xx = 0; xx < 48; xx++) if (d[((oy + y) * W + ox + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; } BB[k] = x1 < 0 ? [0, 0, 47, 47] : [x0, y0, x1, y1]; } return BB; }
+/* modo: chao = base do desenho em y; teto = topo em y; centro = meio em y. x é sempre o centro. */
+function place(g, k, mode, cx, y, sc, sy) { if (k == null || k === '') return; k = +k; const B = bbs(); if (!B) return; const [x0, y0, x1, y1] = B[k]; sc = sc || 1; sy = sy || sc; const mx = (x0 + x1 + 1) / 2;
+  const top = mode === 'chao' ? y - (y1 + 1) * sy : mode === 'teto' ? y - y0 * sy : y - ((y0 + y1 + 1) / 2) * sy; drawDecor(g, k, cx - mx * sc, top, sc, sy); }
+const SL = { janela: [44, 40], porta: [166, FLOORY + 1], lustre: [96, 0], sofa: [96, 110], deco: [22, 108], decoW: [130, 44], mesa: [158, 134], tapete: [96, 138], brinq: [56, 154] };
+function drawRoom(g, room, t, pet, opt) { opt = opt || {}; g.imageSmoothingEnabled = false; g.drawImage(roomBg(room), 0, 0); const wd = WALLDECO.includes(+room.deco);
+  place(g, room.janela, 'centro', SL.janela[0], SL.janela[1]); place(g, room.porta, 'chao', SL.porta[0], SL.porta[1]);
+  if (wd) place(g, room.deco, 'centro', SL.decoW[0], SL.decoW[1]);
+  place(g, room.tapete, 'centro', SL.tapete[0], SL.tapete[1], 1, .62);
+  if (!wd) place(g, room.deco, 'chao', SL.deco[0], SL.deco[1]); place(g, room.sofa, 'chao', SL.sofa[0], SL.sofa[1]); place(g, room.mesa, 'chao', SL.mesa[0], SL.mesa[1]);
+  if (pet) { g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(96, 150, 18, 4, 0, 0, 7); g.fill(); drawPet(g, pet.mode, 96, 153 + (pet.mode === 'sad' ? 6 : 0), 1, t, pet.wear); }
+  place(g, room.brinq, 'chao', SL.brinq[0], SL.brinq[1], .5); place(g, room.lustre, 'teto', SL.lustre[0], SL.lustre[1]);
   if (opt.night) { g.fillStyle = 'rgba(20,20,60,.35)'; g.fillRect(0, 0, RW, RH); } }
 
 /* quarto (sono) */
@@ -237,14 +243,14 @@ window.rename = n => { n = String(n || '').trim().slice(0, 16); if (!n) return; 
 window.toggleSnd = () => { LOSND = !LOSND; try { localStorage.setItem('mt_lo_snd', LOSND ? '1' : '0'); } catch (e) {} if (LOSND) { ac(); sfx('pop'); } render(); if (!APPSND && LOSND) toast('Os sons do app tão desligados (Menu › Aparência e sons)'); };
 
 /* ---------- comer ---------- */
-const FOODS = [['peixe', '🐟', 'Peixinho', 120, { fome: 25 }], ['camarao', '🦐', 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', '🍣', 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', '🎂', 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', '🧃', 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', '💊', 'Remedinho', 360, { saude: 50 }]];
+const FOODS = [['petisco', '🍙', 'Bolinho de arroz', 0, { fome: 10 }], ['peixe', '🐟', 'Peixinho', 120, { fome: 25 }], ['camarao', '🦐', 'Camarão', 240, { fome: 40, feliz: 5 }], ['sushi', '🍣', 'Sushi', 450, { fome: 60, feliz: 10 }], ['bolo', '🎂', 'Bolo de peixe', 540, { fome: 45, feliz: 25 }], ['suco', '🧃', 'Suquinho', 240, { fome: 10, energia: 15 }], ['remedio', '💊', 'Remedinho', 360, { saude: 50 }]];
 window.openFeed = () => { const v = tick(cur()); $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Hora de comer</h2>${coinPill()}</div><div class="fbody"><div class="mut" style="font-weight:800">Barriga: ${Math.round(v.st.fome)}%${v.st.saude < 40 ? ' · tá doentinha, o remédio ajuda' : ''}</div>
-  <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')"><span class="e">${e}</span><span><b>${n}</b><small>🪙${fmt(p)} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
+  <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')"><span class="e">${e}</span><span><b>${n}</b><small>${p ? '🪙' + fmt(p) : 'Grátis'} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
 window.eat = id => { const F = FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return;
   $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="150" height="130"></canvas></div><div class="big">${F[1]} ${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
   sfx('eat'); const c = $('eatC').getContext('2d'); const t0 = performance.now();
   anim.extra = t => { c.imageSmoothingEnabled = false; c.clearRect(0, 0, 150, 130); const p = SPR.eat, im = img(p.s); if (ok(im)) { const f = Math.floor((t - t0) / p.ms) % p.n; c.drawImage(im, f * p.w, 0, p.w, p.h, 15, 4, 120, 124); } };
-  setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: 5, log: 'feed', x: F[2] }); closeF(); toast(F[1] + ' Delícia!'); }, 2600); };
+  setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: F[3] ? 5 : 1, log: 'feed', x: F[2] }); closeF(); toast(F[1] + ' Delícia!'); }, 2600); };
 
 /* ---------- banho ---------- */
 window.openBath = () => { const v = tick(cur()); if (v.st.higiene >= 96) { toast('Já tô cheirosinha! ✨'); return; }
