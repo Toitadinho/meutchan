@@ -13,7 +13,7 @@
   let lastSig = '';
   function push(force) {
     if (window.CLOUD && window.__gxReady !== true) return; /* espera a nuvem carregar antes de mostrar a fazenda */
-    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep }; })() };
+    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }

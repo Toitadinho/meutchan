@@ -38,11 +38,13 @@
   const VWx = () => cv.width / (SC * DPR), VHx = () => cv.height / (SC * DPR);
 
   /* ================= visita da Lontrinha ================= */
-  let LO = EMBED ? null : { n: 'Lontrinha', ok: true };
+  let LO = EMBED ? null : { n: 'Lontrinha', ok: true, w: Q.get('roupa') || '' };
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'fzState' && 'lo' in d) LO = d.lo || null; });
   const loHere = () => { if (!LO || !LO.ok) return false; if (Q.get('lontra') === '1') return true; const h = new Date().getHours(); return (h >= 10 && h < 12) || (h >= 15 && h < 18); };
   const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + 11 + Math.cos(a) * 20, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
   const LOF = ['Que água boa! 💦', 'Vim nadar no lago de vocês!', 'Aqui tem muito peixe, viu? 🐟', 'Amo visitar a fazendinha 💗', 'Olha eu boiando!'];
+  /* desenho original da lontra e a mesma roupa que ela tá usando no app (os arquivos da sala dela, em tamanho cheio pra ficar nítido) */
+  const RP = {}; const loImg = n => { if (!/^[a-z/-]+$/.test(n)) return null; if (!RP[n]) { RP[n] = new Image(); RP[n].src = 'lo/' + n + '.png'; } return RP[n].complete && RP[n].naturalWidth ? RP[n] : null; };
   let loSay = null; FZX.lo = () => loHere() ? loPos(performance.now()) : null;
   function loTap() { const first = (S.loP || {})[ME] !== dayKey(), p = loPos(performance.now()); loSay = { x: pickR(LOF), t: performance.now() }; float('💗', p.x, p.y - 26); sfx('pop');
     if (!first) return;
@@ -53,7 +55,7 @@
     if (FE) FEST[FE].sprites.forEach(([im, sx, w, h, n, x, y, ms]) => ents.push({ y: y * TS + 14, d: () => { if (!okI(im)) return; const fr = n > 1 ? Math.floor(t / (ms || 150)) % n : 0; cx.drawImage(IMG[im], sx + fr * w, 0, w, h, Math.round(x * TS + 8 - w / 2), y * TS + 15 - h + (im === 'fe_rena' ? 16 : 0), w, h); } }));
     if (FE && giftOk()) ents.push({ y: 9999, d: () => { const b = Math.sin(t / 260) * 1.5; cx.font = '10px serif'; cx.textAlign = 'center'; cx.fillText('🎁', C.x * TS + 8, C.y * TS - 26 + b); } });
     if (loHere() && okI('lontra')) { const p = loPos(t); ents.push({ y: p.y, d: () => { const fr = Math.floor(t / 130) % 8, bob = Math.sin(t / 300); const X = Math.round(p.x), Y = Math.round(p.y + bob);
-      cx.save(); cx.beginPath(); cx.rect(X - 20, Y - 40, 40, 40); cx.clip(); cx.translate(X, 0); if (p.l) cx.scale(-1, 1); cx.drawImage(IMG.lontra, fr * 36, 0, 36, 36, -18, Y - 24, 36, 36); cx.restore();
+      cx.save(); cx.beginPath(); cx.rect(X - 20, Y - 40, 40, 40); cx.clip(); cx.translate(X, 0); if (p.l) cx.scale(-1, 1); const hd = loImg('idle'), rp = LO.w && loImg('roupa/' + LO.w + '-i'); cx.imageSmoothingEnabled = false; if (hd) cx.drawImage(hd, fr * 72, 0, 72, 72, -18, Y - 24, 36, 36); else cx.drawImage(IMG.lontra, fr * 36, 0, 36, 36, -18, Y - 24, 36, 36); if (rp) cx.drawImage(rp, fr * 72, 0, 72, 72, -18, Y - 24, 36, 36); cx.restore();
       cx.fillStyle = 'rgba(210,240,255,.85)'; const w = 11 + Math.round(Math.sin(t / 240) * 2); cx.fillRect(X - w, Y, w * 2, 1); cx.fillStyle = 'rgba(210,240,255,.45)'; cx.fillRect(X - w - 3, Y + 2, w * 2 + 6, 1);
       cx.font = '900 5px Nunito'; cx.textAlign = 'center'; cx.lineWidth = 2; cx.strokeStyle = '#2B4A6B'; cx.strokeText(LO.n, X, Y - 27); cx.fillStyle = '#fff'; cx.fillText(LO.n, X, Y - 27);
       if (loSay && t - loSay.t < 3200) { cx.font = '800 6px Nunito'; const tw = cx.measureText(loSay.x).width + 10; cx.fillStyle = '#FFF8EC'; cx.beginPath(); cx.roundRect ? cx.roundRect(X - tw / 2, Y - 46, tw, 12, 4) : cx.rect(X - tw / 2, Y - 46, tw, 12); cx.fill(); cx.fillStyle = '#5A3A20'; cx.fillText(loSay.x, X, Y - 38); } } }); }
