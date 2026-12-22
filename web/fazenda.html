@@ -859,7 +859,8 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'fzState' && 'wx' in d) WX = d.wx || null; });
   const hr = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const isNight = () => Qx.get('noite') === '1' || hr() >= 19.5 || hr() < 5.5;
-  const isRain = () => !!(WX && WX.rain && Date.now() - (WX.at || 0) < 90 * 6e4);
+  let dryTill = 0; try { dryTill = +localStorage.getItem('fz_seco') || 0; } catch (e) {} /* 'aqui não tá chovendo': vale 2h */
+  const isRain = () => !!(WX && WX.rain && Date.now() > dryTill && Date.now() - (WX.at || 0) < 90 * 6e4);
   const sleepT = () => Qx.get('noite') === '1' || hr() >= 20 || hr() < 6;
   const isSunday = () => Qx.get('domingo') === '1' || new Date().getDay() === 0;
 
@@ -1111,6 +1112,7 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
     if (w === 'estacao') { if (scene === 'in') exitHouse(); return walkTo((a, b) => a === 5 && b === 11, () => { face(STOP.x, STOP.y); const tv = traveler(); if (tv) { TV = tv; storyI = 0; openSheet('viajante'); } else hint('Ninguém na estação agora. Passa viajante a cada 3 horas, das 7h às 22h 🚉'); }); } return oGo(w); };
   const side = document.querySelector('.side.right'); if (side) side.insertAdjacentHTML('beforeend', `<button class="rb or" onclick="openSheet('album')" aria-label="Álbum"><span class="emo">📖</span></button><button class="rb or" onclick="goTo('api')" aria-label="Apiário"><span class="emo">🐝</span></button><button class="rb or" onclick="goTo('estacao')" aria-label="Estação"><span class="emo">🚉</span><em id="tvN" style="display:none">!</em></button>`);
   const hudEl = document.querySelector('.hud'); if (hudEl) hudEl.insertAdjacentHTML('beforeend', '<div class="gp wx" id="wxP" style="display:none"></div>');
+  if ($('wxP')) $('wxP').addEventListener('click', () => { if (!isRain()) return; dryTill = Date.now() + 2 * 36e5; try { localStorage.setItem('fz_seco', dryTill); } catch (e) {} $('wxP').innerHTML = '☀️ <small>sem chuva</small>'; hint('☀️ Beleza, parei a chuva por 2 horas'); });
   setInterval(() => { const w = $('wxP'); if (w) { const r = isRain(), n = isNight(); w.style.display = r || n || window.FZT ? '' : 'none'; w.innerHTML = r ? '🌧️ <small>chovendo aí</small>' : n ? '🌙 <small>bichos dormindo</small>' : (window.FZT ? FZT.chip() : ''); } const tn = $('tvN'); if (tn) tn.style.display = traveler() ? '' : 'none'; }, 2000);
 
   FZX.api = { mgStart, cakeArt, isNight, isRain, okI, hr, needTxt, canPayX: (a, b) => canPayX(a, b), payX: (a, b) => payX(a, b), sheet: () => sheetK };

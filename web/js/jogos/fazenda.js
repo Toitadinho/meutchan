@@ -24,7 +24,8 @@
   async function weather() { const p = wxPos(); if (!p || Date.now() - wxAt < 15 * 6e4) return; wxAt = Date.now();
     try { const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + (+p.lat).toFixed(2) + '&longitude=' + (+p.lng).toFixed(2) + '&current=precipitation,rain,showers,weather_code,is_day,temperature_2m&timezone=auto';
       const r = await fetch(u); const j = await r.json(); const c = j.current || {}, code = c.weather_code | 0;
-      const rain = (c.precipitation || 0) > 0.05 || (c.rain || 0) > 0 || (c.showers || 0) > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+      /* só conta chuva que molha: garoa mínima e trovoada sem água são quase sempre erro da previsão */
+      const rain = Math.max(c.precipitation || 0, (c.rain || 0) + (c.showers || 0)) >= 0.2;
       WX = { rain, code, temp: c.temperature_2m, at: Date.now() }; lastSig = ''; push(); } catch (e) { wxAt = Date.now() - 10 * 6e4; } }
   window.fzWeather = () => WX;
   setInterval(() => { if (loaded) weather(); }, 60000);
