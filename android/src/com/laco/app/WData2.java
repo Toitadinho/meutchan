@@ -8,6 +8,8 @@ import org.json.JSONObject;
 
 /* Dados dos widgets: o app manda o pacote pronto ("wd"); com o app fechado o serviço atualiza o que muda na nuvem */
 public class WData2 {
+    /* redesenha os widgets fora da linha do app (não trava a tela) */
+    static class Draw implements Runnable { final Context c; Draw(Context c) { this.c = c; } @Override public void run() { try { synchronized (WData2.class) { G.refreshAll(c); } } catch (Throwable e) { } } }
     static JSONObject get(Context c) { try { return new JSONObject(c.getSharedPreferences("laco_w", 0).getString("wd", "{}")); } catch (Exception e) { return new JSONObject(); } }
     static void put(Context c, JSONObject d) { c.getSharedPreferences("laco_w", 0).edit().putString("wd", d.toString()).apply(); }
     static void couple(Context c, JSONObject f) { try { JSONObject d = get(c); if (d.length() == 0) return; String l = LocService.str(f, "lontra"), fm = LocService.str(f, "farm"); if (l.startsWith("{")) d.put("lontra", slim(new JSONObject(l))); if (fm.startsWith("{")) d.put("farm", new JSONObject().put("plots", new JSONObject(fm).opt("plots"))); put(c, d); } catch (Exception e) { } }

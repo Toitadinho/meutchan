@@ -68,7 +68,7 @@ public class Bridge {
         public int recLevel() { return Rec.level(); }
         /* pacote de dados dos widgets + fotos pequenas */
         @JavascriptInterface
-        public void setWidgetData(String json) { a.getSharedPreferences("laco_w", Context.MODE_PRIVATE).edit().putString("wd", json).apply(); try { G.refreshAll(a); } catch (Throwable e) { } }
+        public void setWidgetData(String json) { a.getSharedPreferences("laco_w", Context.MODE_PRIVATE).edit().putString("wd", json).apply(); new Thread(new WData2.Draw(a.getApplicationContext())).start(); }
         @JavascriptInterface
         public void setWidgetImg(String k, String dataUrl) { if ("me".equals(k) || "them".equals(k)) WData2.save(a, "wf_" + k + ".jpg", dataUrl); else if ("pet".equals(k)) WData2.save(a, "wf_pet.png", dataUrl); }
         /* Miss U mandado pelo widget com o app fechado: o app soma uma vez só */
