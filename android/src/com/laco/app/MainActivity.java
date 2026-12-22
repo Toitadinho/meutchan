@@ -22,6 +22,9 @@ public class MainActivity extends Activity {
     static final String CH = "parceiro";
     static final String CH2 = "avisos2";
     static boolean visible = false;
+    volatile String goTo = "";
+    void readGo(Intent i) { try { if (i != null && "mt.go".equals(i.getAction()) && i.getData() != null) { goTo = i.getData().getHost(); i.setAction(null); } } catch (Exception e) { } }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); readGo(i); if (web != null) web.evaluateJavascript("window.mtGoTo&&mtGoTo()", null); }
 
     @Override protected void onResume() { super.onResume(); visible = true; }
     @Override protected void onPause() { super.onPause(); visible = false; }
@@ -54,11 +57,13 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int req, String[] p, int[] r) {
         if (req == 21) { if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) doStart(); else web.evaluateJavascript("toast('Sem permissão de localização, teu amor não vai te ver no mapa')", null); }
         if (req == 22) launchService();
+        if (req == 31) web.evaluateJavascript("window.recPerm&&recPerm(" + (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) + ")", null);
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        readGo(getIntent());
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

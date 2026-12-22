@@ -55,9 +55,31 @@ public class Bridge {
         public boolean pinWidget(String which) {
             try { if (Build.VERSION.SDK_INT < 26) return false; android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(a);
                 if (!m.isRequestPinAppWidgetSupported()) return false;
-                Class<?> k = "status".equals(which) ? WidgetStatus.class : "draw".equals(which) ? WidgetDraw.class : WidgetDays.class;
+                String[] N = {"days","status","lontra","pet","match","pote","meta","miss","data","casal","sitio"}; Class<?> k = "draw".equals(which) ? WidgetDraw.class : WidgetDays.class; for (int i = 0; i < N.length; i++) if (N[i].equals(which)) k = G.CLS[i];
                 return m.requestPinAppWidget(new android.content.ComponentName(a, k), null, null);
             } catch (Exception e) { return false; } }
+        @JavascriptInterface
+        public String recStart() { return Rec.start(a); }
+        @JavascriptInterface
+        public String recStop() { return Rec.stop(); }
+        @JavascriptInterface
+        public void recCancel() { Rec.cancel(); }
+        @JavascriptInterface
+        public int recLevel() { return Rec.level(); }
+        /* pacote de dados dos widgets + fotos pequenas */
+        @JavascriptInterface
+        public void setWidgetData(String json) { a.getSharedPreferences("laco_w", Context.MODE_PRIVATE).edit().putString("wd", json).apply(); try { G.refreshAll(a); } catch (Throwable e) { } }
+        @JavascriptInterface
+        public void setWidgetImg(String k, String dataUrl) { if ("me".equals(k) || "them".equals(k)) WData2.save(a, "wf_" + k + ".jpg", dataUrl); else if ("pet".equals(k)) WData2.save(a, "wf_pet.png", dataUrl); }
+        /* Miss U mandado pelo widget com o app fechado: o app soma uma vez só */
+        @JavascriptInterface
+        public String takeMiss() { android.content.SharedPreferences p = a.getSharedPreferences("laco_w", Context.MODE_PRIVATE); String r = p.getString("muPend", "{}"); p.edit().remove("muPend").apply(); return r; }
+        /* tela pedida por um widget ou aviso */
+        @JavascriptInterface
+        public String takeGo() { String g = a.goTo; a.goTo = ""; return g == null ? "" : g; }
+        /* aviso do próprio app que pode esperar o resumo */
+        @JavascriptInterface
+        public void notifyCalm(String t, String b) { if (a.getSharedPreferences("cloud", Context.MODE_PRIVATE).getBoolean("calmo", false)) Extras.queue(a, t, b); else notifySimple(t, b); }
         @JavascriptInterface
         public String battery() { try { int lv = ((android.os.BatteryManager) a.getSystemService(Context.BATTERY_SERVICE)).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY); return "{\"bat\":" + lv + ",\"chg\":" + LocService.charging(a) + "}"; } catch (Exception e) { return "{}"; } }
         @JavascriptInterface

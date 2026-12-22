@@ -44,7 +44,7 @@ public class PartnerNotif {
     }
     static String groupOf(int id) { if (id == 11 || id == 12 || id == 18) return "carinho"; if (id == 13) return "chat"; if (id == 14 || id == 20 || id == 21) return "lugares";
         if (id == 15 || id == 22) return "sono"; if (id == 16 || id == 17) return "jogos"; if (id == 19) return "bateria"; if (id == 23 || id == 24) return "carinho"; return "nos"; }
-    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "roleta": case "gRes": case "deep": case "fcNew": case "fcRes": case "draw": case "foto": return "jogos"; case "beat": case "caps": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
+    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "roleta": case "gRes": case "deep": case "fcNew": case "fcRes": case "draw": case "foto": return "jogos"; case "beat": case "caps": case "encontro": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
     /* dentro do horário de dormir (salvo pelo app) */
     static boolean quiet(Context a) { android.content.SharedPreferences p = a.getSharedPreferences("cloud", Context.MODE_PRIVATE); if (!p.getBoolean("dnd", true)) return false;
         int bm = SleepWatch.minOf(p.getString("bed", "23:00"), 1380), wm = SleepWatch.minOf(p.getString("wake", "07:00"), 420); java.util.Calendar c = java.util.Calendar.getInstance(); int m = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
@@ -52,12 +52,14 @@ public class PartnerNotif {
     static void silentChannel(Context a) { if (Build.VERSION.SDK_INT >= 26) { NotificationManager nm = (NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm.getNotificationChannel("silencio") == null) { android.app.NotificationChannel c = new android.app.NotificationChannel("silencio", "Avisos no horário de dormir", NotificationManager.IMPORTANCE_LOW); c.setDescription("Chegam sem som enquanto vocês dormem"); nm.createNotificationChannel(c); } } }
     public static void alert(Context a, int id, String title, String text) { alert(a, id, title, text, groupOf(id)); }
-    public static void alert(Context a, int id, String title, String text, String group) {
+    public static void alert(Context a, int id, String title, String text, String group) { alert(a, id, title, text, group, null); }
+    public static void alert(Context a, int id, String title, String text, String group, String go) {
         android.content.SharedPreferences pr = a.getSharedPreferences("cloud", Context.MODE_PRIVATE);
         if (!pr.getBoolean("g_" + group, true)) return;
+        if (Extras.calm(a, id, group)) { Extras.queue(a, title, text); return; }
         boolean q = quiet(a) && !"chat".equals(group); if (q) silentChannel(a);
 
-        PendingIntent pi = PendingIntent.getActivity(a, id, new Intent(a, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pi = WBase.act(a, 0, "go:" + (go != null ? go : "chat".equals(group) ? "chat" : "avisos"));
         Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(a, q ? "silencio" : MainActivity.CH2) : new Notification.Builder(a);
         if (Build.VERSION.SDK_INT < 26) { if (q) nb.setPriority(Notification.PRIORITY_LOW); else nb.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL); }
         Notification n = nb.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))

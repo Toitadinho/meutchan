@@ -74,7 +74,7 @@ public class SleepWatch implements SensorEventListener, Runnable {
         SharedPreferences.Editor ed = sp.edit();
         String st = sp.getString("st", "a");
         long scrOff = sp.getLong("scrOff", 0), onSince = sp.getLong("onSince", 0);
-        if (!sp.getString("ctKey", "").equals(nightKey) && !"s".equals(st)) { ed.putString("ctKey", nightKey).putInt("ct", 0); }
+        if (!sp.getString("ctKey", "").equals(nightKey) && !"s".equals(st) && !"p".equals(st)) { ed.putString("ctKey", nightKey).putInt("ct", 0); }
 
         try {
             if (inter) {
@@ -83,38 +83,50 @@ public class SleepWatch implements SensorEventListener, Runnable {
                     long onFor = now - onSince;
                     if (!sp.getBoolean("blip", false)) ed.putBoolean("blip", true).putInt("wakes", sp.getInt("wakes", 0) + 1);
                     /* tela acesa por mais de 4 min seguidos = acordou de vez */
-                    if (onFor >= 4 * 60000L) { ed.putInt("wakes", Math.max(0, sp.getInt("wakes", 0) - 1)); ed.apply(); finish(c, onSince); return; }
+                    if (onFor >= 4 * 60000L) {
+                        /* faltando mais de 1h pra hora de acordar: é só um despertar no meio da noite. A noite fica "em pausa"
+                           e, se voltar a dormir dentro do horário, continua a mesma (o tempo acordado é descontado). */
+                        if (afterBed && len - d > 60) { ed.putString("st", "p").putLong("pauseAt", onSince); ed.apply(); publish(c, "acordado", onSince, null); return; }
+                        ed.putInt("wakes", Math.max(0, sp.getInt("wakes", 0) - 1)); ed.apply(); finish(c, onSince); return; }
                 } else if (afterBed && inWin) ed.putInt("ct", sp.getInt("ct", 0) + 1);
             } else {
                 if (scrOff == 0) { scrOff = now; ed.putLong("scrOff", now).putLong("onSince", 0).putBoolean("blip", false); }
                 if (inWin) { long lastRead = sp.getLong("readAt", 0); if (now - lastRead > 3 * 60000L) { ed.putLong("readAt", now); read(); } }
-                if (!"s".equals(st) && inWin) {
+                /* só marca "dormindo" depois da hora de deitar configurada no app (até a hora de acordar) */
+                if (!"s".equals(st) && afterBed) {
                     float mov = sp.getFloat("mov", -1), lx = sp.getFloat("lux", -1);
                     long movAt = sp.getLong("movAt", 0), luxAt = sp.getLong("luxAt", 0), movedAt = sp.getLong("movedAt", 0);
                     boolean still = (mov < 0 || now - movAt > 10 * 60000L) ? true : mov < 0.35 && now - movedAt > 8 * 60000L;
                     boolean dark = lx < 0 || now - luxAt > 10 * 60000L || lx < 25;
                     long need = (chg && dark) ? 10 : 15;
                     if (now - scrOff >= need * 60000L && still && dark) {
-                        long start = Math.min(now, scrOff + 5 * 60000L);
+                        long start = Math.max(Math.min(now, scrOff + 5 * 60000L), now - (long) d * 60000L);
+                        if ("p".equals(st)) { /* voltou a dormir: mesma noite */
+                            long pa = sp.getLong("pauseAt", start), st0 = sp.getLong("start", start);
+                            ed.putString("st", "s").putLong("aw", sp.getLong("aw", 0) + Math.max(0, start - pa)).putBoolean("blip", false);
+                            ed.apply(); publish(c, "dorme", st0, null); return; }
+                        ed.putLong("aw", 0);
                         ed.putString("st", "s").putLong("start", start).putInt("wakes", 0).putInt("ctNight", sp.getInt("ct", 0)).putBoolean("blip", false);
                         ed.apply(); publish(c, "dorme", start, null); return;
                     }
                 }
                 if ("s".equals(st) && now - sp.getLong("start", now) > 16 * 3600000L) { ed.apply(); finish(c, now); return; }
             }
+            /* em pausa e não voltou a dormir até a hora de acordar (ou 3h depois): a noite termina quando acordou */
+            if ("p".equals(st)) { long pa = sp.getLong("pauseAt", now); if (!afterBed || now - pa > 3 * 3600000L) { ed.putInt("wakes", Math.max(0, sp.getInt("wakes", 0) - 1)); ed.apply(); finish(c, pa); return; } }
         } finally { ed.apply(); }
     }
 
-    void finish(JSONObject c, long end) {
-        long start = sp.getLong("start", end); double hrs = (end - start) / 3600000.0;
-        SharedPreferences.Editor ed = sp.edit().putString("st", "a").putLong("start", 0).putString("ctKey", "").putInt("ct", 0);
+    void finish(JSONObject c, long end) { s.getSharedPreferences("cloud", 0).edit().putLong("acordei", System.currentTimeMillis()).apply();
+        long start = sp.getLong("start", end); double hrs = Math.max(0, end - start - sp.getLong("aw", 0)) / 3600000.0;
+        SharedPreferences.Editor ed = sp.edit().putString("st", "a").putLong("start", 0).putLong("aw", 0).putLong("pauseAt", 0).putString("ctKey", "").putInt("ct", 0);
         JSONObject night = null;
         if (hrs >= 1) try {
             night = new JSONObject().put("k", dayKey(end)).put("f", start).put("t", end).put("h", Math.round(hrs * 100) / 100.0).put("w", sp.getInt("wakes", 0)).put("ct", sp.getInt("ctNight", 0));
             if (s.last != null) night.put("la", Math.round(s.last.getLatitude() * 1e5) / 1e5).put("lo", Math.round(s.last.getLongitude() * 1e5) / 1e5);
             JSONArray a = new JSONArray(sp.getString("nights", "[]")), b = new JSONArray();
             for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optString("k").equals(night.optString("k"))) b.put(a.getJSONObject(i));
-            b.put(night); JSONArray cut = new JSONArray(); for (int i = Math.max(0, b.length() - 30); i < b.length(); i++) cut.put(b.get(i));
+            b.put(night); JSONArray cut = new JSONArray(); for (int i = Math.max(0, b.length() - 60); i < b.length(); i++) cut.put(b.get(i));
             ed.putString("nights", cut.toString());
         } catch (Exception e) { }
         ed.apply();

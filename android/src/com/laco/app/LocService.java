@@ -37,7 +37,7 @@ import org.json.JSONObject;
 
 public class LocService extends Service implements LocationListener, Runnable {
     static final String CHS = "servico";
-    static final String[] MOODS = {"Apaixonada(o)","Feliz","Carente","Com saudade","Animada(o)","Tranquila(o)","Cansada(o)","Estressada(o)","Triste","Chateada(o)","Magoada(o)","Surpresa(o)","Safadinha(o)","Ansiosa(o)","Doentinha(o)","Comemorando","Pensativa(o)","Entediada(o)","Com fome","Sensível","De TPM","Motivada(o)","Sobrecarregada(o)","Grata(o)"};
+    static final String[] MOODS = {"Apaixonada(o)","Feliz","Carente","Com saudade","Animada(o)","Tranquila(o)","Cansada(o)","Estressada(o)","Triste","Chateada(o)","Magoada(o)","Surpresa(o)","Safadinha(o)","Ansiosa(o)","Doentinha(o)","Comemorando","Pensativa(o)","Entediada(o)","Com fome","Sensível","De TPM","Motivada(o)","Sobrecarregada(o)","Grata(o)","Derretida(o)","Confiante","Com sono","Com vergonha","Em paz","Bagunceira(o)","Focada(o)","Com ciúme","Nervosa(o)","Chorando","Com preguiça","Neutra(o)","Com calor","Com frio","Gripada(o)","De ressaca"};
     HandlerThread ht; Handler h; SharedPreferences sp; SleepWatch sw;
     String token = null; long tokenExp = 0;
     Location last = null, anchor = null, geoAt = null; String addr = ""; long since = 0, lastPub = 0, wtT = 0, plT = 0; String wt = "—";
@@ -121,6 +121,7 @@ public class LocService extends Service implements LocationListener, Runnable {
                 poll(c);
                 try { if (sw != null) sw.tick(c); } catch (Exception e) { }
                 try { fotoDia(); } catch (Exception e) { }
+                try { Extras.tick(this, System.currentTimeMillis()); } catch (Exception e) { }
             }
         } catch (Exception e) { err("Servidor: " + e.getMessage()); }
         sp.edit().putLong("tickAt", System.currentTimeMillis()).apply();
@@ -213,15 +214,16 @@ public class LocService extends Service implements LocationListener, Runnable {
     }
     /* o que tá tocando: título vem do Spotify ou players compatíveis; senão só "Ouvindo música" */
 
+    String name0(JSONObject c) { return sp.getString("pName", "Teu amor"); }
     static String str(JSONObject f, String k) { JSONObject v = f.optJSONObject(k); if (v == null) return ""; String r = v.optString("stringValue", v.has("integerValue") ? v.optString("integerValue") : v.has("doubleValue") ? String.valueOf(Math.round(v.optDouble("doubleValue"))) : ""); return "null".equals(r) ? "" : r; }
 
     void poll(JSONObject c) throws Exception {
         String tk = token(c); long now = System.currentTimeMillis();
         if (now - plT > 5 * 60000 || placesDirty) { placesDirty = false; try { JSONObject cd = new JSONObject(Rest.call("GET", base(c) + "couples/" + c.optString("cid"), null, tk, null)).getJSONObject("fields");
-            JSONObject d = cd.optJSONObject("d"); String pj = d == null ? "" : str(d.getJSONObject("mapValue").getJSONObject("fields"), "places"); places = pj.length() > 0 ? new JSONArray(pj) : new JSONArray(); plT = now; } catch (Exception e) { } }
+            JSONObject d = cd.optJSONObject("d"); String pj = d == null ? "" : str(d.getJSONObject("mapValue").getJSONObject("fields"), "places"); places = pj.length() > 0 ? new JSONArray(pj) : new JSONArray(); plT = now; if (d != null) { JSONObject df = d.getJSONObject("mapValue").getJSONObject("fields"); WData2.couple(this, df); Extras.couple(this, c, df, name0(c), now); } } catch (Exception e) { } }
         JSONObject f = new JSONObject(Rest.call("GET", base(c) + "couples/" + c.optString("cid") + "/people/" + c.optString("pu"), null, tk, null)).optJSONObject("fields");
         if (f == null) return;
-        String name = str(f, "name"); if (name.length() == 0) name = "Teu amor";
+        String name = str(f, "name"); if (name.length() == 0) name = "Teu amor"; if (!name.equals(sp.getString("pName", ""))) sp.edit().putString("pName", name).apply();
         String locS = str(f, "loc"); JSONObject L = locS.length() > 0 ? new JSONObject(locS) : new JSONObject();
         boolean paused = L.optBoolean("paused", false), has = L.has("lat") && !paused;
         try { long la = Long.parseLong(str(f, "liveAt").length() > 0 ? str(f, "liveAt") : "0"); if (now - la < 90000 && !sp.getBoolean("paused", false)) { boolean was = partnerLive > now; partnerLive = now + 180000; if (!was) { ensureListening(true); } } } catch (Exception e) { }
@@ -231,12 +233,12 @@ public class LocService extends Service implements LocationListener, Runnable {
         String where = "";
         if (paused) where = "localização pausada"; else if (has) { String pl = placeAt(L.getDouble("lat"), L.getDouble("lng")); long ago = L.optLong("since", 0) > 0 ? Math.max(1, (now - L.optLong("since")) / 60000) : 0;
             if (pl != null) where = "em " + pl + (ago > 0 ? " há " + (ago < 60 ? ago + " min" : (ago / 60) + "h" + (ago % 60 > 0 ? " " + (ago % 60) + "min" : "")) : ""); }
-        try { if (WidgetStatus.ids(this).length > 0) { JSONObject w = new JSONObject().put("name", name).put("photo", str(f, "photo"));
+        try { if (G.any(this)) { JSONObject w = new JSONObject().put("name", name).put("photo", str(f, "photo"));
             String line = where; try { String sl = str(f, "slp"); if (sl.startsWith("{")) { JSONObject so = new JSONObject(sl); if ("dorme".equals(so.optString("st")) && now - so.optLong("since") < 16 * 3600000L) { long mm = (now - so.optLong("since")) / 60000; line = "😴 dormindo há " + (mm < 60 ? mm + " min" : (mm / 60) + "h" + String.format(Locale.US, "%02d", mm % 60)); } } } catch (Exception e) { }
             if (line.length() == 0) line = paused ? "localização pausada" : has ? L.optString("addr", "por aí") : "sem localização ainda"; w.put("line", line);
             if (has) { w.put("bat", L.optString("bat", "")).put("chg", L.optBoolean("chg")); if (last != null) { float[] r = new float[1]; Location.distanceBetween(last.getLatitude(), last.getLongitude(), L.getDouble("lat"), L.getDouble("lng"), r); w.put("dist", r[0] < 1000 ? Math.round(r[0]) + " m" : String.format(Locale.US, "%.1f km", r[0] / 1000).replace('.', ',')); } }
             try { w.put("mood", Integer.parseInt(str(f, "mood"))); } catch (Exception e) { }
-            sp.edit().putString("wstat", w.toString()).apply(); WidgetStatus.refresh(this); } } catch (Exception e) { }
+            sp.edit().putString("wstat", w.toString()).apply(); WData2.partner(this, f, name); G.refreshAll(this); } } catch (Exception e) { }
         if (sp.getBoolean("fixa", true)) PartnerNotif.show(this, name, where, paused ? "Localização pausada" : has ? L.optString("addr", "") : "Sem localização ainda", L.optString("bat", "—"), L.optBoolean("chg"), L.optString("net", "—"), L.optBoolean("wifi", L.optString("net", "").startsWith("Wi")), L.optString("wt", "—"), L.optInt("wc", -1), L.optBoolean("day", true), str(f, "photo"));
         /* avisos quando o app não tá aberto */
         SharedPreferences.Editor ed = sp.edit(); boolean bg = !MainActivity.visible;

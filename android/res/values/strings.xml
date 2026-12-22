@@ -3,4 +3,13 @@
     <string name="wstat">Status do teu amor: onde tá, bateria, humor, sono e um botão de carinho</string>
     <string name="wdays">Há quanto tempo vocês estão juntos, com a foto do casal</string>
     <string name="wdraw">O último desenho do casal</string>
+    <string name="w_casal">Fotos, dias juntos, match, status e atalhos</string>
+    <string name="w_lontra">A Lontrinha se mexe, e dá pra dar petisco e carinho daqui</string>
+    <string name="w_tama">Teu Tchamagotchi e como ele tá</string>
+    <string name="w_miss">Um toque manda saudade sem abrir o app</string>
+    <string name="w_match">A média de match das respostas de vocês</string>
+    <string name="w_pote">Um elogio do teu amor. Toca pra ver outro</string>
+    <string name="w_meta">Quanto falta pra meta de vocês</string>
+    <string name="w_data">Contagem pra próxima data de vocês</string>
+    <string name="w_sitio">Quantas plantas tão prontas pra colher</string>
 </resources>
