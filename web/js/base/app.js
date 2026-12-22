@@ -1,6 +1,13 @@
 /* ===== Núcleo do app: estado, telas base, render e ações ===== */
 /* abre gacha.html/pet.html num quadro já com a versão atualizada pela nuvem (o app monta a página) */
-window.mtFrame = (f, u) => { if (!f) return; let h = ''; try { const i = u.indexOf('?'), n = i < 0 ? u : u.slice(0, i), q = i < 0 ? '' : u.slice(i); h = window.Android && Android.page ? Android.page(n, q) : ''; } catch (e) { h = ''; } if (h) f.srcdoc = h; f.src = u; };
+/* instalação pela metade? inteiro.txt é o primeiro arquivo da lista: se não for da mesma versão do index, faltou coisa no caminho */
+window.mtPart = (() => { let v = null; return () => { if (v != null) return v; try { const A = window.Android; v = !!(A && A.page && A.page('index.html', '') && String(A.page('inteiro.txt', '')).trim() !== document.querySelector('meta[name=mt-web]').content); } catch (e) { v = false; } return v; }; })();
+const MT_NET = 'https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/';
+window.mtFrame = (f, u) => { if (!f) return; let h = ''; const i = u.indexOf('?'), n = i < 0 ? u : u.slice(0, i), q = i < 0 ? '' : u.slice(i);
+  const local = () => { try { h = window.Android && Android.page ? Android.page(n, q) : ''; } catch (e) { h = ''; } if (h) f.srcdoc = h; f.src = u; };
+  if (!mtPart()) return local();
+  /* faltou arquivo: abre a página (e as imagens dela) direto da internet até a próxima atualização completar */
+  fetch(MT_NET + n).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => { t = t.split('location.search').join(JSON.stringify(q)); f.srcdoc = t.replace(/<head[^>]*>/i, m => m + '<base href="' + MT_NET + '">'); }).catch(local); };
 const I={
 REQ:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>',
 MOOD:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6A3FD0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>',
