@@ -146,7 +146,7 @@
       cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); }
   }
   /* sapinhos pulam */
-  setInterval(() => { if (!isRain()) return; frogs.forEach(f => { if (Math.random() < .45 && f.hop < performance.now()) { const tx = (3.2 + Math.random() * 6) * TS, ty = (13.6 + Math.random() * 4.2) * TS; f.flip = tx > f.x; f.hop = performance.now() + 560; const sx = f.x, sy = f.y, t0 = performance.now(); const mv = () => { const p = Math.min(1, (performance.now() - t0) / 560); f.x = sx + (tx - sx) * p; f.y = sy + (ty - sy) * p; if (p < 1) requestAnimationFrame(mv); }; mv(); } }); }, 1500);
+  setInterval(() => { if (!isRain()) return; frogs.forEach(f => { if (Math.random() < .45 && f.hop < performance.now()) { const tx = (3.2 + Math.random() * 6) * TS, ty = (13.6 + Math.random() * 4.2) * TS; f.flip = tx < f.x; /* o sapo olha pra direita */ f.hop = performance.now() + 560; const sx = f.x, sy = f.y, t0 = performance.now(); const mv = () => { const p = Math.min(1, (performance.now() - t0) / 560); f.x = sx + (tx - sx) * p; f.y = sy + (ty - sy) * p; if (p < 1) requestAnimationFrame(mv); }; mv(); } }); }, 1500);
 
   /* ---------- chuva rega a horta ---------- */
   let rainMsg = 0;

@@ -385,11 +385,15 @@ const ANIMALS = [
   { id: 'fuba', n: 'Fubá', t: 'pata', sp: 'duck', a: LAKE, swim: 1, prod: ['pena', 12 * H_], idle: [7, 2], walk: [8, 4], spd: 6 },
   { id: 'pacoca', n: 'Paçoca', t: 'pato', sp: 'duck2', a: LAKE, swim: 1, prod: ['pena', 12 * H_], idle: [7, 2], walk: [8, 4], spd: 6 },
   { id: 'neve', n: 'Neve', t: 'cisne', sp: 'swan', a: LAKE, swim: 1, prod: null, idle: [7, 2], walk: [8, 3], spd: 5 },
-  { id: 'gustavo', n: 'Gustavo', t: 'ganso', sp: 'goose', a: GOOSEA, prod: ['pena', 12 * H_], idle: [0, 2], walk: [2, 12], spd: 10 }];
+  { id: 'gustavo', n: 'Gustavo', t: 'ganso', sp: 'goose', a: GOOSEA, prod: ['pena', 12 * H_], idle: [0, 2], walk: [1, 6], spd: 10 }];
 ANIMALS.forEach((a, i) => { a.px = (a.a.x0 + .5 + ((i * 37) % 10) / 10 * (a.a.x1 - a.a.x0)) * TS; a.py = (a.a.y0 + .6 + ((i * 53) % 10) / 10 * (a.a.y1 - a.a.y0)) * TS; a.wait = 1 + i % 4; a.moving = false; a.flip = false; });
 const anS = (s, id) => { s.an = s.an || {}; return s.an[id] = s.an[id] || { p: 0, h: 0, pet: '' }; };
 const anReady = (a, now) => a.prod && now - ((S.an || {})[a.id] || { p: 0 }).p >= a.prod[1] * T;
-const capi = { x: 18 * TS, y: 16 * TS + 6 };
+const capi = { x: 16 * TS + 2, y: 17 * TS + 10 };
+/* quem nada desvia da capivara, da lontra e dos outros */
+function swimApart(dt) { const lo = window.FZX && FZX.lo ? FZX.lo() : null, W = ANIMALS.filter(a => a.swim), ob = [capi, ...(lo ? [lo] : [])].map(o => ({ px: o.x, py: o.y, r: 25 }));
+  W.forEach(a => { [...ob, ...W.filter(b => b !== a)].forEach(o => { const dx = a.px - o.px || .1, dy = (a.py - o.py) * 1.5, d = Math.hypot(dx, dy), R = o.r || 21; if (d >= R) return; const f = (R - d) * 2.4 * dt; a.px += dx / d * f; a.py += dy / d * f; if (a.moving) { a.moving = false; a.wait = .5 + Math.random(); } if (Math.abs(dx) > 4) a.flip = dx > 0; });
+    a.px = Math.max((a.a.x0 + .3) * TS, Math.min((a.a.x1 + .7) * TS, a.px)); a.py = Math.max((a.a.y0 + .3) * TS, Math.min((a.a.y1 + .9) * TS, a.py)); }); }
 
 /* ================= tela ================= */
 const cv = $('cv'), cx = cv.getContext('2d'); let SC = 3, DPR = 1, VW = 0, VH = 0, cam = { x: 0, y: 0 };
@@ -458,7 +462,7 @@ function draw(t) { if (scene === 'in') return drawIn(t); const now = NOW(); cx.s
   for (let x = PEN.x0; x <= PEN.x1; x++) { const top = x === PEN.x0 || x === PEN.x1; }
   /* galinhas, vaca e capivara */
   const ZZ = !!(window.FZX && FZX.sleep && FZX.sleep());
-  chickens.forEach(c => ents.push({ y: c.py, d: () => { const row = c.moving ? 2 : 0, n = c.moving ? 8 : 2; const fr = ZZ ? 0 : Math.floor(t / (c.moving ? 90 : 400) + c.i) % n; cx.save(); cx.translate(Math.round(c.px), Math.round(c.py)); if (c.flip) cx.scale(-1, 1); cx.drawImage(IMG[c.sp], fr * 32, row * 32, 32, 32, -16, -24, 32, 32); cx.restore(); if (ZZ) FZX.zz(c.px + 4, c.py - 20, t + c.i * 500); } }));
+  chickens.forEach(c => ents.push({ y: c.py, d: () => { const pk = !c.moving && c.peck; /* linhas da folha: 0 parada, 1 andando, 2 ciscando */ const row = c.moving ? 1 : pk ? 2 : 0, n = c.moving ? 6 : pk ? 8 : 2; const fr = ZZ ? 0 : Math.floor(t / (c.moving ? 100 : pk ? 130 : 400) + c.i) % n; cx.save(); cx.translate(Math.round(c.px), Math.round(c.py)); if (c.flip) cx.scale(-1, 1); cx.drawImage(IMG[c.sp], fr * 32, row * 32, 32, 32, -16, -24, 32, 32); cx.restore(); if (ZZ) FZX.zz(c.px + 4, c.py - 20, t + c.i * 500); } }));
   FT.forEach(ft => ents.push({ y: ft.y * TS + 13, d: () => cx.drawImage(IMG.fence, ft.p[0] * 16, ft.p[1] * 16, 16, 16, ft.x * TS, ft.y * TS, 16, 16) }));
   ANIMALS.forEach((a, i) => ents.push({ y: a.py, d: () => { const [row, n] = a.moving ? a.walk : a.idle; const fr = ZZ ? 0 : Math.floor(t / (a.moving ? 110 : 450) + i) % n; cx.save(); cx.translate(Math.round(a.px), Math.round(a.py)); if (a.flip) cx.scale(-1, 1); cx.drawImage(IMG[a.sp], fr * 32, row * 32, 32, 32, -16, -26, 32, 32); cx.restore();
     if (ZZ && !a.swim) FZX.zz(a.px + 6, a.py - 26, t + i * 300); if (anReady(a, now)) drawIc(ITEMS[a.prod[0]].ic, a.px - 4, a.py - 32 + Math.sin(t / 300 + i), 8); } }));
@@ -502,10 +506,11 @@ function step(dt) { const sp = 64 * dt; if (pl.path.length) { const [nx, ny] = p
     else { mate.dir = mp.d || 0; mate.flip = !!mp.f; const fresh = NOW() - mp.ts < 1500 && mp.a && ROWS[mp.a] != null; if (fresh) { if (mate.anim !== mp.a) mate.t0 = performance.now(); mate.anim = mp.a; } else if (mate.anim !== 'idle' && !(mp.a && ROWS[mp.a] != null && NOW() - mp.ts < 1500)) mate.anim = 'idle'; } }
   /* bichos passeando (à noite dormem) */
   const zz = !!(window.FZX && FZX.sleep && FZX.sleep()); if (zz) { chickens.forEach(c => c.moving = false); ANIMALS.forEach(a => { if (!a.swim) a.moving = false; }); }
-  if (!zz) chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; c.flip = dx < 0; } }
+  if (!zz) chickens.forEach(c => { if (c.moving) { const dx = c.tx - c.px, dy = c.ty - c.py, d = Math.hypot(dx, dy); if (d < 1) { c.moving = false; c.wait = 1 + Math.random() * 4; c.peck = Math.random() < .6; } else { c.px += dx / d * 14 * dt; c.py += dy / d * 14 * dt; if (Math.abs(dx) > .5) c.flip = dx > 0; /* o desenho olha pra esquerda */ } }
     else if ((c.wait -= dt) <= 0) { c.tx = (PEN.x0 + .5 + Math.random() * (PEN.x1 - PEN.x0)) * TS; c.ty = (PEN.y0 + .6 + Math.random() * (PEN.y1 - PEN.y0)) * TS; c.moving = true; } });
   ANIMALS.forEach(a => { if (zz && !a.swim) return; if (a.moving) { const dx = a.tx - a.px, dy = a.ty - a.py, d = Math.hypot(dx, dy); if (d < 1) { a.moving = false; a.wait = 2 + Math.random() * 6; } else { a.px += dx / d * a.spd * dt; a.py += dy / d * a.spd * dt; if (Math.abs(dx) > .5) a.flip = dx > 0; /* os desenhos dos bichos olham pra esquerda */ } }
     else if ((a.wait -= dt) <= 0) { a.tx = (a.a.x0 + Math.random() * (a.a.x1 - a.a.x0) + .5) * TS; a.ty = (a.a.y0 + Math.random() * (a.a.y1 - a.a.y0) + .6) * TS; a.moving = true; } });
+  swimApart(dt);
 }
 
 /* ================= tocar no mapa ================= */
@@ -945,7 +950,7 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
       cx.setTransform(k, 0, 0, k, -Math.round(cam.x * k), -Math.round(cam.y * k)); }
   }
   /* sapinhos pulam */
-  setInterval(() => { if (!isRain()) return; frogs.forEach(f => { if (Math.random() < .45 && f.hop < performance.now()) { const tx = (3.2 + Math.random() * 6) * TS, ty = (13.6 + Math.random() * 4.2) * TS; f.flip = tx > f.x; f.hop = performance.now() + 560; const sx = f.x, sy = f.y, t0 = performance.now(); const mv = () => { const p = Math.min(1, (performance.now() - t0) / 560); f.x = sx + (tx - sx) * p; f.y = sy + (ty - sy) * p; if (p < 1) requestAnimationFrame(mv); }; mv(); } }); }, 1500);
+  setInterval(() => { if (!isRain()) return; frogs.forEach(f => { if (Math.random() < .45 && f.hop < performance.now()) { const tx = (3.2 + Math.random() * 6) * TS, ty = (13.6 + Math.random() * 4.2) * TS; f.flip = tx < f.x; /* o sapo olha pra direita */ f.hop = performance.now() + 560; const sx = f.x, sy = f.y, t0 = performance.now(); const mv = () => { const p = Math.min(1, (performance.now() - t0) / 560); f.x = sx + (tx - sx) * p; f.y = sy + (ty - sy) * p; if (p < 1) requestAnimationFrame(mv); }; mv(); } }); }, 1500);
 
   /* ---------- chuva rega a horta ---------- */
   let rainMsg = 0;
@@ -1186,9 +1191,9 @@ Promise.all(NAMES.map(load)).then(() => { resize(); buildBG(); document.querySel
   let LO = EMBED ? null : { n: 'Lontrinha', ok: true };
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'fzState' && 'lo' in d) LO = d.lo || null; });
   const loHere = () => { if (!LO || !LO.ok) return false; if (Q.get('lontra') === '1') return true; const h = new Date().getHours(); return (h >= 10 && h < 12) || (h >= 15 && h < 18); };
-  const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + Math.cos(a) * 24, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
+  const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + 11 + Math.cos(a) * 20, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
   const LOF = ['Que água boa! 💦', 'Vim nadar no lago de vocês!', 'Aqui tem muito peixe, viu? 🐟', 'Amo visitar a fazendinha 💗', 'Olha eu boiando!'];
-  let loSay = null;
+  let loSay = null; FZX.lo = () => loHere() ? loPos(performance.now()) : null;
   function loTap() { const first = (S.loP || {})[ME] !== dayKey(), p = loPos(performance.now()); loSay = { x: pickR(LOF), t: performance.now() }; float('💗', p.x, p.y - 26); sfx('pop');
     if (!first) return;
     const f = rollFish(false); act(s => { s.loP = s.loP || {}; s.loP[ME] = dayKey(); add(s, f[0], 1); s.xp += 4; }, 'brincou com a ' + LO.n + ' no lago 🦦'); if (EMBED) parent.postMessage({ t: 'fzLo' }, '*'); toast(`🦦 ${LO.n} pescou ${f[1].endsWith('a') ? 'uma' : 'um'} ${f[1].toLowerCase()} pra vocês!`); }

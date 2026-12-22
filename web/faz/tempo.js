@@ -41,9 +41,9 @@
   let LO = EMBED ? null : { n: 'Lontrinha', ok: true };
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'fzState' && 'lo' in d) LO = d.lo || null; });
   const loHere = () => { if (!LO || !LO.ok) return false; if (Q.get('lontra') === '1') return true; const h = new Date().getHours(); return (h >= 10 && h < 12) || (h >= 15 && h < 18); };
-  const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + Math.cos(a) * 24, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
+  const loPos = t => { const cX = (POND.x0 + POND.x1 + 1) / 2 * TS, cY = (POND.y0 + POND.y1 + 1) / 2 * TS + 4, a = t / 5200; return { x: cX + 11 + Math.cos(a) * 20, y: cY + Math.sin(a) * 12, l: Math.sin(a) > 0 }; };
   const LOF = ['Que água boa! 💦', 'Vim nadar no lago de vocês!', 'Aqui tem muito peixe, viu? 🐟', 'Amo visitar a fazendinha 💗', 'Olha eu boiando!'];
-  let loSay = null;
+  let loSay = null; FZX.lo = () => loHere() ? loPos(performance.now()) : null;
   function loTap() { const first = (S.loP || {})[ME] !== dayKey(), p = loPos(performance.now()); loSay = { x: pickR(LOF), t: performance.now() }; float('💗', p.x, p.y - 26); sfx('pop');
     if (!first) return;
     const f = rollFish(false); act(s => { s.loP = s.loP || {}; s.loP[ME] = dayKey(); add(s, f[0], 1); s.xp += 4; }, 'brincou com a ' + LO.n + ' no lago 🦦'); if (EMBED) parent.postMessage({ t: 'fzLo' }, '*'); toast(`🦦 ${LO.n} pescou ${f[1].endsWith('a') ? 'uma' : 'um'} ${f[1].toLowerCase()} pra vocês!`); }
