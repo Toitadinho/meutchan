@@ -152,7 +152,7 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 
 /* ---------- sala ---------- */
 let bgC = null, bgKey = '';
-function roomBg(room) { const k = room.parede + '|' + room.chao; if (bgC && bgKey === k) return bgC; bgC = document.createElement('canvas'); bgC.width = RW; bgC.height = RH; const g = bgC.getContext('2d');
+function roomBg(room) { const k = room.parede + '|' + room.chao; if (bgC && bgKey === k) return bgC; bgC = document.createElement('canvas'); bgC.addEventListener('contextrestored', () => { bgC = null; }); bgC.width = RW; bgC.height = RH; const g = bgC.getContext('2d');
   wallPaint(g, room.parede, RW, FLOORY); floorPaint(g, room.chao, RW, RH - FLOORY, FLOORY);
   g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, FLOORY, RW, 3); g.fillStyle = '#FFFFFF'; g.fillRect(0, FLOORY - 4, RW, 4); g.fillStyle = '#D9C9D0'; g.fillRect(0, FLOORY - 1, RW, 1);
   const sh = g.createLinearGradient(0, 0, 0, FLOORY); sh.addColorStop(0, 'rgba(0,0,0,.10)'); sh.addColorStop(.25, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(0, 0, RW, FLOORY); bgKey = k; return bgC; }

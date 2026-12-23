@@ -747,7 +747,7 @@ const lookOf = n => Object.assign({}, LOOK_DEF[n] || LOOK_DEF.Rapha, (S.looks ||
 const layers = L => ['base', 'shoes_' + L.shoes, 'pants_' + L.pants + '_' + L.pc, 'shirt_' + L.shirt + '_' + L.sc, 'hair' + L.hair + '_' + L.hc].concat(L.hat ? ['hat_farmer'] : [], ['hands', 'tools']);
 const LIMG = {}, LCV = {};
 const limg = n => LIMG[n] || (LIMG[n] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'faz/look/' + n + '.png'; }));
-function buildLook(L) { const key = layers(L).join('|'); if (LCV[key]) return LCV[key]; const c = document.createElement('canvas'); c.width = 576; c.height = 64 * 21; c.ready = false; LCV[key] = c;
+function buildLook(L) { const key = layers(L).join('|'); if (LCV[key]) return LCV[key]; const c = document.createElement('canvas'); c.width = 576; c.height = 64 * 21; c.ready = false; LCV[key] = c; c.addEventListener('contextrestored', () => { delete LCV[key]; });
   Promise.all(layers(L).map(limg)).then(ims => { const g = c.getContext('2d'); ims.forEach(im => im && g.drawImage(im, 0, 0)); c.ready = true; }); return c; }
 function charImg(n) { const c = buildLook(lookOf(n)); return c.ready ? c : IMG['p_' + (n === 'Grid' ? 'grid' : 'rapha')]; }
 

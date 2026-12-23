@@ -238,10 +238,19 @@ const SIZE = [17, 14, 18, 21, 23];
 /* rosto de cada bicho, em pixels da imagem: olhos (e), boca pra apagar (m), ou só o centro da boca (c). p/mp = tamanho do quadradinho */
 const FACES = {"brasinha":{"e":[[27,85,46,107],[75,85,94,107]],"m":[47,105,74,118],"skin":[212,216,189],"eye":[35,38,17]},"chama":{"e":[[16,85,32,109],[55,85,75,110]],"m":[29,109,56,122],"skin":[212,216,191],"eye":[35,36,18]},"magmago":{"e":[[60,74,75,90],[93,74,107,90]],"m":[69,99,100,117],"skin":[58,66,51],"eye":[242,251,232],"dark":1,"ms":[115,124,104]},"vulcao":{"e":[[91,60,107,72],[119,60,137,72]],"m":null,"skin":[50,60,46],"eye":[240,245,225],"dark":1,"c":[114,79],"mp":4},"bitinho":{"e":[[15,50,31,73],[58,50,74,73]],"m":[33,75,55,82],"skin":[202,206,179],"eye":[25,32,16]},"nologico":{"e":[[38,60,49,77],[77,60,88,77]],"m":[51,79,76,87],"skin":[53,61,46],"eye":[235,243,222],"dark":1},"tecnomago":{"e":[[69,53,81,70],[108,53,120,70]],"m":[84,73,107,79],"skin":[72,81,62],"eye":[237,242,219],"dark":1,"mp":4},"nucleo":{"e":[[128,44,138,55],[155,44,166,55]],"m":null,"skin":[28,38,28],"eye":[248,252,240],"dark":1,"c":[147,54],"p":3,"mp":3},"broto":{"e":[[21,88,39,109],[65,88,83,109]],"m":[40,106,64,118],"skin":[198,204,170],"eye":[38,44,30]},"esporo":{"e":[[56,89,70,110],[90,89,105,110]],"m":[70,110,89,118],"skin":[211,215,188],"eye":[15,23,2]},"druida":{"e":[[84,73,102,91],[122,73,142,91]],"m":[95,97,127,110],"skin":[182,193,154],"eye":[6,18,0]},"anciao":{"e":[[84,96,104,115],[118,96,139,115]],"m":[95,121,127,131],"skin":[180,183,150],"eye":[20,27,11]},"sombra":{"e":[[34,50,52,74],[77,50,96,74]],"m":[54,73,76,83],"skin":[44,50,40],"eye":[242,246,229],"dark":1},"espectro":{"e":[[80,51,98,76],[118,51,137,76]],"m":[97,78,120,90],"skin":[41,49,36],"eye":[244,252,231],"dark":1},"arauto":{"e":[[110,58,132,79],[145,58,167,79]],"m":null,"skin":[43,49,39],"eye":[241,249,228],"dark":1,"c":[138,87]},"soberano":{"e":[[121,64,142,81],[156,64,176,81]],"m":null,"skin":[47,55,40],"eye":[248,255,239],"dark":1,"c":[149,89]}};
 const VAR = {};
+/* Os desenhos prontos (piscando, feliz, com cor, dormindo) ficam na memória comum: na memória de vídeo o Android apaga quando ela aperta, e o bichinho sumia da tela */
+const g2 = c => c.getContext('2d', { willReadFrequently: true });
+const prova = document.createElement('canvas'); prova.width = prova.height = 12;
+/* o desenho ainda tem alguma coisa? No celular a página não pode ler os pixels (cego = 1): aí o desenho em uso é refeito a cada 15 s */
+let cego = 0, refT = 0;
+function vivo(c) { if (!c.width || !c.height) return false; if (cego) return true; try { const x = g2(prova); x.clearRect(0, 0, 12, 12); x.drawImage(c, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) return true; return false; } catch (e) { cego = 1; return true; } }
+function refaz() { Object.keys(tintCache).forEach(k => delete tintCache[k]); Object.keys(VAR).forEach(k => delete VAR[k]); Object.keys(faceCache).forEach(k => delete faceCache[k]); imgCache = { id: '', url: '' }; homeFm = ''; Object.keys(IMG).forEach(mkVars); }
+let provaT = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refaz(); });
 const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
 function mkVars(k) { const f = FACES[k], im = IMG[k]; if (!f || !im.naturalWidth || VAR[k]) return; VAR[k] = {};
   const p = f.p || 5, PINK = f.dark ? 'rgba(232,128,146,.75)' : 'rgba(236,120,138,.62)';
-  ['closed', 'happy', 'pain', 'open'].forEach(mode => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  ['closed', 'happy', 'pain', 'open'].forEach(mode => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = g2(c); x.drawImage(im, 0, 0);
     if (mode !== 'open') f.e.forEach(([x0, y0, x1, y1], i) => { x.fillStyle = rgb(f.skin); x.fillRect(x0, y0, x1 - x0, y1 - y0); x.fillStyle = rgb(f.eye);
       const n = Math.max(4, Math.round((x1 - x0 + 4) / p)), bx = Math.round((x0 + x1) / 2 - n * p / 2), cy = Math.round((y0 + y1) / 2 - p / 2), q = (a, b, w) => x.fillRect(bx + a * p, cy + b * p, (w || 1) * p, p);
       if (mode === 'closed') { q(0, 0); q(n - 1, 0); q(1, 1, n - 2); }
@@ -262,14 +271,14 @@ const iconUp = (m, x0, y0) => m.forEach((r, j) => [...r].forEach((c, i) => { if 
 const tintCache = {};
 function tinted(k, col, srcIm, tag) { const id = k + col + (tag || ''); if (tintCache[id]) return tintCache[id]; const im = srcIm || IMG[k];
   const iw = im.naturalWidth || (im instanceof HTMLCanvasElement ? im.width : 0), ih = im.naturalHeight || (im instanceof HTMLCanvasElement ? im.height : 0); if (!iw || !ih) return im;
-  const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = iw; c.height = ih; const x = g2(c);
   x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .55; x.fillStyle = col; x.fillRect(0, 0, iw, ih); x.globalAlpha = .18; x.fillStyle = '#fff'; x.fillRect(0, 0, iw, ih);
   tintCache[id] = c; return c; }
 /* versão dormindo (escura, com contorno claro pra não sumir no fundo) e versão invertida (piscada), sem usar filtro */
 function shade(src, id, inv) { const key = 'sh|' + id + (inv ? '|i' : ''); if (tintCache[key]) return tintCache[key]; const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height; if (!w || !h) return src;
-  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, a = mk(), x = a.getContext('2d');
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, a = mk(), x = g2(a);
   x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = inv ? 'rgba(235,242,220,.85)' : 'rgba(18,26,16,.34)'; x.fillRect(0, 0, w, h);
-  if (!inv) { const o = mk(), y = o.getContext('2d'); y.drawImage(src, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#8FA07C'; y.fillRect(0, 0, w, h); const b = mk(), z = b.getContext('2d'); [[-3, 0], [3, 0], [0, -3], [0, 3]].forEach(([p, q]) => z.drawImage(o, p, q)); z.drawImage(a, 0, 0); tintCache[key] = b; return b; }
+  if (!inv) { const o = mk(), y = g2(o); y.drawImage(src, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#8FA07C'; y.fillRect(0, 0, w, h); const b = mk(), z = g2(b); [[-3, 0], [3, 0], [0, -3], [0, 3]].forEach(([p, q]) => z.drawImage(o, p, q)); z.drawImage(a, 0, 0); tintCache[key] = b; return b; }
   tintCache[key] = a; return a; }
 function imgBox(k, maxH) { const im = IMG[k]; if (!im || !im.naturalWidth) return null; const sc = Math.min(maxH / im.naturalHeight, 30 / im.naturalWidth); return { w: im.naturalWidth * sc, h: im.naturalHeight * sc }; }
 
@@ -486,7 +495,9 @@ function sceneMartelo(now) { const g = game, left = Math.max(0, 30 - (now - g.t0
 function clickMartelo(cx, cy) { const g = game; if (g.over) { mode = 'games'; renderUI(); return; } for (let i = 0; i < 9; i++) { const x = 4 + (i % 3) * 13, y = 8 + Math.floor(i / 3) * 9; if (cx >= x && cx < x + 12 && cy >= y - 1 && cy < y + 9 && g.holes[i]) { g.holes[i] = 0; g.score++; g.hit = i; g.hitT = performance.now(); } } }
 
 /* ============ RENDER ============ */
-function paint(now) { on = new Uint8Array(W * H); txt = []; imgs = []; extraPx = []; topPx = [];
+let pintaErr = 0;
+function paint(now) { requestAnimationFrame(paint); try { pinta(now); } catch (e) { if (!pintaErr++) { console.warn('pet', e); try { refaz(); } catch (x) {} } } }
+function pinta(now) { on = new Uint8Array(W * H); txt = []; imgs = []; extraPx = []; topPx = [];
   if (mode === 'pet') scenePet(now); else if (mode === 'rip') sceneRip(now); else if (mode === 'visit') sceneVisit(now); else if (mode === 'stats') sceneStats(); else if (mode === 'games') sceneGames(); else if (mode === 'velha') sceneVelha(); else if (mode === 'jokenpo') sceneJokenpo(now); else if (mode === 'pegar') scenePegar(now); else if (mode === 'martelo') sceneMartelo(now);
   const x = cv.getContext('2d'), dark = S.sleep && mode === 'pet', inv = flash % 2 === 1;
   x.setTransform(1, 0, 0, 1, 0, 0); const dpr = cv.width / CW; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = dark ? '#3C4733' : '#B9C6A5'; OY = gameOY(); x.fillRect(0, 0, CW, CH); x.translate(OX, OY);
@@ -494,11 +505,11 @@ function paint(now) { on = new Uint8Array(W * H); txt = []; imgs = []; extraPx =
   for (let j = -et; j < H + eb; j++) for (let i = -ex; i < W + ex; i++) { const inR = i >= 0 && j >= 0 && i < W && j < H; let v = inR ? on[j * W + i] : 0; if (inv) v = v ? 0 : 1;
     const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; x.fillStyle = v === 1 ? (dark ? '#9FB08C' : '#1E2A1C') : v === 2 ? (dark ? '#7D8E6C' : '#7E8C70') : v === 3 ? (dark ? '#B7C5A4' : pc[3]) : v === 4 ? (dark ? '#8C9C7B' : pc[4]) : v === 5 ? (dark ? 'rgba(255,255,255,.08)' : 'rgba(30,42,28,.2)') : (dark ? 'rgba(0,0,0,.12)' : 'rgba(30,42,28,.07)'); x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }
   if (extraPx.length) { x.fillStyle = dark ? '#9FB08C' : '#1E2A1C'; extraPx.forEach(([i, j]) => { if (i >= 0 && i < W && j >= -et && j < H + eb) x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }); }
-  imgs.forEach(o => { const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; const vm = VMODE[o.fm], base = (vm && VAR[o.k] && VAR[o.k][vm]) || IMG[o.k]; const src = o.pet && S.color !== 'classico' ? tinted(o.k, pc[3], base, vm) : base; const sid = o.k + (o.pet ? S.color : '') + (vm || ''), im2 = dark || inv ? shade(src, sid, inv) : src; x.save(); x.imageSmoothingEnabled = true;
+  const conf = now - provaT > 700; if (conf) provaT = now; if (cego && now - refT > 15000) { refT = now; const k = curKey(); Object.keys(tintCache).forEach(i => delete tintCache[i]); delete VAR[k]; mkVars(k); }
+  imgs.forEach(o => { const pc = COLORS.find(c => c[0] === S.color) || COLORS[0]; const vm = VMODE[o.fm], base = (vm && VAR[o.k] && VAR[o.k][vm]) || IMG[o.k]; const src = o.pet && S.color !== 'classico' ? tinted(o.k, pc[3], base, vm) : base; const sid = o.k + (o.pet ? S.color : '') + (vm || ''), im2 = dark || inv ? shade(src, sid, inv) : src; if (conf && im2.getContext && !vivo(im2)) { refaz(); return; } x.save(); x.imageSmoothingEnabled = true;
     if (o.flip) { x.translate((o.x + o.w) * cell, 0); x.scale(-1, 1); x.drawImage(im2, 0, o.y * cell, o.w * cell, o.h * cell); } else x.drawImage(im2, o.x * cell, o.y * cell, o.w * cell, o.h * cell); x.restore(); });
   if (topPx.length) { topPx.forEach(o => { if (o.bg) { const [a, b, w, h] = o.bg; x.fillStyle = dark ? '#7E8C6C' : '#E4ECD2'; x.fillRect(a * cell - 1, b * cell - 1, w * cell + 1, h * cell + 1); } }); x.fillStyle = dark ? '#9FB08C' : '#1E2A1C'; topPx.filter(o => !o.bg).forEach(([i, j]) => { if (i >= 0 && i < W && j >= -et && j < H) x.fillRect(i * cell, j * cell, cell - 1, cell - 1); }); }
-  x.fillStyle = '#1E2A1C'; txt.forEach(t => { x.font = `${t.b} ${t.sz * cell}px Silkscreen, monospace`; x.textAlign = t.al; x.textBaseline = 'middle'; x.fillText(t.s, t.x * cell, t.y * cell); });
-  requestAnimationFrame(paint); }
+  x.fillStyle = '#1E2A1C'; txt.forEach(t => { x.font = `${t.b} ${t.sz * cell}px Silkscreen, monospace`; x.textAlign = t.al; x.textBaseline = 'middle'; x.fillText(t.s, t.x * cell, t.y * cell); }); }
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), cx = (e.clientX - r.left - OX) / cell, cy = (e.clientY - r.top - OY) / cell;
   if (mode === 'pet') { if (S.stage === 0) hatch(); else if (S.toy && cx < 11 && cy > H - 11 && !S.sleep && !A) { anim('toy', 2000, () => { apply({ feliz: 8 }, 'feliz'); toast('Brincou com o brinquedo! Felicidade +8'); }); } else if (!S.sleep && !A) { hop = 2; setTimeout(() => hop = 0, 180); } }
   else if (mode === 'stats') { mode = 'pet'; sub = null; renderUI(); }
@@ -608,7 +619,7 @@ setInterval(() => { const now = Date.now(), dh = (now - last) / 36e5 * S.speed; 
 const NEED = { fome: 'Tô com fome', higiene: 'Preciso de um banho', saude: 'Tô dodói, me dá remédio', energia: 'Tô com soninho', feliz: 'Brinca comigo?', intel: 'Quero estudar' };
 let lastState = '', imgCache = { id: '', url: '' };
 function petImg() { if (S.line < 0) return ''; const k = curKey(), id = k + S.color; if (imgCache.id === id) return imgCache.url; let url = 'sp/' + k + '.png';
-  if (S.color !== 'classico' && IMG[k] && IMG[k].naturalWidth) try { const pc = COLORS.find(c => c[0] === S.color); url = tinted(k, pc[3]).toDataURL(); } catch (e) {} if (IMG[k] && IMG[k].naturalWidth) imgCache = { id, url }; return url; }
+  if (S.color !== 'classico' && IMG[k] && IMG[k].naturalWidth) try { const pc = COLORS.find(c => c[0] === S.color); let t = tinted(k, pc[3]); if (t.getContext && !vivo(t)) { refaz(); t = tinted(k, pc[3]); } url = t.toDataURL(); } catch (e) {} if (IMG[k] && IMG[k].naturalWidth) imgCache = { id, url }; return url; }
 function postState() { const low = Object.entries(S.st).sort((a, b) => a[1] - b[1])[0];
   const msg = mode === 'rip' ? 'Descanse em paz' : S.line < 0 ? 'Escolham um ovo!' : S.stage === 0 ? 'Choca meu ovo!' : S.sleep ? 'Zzz...' : low[1] < 30 ? NEED[low[0]] : 'Tô feliz!';
   const st = {}; Object.keys(S.st).forEach(k => st[k] = Math.round(S.st[k]));
@@ -623,7 +634,7 @@ let faceT = 0;
 function postFace() { if (S.line < 0) return; const k = curKey(); const f = homeFace(), vm = VMODE[f] || '', id = k + S.color + vm; if (id === homeFm && Date.now() - faceT < 2500) return; faceT = Date.now();
   let url = faceCache[id]; if (!url) { const im = IMG[k]; if (!im || !im.naturalWidth) return; const base = (vm && VAR[k] && VAR[k][vm]) || im;
     try { let src = base; if (S.color !== 'classico') { const pc = COLORS.find(c => c[0] === S.color); src = tinted(k, pc[3], base, vm); }
-      const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height; c.getContext('2d').drawImage(src, 0, 0); url = c.toDataURL(); faceCache[id] = url; } catch (e) { return; } }
+      const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height; if (src.getContext && !vivo(src)) { refaz(); return; } g2(c).drawImage(src, 0, 0); url = c.toDataURL(); faceCache[id] = url; } catch (e) { return; } }
   homeFm = id; parent.postMessage({ t: 'petFace', url, sleep: !!S.sleep, dead: mode === 'rip' }, '*'); }
 if (EMBED) setInterval(postFace, 110);
 if (EMBED) { window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petPoke') { pokeT = Date.now(); homeFm = ''; } if (d.t === 'coins') { S.coins = d.n; coinSync = d.n; renderUI(); } if (d.t === 'petLoad' && d.s) { /* cosméticos comprados são do casal: junta o que cada um comprou */ const uni = [...new Set([...(S.owned || []), ...(d.s.owned || [])])], extra = uni.length > (d.s.owned || []).length; d.s.owned = uni; if (uni.length > (S.owned || []).length) { S.owned = uni; try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } if (extra) setTimeout(postFull, 300); }
