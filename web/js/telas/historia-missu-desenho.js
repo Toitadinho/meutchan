@@ -37,14 +37,14 @@
     const L = (S.stories || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || ''));
     el.innerHTML = L.map(s => `<div class="card col hsCard" onclick="hsOpen(${s.id})"><div style="font-size:12px;font-weight:900;color:var(--pri2)">${dLong(s.d)}</div><div style="font-size:18px;font-weight:900">${esc(s.t)}</div>
       <div style="font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap">${esc(s.x)}</div>
-      ${s.ph && s.ph.length ? `<div class="row" style="gap:8px">${s.ph.map(u => `<img src="${u}" alt="" style="width:31%;aspect-ratio:1;object-fit:cover;border-radius:14px">`).join('')}</div>` : ''}
+      ${s.ph && s.ph.length ? `<div class="row" style="gap:8px">${s.ph.map(u => `<span class="hs-f" style="width:31%"><img src="${u}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"></span>`).join('')}</div>` : ''}
       ${s.rx && Object.keys(s.rx).length ? `<div class="row" style="gap:6px;flex-wrap:wrap">${rxSum(s)}</div>` : ''}</div>`).join('') ||
       '<div class="card mut" style="text-align:center">Ainda não tem nenhum momento. Escreve o primeiro!</div>';
   };
   window.hsOpen = id => { const s = (S.stories || []).find(x => x.id === id); if (!s) return; hsOpenId = id; const mine = (s.rx || {})[meKey()];
     const thr = (s.rx || {})[themKey()];
     $('hsBox').innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--pri2)">${dLong(s.d)}</div><h2 style="margin:0">${esc(s.t)}</h2>
-      ${s.ph && s.ph.length ? `<div style="display:grid;grid-template-columns:${s.ph.length === 1 ? '1fr' : '1fr 1fr'};gap:8px">${s.ph.map((u, i) => `<img src="${u}" alt="Foto ${i + 1}" onclick="phOpen(${i})" style="width:100%;${s.ph.length === 3 && i === 0 ? 'grid-column:1/3;aspect-ratio:16/10' : 'aspect-ratio:1'};object-fit:cover;border-radius:16px;cursor:zoom-in">`).join('')}</div>` : ''}
+      ${s.ph && s.ph.length ? `<div style="display:grid;grid-template-columns:${s.ph.length === 1 ? '1fr' : '1fr 1fr'};gap:8px">${s.ph.map((u, i) => `<span class="hs-f"${s.ph.length === 3 && i === 0 ? ' style="grid-column:1/3"' : ''}><img src="${u}" alt="Foto ${i + 1}" onclick="phOpen(${i})" style="width:100%;${s.ph.length === 3 && i === 0 ? 'aspect-ratio:16/10' : 'aspect-ratio:1'};object-fit:cover;border-radius:16px;cursor:zoom-in"></span>`).join('')}</div>` : ''}
       <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>
       <div class="mut" style="font-size:12px;font-weight:800">${thr ? esc(S.them) + ' reagiu ' + thr : 'Reage a esse momento'}</div>
       <div class="row" style="justify-content:space-between">${RX.map(e => `<button class="rxBtn ${mine === e ? 'on' : ''}" onclick="hsReact('${e}')" aria-label="Reagir ${e}">${mtEmo(e, 28)}</button>`).join('')}</div>

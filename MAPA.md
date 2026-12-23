@@ -94,3 +94,5 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Missões do Tchantarola e da Lontrinha (web 74): `missoes-lista.js` com `de` (data em que entra no sorteio); contadores `tcDia`, `tcMand`, `tcOk`, `lo`; card Hoje usa `tcHoje()`.
 - Mini-golfe: `lo/golfe.js` (10 campos × 3 buracos). Mudou um buraco? Rodar `cp lo/golfe.js /tmp/golfe.cjs; node t7/golfe.js` e atualizar `PAR`. Progresso em `S.lontra.games.golf` = `{cp:{c0..c9: estrelas}, um: buracos em um}`.
 - Conquistas do Gatchan: lista `ACH` em `js/gacha/fichas.js`; números que já existiam (dias juntos, momentos, nível…) saem de `conq()` em `missoes-contador.js`.
+- Bichos do Tchamagotchi: `sp2/*.png` (recorte pixel a pixel da arte original, scripts em `/home/claude/rec`). Dormindo não tem mais contorno: a luzinha atrás é a `luar()` em `pet.html`.
+- Reações nas fotos: `js/recursos/reacoes-fotos.js`, estado `S.fotoRx[chave da foto][uid]`. Toda foto aberta por `mtZoom()` ou `phOpen()` ganha a barra se for do chat, Foto do dia, História, treino ou cápsula. Tchamagotchi: carinhas em `FACES`/`mkVars`, sempre pegar pela `cara()`.
