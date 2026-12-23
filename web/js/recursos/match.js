@@ -8,10 +8,10 @@
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], ML = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   let sig = {};
   function calc() { const A = S.dtMine || {}, B = S.themDt || {}, M = S.mt && typeof S.mt === 'object' ? S.mt : {}; M.d = M.d || {}; M.m = M.m || {}; let ch = false;
-    Object.keys(A).forEach(k => { const a = A[k], b = B[k]; if (!a || !b || M.m[k.slice(0, 7)]) return; const ids = Object.keys(a).filter(i => b[i] != null); if (!ids.length || sig[k] === ids.length) return; sig[k] = ids.length;
-      let s = 0, n = 0; const t = {}; DEEP.dayTalks(new Date(k + 'T12:00')).forEach(T => T.qs.forEach(q => { const p = DEEP.pct(q, a[q.id], b[q.id]); if (!p) return; s += p.p; n++; const x = t[T.n] = t[T.n] || [0, 0]; x[0] += p.p; x[1]++; }));
-      /* só grava quando tem resposta nova, pra os dois celulares não ficarem trocando valor */
-      if (n > ((M.d[k] || {}).n || 0)) { M.d[k] = { s, n, t }; ch = true; } });
+    Object.keys(A).forEach(k => { const a = A[k], b = B[k]; if (!a || !b || M.m[k.slice(0, 7)]) return; const ids = Object.keys(a).filter(i => b[i] != null); const u = DEEP.votoEm(k), sg = ids.length + '|' + u; if (!ids.length || sig[k] === sg) return; sig[k] = sg;
+      let s = 0, n = 0; const t = {}; DEEP.dayTalks(new Date(k + 'T12:00')).forEach(T => T.qs.forEach(q => { const p = DEEP.pct(q, a[q.id], b[q.id], k); if (!p) return; s += p.p; n++; const x = t[T.n] = t[T.n] || [0, 0]; x[0] += p.p; x[1]++; }));
+      /* só grava quando tem resposta ou voto novo, pra os dois celulares não ficarem trocando valor */
+      const old = M.d[k] || {}, on = old.n || 0; if (n && (n > on || (n === on && u > (old.u || 0)))) { M.d[k] = { s, n, t, ...(u ? { u } : {}) }; ch = true; } });
     /* mês antigo (mais de 65 dias) vira um número só */
     const lim = new Date(); lim.setDate(lim.getDate() - 65); const lk = kOf(lim); const old = {}; Object.keys(M.d).forEach(k => { const m = k.slice(0, 7); if (m < lk.slice(0, 7)) (old[m] = old[m] || []).push(k); });
     Object.entries(old).forEach(([m, L]) => { if (!M.m[m]) M.m[m] = sum(L.map(k => M.d[k])); L.forEach(k => delete M.d[k]); ch = true; });

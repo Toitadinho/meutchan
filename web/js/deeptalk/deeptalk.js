@@ -20,13 +20,24 @@
   const lab = (q, v, who) => { v = norm(q, v); if (!v) return ''; if (q.k === 've' && v.o != null) return 'votou em ' + ((v.o === 0) === (who === 'me') ? S.me || 'você' : S.them || 'teu amor'); if (v.skip) return 'Pulou essa'; if (v.d) return 'Fez o desenho 🎨'; if (v.t != null) return '“' + v.t + '”'; const o = optsOf(q, who); return o[v.o] != null ? o[v.o] : ''; };
   /* % de match de uma pergunta (null = não dá pra comparar). Escala conta a distância; escrita compara palavras-chave */
   const SC = ['Nada a ver comigo', 'Concordo total'], NEAR = { 'De boa, tranquilo(a)|Feliz': 70, 'Inseguro(a)|Chateado(a), mas fico quieto(a)': 50, 'Chateado(a), mas fico quieto(a)|Chateado(a), e falo na hora': 70 };
-  const pct = (q, a, b) => { a = norm(q, a); b = norm(q, b); if (!q || !a || !b || a.skip || b.skip || a.d || b.d || q.g || isDraw(q)) return null;
+  /* votos sobre o resultado, guardados junto das minhas respostas (vão pro outro celular com elas). skip: 1 pra não contar como resposta.
+     'n:<id>' = o outro adivinhou certo sobre mim? (2 acertou, 1 quase, 0 errou) · 'c:<id>' = resposta escrita que a gente acha que combinou */
+  const voto = (o, t, id) => { const v = (o || {})[t + ':' + id]; return v && v.v != null ? v.v : null; };
+  const votos = (q, k) => { const m = (S.dtMine || {})[k], h = theirs(k); return { n: [voto(m, 'n', q.id), voto(h, 'n', q.id)], c: [voto(m, 'c', q.id), voto(h, 'c', q.id)] }; };
+  const escrita = (q, a, b) => { a = norm(q, a); b = norm(q, b); return !!(q && a && b && !q.g && !isDraw(q) && !a.skip && !b.skip && (a.t != null || b.t != null)); };
+  const pct = (q, a, b, k) => { a = norm(q, a); b = norm(q, b); if (!q || !a || !b || a.skip || b.skip || a.d || b.d || isDraw(q)) return null;
+    if (q.g) { const V = k ? votos(q, k).n.filter(x => x != null) : []; return V.length ? { p: Math.round(V.reduce((x, y) => x + y, 0) / V.length * 50), c: [] } : null; }
+    if (k && escrita(q, a, b) && votos(q, k).c.some(x => x)) return { p: 100, c: [] };
     if (a.t != null || b.t != null) { const o = optsOf(q, 'me') || [], x = a.t != null ? a.t : o[a.o], y = b.t != null ? b.t : (optsOf(q, 'them') || [])[b.o]; return mtMatchTxt(x, y); }
     let p; if (q.k === 've') p = a.o !== b.o ? 100 : 0; else if (q.k === 'quem') p = a.o === [1, 0, 2, 3][b.o] ? 100 : (a.o === 2 || b.o === 2) && a.o !== 3 && b.o !== 3 ? 50 : 0;
     else if (a.o === b.o) p = 100; else if (SC.includes(q.o[0]) && q.o.length === 5) p = 100 - 25 * Math.abs(a.o - b.o); else p = NEAR[q.o[a.o] + '|' + q.o[b.o]] || NEAR[q.o[b.o] + '|' + q.o[a.o]] || 0;
     return { p, c: [] }; };
-  const pctTalk = (qs, k) => { const m = mine(k), h = theirs(k), L = qs.map(q => pct(q, m[q.id], h[q.id])).filter(Boolean); return L.length ? { p: Math.round(L.reduce((s, x) => s + x.p, 0) / L.length), n: L.length } : null; };
+  const pctTalk = (qs, k) => { const m = mine(k), h = theirs(k), L = qs.map(q => pct(q, m[q.id], h[q.id], k)).filter(Boolean); return L.length ? { p: Math.round(L.reduce((s, x) => s + x.p, 0) / L.length), n: L.length } : null; };
   DEEP.pct = pct; DEEP.pctTalk = pctTalk;
+  /* horário do voto mais novo do dia (o match geral recalcula quando muda) */
+  DEEP.votoEm = k => [(S.dtMine || {})[k], theirs(k)].reduce((u, o) => Object.entries(o || {}).reduce((x, [i, v]) => /^[nc]:/.test(i) && v && v.at > x ? v.at : x, u), 0);
+  const faltaVoto = (qs, k) => { const m = mine(k), h = theirs(k), ok = v => v != null && !v.skip; return qs.filter(q => q.g && ok(m[q.id]) && ok(h[q.id]) && voto(m, 'n', q.id) == null).length; };
+  window.dtVoto = (t, id, v, k) => { mine(k)[t + ':' + id] = { skip: 1, v, at: Date.now() }; save(); P(v ? 'pop' : 'tap'); drawFlow(); };
   window.dtAns = (id, v) => { const k = curK || dKey(dtNow()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
     m[id] = v; if (!v.skip) { S.pts = S.pts || { me: 0, them: 0 }; S.pts.me += 10; if (window.earn) earn('pergunta', true); }
     save(); P(v.skip ? 'tap' : 'pop');
@@ -38,7 +49,7 @@
   /* ---------- tela do Deep Talk ---------- */
   const BB = (document.querySelector('#desenho .top') || {}).firstElementChild ? document.querySelector('#desenho .top').firstElementChild.outerHTML : '';
   document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="deep" style="gap:14px"><div class="top" style="margin:0">${BB}<h1>Deep Talk</h1></div>
-    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia, de 3 a 6 perguntas cada (renovam às 20h). Depois que os dois respondem, aparece o match de vocês. Nas escritas, ele é uma estimativa pelas palavras-chave.</div>
+    <div class="mut" style="font-size:14px;margin-top:-6px">Dois papos por dia, de 3 a 6 perguntas cada (renovam às 20h). Depois que os dois respondem, aparece o match de vocês. Nas escritas, ele é uma estimativa pelas palavras-chave, e vocês podem corrigir. Nas de adivinhar, cada um diz se o outro acertou.</div>
     <div class="col" id="dtToday" style="gap:12px"></div><h2 style="margin-top:6px">Dias anteriores</h2><div class="col" id="dtHist" style="gap:10px"></div></section>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="dtFlow" role="dialog" aria-modal="true" aria-label="Deep Talk"><div class="dtf-top"><button class="dtf-x" onclick="dtClose()" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dtf-bars" id="dtfBars"></div><span class="dtf-n" id="dtfN"></span></div><div class="dtf-body" id="dtfBody"></div><div class="dtf-foot" id="dtfFoot"></div></div>`);
   const css = document.createElement('style');
@@ -140,17 +151,23 @@
 
   /* anel com o match do papo inteiro */
   const ring = p => `<svg aria-hidden="true" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="38" cy="38" r="31" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(p * 1.948).toFixed(1)} 194.8" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="inherit">${p}%</text></svg>`;
-  function talkHtml(qs, k) { const t = pctTalk(qs, k), th = theirs(k), them = esc(S.them || 'teu amor'), falta = qs.filter(q => th[q.id] == null).length;
-    if (!t) return falta ? `<div class="mpt w"><div><b>Match do papo</b><small>Aparece quando ${them} responder também.</small></div></div>` : '<div class="dtf-q">Veja o que cada um respondeu</div>';
-    return `<div class="mpt">${ring(t.p)}<div><b>${mtMatchWord(t.p)}</b><small>${falta ? `Parcial: ${falta === 1 ? 'falta 1 resposta' : 'faltam ' + falta + ' respostas'} de ${them}` : `Match de vocês em ${t.n} ${t.n === 1 ? 'pergunta' : 'perguntas'}`}</small></div></div>`; }
-  function resHtml(q, k) { const a = mine(k)[q.id], b = theirs(k)[q.id], mt = pct(q, a, b), them = esc(S.them || 'Teu amor');
+  function talkHtml(qs, k) { const t = pctTalk(qs, k), th = theirs(k), them = esc(S.them || 'teu amor'), falta = qs.filter(q => th[q.id] == null).length, fv = faltaVoto(qs, k), fvT = `Diz ali embaixo se ${them} acertou sobre você${fv > 1 ? ' (' + fv + ' perguntas)' : ''}.`;
+    if (!t) return falta ? `<div class="mpt w"><div><b>Match do papo</b><small>Aparece quando ${them} responder também.</small></div></div>` : fv ? `<div class="mpt w"><div><b>Match do papo</b><small>${fvT}</small></div></div>` : '<div class="dtf-q">Veja o que cada um respondeu</div>';
+    return `<div class="mpt">${ring(t.p)}<div><b>${mtMatchWord(t.p)}</b><small>${falta ? `Parcial: ${falta === 1 ? 'falta 1 resposta' : 'faltam ' + falta + ' respostas'} de ${them}` : `Match de vocês em ${t.n} ${t.n === 1 ? 'pergunta' : 'perguntas'}`}${fv ? '<br>' + fvT : ''}</small></div></div>`; }
+  function resHtml(q, k) { const a = mine(k)[q.id], b = theirs(k)[q.id], mt = pct(q, a, b, k), them = esc(S.them || 'Teu amor'), nota = t => `<div class="dtv-n">${t}</div>`, both = a != null && b != null;
     if (isDraw(q) && ((a && a.d) || (b && b.d))) { const wait = b == null ? `<div class="mut" style="font-size:13px">Esperando ${them} desenhar.</div>` : '';
       if (q.k === 'dup') { const top = myTop(q), ia = a && a.d ? a : null, ib = b && b.d ? b : null, up = top ? ia : ib, dn = top ? ib : ia, ph = t => `<div class="ph">${t}</div>`;
-        return (ia && ib ? '<div style="font-weight:900;font-size:14px;color:var(--pri2)">Olha o que vocês criaram juntos! 🎨</div>' : '') + `<div class="dtd-duo">${up ? dImg(up, '') : ph((top ? 'Sua parte' : them) + ' ainda vai aparecer aqui')}${dn ? dImg(dn, '') : ph((top ? them : 'Sua parte') + ' ainda vai aparecer aqui')}</div>` + (b && b.skip ? `<div class="mut" style="font-size:13px">${them} pulou essa.</div>` : wait); }
-      return `<div class="dtd-two"><span><div>Você</div>${a && a.d ? dImg(a) : '<div class="dtr">' + esc(lab(q, a, 'me')) + '</div>'}</span><span><div>${them}</div>${b && b.d ? dImg(b) : b ? '<div class="dtr">' + esc(lab(q, b, 'them')) + '</div>' : '<div class="dtr">Ainda não desenhou</div>'}</span></div>`; }
+        return (ia && ib ? '<div style="font-weight:900;font-size:14px;color:var(--pri2)">Olha o que vocês criaram juntos! 🎨</div>' : '') + `<div class="dtd-duo">${up ? dImg(up, '') : ph((top ? 'Sua parte' : them) + ' ainda vai aparecer aqui')}${dn ? dImg(dn, '') : ph((top ? them : 'Sua parte') + ' ainda vai aparecer aqui')}</div>` + (b && b.skip ? `<div class="mut" style="font-size:13px">${them} pulou essa.</div>` : wait) + nota('Desenho não entra no match, é só pra curtir.'); }
+      return `<div class="dtd-two"><span><div>Você</div>${a && a.d ? dImg(a) : '<div class="dtr">' + esc(lab(q, a, 'me')) + '</div>'}</span><span><div>${them}</div>${b && b.d ? dImg(b) : b ? '<div class="dtr">' + esc(lab(q, b, 'them')) + '</div>' : '<div class="dtr">Ainda não desenhou</div>'}</span></div>` + nota('Desenho não entra no match, é só pra curtir.'); }
+    const pulou = both && ((a && a.skip) || (b && b.skip));
+    if (q.g && both && !pulou) { const V = votos(q, k).n, bt = (v, n) => `<button class="${V[0] === v ? 'on v' + v : ''}" aria-pressed="${V[0] === v}" onclick="dtVoto('n','${q.id}',${v},'${k}')">${n}</button>`, W = ['errou', 'quase acertou', 'acertou'];
+      return `<div class="dtr"><b style="color:var(--pri2)">Teu palpite sobre ${them}:</b><span>${esc(lab(q, a, 'me'))}</span></div><div class="dtr"><b style="color:var(--lil2,#6A3FD0)">Palpite de ${them} sobre você:</b><span>${esc(lab(q, b, 'them'))}</span></div>
+        <div class="dtv"><b>${them} acertou sobre você?</b><div>${bt(2, 'Acertou')}${bt(1, 'Quase')}${bt(0, 'Errou')}</div></div>` +
+        (mt ? mtMatchPill(mt.p, [V[1] != null ? 'você ' + W[V[1]] : '', V[0] != null ? them + ' ' + W[V[0]] : ''].filter(Boolean).join(' · ')) : '') + (V[1] == null ? nota(`Esperando ${them} dizer se você acertou.`) : ''); }
+    const C = votos(q, k).c, comb = both && escrita(q, a, b) ? (C[0] ? `<div class="dtv-c">Você marcou que combinaram <button onclick="dtVoto('c','${q.id}',0,'${k}')">Desfazer</button></div>` : C[1] ? nota(`${them} marcou que vocês combinaram 💜`) : mt && mt.p < 70 ? `<button class="dtv-b" onclick="dtVoto('c','${q.id}',1,'${k}')">Combinamos sim! O app não entendeu</button>` : '') : '';
     return `<div class="dtr"><b style="color:var(--pri2)">Você:</b><span>${esc(lab(q, a, 'me'))}</span></div>` +
       (b == null ? `<div class="mut" style="font-size:13px">Esperando ${them} responder.</div>` : `<div class="dtr"><b style="color:var(--lil2,#6A3FD0)">${them}:</b><span>${esc(lab(q, b, 'them'))}</span></div>`) +
-      (mt ? mtMatchPill(mt.p, mt.c.length ? 'em comum: ' + esc(mt.c.join(', ')) : '') : ''); }
+      (mt ? mtMatchPill(mt.p, mt.c.length ? 'em comum: ' + esc(mt.c.join(', ')) : '') : pulou ? nota('Pergunta pulada não entra no match.') : '') + comb; }
   const stTxt = st => st.left === 0 ? 'Feito' : st.done ? 'Continuar' : 'Começar';
   function render2() { if (!$('dtToday')) return; const now = dtNow(), k = dKey(now), ts = dayTalks(now);
     $('dtToday').innerHTML = ts.map((t, i) => { const st = statusOf(t, k); return `<button class="dtt" onclick="dtOpen(${i})"><span class="em">${t.e}</span><span class="tx"><b>${esc(t.n)}</b><small>${t.qs.length} perguntas${st.done ? ' · ' + st.done + ' respondida' + (st.done > 1 ? 's' : '') : ''}</small></span><span class="go${st.left ? '' : ' ok'}">${stTxt(st)}</span></button>`; }).join('');
@@ -161,7 +178,7 @@
     const days = []; for (let i = 1; i <= 30; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), kk = dKey(d), mm = (S.dtMine || {})[kk]; if (!mm) continue;
       const it = []; dayTalks(d).forEach((t, j) => { const qs = t.qs.filter(q => mm[q.id] != null); if (!qs.length) return; const th = theirs(kk);
         const both = qs.filter(q => th[q.id] != null);
-        it.push({ t, j, off: i, sub: !both.length ? 'Esperando ' + (S.them || 'teu amor') + ' responder' : pctTalk(qs, kk) ? pctTalk(qs, kk).p + '% de match' : 'Os dois responderam' }); });
+        it.push({ t, j, off: i, sub: !both.length ? 'Esperando ' + (S.them || 'teu amor') + ' responder' : pctTalk(qs, kk) ? pctTalk(qs, kk).p + '% de match' + (faltaVoto(qs, kk) ? ' · diz se acertou' : '') : faltaVoto(qs, kk) ? 'Diz se ' + (S.them || 'teu amor') + ' acertou' : 'Os dois responderam' }); });
       if (it.length) days.push([d, it]); }
     const dtLbl = (d, off) => off === 1 ? 'Ontem' : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][d.getDay()] + ' · ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
     const shown = dtMore ? days : days.slice(0, 3);
@@ -189,3 +206,6 @@
   /* virou 20h com o app aberto: atualiza as telas do Deep Talk */
   let dtK = dKey(dtNow()); setInterval(() => { const k = dKey(dtNow()); if (k === dtK) return; dtK = k; try { render2(); renderBig(); } catch (e) {} }, 30000);
 })();
+/* votos no resultado do papo */
+document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--field);border-radius:14px;padding:10px 12px}.dtv>b{display:block;font-size:14px;margin-bottom:8px}.dtv>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dtv button{min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:13px;font-family:inherit;font-size:14px;font-weight:900;padding:0 4px}.dtv .on{color:#fff}.dtv .v2{background:#1C8A4C;border-color:#1C8A4C}.dtv .v1{background:#B85A00;border-color:#B85A00}.dtv .v0{background:#7650D6;border-color:#7650D6}
+.dtv-n{font-size:13px;font-weight:700;color:var(--mut)}.dtv-b{min-height:44px;border:2px dashed var(--line);background:none;color:var(--pri2);border-radius:14px;font-family:inherit;font-size:14px;font-weight:900;padding:8px 12px}.dtv-c{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--mut)}.dtv-c button{min-height:40px;border:0;background:none;color:var(--pri2);font-family:inherit;font-size:13px;font-weight:900;text-decoration:underline}</style>`);
