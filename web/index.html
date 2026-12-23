@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="71">
+<meta name="mt-web" content="72">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -6345,7 +6345,7 @@ function chuta(r){const g=part();if(!g||g.fim||susp)return;para();let k='pula',t
 
 /* ---------- telas ---------- */
 const qd=g=>'<span class="qd">'+SEG.map((_,i)=>`<i class="${g&&g.x[i]?g.x[i].k:''}"></i>`).join('')+'</span>';
-const foto=(u,n,c,cor)=>`<span class="tav ${c}"${u?` style="background-image:url('${esc(u)}')"`:''}>${cor?COROA:''}${u?'':esc((n[0]||'?').toUpperCase())}</span>`;
+const foto=(u0,n,c,cor)=>{const u=u0&&window.mtSrc?mtSrc(u0):u0;return `<span class="tav ${c}"${u?` style="background-image:url('${esc(u)}')"`:''}>${cor?COROA:''}${u?'':esc((n[0]||'?').toUpperCase())}</span>`};
 const F=g=>{const n=g.x.length;return n?(g.fim?(g.fim===1?'Acertou na '+n+'ª e fez '+pts(g)+' pontos':'Não rolou dessa vez'):'Já usou '+n+' de 6 chances'):''};
 let ultIni='';
 function desIni(forca){const el=q('ini');if(!el)return;const d=dia(),de=modo==='semana'?semana(d):-1,a=soma(true,de),b=soma(false,de),t=a+b,hj=meuDia(d),m=musica(d),rec=recebidos(),man=mandados(),rest=Math.max(0,MAXD-man.length),P=esc(par());
@@ -6435,8 +6435,8 @@ css.textContent=`
   .tc .pl>div{display:flex;align-items:center;gap:10px}
   .tc .pl>div:last-child{flex-direction:row-reverse;text-align:right}
   .tc .tav{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;flex:none;border:3px solid var(--card);position:relative}
-  .tc .tav.r{background:#E6336E;box-shadow:0 0 0 2.5px #E6336E}
-  .tc .tav.g{background:#7B4FE0;box-shadow:0 0 0 2.5px #7B4FE0}
+  .tc .tav.r{background-color:#E6336E;box-shadow:0 0 0 2.5px #E6336E}
+  .tc .tav.g{background-color:#7B4FE0;box-shadow:0 0 0 2.5px #7B4FE0}
   .tc .tav svg{position:absolute;top:-19px;left:50%;width:26px;margin-left:-13px;transform:rotate(-9deg)}
   .tc .pl b{font-weight:900;font-size:25px;line-height:1;display:block}
   .tc .pl small{font-size:13px;color:var(--mut)}
