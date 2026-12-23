@@ -910,7 +910,13 @@ setInterval(() => { const now = Date.now(), dh = (now - last) / 36e5 * S.speed; 
 /* ---- ponte com o app Meu Tchan ---- */
 const NEED = { fome: 'Tô com fome', higiene: 'Preciso de um banho', saude: 'Tô dodói, me dá remédio', energia: 'Tô com soninho', feliz: 'Brinca comigo?', intel: 'Quero estudar' };
 let lastState = '', imgCache = { id: '', url: '' };
-function petImg() { if (S.line < 0) return ''; const k = curKey(), id = k + S.color; if (imgCache.id === id) return imgCache.url; let url = 'sp2/' + k + '.png';
+/* No Android a página não pode copiar desenho que veio de arquivo, e o widget (e a carinha da tela inicial) precisam da imagem em si.
+   Aqui o bicho atual é lido como dado e troca de lugar com o do arquivo: aí tudo que copia desenho volta a funcionar. */
+const puxou = {}; function puxa(k) { if (puxou[k] || !IMG[k] || !IMG[k].naturalWidth) return; puxou[k] = 1; const url = 'sp2/' + k + '.png', erro = () => setTimeout(() => { puxou[k] = 0; }, 60000);
+  const usa = b => { if (!b || !b.size) return erro(); const r = new FileReader(); r.onerror = erro; r.onload = () => { const d = String(r.result).replace(/^data:[^;,]*/, 'data:image/png'), i = new Image(); i.onerror = erro; i.onload = () => { IMG[k] = i; puxou[k] = d; delete cache[k]; cego = 0; refaz(); postState(); }; i.src = d; }; r.readAsDataURL(b); };
+  const rede = () => fetch('https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/' + url).then(r => r.ok ? r.blob() : null).then(usa).catch(erro);
+  try { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'blob'; x.onload = () => (x.status === 0 || x.status === 200) && x.response && x.response.size > 60 ? usa(x.response) : rede(); x.onerror = rede; x.send(); } catch (e) { rede(); } }
+function petImg() { if (S.line < 0) return ''; const k = curKey(), id = k + S.color; if (EMBED && !puxou[k]) puxa(k); if (imgCache.id === id) return imgCache.url; let url = typeof puxou[k] === 'string' ? puxou[k] : 'sp2/' + k + '.png';
   if (S.color !== 'classico' && IMG[k] && IMG[k].naturalWidth) try { const pc = COLORS.find(c => c[0] === S.color); let t = tinted(k, pc[3]); if (t.getContext && !vivo(t)) { refaz(); t = tinted(k, pc[3]); } url = t.toDataURL(); } catch (e) {} if (IMG[k] && IMG[k].naturalWidth) imgCache = { id, url }; return url; }
 function postState() { const low = Object.entries(S.st).sort((a, b) => a[1] - b[1])[0];
   const msg = mode === 'rip' ? 'Descanse em paz' : S.line < 0 ? 'Escolham um ovo!' : S.stage === 0 ? 'Choca meu ovo!' : S.sleep ? 'Zzz...' : low[1] < 30 ? NEED[low[0]] : 'Tô feliz!';
