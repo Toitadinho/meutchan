@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="72">
+<meta name="mt-web" content="73">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -6234,7 +6234,7 @@ window.TCHAN_LISTA = "4676249|Tente Outra Vez|Raul Seixas|rock\n13705100|When Yo
 const back0=(document.querySelector('#desenho .top')||{}).firstElementChild,BB=back0?back0.outerHTML:'';
 const D0=20715,INI=20810;      // D0: dia da primeira música da lista. INI: 23/12/2026, dia em que o jogo entrou no app
 const EST={sertanejo:'sertanejo',pagode:'pagode e samba',pop:'pop, axé e funk BR',rap:'rap BR',mpb:'MPB e romântica',rock:'rock BR',forro:'forró e piseiro',forrou:'forró universitário e nordestino',reggae:'reggae',classico:'rock clássico',emo:'emo e punk',a2000:'anos 90 e 2000',gringa:'pop internacional',rockg:'rock internacional',gh:'tocava no Guitar Hero 3'};
-const SEG=[1,2,4,7,11,16],PTS=[100,80,60,40,20,10],MAXD=2,GUARDA=8;
+const SEG=[1,2,4,7,11,16],PTS=[10,8,6,4,2,1],MAXD=2,GUARDA=8;
 const q=i=>document.getElementById('tc_'+i),log=(w,e)=>{window.logErr&&logErr('tchan-'+w,e)};
 const myId=()=>(window.CLOUD?S.uid:'me')||'me',eu=()=>S.me||'Eu',par=()=>S.them||'Teu amor';
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s-\s.*/,'').replace(/\bfeat\b.*/,'').replace(/&/g,' e ').replace(/[^a-z0-9]+/g,'');
@@ -6243,8 +6243,8 @@ const mesmoArt=(a,b)=>{a=tnorm(a);b=tnorm(b);return a===b||(Math.min(a.length,b.
 
 /* ---------- desenhos ---------- */
 const CORA='M100 184C38 140 8 108 8 66A48 48 0 0 1 100 44A48 48 0 0 1 192 66C192 108 162 140 100 184Z';
-let nV=0;
-function vinil(capa){const k='v'+(++nV);return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${k}"><path d="${CORA}"/></clipPath><clipPath id="${k}c"><circle cx="100" cy="92" r="42"/></clipPath><linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4B2B57"/><stop offset=".5" stop-color="#1C1024"/><stop offset="1" stop-color="#34193E"/></linearGradient></defs>
+/* o nome muda por tela: com nome repetido o disco some, porque o desenho procura a cor na tela escondida */
+function vinil(capa,tela){const k='tcv_'+(tela||'jogo');return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${k}"><path d="${CORA}"/></clipPath><clipPath id="${k}c"><circle cx="100" cy="92" r="42"/></clipPath><linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4B2B57"/><stop offset=".5" stop-color="#1C1024"/><stop offset="1" stop-color="#34193E"/></linearGradient></defs>
  <path d="${CORA}" fill="url(#${k}g)"/><g clip-path="url(#${k})"><path d="M100 92L-20 20L30 -40ZM100 92L220 150L170 220Z" fill="#fff" opacity=".13"/><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.1">${[38,43,48,53,58,66,71,76,81,86,94,99,104,109].map(r=>`<circle cx="100" cy="92" r="${r}"/>`).join('')}</g></g>
  <path d="${CORA}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>${capa?`<circle cx="100" cy="92" r="45" fill="#fff"/><image href="${esc(capa)}" x="58" y="50" width="84" height="84" clip-path="url(#${k}c)"/>`:'<circle cx="100" cy="92" r="30" fill="#FF5C8A"/><circle cx="100" cy="92" r="24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="M100 101c-7-5-10-8-10-12a5.300 5.300 0 0 1 10-2.500a5.300 5.300 0 0 1 10 2.500c0 4-3 7-10 12z" fill="#fff"/>'}</svg>`}
 const BRACO='<svg class="braco" viewBox="0 0 104 170" fill="none" aria-hidden="true"><path d="M80 22V92L46 136" stroke="#F3DDE8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 126L36 148" stroke="#FFD76A" stroke-width="13" stroke-linecap="round"/><circle cx="80" cy="22" r="17" fill="#F3DDE8"/><circle cx="80" cy="22" r="8" fill="#B78BAA"/></svg>';
@@ -6269,6 +6269,7 @@ const cx=()=>{const t=S.tch&&typeof S.tch==='object'?S.tch:(S.tch={});t.d=t.d||{
 const ler=()=>{const t=S.tch||{};return {d:t.d||{},c:Array.isArray(t.c)?t.c:[],a:t.a||{}}};
 const VAZIO={x:[],fim:0},meuDia=d=>(ler().d[d]||{})[myId()]||VAZIO;
 const delaDia=d=>{const o=ler().d[d]||{},k=Object.keys(o).find(k=>k!==myId());return k?o[k]:null};
+const np=n=>n+(n===1?' ponto':' pontos');
 const pts=g=>g&&g.fim===1?PTS[g.x.length-1]||0:0;
 function soma(meu,de){const t=ler(),m=myId();let s=0;const ok=k=>(k===m)===meu;
   for(const d in t.d)if(+d>=de)for(const k in t.d[d])if(ok(k))s+=pts(t.d[d][k]);
@@ -6346,22 +6347,25 @@ function chuta(r){const g=part();if(!g||g.fim||susp)return;para();let k='pula',t
 /* ---------- telas ---------- */
 const qd=g=>'<span class="qd">'+SEG.map((_,i)=>`<i class="${g&&g.x[i]?g.x[i].k:''}"></i>`).join('')+'</span>';
 const foto=(u0,n,c,cor)=>{const u=u0&&window.mtSrc?mtSrc(u0):u0;return `<span class="tav ${c}"${u?` style="background-image:url('${esc(u)}')"`:''}>${cor?COROA:''}${u?'':esc((n[0]||'?').toUpperCase())}</span>`};
-const F=g=>{const n=g.x.length;return n?(g.fim?(g.fim===1?'Acertou na '+n+'ª e fez '+pts(g)+' pontos':'Não rolou dessa vez'):'Já usou '+n+' de 6 chances'):''};
+const F=g=>{const n=g.x.length;return n?(g.fim?(g.fim===1?'Acertou na '+n+'ª e fez '+np(pts(g)):'Não rolou dessa vez'):'Já usou '+n+' de 6 chances'):''};
 let ultIni='';
 function desIni(forca){const el=q('ini');if(!el)return;const d=dia(),de=modo==='semana'?semana(d):-1,a=soma(true,de),b=soma(false,de),t=a+b,hj=meuDia(d),m=musica(d),rec=recebidos(),man=mandados(),rest=Math.max(0,MAXD-man.length),P=esc(par());
-  const cel=(g,k)=>{const v=pts(g);if(g&&g.fim)return `<i class="${v>=80?'a':v>=40?'b':v?'c':'z'}">${v}</i>`;return k<1||(k===1&&d-1>=INI)?'<i class="h" aria-label="pra jogar"></i>':'<i>–</i>'};
+  /* cada quadrinho soma a música do dia com os desafios respondidos daquele dia */
+  const desD=(meu,k)=>ler().c.filter(c=>c.d===k&&(c.by!==myId())===meu),noDia=(meu,k)=>pts(meu?meuDia(k):delaDia(k))+desD(meu,k).reduce((s,c)=>s+pts(c),0);
+  const cel=(meu,k)=>{const g=meu?meuDia(d-k):delaDia(d-k),v=noDia(meu,d-k),n=v||desD(meu,d-k).some(c=>c.fim)?v:'';
+    if(g&&g.fim)return `<i class="${v>=8?'a':v>=4?'b':v?'c':'z'}">${v}</i>`;return k<1||(k===1&&d-1>=INI)?`<i class="h" aria-label="música do dia pra jogar">${n}</i>`:n===''?'<i>–</i>':`<i class="${v>=8?'a':v>=4?'b':v?'c':'z'}">${v}</i>`};
   const dias=[6,5,4,3,2,1,0];
   const h=`<section class="tcard"><div class="lin"><h2 class="fx">Placar</h2><div class="tg" id="tc_modo">${[['semana','Semana'],['geral','Geral']].map(([k,n])=>`<button data-m="${k}" class="${modo===k?'on':''}" aria-pressed="${modo===k}">${n}</button>`).join('')}</div></div>
    <div class="pl"><div>${foto(S.photoMe,eu(),'r',a>b)}<span><b>${a}</b><small>${esc(eu())}</small></span></div><i>x</i><div>${foto(S.photoThem,par(),'g',b>a)}<span><b>${b}</b><small>${P}</small></span></div></div>
-   <div class="cabo"><i style="width:${t?Math.max(6,Math.min(94,a/t*100)):50}%"></i></div><p class="tmut">${a===b?(t?'Tudo empatado.':'Ninguém pontuou ainda.'):esc(a>b?eu():par())+' na frente por '+Math.abs(a-b)+' pontos.'}${modo==='semana'?' Fecha domingo às 20h.':''}</p></section>
-  <section class="palco hoje"><span class="v">${vinil()}</span><p>Música de hoje</p><h2>${hj.fim?esc(m[1]):hj.x.length?'Tá quase saindo!':'Que música é essa?'}</h2><p>${hj.fim?esc(m[2])+'<br>'+F(hj):F(hj)||'Vale até 100 pontos'}</p><p style="margin:6px 0 12px">Troca em ${tempo(faltam())}</p><button class="go" data-d="${d}">${hj.fim?'Ver resultado':hj.x.length?'Continuar':'Tocar'}</button></section>
+   <div class="cabo"><i style="width:${t?Math.max(6,Math.min(94,a/t*100)):50}%"></i></div><p class="tmut">${a===b?(t?'Tudo empatado.':'Ninguém pontuou ainda.'):esc(a>b?eu():par())+' na frente por '+np(Math.abs(a-b))+'.'}${modo==='semana'?' Fecha domingo às 20h.':''}</p></section>
+  <section class="palco hoje"><span class="v">${vinil('','ini')}</span><p>Música de hoje</p><h2>${hj.fim?esc(m[1]):hj.x.length?'Tá quase saindo!':'Que música é essa?'}</h2><p>${hj.fim?esc(m[2])+'<br>'+F(hj):F(hj)||'Vale até 10 pontos'}</p><p style="margin:6px 0 12px">Troca em ${tempo(faltam())}</p><button class="go" data-d="${d}">${hj.fim?'Ver resultado':hj.x.length?'Continuar':'Tocar'}</button></section>
   ${temOntem()?`<section class="tcard ont lin"><span class="ic">${T(RELOG)}</span><span class="fx"><b>A de ontem ainda dá tempo</b><span class="t">Some em ${tempo(faltam())}</span></span><button class="go mini" data-d="${d-1}">Jogar</button></section>`:''}
   <section class="tcard"><h2>Desafios</h2><div class="des">
-   ${rec.map(c=>`<div class="lin"><span class="ic" style="background:var(--lilsoft);color:var(--lil2)">${T(MTI.tchan)}</span><span class="fx"><b>${c.fim?esc(c.m[1]):P+' te mandou uma'}</b><span class="tmut">${F({x:c.x||[],fim:c.fim})||(c.dica?'Tem dica. ':'')+(c.d<d?'Some às 20h':'Vale até 100')}</span></span><button class="go mini ${c.fim?'sec':''}" data-c="${esc(c.id)}">${c.fim?'Ver':'Jogar'}</button></div>`).join('')||`<p class="tmut">${P} ainda não te mandou nada hoje.</p>`}
+   ${rec.map(c=>`<div class="lin"><span class="ic" style="background:var(--lilsoft);color:var(--lil2)">${T(MTI.tchan)}</span><span class="fx"><b>${c.fim?esc(c.m[1]):P+' te mandou uma'}</b><span class="tmut">${F({x:c.x||[],fim:c.fim})||(c.dica?'Tem dica. ':'')+(c.d<d?'Some às 20h':'Vale até 10 pontos')}</span></span><button class="go mini ${c.fim?'sec':''}" data-c="${esc(c.id)}">${c.fim?'Ver':'Jogar'}</button></div>`).join('')||`<p class="tmut">${P} ainda não te mandou nada hoje.</p>`}
    ${man.map(c=>`<div class="lin"><span class="ic">${T(CART)}</span><span class="fx"><b>${esc(c.m[1])}</b><span class="tmut">${c.fim?P+(c.fim===1?' acertou na '+c.x.length+'ª':' não acertou'):'Esperando '+P}</span></span></div>`).join('')}</div>
    ${rest?`<button class="go sec" id="tc_abreM" style="margin-top:12px">Mandar música pra ${P}</button>`:''}<div class="lin" style="margin-top:12px;justify-content:center;gap:8px"><span class="pips">${[...Array(MAXD)].map((_,i)=>`<i class="${i<rest?'on':''}"></i>`).join('')}</span><span class="tmut">${rest===2?'Dá pra mandar 2 hoje':rest?'Dá pra mandar mais 1 hoje':'Já mandou os 2 de hoje'}</span></div></section>
-  <section class="tcard"><h2>Últimos 7 dias</h2><div class="sem"><span></span>${dias.map(k=>`<span>${k?letra(d-k):'hoje'}</span>`).join('')}<b>${esc(eu()[0])}</b>${dias.map(k=>cel(meuDia(d-k),k)).join('')}<b class="g">${esc(par()[0])}</b>${dias.map(k=>cel(delaDia(d-k),k)).join('')}</div></section>`;
-  if(h===ultIni&&!forca)return;ultIni=h;nV=0;el.innerHTML=h;
+  <section class="tcard"><h2>Últimos 7 dias</h2><div class="sem"><span></span>${dias.map(k=>`<span>${k?letra(d-k):'hoje'}</span>`).join('')}<span>total</span><b>${esc(eu()[0])}</b>${dias.map(k=>cel(true,k)).join('')}<em>${dias.reduce((s,k)=>s+noDia(true,d-k),0)}</em><b class="g">${esc(par()[0])}</b>${dias.map(k=>cel(false,k)).join('')}<em>${dias.reduce((s,k)=>s+noDia(false,d-k),0)}</em></div><p class="tmut" style="margin-top:10px">Música do dia mais os desafios.</p></section>`;
+  if(h===ultIni&&!forca)return;ultIni=h;el.innerHTML=h;
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>abre({d:+b.dataset.d,nome:+b.dataset.d===dia()?'Música de hoje':'Música de ontem'}));
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>abre({c:b.dataset.c,nome:'Desafio de '+par()}));
   q('modo').onclick=e=>{const b=e.target.closest('button');if(b){modo=b.dataset.m;desIni(true)}};
@@ -6376,7 +6380,7 @@ function desJogo(){const el=q('jogo'),g=part();if(!el)return;if(!g){el.innerHTML
   const n=g.x.length,f=g.fim&&!susp,s=SEG[Math.min(n,5)],w=f&&capa,cores=['#FFD76A','#FF8FB3','#B79CFF','#7FE0A8','#fff'];
   el.innerHTML=`<section class="palco toca-d">${f&&g.fim===1?`<div class="conf">${[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${cores[i%5]};animation-delay:${(i*.13)%1.1}s"></i>`).join('')}</div>`:''}
    <div class="prato ${w?'comcapa':''}"><span class="v gira">${vinil(w?capa:'')}</span>${BRACO}<button class="bt" id="tc_play" aria-label="Tocar o trecho">${au.paused?PLAY:PAUSA}</button></div>
-   ${f?`<div class="rev"><h2>${esc(g.t)}</h2><p class="a">${esc(g.a)}</p>${g.fim===1?`<span class="pts">+${pts(g)} pontos</span>`:'<span class="pts n">Sem pontos nessa</span>'}</div>`:''}
+   ${f?`<div class="rev"><h2>${esc(g.t)}</h2><p class="a">${esc(g.a)}</p>${g.fim===1?`<span class="pts">+${np(pts(g))}</span>`:'<span class="pts n">Sem pontos nessa</span>'}</div>`:''}
    <div class="onda" aria-hidden="true">${ALT.map(a=>`<i style="height:${a}%"></i>`).join('')}</div><div class="tp"><span id="tc_seg">0,0 s</span><span>${f?'trecho inteiro':'liberado: '+s+' s'}</span></div>
    ${f?(link?`<div class="rev"><a href="${esc(link)}">Ouvir inteira no Deezer</a></div>`:''):`<div class="esc">${PTS.map((p,i)=>`<i class="${g.x[i]?g.x[i].k:i===n?'ag':''}">${p}</i>`).join('')}</div>`}
    ${susp?'<div class="susp"><span>Tchan</span><span>tchan</span><span>tchaaan!</span></div>':''}</section>
@@ -6539,6 +6543,7 @@ css.textContent=`
   .tc .regras li{margin:7px 0}
   .tc .regras ul{margin:8px 0 0;padding-left:20px;font-weight:700}
   .tc .tav{background-size:cover;background-position:center}
+  .tc .sem{grid-template-columns:18px repeat(7,1fr) 36px;gap:5px}.tc .sem em{font-style:normal;font-weight:900;font-size:19px;color:var(--fg)}.tc .sem i{font-size:14px}.tc .sem .h{color:var(--fg)}
   .tc .tcard.ont{background:var(--peach);box-shadow:none}
   .tc .go:not(.sec){box-shadow:0 4px 0 var(--tcs)}.tc .hoje .go{box-shadow:0 4px 0 rgba(60,10,50,.35)}`;
 document.head.appendChild(css);
