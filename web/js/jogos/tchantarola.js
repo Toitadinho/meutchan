@@ -54,6 +54,11 @@ const mandados=()=>{const d=dia(),m=myId();return ler().c.filter(c=>c.by===m&&c.
 const temOntem=()=>dia()-1>=INI&&!meuDia(dia()-1).fim;
 window.tcVez=()=>(meuDia(dia()).fim?0:1)+(temOntem()?1:0)+recebidos().filter(c=>!c.fim).length;
 
+/* pras missões e pro card Hoje */
+window.tcMis=()=>({tcDia:meuDia(dia()).fim?1:0,tcMand:mandados().length});
+window.tcHoje=()=>{const n=recebidos().filter(c=>!c.fim).length,h=!meuDia(dia()).fim,o=temOntem();
+  return n?(n===1?par()+' te mandou uma música':par()+' te mandou '+n+' músicas'):o?'A música de ontem some às 20h':h?'Falta a música de hoje':''};
+
 /* partida aberta: guarda só qual é; o conteúdo é sempre lido do estado, porque a nuvem pode trocar os objetos */
 let J=null,capa='',link='',susp=false,modo='semana',pend=null;
 function part(){if(!J)return null;
@@ -110,6 +115,7 @@ function chuta(r){const g=part();if(!g||g.fim||susp)return;para();let k='pula',t
   aviso('');const x=g.x.concat([{k,txt:txt.slice(0,90)}]),fim=k==='ok'?1:x.length>=6?2:0,des=J.d==null;
   if(fim){susp=true;tchan(fim===1)}
   grava(x,fim);desJogo();
+  if(fim&&window.msInc){if(!des)msInc('tcDia');if(fim===1){msInc('tcOk');if(x.length<=3)msInc('tcBom');if(x.length===1)msInc('tcPrim');if(x.length===6)msInc('tcFio')}}
   if(fim){const j=J;setTimeout(()=>{susp=false;if(J===j&&cur==='tchanJogo'){desJogo();toca(true)}},1500);
     if(window.pingEv){if(des)pingEv('tcRes','Tchantarola',eu()+(fim===1?' acertou tua música na '+x.length+'ª: ':' não acertou tua música: ')+g.t);else if(j.d===dia())pingEv('tcDia','Tchantarola',eu()+(fim===1?' acertou a música de hoje. Consegue bater?':' não acertou a música de hoje. Tua chance!'))}}}
 
@@ -169,7 +175,7 @@ function desMandar(){const el=q('mand'),P=esc(par());if(!el)return;q('mandT').te
   q('ouve').onclick=async()=>{if(!pv.paused){pv.pause();return}aviso('');try{if(pvId!==pend.id||!pv.src||Date.now()-pv._t>6e5){const r=await faixa(pend.id,pend.t,pend.a);pv.src=r.preview;pv._t=Date.now();pvId=pend.id}pv.currentTime=0;await pv.play()}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError')aviso('Toca no botão de novo pra soltar o som.');else falha(e)}};
   q('envia').onclick=()=>{if(mandados().length>=MAXD){toast('Já mandou os 2 de hoje');return}
     cx().c.push({id:Date.now().toString(36)+String(myId()).slice(0,3),by:myId(),d:dia(),m:[pend.id,pend.t,pend.a],dica:q('dd').value.trim(),x:[],fim:0});
-    pend=null;pv.pause();save();window.SFX&&SFX.play('send');if(window.pingEv)pingEv('tcNovo','Tchantarola',eu()+' te mandou uma música pra adivinhar');toast('Música enviada pra '+par());back()}}
+    pend=null;pv.pause();save();window.msInc&&msInc('tcMand');window.SFX&&SFX.play('send');if(window.pingEv)pingEv('tcNovo','Tchantarola',eu()+' te mandou uma música pra adivinhar');toast('Música enviada pra '+par());back()}}
 const regras=`<section class="tcard regras"><h2>Uma música por dia</h2><ul><li>É a mesma pra vocês dois e troca às 20h.</li><li>Toca 1 segundo. Errou ou pulou, libera mais um pedaço.</li><li>São 6 chances: ${PTS.join(', ')} pontos. Errou todas, não ganha nada.</li><li>Acertou só o artista, o jogo avisa.</li></ul></section><section class="tcard regras"><h2>Perdeu o dia?</h2><ul><li>Dá pra jogar a de ontem até as 20h de hoje, valendo os mesmos pontos.</li><li>Ficou dois dias sem jogar, a mais antiga já era.</li></ul></section><section class="tcard regras"><h2>Desafios</h2><ul><li>Cada um manda até 2 por dia, com qualquer música.</li><li>Vale jogar no dia ou até as 20h do dia seguinte.</li><li>Quem recebe ganha pontos pela mesma tabela.</li></ul></section><p class="tmut" style="text-align:center">Trechos oficiais de 30 segundos, tocados direto do Deezer. Precisa de internet.</p>`;
 
 /* ---------- busca ---------- */

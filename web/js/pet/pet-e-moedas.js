@@ -77,7 +77,7 @@
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'petHello') syncPet();
     else if (d.t === 'farmUse') { window.fzUseFood && fzUseFood(String(d.k || '')); syncPet(); }
-    else if (d.t === 'petCare') { window.semInc && semInc('pet'); }
+    else if (d.t === 'petCare') { window.semInc && semInc('pet'); window.msInc && msInc('tama'); }
     else if (d.t === 'coinDelta') { S.coins = Math.max(0, S.coins + d.d); save(); syncPet(); renderPetBits(); }
     else if (d.t === 'petState') { S.petSnap = d; save(); renderPetBits(); }
     else if (d.t === 'petAlert') { if (S.notif && S.notif.pet === false) return; if (typeof nlog === 'function') { try { nlog(d.msg); } catch (x) {} }

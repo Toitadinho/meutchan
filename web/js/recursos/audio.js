@@ -32,7 +32,7 @@
   window.recSend = async () => { if (!R) return; const dur = Math.round((Date.now() - R.t0) / 1e3), wake = R.wake; if (dur < 1) { stop(false); toast('Muito curtinho. Grava de novo'); return; } const d = await stop(true); if (!d) { toast('Não gravou. Tenta de novo'); return; }
     if (d.length > 98e4) { toast('Ficou grande demais. Tenta um mais curto'); return; } const u = await mtStore(d);
     if (wake) { const n = new Date(); if (n.getHours() >= 5) n.setDate(n.getDate() + 1); S.wakeV = { ...(S.wakeV || {}), [myId()]: { at: Date.now(), d: kOf(n), u, dur } }; save(); render(); toast('Guardado! ' + (S.them || 'Teu amor') + ' ouve quando acordar'); return; }
-    S.msgs.push({ me: true, t: '', aud: u, dur, at: Date.now() }); S.msgs = S.msgs.slice(-80); save(); window.msInc && msInc('chat'); render(); $('msgs').scrollTop = 1e6; };
+    S.msgs.push({ me: true, t: '', aud: u, dur, at: Date.now() }); S.msgs = S.msgs.slice(-80); save(); window.msInc && (msInc('chat'), msInc('voz')); render(); $('msgs').scrollTop = 1e6; };
   function draw() { $('rcK').className = R.wake ? 'on' : ''; $('rcK').innerHTML = SV(MTI.sun, 18) + 'Ouvir ao acordar'; $('rcS').innerHTML = SV(R.wake ? MTI.sun : MTI.send, 22, 2.2); }
   document.body.insertAdjacentHTML('beforeend', `<div id="rcB" role="dialog" aria-label="Gravando áudio"><div class="rc-t"><em></em><b id="rcT">0:00</b><span id="rcW"></span></div><div class="rc-b"><button class="rc-x" onclick="recNo()" aria-label="Apagar">${SV(MTI.lixo, 22)}</button><button id="rcK" onclick="recWake()"></button><button id="rcS" onclick="recSend()" aria-label="Enviar"></button></div></div>`);
 

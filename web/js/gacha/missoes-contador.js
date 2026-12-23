@@ -9,7 +9,12 @@
     if (g.wd.indexOf(t) < 0) g.wd.push(t); return g; };
   const inc = (k, n) => { try { const g = G(); n = n || 1; g.c[k] = (g.c[k] || 0) + n; g.w[k] = (g.w[k] || 0) + n; g.t[k] = (g.t[k] || 0) + n; save(); window.semInc && semInc(k, n); } catch (e) { window.logErr && logErr('missoes', e); } };
   window.msInc = inc;
-  window.msData = () => { const g = G(); return { d: g.d, c: g.c, wk: g.wk, w: g.w, wd: g.wd.length, tot: Object.assign({}, g.t, { rx: Math.max(S.rxN || 0, g.t.rx || 0) }) }; };
+  /* números que já existem no app, pras conquistas do Gatchan (o que vocês já fizeram antes também vale) */
+  const conq = t => { const L = S.lontra && S.lontra.v === 2 ? S.lontra : {}, G = (L.games || {}).golf || {}, cp = Object.values(G.cp || {}), my = window.CLOUD ? S.uid : 'me', st = S.start ? Math.floor((new Date().setHours(12, 0, 0, 0) - new Date(S.start + 'T12:00')) / 864e5) : 0, m = (k, v) => Math.max(t[k] || 0, v || 0);
+    return { xDias: Math.max(0, st), xHist: (S.stories || []).length, xLug: (S.places || []).length, xLoNv: L.xp ? Math.floor(Math.sqrt(L.xp / 40)) + 1 : 0, xCampos: cp.length, xEstrelas: cp.reduce((a, b) => a + b, 0), xPerfeito: cp.filter(x => x >= 9).length, xUm: G.um || 0,
+      gym: m('gym', ((S.gym || {}).posts || []).filter(p => p.by === S.me).length), pote: m('pote', (S.pote || []).filter(p => p.by === my).length), xJuntos: Object.keys(S.together || {}).length }; };
+  /* a música vira às 20h e a missão à meia-noite: se a música que tá valendo já foi jogada (ou o desafio já foi mandado), conta */
+  window.msData = () => { const g = G(), tc = window.tcMis ? tcMis() : {}, c = Object.assign({}, g.c); Object.keys(tc).forEach(k => { c[k] = Math.max(c[k] || 0, tc[k]); }); return { d: g.d, c, wk: g.wk, w: g.w, wd: g.wd.length, tot: Object.assign({}, g.t, { rx: Math.max(S.rxN || 0, g.t.rx || 0) }, conq(g.t)) }; };
 
   const W = (name, key, ok) => { const o = window[name]; if (typeof o !== 'function') return; window[name] = function () { const args = arguments, r = o.apply(this, args); try { if (!ok || ok.apply(this, args)) inc(key); } catch (e) {} return r; }; };
   W('sendRx', 'rx');
@@ -23,5 +28,8 @@
   W('hsSave', 'hist');
   W('addItem', 'list');
   W('addReq', 'req');
+  { const o = window.missU; if (typeof o === 'function') window.missU = function () { const r = o.apply(this, arguments); inc('missu'); return r; }; }
+  /* treino postado, bilhete no potinho e pedido cumprido: contam no momento em que o aviso sai pro outro */
+  { const M = { gym: 'gym', pote: 'pote', reqDone: 'reqFeito' }, o = window.pingEv; if (typeof o === 'function') window.pingEv = function (k) { const r = o.apply(this, arguments); if (M[k]) inc(M[k]); return r; }; }
   G(); save && setTimeout(save, 0);
 })();

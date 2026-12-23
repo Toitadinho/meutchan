@@ -26,7 +26,8 @@
     else if (d.t === 'loUse') { window.fzUseFood && fzUseFood(String(d.k || '')); push(true); }
     else if (d.t === 'loEv') { const n = String(d.name || 'Lontrinha').slice(0, 16), x = String(d.x || '').slice(0, 40), who = S.me || 'Teu amor';
       const T = { feed: 'deu ' + (x ? x.toLowerCase() : 'comida') + ' pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'jogou ' + x + ' com a ' + n + ' 🎮', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'mandou a ' + n + ' viajar ' + x + ' 🚗', claim: 'buscou a ' + n + ' de ' + x + ' ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕' }[d.k];
-      if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) window.semInc && semInc('pet');
+      if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) { window.semInc && semInc('pet'); window.msInc && msInc('lo'); }
+      if (window.msInc) { if (d.k === 'play') { msInc('lojog'); if (/golfe/i.test(x)) msInc('golfe'); } if (d.k === 'bath') msInc('lobanho'); if (d.k === 'claim') msInc('loViagem'); }
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);

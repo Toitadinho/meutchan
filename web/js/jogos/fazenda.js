@@ -39,7 +39,7 @@
     }
     else if (d.t === 'fzPos' && d.p && typeof d.p === 'object') { S.fzPos = d.p; save(); }
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na fazendinha de vocês 🌾', 2); }
-    else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; window.semInc && semInc(k, Math.max(1, Math.min(30, d.n | 0))); }
+    else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; const n = Math.max(1, Math.min(30, d.n | 0)); window.semInc && semInc(k, n); window.msInc && msInc(k === 'duo' ? 'cozinha' : 'colher', n); }
     else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });

@@ -91,3 +91,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/jogos/tchan-lista.js`: músicas na ordem dos dias. **Nunca mudar a ordem nem apagar linha** (troca a música de todo mundo); música nova só no fim.
 - Estado `S.tch` (mesclado): `d[dia][uid] = {x:[{k,txt}],fim}`, `c = [desafios]`, `a[uid] = pontos antigos` (depois de 8 dias cada celular soma os seus em `a` e apaga o detalhe).
 - O som é o trecho oficial de 30 s, tocado direto do Deezer (JSONP). Os termos proíbem guardar o áudio: nunca salvar nem pôr no repositório.
+- Missões do Tchantarola e da Lontrinha (web 74): `missoes-lista.js` com `de` (data em que entra no sorteio); contadores `tcDia`, `tcMand`, `tcOk`, `lo`; card Hoje usa `tcHoje()`.
+- Mini-golfe: `lo/golfe.js` (10 campos × 3 buracos). Mudou um buraco? Rodar `cp lo/golfe.js /tmp/golfe.cjs; node t7/golfe.js` e atualizar `PAR`. Progresso em `S.lontra.games.golf` = `{cp:{c0..c9: estrelas}, um: buracos em um}`.
+- Conquistas do Gatchan: lista `ACH` em `js/gacha/fichas.js`; números que já existiam (dias juntos, momentos, nível…) saem de `conq()` em `missoes-contador.js`.

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="73">
+<meta name="mt-web" content="74">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -280,6 +280,7 @@ window.MTF = {
 <script>/* ===== Ícones da web 59: potinho, pista, busca, microfone, álbum... (mesma família do icones-tchan.js) ===== */
 (function () {
   Object.assign(window.MTI, {
+ "golf": "<path d=\"M10 18V3.500l8 3.300-8 3.400\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M5.500 18.200c0-1.300 2-2.200 4.500-2.200s4.500.9 4.500 2.200-2 2.300-4.500 2.300-4.500-1-4.500-2.300z\"/><circle cx=\"18.500\" cy=\"18.500\" r=\"1.700\" fill=\"currentColor\"/>",
  "tchan": "<path d=\"M10.500 21C5 17 2.300 14.200 2.300 10.600A4.200 4.200 0 0 1 10.500 8.900A4.200 4.200 0 0 1 18.700 10.600C18.700 14.200 16 17 10.500 21Z\" fill=\"currentColor\" fill-opacity=\".18\"/><circle cx=\"10.500\" cy=\"13\" r=\"2.200\"/><path d=\"M5.500 12.200a5 5 0 0 1 1.600-2.700\" stroke-width=\"1.500\"/><path d=\"M21.300 3v8.200l-3.900 4.200\"/><circle cx=\"21.300\" cy=\"2.900\" r=\"1\" fill=\"currentColor\"/>",
  "pote": "<path d=\"M7 8.5h10c1.7 1.5 2.5 3.3 2.5 5.5v3.5a3.5 3.5 0 0 1-3.5 3.5H8a3.5 3.5 0 0 1-3.5-3.5V14c0-2.2.8-4 2.5-5.5z\" fill=\"currentColor\" fill-opacity=\".18\"/><rect x=\"6.5\" y=\"3.5\" width=\"11\" height=\"5\" rx=\"1.8\"/><path d=\"M12 17.42c-1.28 -.96 -3.2 -2.3 -3.2 -3.97a1.7 1.7 0 0 1 3.2 -.83 1.7 1.7 0 0 1 3.2 0.83c0 1.66 -1.92 3.01 -3.2 3.97z\" fill=\"currentColor\" stroke=\"none\"/>",
  "pista": "<circle cx=\"10.5\" cy=\"10.5\" r=\"7\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M15.7 15.7l5 5\"/><path d=\"M10.5 13.06c-1.12 -.84 -2.8 -2.02 -2.8 -3.47a1.48 1.48 0 0 1 2.8 -.73 1.48 1.48 0 0 1 2.8 0.73c0 1.46 -1.68 2.63 -2.8 3.47z\" fill=\"currentColor\" stroke=\"none\"/>",
@@ -2628,7 +2629,7 @@ if (S.logged && S.paired) render();
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'petHello') syncPet();
     else if (d.t === 'farmUse') { window.fzUseFood && fzUseFood(String(d.k || '')); syncPet(); }
-    else if (d.t === 'petCare') { window.semInc && semInc('pet'); }
+    else if (d.t === 'petCare') { window.semInc && semInc('pet'); window.msInc && msInc('tama'); }
     else if (d.t === 'coinDelta') { S.coins = Math.max(0, S.coins + d.d); save(); syncPet(); renderPetBits(); }
     else if (d.t === 'petState') { S.petSnap = d; save(); renderPetBits(); }
     else if (d.t === 'petAlert') { if (S.notif && S.notif.pet === false) return; if (typeof nlog === 'function') { try { nlog(d.msg); } catch (x) {} }
@@ -2701,7 +2702,8 @@ if (S.logged && S.paired) render();
     else if (d.t === 'loUse') { window.fzUseFood && fzUseFood(String(d.k || '')); push(true); }
     else if (d.t === 'loEv') { const n = String(d.name || 'Lontrinha').slice(0, 16), x = String(d.x || '').slice(0, 40), who = S.me || 'Teu amor';
       const T = { feed: 'deu ' + (x ? x.toLowerCase() : 'comida') + ' pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'jogou ' + x + ' com a ' + n + ' 🎮', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'mandou a ' + n + ' viajar ' + x + ' 🚗', claim: 'buscou a ' + n + ' de ' + x + ' ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕' }[d.k];
-      if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) window.semInc && semInc('pet');
+      if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) { window.semInc && semInc('pet'); window.msInc && msInc('lo'); }
+      if (window.msInc) { if (d.k === 'play') { msInc('lojog'); if (/golfe/i.test(x)) msInc('golfe'); } if (d.k === 'bath') msInc('lobanho'); if (d.k === 'claim') msInc('loViagem'); }
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
@@ -2791,7 +2793,7 @@ if (S.logged && S.paired) render();
     }
     else if (d.t === 'fzPos' && d.p && typeof d.p === 'object') { S.fzPos = d.p; save(); }
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na fazendinha de vocês 🌾', 2); }
-    else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; window.semInc && semInc(k, Math.max(1, Math.min(30, d.n | 0))); }
+    else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; const n = Math.max(1, Math.min(30, d.n | 0)); window.semInc && semInc(k, n); window.msInc && msInc(k === 'duo' ? 'cozinha' : 'colher', n); }
     else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
@@ -6285,6 +6287,11 @@ const mandados=()=>{const d=dia(),m=myId();return ler().c.filter(c=>c.by===m&&c.
 const temOntem=()=>dia()-1>=INI&&!meuDia(dia()-1).fim;
 window.tcVez=()=>(meuDia(dia()).fim?0:1)+(temOntem()?1:0)+recebidos().filter(c=>!c.fim).length;
 
+/* pras missões e pro card Hoje */
+window.tcMis=()=>({tcDia:meuDia(dia()).fim?1:0,tcMand:mandados().length});
+window.tcHoje=()=>{const n=recebidos().filter(c=>!c.fim).length,h=!meuDia(dia()).fim,o=temOntem();
+  return n?(n===1?par()+' te mandou uma música':par()+' te mandou '+n+' músicas'):o?'A música de ontem some às 20h':h?'Falta a música de hoje':''};
+
 /* partida aberta: guarda só qual é; o conteúdo é sempre lido do estado, porque a nuvem pode trocar os objetos */
 let J=null,capa='',link='',susp=false,modo='semana',pend=null;
 function part(){if(!J)return null;
@@ -6341,6 +6348,7 @@ function chuta(r){const g=part();if(!g||g.fim||susp)return;para();let k='pula',t
   aviso('');const x=g.x.concat([{k,txt:txt.slice(0,90)}]),fim=k==='ok'?1:x.length>=6?2:0,des=J.d==null;
   if(fim){susp=true;tchan(fim===1)}
   grava(x,fim);desJogo();
+  if(fim&&window.msInc){if(!des)msInc('tcDia');if(fim===1){msInc('tcOk');if(x.length<=3)msInc('tcBom');if(x.length===1)msInc('tcPrim');if(x.length===6)msInc('tcFio')}}
   if(fim){const j=J;setTimeout(()=>{susp=false;if(J===j&&cur==='tchanJogo'){desJogo();toca(true)}},1500);
     if(window.pingEv){if(des)pingEv('tcRes','Tchantarola',eu()+(fim===1?' acertou tua música na '+x.length+'ª: ':' não acertou tua música: ')+g.t);else if(j.d===dia())pingEv('tcDia','Tchantarola',eu()+(fim===1?' acertou a música de hoje. Consegue bater?':' não acertou a música de hoje. Tua chance!'))}}}
 
@@ -6400,7 +6408,7 @@ function desMandar(){const el=q('mand'),P=esc(par());if(!el)return;q('mandT').te
   q('ouve').onclick=async()=>{if(!pv.paused){pv.pause();return}aviso('');try{if(pvId!==pend.id||!pv.src||Date.now()-pv._t>6e5){const r=await faixa(pend.id,pend.t,pend.a);pv.src=r.preview;pv._t=Date.now();pvId=pend.id}pv.currentTime=0;await pv.play()}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError')aviso('Toca no botão de novo pra soltar o som.');else falha(e)}};
   q('envia').onclick=()=>{if(mandados().length>=MAXD){toast('Já mandou os 2 de hoje');return}
     cx().c.push({id:Date.now().toString(36)+String(myId()).slice(0,3),by:myId(),d:dia(),m:[pend.id,pend.t,pend.a],dica:q('dd').value.trim(),x:[],fim:0});
-    pend=null;pv.pause();save();window.SFX&&SFX.play('send');if(window.pingEv)pingEv('tcNovo','Tchantarola',eu()+' te mandou uma música pra adivinhar');toast('Música enviada pra '+par());back()}}
+    pend=null;pv.pause();save();window.msInc&&msInc('tcMand');window.SFX&&SFX.play('send');if(window.pingEv)pingEv('tcNovo','Tchantarola',eu()+' te mandou uma música pra adivinhar');toast('Música enviada pra '+par());back()}}
 const regras=`<section class="tcard regras"><h2>Uma música por dia</h2><ul><li>É a mesma pra vocês dois e troca às 20h.</li><li>Toca 1 segundo. Errou ou pulou, libera mais um pedaço.</li><li>São 6 chances: ${PTS.join(', ')} pontos. Errou todas, não ganha nada.</li><li>Acertou só o artista, o jogo avisa.</li></ul></section><section class="tcard regras"><h2>Perdeu o dia?</h2><ul><li>Dá pra jogar a de ontem até as 20h de hoje, valendo os mesmos pontos.</li><li>Ficou dois dias sem jogar, a mais antiga já era.</li></ul></section><section class="tcard regras"><h2>Desafios</h2><ul><li>Cada um manda até 2 por dia, com qualquer música.</li><li>Vale jogar no dia ou até as 20h do dia seguinte.</li><li>Quem recebe ganha pontos pela mesma tabela.</li></ul></section><p class="tmut" style="text-align:center">Trechos oficiais de 30 segundos, tocados direto do Deezer. Precisa de internet.</p>`;
 
 /* ---------- busca ---------- */
@@ -7471,7 +7479,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
   const dk = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const wkKey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dk(d); };
   const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const pickN = (arr, n, seed) => { const a = arr.slice(); let h = hash(seed); for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  const pickN = (arr, n, seed) => { const a = arr.slice(); let h = hash(seed); for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.filter((m, i) => !a.slice(0, i).some(x => FAM(x) === FAM(m) && (m.de || x.de))).slice(0, n); };
+  /* no mesmo sorteio não caem duas do mesmo assunto (só vale quando já tem missão nova no meio) */
+  const AS = { tcDia: 'tc', tcMand: 'tc', tcOk: 'tc', tcBom: 'tc', lo: 'lo', lojog: 'lo', golfe: 'lo', lobanho: 'lo' }, FAM = m => AS[m.k] || m.k;
   const DAY = [
     { id: 'rx', k: 'rx', n: 3, r: 2, t: 'Mande 3 reações', ic: 'rx' },
     { id: 'chat', k: 'chat', n: 10, r: 2, t: 'Mande 10 mensagens no chat', ic: 'chat' },
@@ -7490,7 +7500,27 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
     { id: 'cama', k: 'cama', n: 1, r: 2, t: 'Até 15 min de celular depois de deitar', ic: 'phone' },
     { id: 'sinc', k: 'sinc', n: 1, r: 2, t: 'Peguem no sono com até 30 min de diferença', ic: 'moon' },
     { id: 'foto', k: 'foto', n: 1, r: 2, t: 'Mande a foto do dia', ic: 'hist' },
-    { id: 'beat', k: 'beat', n: 1, r: 1, t: 'Mande um batimento', ic: 'rx' }
+    { id: 'beat', k: 'beat', n: 1, r: 1, t: 'Mande um batimento', ic: 'rx' },
+    /* de: só entra no sorteio a partir desse dia (não troca missão que já tá rolando) */
+    { id: 'tcdia', k: 'tcDia', n: 1, r: 2, t: 'Jogue a música do dia no Tchantarola', ic: 'tchan', de: '2026-12-24' },
+    { id: 'tcmand', k: 'tcMand', n: 1, r: 1, t: 'Mande uma música de desafio', ic: 'tchan', de: '2026-12-24' },
+    { id: 'lo', k: 'lo', n: 3, r: 2, t: 'Cuide da Lontrinha 3 vezes', ic: 'lontra', de: '2026-12-24' },
+    { id: 'missu', k: 'missu', n: 5, r: 1, t: 'Mande 5 Miss U', ic: 'rx', de: '2026-12-24' },
+    { id: 'gym', k: 'gym', n: 1, r: 3, t: 'Poste um treino no Gym Tchan', ic: 'gym', de: '2026-12-24' },
+    { id: 'colher', k: 'colher', n: 8, r: 2, t: 'Colha 8 plantas na fazenda', ic: 'leaf', de: '2026-12-24' },
+    { id: 'tama', k: 'tama', n: 3, r: 2, t: 'Cuide do Tchamagotchi 3 vezes', ic: 'tama', de: '2026-12-24' },
+    { id: 'lojog', k: 'lojog', n: 2, r: 2, t: 'Jogue 2 minijogos com a Lontrinha', ic: 'lontra', de: '2026-12-24' },
+    { id: 'golfe', k: 'golfe', n: 1, r: 2, t: 'Termine um campo de mini-golfe', ic: 'golf', de: '2026-12-24' },
+    { id: 'lobanho', k: 'lobanho', n: 1, r: 1, t: 'Dê um banho na Lontrinha', ic: 'lontra', de: '2026-12-24' },
+    { id: 'pote', k: 'pote', n: 1, r: 2, t: 'Deixe um bilhete no potinho', ic: 'pote', de: '2026-12-24' },
+    { id: 'voz', k: 'voz', n: 1, r: 2, t: 'Mande um áudio no chat', ic: 'mic', de: '2026-12-24' },
+    { id: 'tcok', k: 'tcOk', n: 1, r: 2, t: 'Acerte uma música no Tchantarola', ic: 'tchan', de: '2026-12-24' },
+    { id: 'tcbom', k: 'tcBom', n: 1, r: 3, t: 'Acerte uma música em até 3 chances', ic: 'tchan', de: '2026-12-24' },
+    { id: 'rx6', k: 'rx', n: 6, r: 3, t: 'Mande 6 reações', ic: 'rx', de: '2026-12-24' },
+    { id: 'guess3', k: 'guess', n: 3, r: 2, t: 'Tente adivinhar 3 desenhos', ic: 'guess', de: '2026-12-24' },
+    { id: 'dtq6', k: 'dtq', n: 6, r: 4, t: 'Responda 6 perguntas do Deep Talk', ic: 'dtq', de: '2026-12-24' },
+    { id: 'beat3', k: 'beat', n: 3, r: 2, t: 'Mande 3 batimentos', ic: 'rx', de: '2026-12-24' },
+    { id: 'reqf', k: 'reqFeito', n: 1, r: 2, t: 'Cumpra um pedido do teu amor', ic: 'req', de: '2026-12-24' }
   ];
   const WEEK = [
     { id: 'w-days', k: 'days', n: 5, r: 8, t: 'Abra o app em 5 dias da semana', ic: 'days' },
@@ -7500,9 +7530,30 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
     { id: 'w-chat', k: 'chat', n: 80, r: 6, t: 'Mande 80 mensagens no chat', ic: 'chat' },
     { id: 'w-hist', k: 'hist', n: 3, r: 6, t: 'Guarde 3 momentos na Nossa História', ic: 'hist' },
     { id: 'w-meta', k: 'sonoMeta', n: 4, r: 8, t: 'Bata a meta de sono em 4 noites', ic: 'moon' },
-    { id: 'w-cama', k: 'camaDuo', n: 3, r: 8, t: 'Os dois com até 15 min de celular na cama em 3 noites', ic: 'phone' }
+    { id: 'w-cama', k: 'camaDuo', n: 3, r: 8, t: 'Os dois com até 15 min de celular na cama em 3 noites', ic: 'phone' },
+    { id: 'w-tcdia', k: 'tcDia', n: 5, r: 8, t: 'Jogue 5 músicas do dia no Tchantarola', ic: 'tchan', de: '2026-12-28' },
+    { id: 'w-tcok', k: 'tcOk', n: 3, r: 6, t: 'Acerte 3 músicas no Tchantarola', ic: 'tchan', de: '2026-12-28' },
+    { id: 'w-lo', k: 'lo', n: 15, r: 6, t: 'Cuide da Lontrinha 15 vezes', ic: 'lontra', de: '2026-12-28' },
+    { id: 'w-gym', k: 'gym', n: 3, r: 8, t: 'Poste 3 treinos no Gym Tchan', ic: 'gym', de: '2026-12-28' },
+    { id: 'w-colher', k: 'colher', n: 40, r: 8, t: 'Colha 40 plantas na fazenda', ic: 'leaf', de: '2026-12-28' },
+    { id: 'w-tama', k: 'tama', n: 12, r: 6, t: 'Cuide do Tchamagotchi 12 vezes', ic: 'tama', de: '2026-12-28' },
+    { id: 'w-lojog', k: 'lojog', n: 8, r: 6, t: 'Jogue 8 minijogos com a Lontrinha', ic: 'lontra', de: '2026-12-28' },
+    { id: 'w-golfe', k: 'golfe', n: 4, r: 8, t: 'Termine 4 campos de mini-golfe', ic: 'golf', de: '2026-12-28' },
+    { id: 'w-pote', k: 'pote', n: 3, r: 6, t: 'Deixe 3 bilhetes no potinho', ic: 'pote', de: '2026-12-28' },
+    { id: 'w-voz', k: 'voz', n: 4, r: 6, t: 'Mande 4 áudios no chat', ic: 'mic', de: '2026-12-28' },
+    { id: 'w-missu', k: 'missu', n: 30, r: 6, t: 'Mande 30 Miss U', ic: 'rx', de: '2026-12-28' },
+    { id: 'w-foto', k: 'foto', n: 4, r: 8, t: 'Mande a foto do dia em 4 dias', ic: 'hist', de: '2026-12-28' },
+    { id: 'w-humor', k: 'humor', n: 5, r: 6, t: 'Registre teu humor em 5 dias', ic: 'humor', de: '2026-12-28' },
+    { id: 'w-beat', k: 'beat', n: 10, r: 6, t: 'Mande 10 batimentos', ic: 'rx', de: '2026-12-28' },
+    { id: 'w-bn', k: 'bn', n: 5, r: 6, t: 'Dê boa noite em 5 dias', ic: 'moon', de: '2026-12-28' },
+    { id: 'w-list', k: 'list', n: 8, r: 6, t: 'Adicione 8 itens nas listas', ic: 'list', de: '2026-12-28' },
+    { id: 'w-forca', k: 'forca', n: 5, r: 6, t: 'Jogue a forca 5 vezes', ic: 'forca', de: '2026-12-28' },
+    { id: 'w-tcmand', k: 'tcMand', n: 5, r: 6, t: 'Mande 5 músicas de desafio', ic: 'tchan', de: '2026-12-28' },
+    { id: 'w-tcbom', k: 'tcBom', n: 2, r: 8, t: 'Acerte 2 músicas em até 3 chances', ic: 'tchan', de: '2026-12-28' },
+    { id: 'w-guess', k: 'guess', n: 6, r: 6, t: 'Tente adivinhar 6 desenhos', ic: 'guess', de: '2026-12-28' },
+    { id: 'w-reqf', k: 'reqFeito', n: 3, r: 6, t: 'Cumpra 3 pedidos do teu amor', ic: 'req', de: '2026-12-28' }
   ];
-  window.MSL = { DAY, WEEK, today: () => dk(new Date()), wk: wkKey, day: () => pickN(DAY, 3, 'd' + dk(new Date())), week: () => pickN(WEEK, 2, 'w' + wkKey()) };
+  window.MSL = { DAY, WEEK, today: () => dk(new Date()), wk: wkKey, day: () => pickN(DAY.filter(m => !m.de || dk(new Date()) >= m.de), 3, 'd' + dk(new Date())), week: () => pickN(WEEK.filter(m => !m.de || wkKey() >= m.de), 2, 'w' + wkKey()) };
 })();
 </script>
 <script>/* ===== Contador das missões do gacha (cada um conta as próprias ações) ===== */
@@ -7516,7 +7567,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
     if (g.wd.indexOf(t) < 0) g.wd.push(t); return g; };
   const inc = (k, n) => { try { const g = G(); n = n || 1; g.c[k] = (g.c[k] || 0) + n; g.w[k] = (g.w[k] || 0) + n; g.t[k] = (g.t[k] || 0) + n; save(); window.semInc && semInc(k, n); } catch (e) { window.logErr && logErr('missoes', e); } };
   window.msInc = inc;
-  window.msData = () => { const g = G(); return { d: g.d, c: g.c, wk: g.wk, w: g.w, wd: g.wd.length, tot: Object.assign({}, g.t, { rx: Math.max(S.rxN || 0, g.t.rx || 0) }) }; };
+  /* números que já existem no app, pras conquistas do Gatchan (o que vocês já fizeram antes também vale) */
+  const conq = t => { const L = S.lontra && S.lontra.v === 2 ? S.lontra : {}, G = (L.games || {}).golf || {}, cp = Object.values(G.cp || {}), my = window.CLOUD ? S.uid : 'me', st = S.start ? Math.floor((new Date().setHours(12, 0, 0, 0) - new Date(S.start + 'T12:00')) / 864e5) : 0, m = (k, v) => Math.max(t[k] || 0, v || 0);
+    return { xDias: Math.max(0, st), xHist: (S.stories || []).length, xLug: (S.places || []).length, xLoNv: L.xp ? Math.floor(Math.sqrt(L.xp / 40)) + 1 : 0, xCampos: cp.length, xEstrelas: cp.reduce((a, b) => a + b, 0), xPerfeito: cp.filter(x => x >= 9).length, xUm: G.um || 0,
+      gym: m('gym', ((S.gym || {}).posts || []).filter(p => p.by === S.me).length), pote: m('pote', (S.pote || []).filter(p => p.by === my).length), xJuntos: Object.keys(S.together || {}).length }; };
+  /* a música vira às 20h e a missão à meia-noite: se a música que tá valendo já foi jogada (ou o desafio já foi mandado), conta */
+  window.msData = () => { const g = G(), tc = window.tcMis ? tcMis() : {}, c = Object.assign({}, g.c); Object.keys(tc).forEach(k => { c[k] = Math.max(c[k] || 0, tc[k]); }); return { d: g.d, c, wk: g.wk, w: g.w, wd: g.wd.length, tot: Object.assign({}, g.t, { rx: Math.max(S.rxN || 0, g.t.rx || 0) }, conq(g.t)) }; };
 
   const W = (name, key, ok) => { const o = window[name]; if (typeof o !== 'function') return; window[name] = function () { const args = arguments, r = o.apply(this, args); try { if (!ok || ok.apply(this, args)) inc(key); } catch (e) {} return r; }; };
   W('sendRx', 'rx');
@@ -7530,6 +7586,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
   W('hsSave', 'hist');
   W('addItem', 'list');
   W('addReq', 'req');
+  { const o = window.missU; if (typeof o === 'function') window.missU = function () { const r = o.apply(this, arguments); inc('missu'); return r; }; }
+  /* treino postado, bilhete no potinho e pedido cumprido: contam no momento em que o aviso sai pro outro */
+  { const M = { gym: 'gym', pote: 'pote', reqDone: 'reqFeito' }, o = window.pingEv; if (typeof o === 'function') window.pingEv = function (k) { const r = o.apply(this, arguments); if (M[k]) inc(M[k]); return r; }; }
   G(); save && setTimeout(save, 0);
 })();
 </script>
@@ -8199,11 +8258,11 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* ---------- contadores ---------- */
   const W = () => { S.sem = S.sem && typeof S.sem === 'object' ? S.sem : {}; S.sem.w = S.sem.w || {}; S.sem.m = S.sem.m || {}; const k = wk(); S.sem.w[k] = S.sem.w[k] || { c: {}, cl: {} }; const w = S.sem.w[k]; w.c = w.c || {}; w.cl = w.cl || {};
     Object.keys(S.sem.w).sort().slice(0, -2).forEach(x => delete S.sem.w[x]); Object.keys(S.sem.m).sort().slice(0, -13).forEach(x => delete S.sem.m[x]); return w; };
-  const TRACK = ['farm', 'pet', 'dtq', 'duo', 'foto', 'draw', 'hist', 'beat'];
+  const TRACK = ['farm', 'pet', 'dtq', 'duo', 'foto', 'draw', 'hist', 'beat', 'tcOk', 'gym', 'golfe', 'pote', 'voz', 'missu'];
   window.semInc = (k, n) => { if (!TRACK.includes(k)) return; n = n || 1; const w = W(), was = done(); const a = w.c[me()] = w.c[me()] || {}; a[k] = (a[k] || 0) + n; const mk = kOf(new Date()).slice(0, 7), m = S.sem.m[mk] = S.sem.m[mk] || {}, b = m[me()] = m[me()] || {}; b[k] = (b[k] || 0) + n; save();
     if (!was && done()) { window.pingEv && pingEv('semana', 'Missão da semana completa! 🏆', 'Vocês fecharam juntos. Pega tua recompensa em Missões'); setTimeout(() => toast('Missão da semana completa! 🏆 Recompensa em Missões'), 900); } };
   const EX = [['duo', 1, 'Cozinhar um prato a dois', "go('fazenda')"], ['foto', 4, 'Mandar 4 fotos do dia', "go('fotodia')"], ['draw', 3, 'Mandar 3 desenhos', "go('gartic')"], ['hist', 2, 'Guardar 2 momentos na história', "go('historia')"], ['beat', 6, 'Mandar 6 batimentos', "go('home')"]];
-  const goals = () => { let h = 0; for (const c of wk()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return [['farm', 25, 'Colher 25 plantas na fazenda', "go('fazenda')"], ['pet', 20, 'Cuidar dos pets 20 vezes', 'mtPets()'], ['dtq', 20, 'Responder 20 do Deep Talk', "go('deep')"], EX[h % EX.length]]; };
+  const goals = () => { let h = 0; for (const c of wk()) h = (h * 31 + c.charCodeAt(0)) >>> 0; const X = wk() >= '2026-12-28' ? EX.concat([['tcOk', 8, 'Acertar 8 músicas no Tchantarola', "go('tchan')"], ['gym', 5, 'Postar 5 treinos somando os dois', "go('gym')"], ['golfe', 6, 'Terminar 6 campos de mini-golfe', "go('lontra')"], ['pote', 4, 'Deixar 4 bilhetes no potinho', "go('potinho')"], ['voz', 6, 'Mandar 6 áudios no chat', "tabTo('chat')"], ['missu', 60, 'Mandar 60 Miss U', "go('missu')"]]) : EX; return [['farm', 25, 'Colher 25 plantas na fazenda', "go('fazenda')"], ['pet', 20, 'Cuidar dos pets 20 vezes', 'mtPets()'], ['dtq', 20, 'Responder 20 do Deep Talk', "go('deep')"], X[h % X.length]]; };
   const val = (k, who) => { const c = W().c; return who ? (c[who] || {})[k] || 0 : Object.values(c).reduce((a, x) => a + ((x || {})[k] || 0), 0); };
   const done = () => goals().every(([k, n]) => val(k) >= n);
   window.semClaim = () => { const w = W(); if (!done() || w.cl[me()]) return; w.cl[me()] = 1; if (S.gx) { S.gx.tok = (S.gx.tok || 0) + 10; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + 10; let t = '+10 fichas'; if (!w.coin) { w.coin = 1; S.coins = (S.coins || 0) + 500; t += ' e +500 moedas do casal'; } save(); render(); toast(t + ' 🏆'); try { sfx && sfx('win'); } catch (e) {} };
@@ -8211,7 +8270,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* ---------- o que falta hoje ---------- */
   const SV = d => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const I = { cam: MTI.cam, talk: MTI.talk, smile: MTI.smile,
-    paw: MTI.paw, leaf: MTI.leaf, cake: MTI.cake,
+    paw: MTI.paw, leaf: MTI.leaf, cake: MTI.cake, tchan: MTI.tchan,
     check: MTI.check, caps: MTI.caps, star: MTI.star };
   const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300 };
   function farmNow() { const f = S.farm, n = Date.now(); let r = 0, d = 0; if (!f || !f.plots) return { r, d }; Object.values(f.plots).forEach(p => { if (!p || !MIN[p.c]) return; const g = (p.g || 0) + Math.max(0, Math.min(n, p.wu || 0) - p.t); if (g >= MIN[p.c] * 6e4) r++; else if ((p.wu || 0) <= n) d++; }); return { r, d }; }
@@ -8220,6 +8279,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     const now = Date.now(); (S.caps || []).some(c => c.d <= t && !(S.capsSeen || {})[c.id] && !(c.byN ? c.byN === S.me : c.by === 'me')) && a('caps', 'Abrir a cápsula do tempo', "go('capsulas')", 'Ela abre hoje');
     const dq = window.dtLeftN ? dtLeftN() : 0; if (dq) a('talk', 'Deep Talk', "go('deep')", dq === 1 ? 'Falta 1 pergunta' : 'Faltam ' + dq + ' perguntas');
     if (S.farm && S.farm.duo && S.farm.duo.by !== me()) a('cake', 'Decorar o bolo', "go('fazenda')", S.farm.duo.by + ' já fez a massa');
+    const tc = window.tcHoje ? tcHoje() : null; if (tc) a('tchan', 'Tchantarola', "go('tchan')", tc);
     const l = S.lontra; if (l && l.v === 2 && window.loNow && !l.trip && !l.sleep) { const s = loNow(l).st, nm = l.name || 'Lontrinha'; const w = s.saude < 40 ? 'Tá doentinha' : s.fome < 35 ? 'Tá com fome' : s.higiene < 30 ? 'Precisa de banho' : s.feliz < 30 ? 'Quer brincar' : s.energia < 20 ? 'Tá cansadinha' : ''; if (w) a('paw', 'Cuidar da ' + nm, "go('lontra')", w); } else if (l && l.trip && now >= l.trip.end) a('paw', 'Buscar a ' + (l.name || 'Lontrinha'), "go('lontra')", 'Voltou de viagem com presente');
     const fm = farmNow(); if (fm.r || fm.d) a('leaf', fm.r ? 'Colher na fazenda' : 'Regar a horta', "go('fazenda')", fm.r ? fm.r + (fm.r === 1 ? ' planta pronta' : ' plantas prontas') : fm.d + (fm.d === 1 ? ' canteiro seco' : ' canteiros secos'));
     const rq = (S.reqs || []).filter(r => r.from === 'them' && r.st === 'pendente').length, rc = (S.reqs || []).filter(r => r.from === 'me' && r.st === 'feito').length; if (rq || rc) a('check', rq ? 'Pedido pra fazer' : 'Confirmar pedido', "go('pedidos')", rq ? rq + ' de ' + them() : rc + (rc === 1 ? ' feito' : ' feitos') + ' por ' + them());
@@ -9774,7 +9834,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   window.recSend = async () => { if (!R) return; const dur = Math.round((Date.now() - R.t0) / 1e3), wake = R.wake; if (dur < 1) { stop(false); toast('Muito curtinho. Grava de novo'); return; } const d = await stop(true); if (!d) { toast('Não gravou. Tenta de novo'); return; }
     if (d.length > 98e4) { toast('Ficou grande demais. Tenta um mais curto'); return; } const u = await mtStore(d);
     if (wake) { const n = new Date(); if (n.getHours() >= 5) n.setDate(n.getDate() + 1); S.wakeV = { ...(S.wakeV || {}), [myId()]: { at: Date.now(), d: kOf(n), u, dur } }; save(); render(); toast('Guardado! ' + (S.them || 'Teu amor') + ' ouve quando acordar'); return; }
-    S.msgs.push({ me: true, t: '', aud: u, dur, at: Date.now() }); S.msgs = S.msgs.slice(-80); save(); window.msInc && msInc('chat'); render(); $('msgs').scrollTop = 1e6; };
+    S.msgs.push({ me: true, t: '', aud: u, dur, at: Date.now() }); S.msgs = S.msgs.slice(-80); save(); window.msInc && (msInc('chat'), msInc('voz')); render(); $('msgs').scrollTop = 1e6; };
   function draw() { $('rcK').className = R.wake ? 'on' : ''; $('rcK').innerHTML = SV(MTI.sun, 18) + 'Ouvir ao acordar'; $('rcS').innerHTML = SV(R.wake ? MTI.sun : MTI.send, 22, 2.2); }
   document.body.insertAdjacentHTML('beforeend', `<div id="rcB" role="dialog" aria-label="Gravando áudio"><div class="rc-t"><em></em><b id="rcT">0:00</b><span id="rcW"></span></div><div class="rc-b"><button class="rc-x" onclick="recNo()" aria-label="Apagar">${SV(MTI.lixo, 22)}</button><button id="rcK" onclick="recWake()"></button><button id="rcS" onclick="recSend()" aria-label="Enviar"></button></div></div>`);
 
@@ -9865,8 +9925,8 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   window.mtAvisos = () => { tabTo('chat'); ctView('av'); };
 
   const SV = (d, w, sw) => `<svg aria-hidden="true" width="${w || 22}" height="${w || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 1.9}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const IC = { rx: 'heart2', chat: 'chat', humor: 'smile', dtq: 'talk', draw: 'desenho', guess: 'busca', forca: 'forca', roleta: 'roleta', hist: 'book', list: 'list', req: 'check', moon: 'moon', sun: 'sun', phone: 'phone', days: 'cal' };
-  const TO = { rx: 'humor', chat: "tabTo('chat')", humor: 'humor', dtq: 'deep', draw: 'gartic', guess: 'gartic', forca: 'forca', roleta: 'roleta', hist: 'historia', list: 'listas', req: 'pedidos', sono7: 'sono', bn: 'sono', bd: 'sono', cama: 'sono', sinc: 'sono', foto: 'fotodia', beat: "tabTo('home')", days: '', sonoMeta: 'sono', camaDuo: 'sono' };
+  const IC = { rx: 'heart2', chat: 'chat', humor: 'smile', dtq: 'talk', draw: 'desenho', guess: 'busca', forca: 'forca', roleta: 'roleta', hist: 'book', list: 'list', req: 'check', moon: 'moon', sun: 'sun', phone: 'phone', days: 'cal', tchan: 'tchan', lontra: 'lontra', gym: 'gym', leaf: 'leaf', tama: 'tama', golf: 'golf', pote: 'pote', mic: 'mic' };
+  const TO = { rx: 'humor', chat: "tabTo('chat')", humor: 'humor', dtq: 'deep', draw: 'gartic', guess: 'gartic', forca: 'forca', roleta: 'roleta', hist: 'historia', list: 'listas', req: 'pedidos', sono7: 'sono', bn: 'sono', bd: 'sono', cama: 'sono', sinc: 'sono', foto: 'fotodia', beat: "tabTo('home')", days: '', sonoMeta: 'sono', camaDuo: 'sono', tcDia: 'tchan', tcMand: 'tchan', tcOk: 'tchan', lo: 'lontra', tcBom: 'tchan', missu: 'missu', gym: 'gym', colher: 'fazenda', tama: 'pet', lojog: 'lontra', golfe: 'lontra', lobanho: 'lontra', pote: 'potinho', voz: "tabTo('chat')", reqFeito: 'pedidos' };
   const FM = () => { const f = (S.gx || {}).fm || {}; return { cl: f.cl || {}, wk: f.wk || {} }; };
   const list = kind => { const D = msData(), d = kind === 'd', L = d ? MSL.day() : MSL.week(), key = d ? MSL.today() : MSL.wk(), got = (d ? FM().cl : FM().wk)[key] || {};
     return L.map(m => { const v = d ? D.c[m.k] || 0 : m.k === 'days' ? D.wd : D.w[m.k] || 0; return { ...m, kind, v: Math.min(v, m.n), ok: v >= m.n, got: !!got[m.id] }; }); };

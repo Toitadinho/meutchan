@@ -11,7 +11,7 @@
     { id: 'pairs', n: 'Memória', e: '🃏', d: 'Vira as cartas e acha os pares. Menos jogadas, mais pontos', goal: 60, unit: 'pts', coins: s => s / 3, bg: '#FFE3EC', make: pairs },
     { id: 'tower', n: 'Torre de almofadas', e: '🛏️', d: 'Toca na hora certa pra empilhar. Encaixe perfeito não encolhe', goal: 12, unit: 'almofadas', coins: s => s * 2, bg: '#EDE4FF', make: tower },
     { id: 'dig', n: 'Caça ao tesouro', e: '💎', d: 'Cava o quintal achando baús. Os números avisam onde tem buraco', goal: 80, unit: 'pts', coins: s => s / 3, bg: '#CDE8B0', make: dig },
-    { id: 'golf', n: 'Mini-golfe da sala', e: '⛳', d: 'Puxa e solta a bolinha entre os móveis. Até 3 estrelas por buraco', goal: 60, unit: 'pts', coins: s => s / 2, bg: '#9FD37A', make: golf },
+    { id: 'golf', n: 'Mini-golfe', e: '⛳', d: '10 campos, 30 buracos. Tem areia, lago, molas, vento e portais', goal: 60, unit: 'pts', coins: s => s / 2, bg: '#9FD37A', make: a => LOGOLF(a) },
     { id: 'catch', n: 'Pegar petiscos', e: '🐟', d: 'Arrasta a lontrinha, pega comida e foge das bombas', goal: 30, unit: 'petiscos', coins: s => s, bg: '#FFF1C9', make: treatCatch },
     { id: 'slice', n: 'Fatiar lanches', e: '🔪', d: 'Passa o dedo pra cortar as comidas no ar. Cuidado com as estragadas', goal: 30, unit: 'cortes', coins: s => s, bg: '#FFE0CC', make: slice }];
 
@@ -33,6 +33,7 @@
     c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); if (!state.over && game.down) game.down(...pt(e)); };
     c.onpointermove = e => { if (!state.over && game.move) game.move(...pt(e), e.buttons > 0 || e.pointerType === 'touch'); };
     c.onpointerup = e => { if (!state.over && game.up) game.up(...pt(e)); };
+    c.onpointercancel = () => { if (game && game.cancel) game.cancel(); };
     last = performance.now(); cancelAnimationFrame(rafG); const fr = t => { rafG = requestAnimationFrame(fr); const dt = Math.min(.05, (t - last) / 1000); last = t;
       if (!state.over) { if (game.step) game.step(dt, t); if (G.time !== false && game.time && api.el >= game.time) end(); }
       g.clearRect(0, 0, W, H); game.draw(g, W, H, t); hud(api); drawReact(t); }; rafG = requestAnimationFrame(fr); }
@@ -42,10 +43,11 @@
     if (sad) { g.fillStyle = '#5BB5F0'; g.beginPath(); g.ellipse(48, 18 + (t / 40 % 10), 2.5, 4, 0, 0, 7); g.fill(); } }
   function end() { if (!state || state.over) return; state.over = true; const sc = Math.round(state.score), s = cur(); if (!s) return; const r = ((s.games || {})[G.id]) || {};
     const first = sc >= G.goal && !r.clr, coins = Math.min(40, Math.floor(G.coins(sc))) + (first ? 20 : 0), joy = clamp(Math.round(8 + Math.min(1, sc / G.goal) * 17), 5, 25), xp = 6 + Math.round(Math.min(1, sc / G.goal) * 14), best = Math.max(r.best || 0, sc);
-    commit(st => { st.games = st.games || {}; st.games[G.id] = { best, clr: r.clr || (sc >= G.goal ? 1 : 0), n: (r.n || 0) + 1 }; st.st.feliz = clamp(st.st.feliz + joy, 0, 100); st.st.energia = clamp(st.st.energia - 4, 0, 100); }, { dc: coins, xp, log: 'play', x: G.n });
+    const ext = game && game.fim ? game.fim() : {};
+    commit(st => { st.games = st.games || {}; st.games[G.id] = { ...(st.games[G.id] || {}), ...ext, best, clr: r.clr || (sc >= G.goal ? 1 : 0), n: (r.n || 0) + 1 }; st.st.feliz = clamp(st.st.feliz + joy, 0, 100); st.st.energia = clamp(st.st.energia - 4, 0, 100); }, { dc: coins, xp, log: 'play', x: G.n });
     if (sc >= G.goal) { react.hop = performance.now(); sfx('claim'); } else sfx('coin');
     $('gOver').innerHTML = `<div class="gover"><div class="card"><div style="font-size:40px">${sc >= G.goal ? '🏆' : sc > 0 ? '🎉' : '🫶'}</div><b style="font-size:20px">${sc} ${G.unit}</b><div class="mut" style="font-weight:800">${sc > (r.best || 0) && r.best ? 'Novo recorde! ' : ''}Recorde: ${best} · Meta: ${G.goal}</div>
-      <div style="font-weight:900">+🪙${coins}${first ? ' (com bônus de 1ª vez!)' : ''} · +${joy} 💗 · +${xp} XP</div><button class="btn w" onclick="LOGAMES.play('${G.id}')">🔁 Jogar de novo</button><button class="btn sec w" onclick="LOGAMES.quit()">Sair</button></div></div>`; }
+      <div style="font-weight:900">+🪙${coins}${first ? ' (com bônus de 1ª vez!)' : ''} · +${joy} 💗 · +${xp} XP</div><button class="btn w" onclick="LOGAMES.play('${G.id}')">${G.id === 'golf' ? '⛳ Escolher campo' : '🔁 Jogar de novo'}</button><button class="btn sec w" onclick="LOGAMES.quit()">Sair</button></div></div>`; }
   function quit() { cancelAnimationFrame(rafG); state = null; game = null; open(); }
 
   /* ---------- 1. Pulo nas nuvens ---------- */
@@ -111,32 +113,7 @@
     };
   }
 
-  /* ---------- 5. Mini-golfe ---------- */
-  function golf(api) { const W = api.W, H = api.H; const LV = [
-      { b: [.5, .85], h: [.5, .15], o: [[.1, .45, .5, .1, 129], [.55, .3, .35, .1, 11]] },
-      { b: [.15, .85], h: [.85, .15], o: [[.0, .55, .65, .1, 140], [.35, .3, .65, .1, 133]] },
-      { b: [.5, .88], h: [.5, .12], o: [[.15, .62, .3, .1, 7], [.55, .62, .3, .1, 9], [.32, .38, .36, .1, 135]] }];
-    let lv = 0, strokes = 0, stars = 0, ball, aim = null, msg = '', wait = 0; const R = 9, HR = 14;
-    function load() { const L = LV[lv]; ball = { x: L.b[0] * W, y: L.b[1] * H, vx: 0, vy: 0 }; strokes = 0; api.info('Buraco ' + (lv + 1) + '/3'); }
-    load(); const rects = () => LV[lv].o.map(([x, y, w, h, d]) => ({ x: x * W, y: y * H, w: w * W, h: Math.max(26, h * H), d }));
-    const still = () => Math.hypot(ball.vx, ball.vy) < 8;
-    return { time: false,
-      down: (x, y) => { if (wait || !still()) return; if (Math.hypot(x - ball.x, y - ball.y) < 60) aim = { x, y }; }, move: (x, y) => { if (aim) { aim.x = x; aim.y = y; } },
-      up: () => { if (!aim) return; const dx = ball.x - aim.x, dy = ball.y - aim.y, d = Math.min(160, Math.hypot(dx, dy)); if (d > 8) { const k = d * 6.2 / Math.hypot(dx, dy); ball.vx = dx * k; ball.vy = dy * k; strokes++; sfx('flip'); } aim = null; },
-      step: dt => { if (wait) { wait -= dt; if (wait <= 0) { wait = 0; lv++; if (lv >= LV.length) { api.end(); return; } load(); } return; }
-        ball.x += ball.vx * dt; ball.y += ball.vy * dt; const fr = Math.pow(.32, dt); ball.vx *= fr; ball.vy *= fr; if (still()) { ball.vx = ball.vy = 0; }
-        if (ball.x < R) { ball.x = R; ball.vx *= -.8; } if (ball.x > W - R) { ball.x = W - R; ball.vx *= -.8; } if (ball.y < R) { ball.y = R; ball.vy *= -.8; } if (ball.y > H - R) { ball.y = H - R; ball.vy *= -.8; }
-        rects().forEach(r => { const cx = clamp(ball.x, r.x, r.x + r.w), cy = clamp(ball.y, r.y, r.y + r.h), dx = ball.x - cx, dy = ball.y - cy; if (dx * dx + dy * dy < R * R) { if (Math.abs(dx) > Math.abs(dy)) { ball.vx *= -.8; ball.x = cx + Math.sign(dx || 1) * R; } else { ball.vy *= -.8; ball.y = cy + Math.sign(dy || 1) * R; } sfx('pop'); } });
-        const L = LV[lv], hx = L.h[0] * W, hy = L.h[1] * H; if (Math.hypot(ball.x - hx, ball.y - hy) < HR && Math.hypot(ball.vx, ball.vy) < 420) { const s = strokes <= 1 ? 3 : strokes <= 3 ? 2 : 1; stars += s; api.set(stars * 10); api.add(0); msg = '⭐'.repeat(s); wait = 1.3; ball.vx = ball.vy = 0; ball.x = hx; ball.y = hy; sfx('claim'); } },
-      draw: (g, W, H, t) => { g.fillStyle = '#8CC85C'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < H; y += 24) g.fillRect(0, y, W, 12);
-        const L = LV[lv] || LV[2]; g.imageSmoothingEnabled = false; rects().forEach(r => { rr(g, r.x, r.y, r.w, r.h, 8, 'rgba(90,60,40,.35)'); const n = Math.max(1, Math.round(r.w / 56)); for (let i = 0; i < n; i++) drawDecor(g, r.d, r.x + i * (r.w / n) + (r.w / n - 48) / 2, r.y + r.h / 2 - 30, 1); });
-        g.fillStyle = '#2B1B2E'; g.beginPath(); g.arc(L.h[0] * W, L.h[1] * H, HR, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(L.h[0] * W - 1, L.h[1] * H - 40, 2, 40); g.fillStyle = '#E6336E'; g.beginPath(); g.moveTo(L.h[0] * W + 1, L.h[1] * H - 40); g.lineTo(L.h[0] * W + 20, L.h[1] * H - 33); g.lineTo(L.h[0] * W + 1, L.h[1] * H - 26); g.fill();
-        if (aim) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.setLineDash([6, 6]); g.lineWidth = 3; g.beginPath(); g.moveTo(ball.x, ball.y); g.lineTo(ball.x + (ball.x - aim.x), ball.y + (ball.y - aim.y)); g.stroke(); g.setLineDash([]); }
-        g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.arc(ball.x + 2, ball.y + 3, R, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ball.x, ball.y, R, 0, 7); g.fill();
-        if (wait) { g.font = '40px Px'; g.textAlign = 'center'; EMO(g, msg, W / 2, H / 2, 40); }
-        g.fillStyle = 'rgba(0,0,0,.4)'; g.font = '17px Px'; g.textAlign = 'center'; g.fillText('Puxa a bolinha pra trás e solta · tacadas: ' + strokes, W / 2, H - 12); },
-      label: () => '⭐ ' + stars };
-  }
+  /* 5. Mini-golfe: fica em lo/golfe.js */
 
   /* ---------- 6. Pegar petiscos ---------- */
   function treatCatch(api) { const W = api.W, H = api.H, F = []; let px = W / 2, sp = 140, tAcc = 0, n = 0;
@@ -160,5 +137,5 @@
         const now = performance.now(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineCap = 'round'; for (let i = 1; i < trail.length; i++) { if (now - trail[i][2] > 180) continue; g.lineWidth = 2 + i; g.beginPath(); g.moveTo(trail[i - 1][0], trail[i - 1][1]); g.lineTo(trail[i][0], trail[i][1]); g.stroke(); } } }; }
   function segDist(x1, y1, x2, y2, px, py) { const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy; let t = l ? ((px - x1) * dx + (py - y1) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); }
 
-  window.LOGAMES = { open, play, quit, GAMES };
+  window.LOGAMES = { open, play, quit, GAMES, golfe: i => game && game.escolhe && game.escolhe(i) };
 })();

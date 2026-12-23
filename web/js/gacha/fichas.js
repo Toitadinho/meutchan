@@ -29,12 +29,23 @@
     moon: '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" fill="#B9A6FF"/><circle cx="18" cy="6" r="1" fill="#FFF3B0"/>',
     sun: '<circle cx="12" cy="12" r="4.6" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.8" fill="#8E7BEF"/><rect x="8.3" y="5" width="7.4" height="12.5" rx="1" fill="#2B2266"/><circle cx="12" cy="19.3" r=".9" fill="#fff"/><path d="M10 9.5l4 3M14 9.5l-4 3" stroke="#FF8FB3" stroke-width="1.4" stroke-linecap="round"/>',
+    tchan: '<path d="M12 20.500C6.500 16.500 3.500 13.300 3.500 9.500A4.500 4.500 0 0 1 12 7.300a4.500 4.500 0 0 1 8.500 2.200c0 3.800-3 7-8.500 11z" fill="#3A1F5C"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width=".8" opacity=".45"/><circle cx="12" cy="12" r="2.800" fill="#FF5C8A"/><circle cx="12" cy="12" r=".8" fill="#fff"/>',
+    lontra: '<circle cx="6.500" cy="7.500" r="2.200" fill="#8A5A3C"/><circle cx="17.500" cy="7.500" r="2.200" fill="#8A5A3C"/><ellipse cx="12" cy="12" rx="8" ry="7.500" fill="#A9714B"/><ellipse cx="12" cy="14.500" rx="4.800" ry="3.800" fill="#F3DCC2"/><circle cx="8.800" cy="10.800" r="1.200" fill="#2B1B12"/><circle cx="15.200" cy="10.800" r="1.200" fill="#2B1B12"/><ellipse cx="12" cy="13" rx="1.500" ry="1" fill="#2B1B12"/><path d="M12 14v1.300M10.300 16c1 .8 2.400.8 3.400 0" stroke="#2B1B12" stroke-width="1" fill="none" stroke-linecap="round"/>',
+    gym: '<rect x="7" y="10.500" width="10" height="3" rx="1" fill="#8FA3B8"/><rect x="4.500" y="6.500" width="3.500" height="11" rx="1.500" fill="#4DA3FF"/><rect x="16" y="6.500" width="3.500" height="11" rx="1.500" fill="#4DA3FF"/><rect x="2.500" y="9" width="2.500" height="6" rx="1" fill="#2F78C9"/><rect x="19" y="9" width="2.500" height="6" rx="1" fill="#2F78C9"/>',
+    leaf: '<path d="M12 21v-9" stroke="#3E8E41" stroke-width="2.200" stroke-linecap="round"/><path d="M12 13C5 13 4 8 4 5c5 0 8 2.500 8 8z" fill="#5CC466"/><path d="M12 11c0-5 3-7 8-7 0 4-2 7-8 7z" fill="#8BDB7A"/>',
+    pote: '<path d="M7 8h10c1.700 1.500 2.500 3.300 2.500 5.500V17a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4v-3.500C4.500 11.300 5.300 9.500 7 8z" fill="#BFE6FF"/><rect x="6.500" y="3" width="11" height="5" rx="1.800" fill="#FF8FA6"/><path d="M12 18c-2.300-1.600-3.600-2.900-3.600-4.500a1.900 1.900 0 0 1 3.600-.9 1.900 1.900 0 0 1 3.600.9c0 1.600-1.300 2.900-3.600 4.500z" fill="#FF4F87"/>',
+    mic: '<rect x="8.500" y="3" width="7" height="11.500" rx="3.500" fill="#FF7A5C"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6" stroke="#8A4B3A" stroke-width="1.900" fill="none" stroke-linecap="round"/>',
+    golf: '<ellipse cx="11" cy="19" rx="7.500" ry="2.500" fill="#6FC95C"/><path d="M10 19V3" stroke="#7A5A74" stroke-width="1.800" stroke-linecap="round"/><path d="M10 3.500l8 3.300-8 3.400z" fill="#FF4F87"/><circle cx="17" cy="17.500" r="2" fill="#fff" stroke="#C9BBD0" stroke-width=".8"/>',
+    pin: '<path d="M12 21.500c-5-5-7-8.300-7-11.500a7 7 0 0 1 14 0c0 3.200-2 6.500-7 11.500z" fill="#FF6B8B"/><circle cx="12" cy="10" r="2.800" fill="#fff"/>',
+    bag: '<rect x="4" y="8" width="16" height="12" rx="3" fill="#C98A4B"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="#7A4E22" stroke-width="2" fill="none"/><path d="M4 13h16" stroke="#FFE08A" stroke-width="2"/>',
     gift: '<rect x="4" y="9" width="16" height="11" rx="2" fill="#FF6B8B"/><rect x="3" y="7" width="18" height="4" rx="1.5" fill="#FF8FA6"/><path d="M12 7v13" stroke="#FFD54A" stroke-width="2.4"/><path d="M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zm0 0c1.5-3 5-3.5 5-1.5S14 7 12 7z" fill="#FFD54A"/>'
   };
   const ic = (k, bg) => `<span class="fz-ic" style="background:${bg || 'color-mix(in srgb,var(--pri) 14%,var(--card))'}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${I[k] || I.gift}</svg></span>`;
 
   /* missões */
   const DAY = MSL.DAY, WEEK = MSL.WEEK;
+  const lend = () => { try { return Object.keys(S.own || {}).filter(i => BYID[i] && BYID[i].r === 'l').length; } catch (e) { return 0; } };
+  let verTd = false; window.fzTodas = () => { verTd = !verTd; draw(); };
   const ACH = [
     { id: 'seq7', t: 'Uma semana seguida', s: 'Pegar a presença 7 dias seguidos', n: 7, r: 5, v: () => FM().ck.best || 0, ic: 'fire' },
     { id: 'seq30', t: 'Um mês seguido', s: 'Pegar a presença 30 dias seguidos', n: 30, r: 20, v: () => FM().ck.best || 0, ic: 'fire' },
@@ -45,7 +56,59 @@
     { id: 'dr10', t: 'Artista da casa', s: 'Mandar 10 desenhos', n: 10, r: 8, v: () => tot('draw'), ic: 'draw' },
     { id: 'msg500', t: 'Tagarelas', s: 'Mandar 500 mensagens no chat', n: 500, r: 15, v: () => tot('chat'), ic: 'chat' },
     { id: 'col50', t: 'Colecionador', s: 'Ter 50 itens na coleção', n: 50, r: 10, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
-    { id: 'col120', t: 'Museu do casal', s: 'Ter 120 itens na coleção', n: 120, r: 25, v: () => Object.keys(S.own || {}).length, ic: 'gem' }
+    { id: 'col120', t: 'Museu do casal', s: 'Ter 120 itens na coleção', n: 120, r: 25, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
+    { id: 'd500', t: 'Quinhentos dias', s: '500 dias juntos', n: 500, r: 10, v: () => tot('xDias'), ic: 'days' },
+    { id: 'd1000', t: 'Mil dias de Tchan', s: '1000 dias juntos', n: 1000, r: 30, v: () => tot('xDias'), ic: 'days' },
+    { id: 'jun10', t: 'Conchinha', s: 'Dormir juntos 10 noites', n: 10, r: 8, v: () => tot('xJuntos'), ic: 'moon' },
+    { id: 'jun50', t: 'Cama de casal', s: 'Dormir juntos 50 noites', n: 50, r: 20, v: () => tot('xJuntos'), ic: 'moon' },
+    { id: 'hi10', t: 'Primeiro capítulo', s: 'Ter 10 momentos na Nossa História', n: 10, r: 8, v: () => tot('xHist'), ic: 'hist' },
+    { id: 'hi50', t: 'Livro de memórias', s: 'Ter 50 momentos na Nossa História', n: 50, r: 20, v: () => tot('xHist'), ic: 'hist' },
+    { id: 'lug5', t: 'Mapa do tesouro', s: 'Ter 5 lugares marcados no mapa', n: 5, r: 5, v: () => tot('xLug'), ic: 'pin' },
+    { id: 'po10', t: 'Coração no vidro', s: 'Deixar 10 bilhetes no potinho', n: 10, r: 8, v: () => tot('pote'), ic: 'pote' },
+    { id: 'po50', t: 'Potinho transbordando', s: 'Deixar 50 bilhetes no potinho', n: 50, r: 20, v: () => tot('pote'), ic: 'pote' },
+    { id: 'mu100', t: 'Saudade de bolso', s: 'Mandar 100 Miss U', n: 100, r: 8, v: () => tot('missu'), ic: 'rx' },
+    { id: 'mu1000', t: 'Saudade sem fim', s: 'Mandar 1000 Miss U', n: 1000, r: 25, v: () => tot('missu'), ic: 'rx' },
+    { id: 'bt50', t: 'Coração acelerado', s: 'Mandar 50 batimentos', n: 50, r: 10, v: () => tot('beat'), ic: 'rx' },
+    { id: 'vz20', t: 'Podcast do casal', s: 'Mandar 20 áudios', n: 20, r: 10, v: () => tot('voz'), ic: 'mic' },
+    { id: 'rf20', t: 'Gênio da lâmpada', s: 'Cumprir 20 pedidos', n: 20, r: 12, v: () => tot('reqFeito'), ic: 'req' },
+    { id: 'hu30', t: 'Sem segredos', s: 'Registrar o humor em 30 dias', n: 30, r: 10, v: () => tot('humor'), ic: 'humor' },
+    { id: 'fo30', t: 'Diário em fotos', s: 'Mandar 30 fotos do dia', n: 30, r: 15, v: () => tot('foto'), ic: 'hist' },
+    { id: 'bn30', t: 'Beijo de boa noite', s: 'Dar 30 boas noites', n: 30, r: 10, v: () => tot('bn'), ic: 'moon' },
+    { id: 'bd30', t: 'Bom dia, flor do dia', s: 'Mandar 30 bons dias', n: 30, r: 10, v: () => tot('bd'), ic: 'sun' },
+    { id: 'so20', t: 'Bela adormecida', s: 'Dormir 7h ou mais em 20 noites', n: 20, r: 12, v: () => tot('sono7'), ic: 'moon' },
+    { id: 'sn10', t: 'Relógio sincronizado', s: 'Pegar no sono quase juntos 10 vezes', n: 10, r: 12, v: () => tot('sinc'), ic: 'moon' },
+    { id: 'gy10', t: 'Projeto verão', s: 'Postar 10 treinos', n: 10, r: 10, v: () => tot('gym'), ic: 'gym' },
+    { id: 'gy50', t: 'Rato de academia', s: 'Postar 50 treinos', n: 50, r: 25, v: () => tot('gym'), ic: 'gym' },
+    { id: 'tc1', t: 'De primeira!', s: 'Acertar uma música com 1 segundo', n: 1, r: 5, v: () => tot('tcPrim'), ic: 'tchan' },
+    { id: 'tc10', t: 'Ouvido absoluto', s: 'Acertar 10 músicas com 1 segundo', n: 10, r: 20, v: () => tot('tcPrim'), ic: 'tchan' },
+    { id: 'tcf', t: 'Por um fio', s: 'Acertar uma música na última chance', n: 1, r: 3, v: () => tot('tcFio'), ic: 'tchan' },
+    { id: 'tc30', t: 'Rádio ambulante', s: 'Acertar 30 músicas', n: 30, r: 12, v: () => tot('tcOk'), ic: 'tchan' },
+    { id: 'tc150', t: 'Jukebox humana', s: 'Acertar 150 músicas', n: 150, r: 30, v: () => tot('tcOk'), ic: 'tchan' },
+    { id: 'tcm20', t: 'DJ do casal', s: 'Mandar 20 músicas de desafio', n: 20, r: 10, v: () => tot('tcMand'), ic: 'tchan' },
+    { id: 'lo100', t: 'Cuidado nota dez', s: 'Cuidar da Lontrinha 100 vezes', n: 100, r: 10, v: () => tot('lo'), ic: 'lontra' },
+    { id: 'lon10', t: 'Lontrinha crescida', s: 'Chegar no nível 10 com a Lontrinha', n: 10, r: 10, v: () => tot('xLoNv'), ic: 'lontra' },
+    { id: 'lon25', t: 'Lontrinha lendária', s: 'Chegar no nível 25 com a Lontrinha', n: 25, r: 25, v: () => tot('xLoNv'), ic: 'lontra' },
+    { id: 'lov5', t: 'Pé na estrada', s: 'Buscar a Lontrinha de 5 viagens', n: 5, r: 8, v: () => tot('loViagem'), ic: 'bag' },
+    { id: 'loj50', t: 'Parque de diversões', s: 'Jogar 50 minijogos com a Lontrinha', n: 50, r: 12, v: () => tot('lojog'), ic: 'lontra' },
+    { id: 'gf1', t: 'Buraco em um', s: 'Acertar o buraco com uma tacada', n: 1, r: 5, v: () => tot('xUm'), ic: 'golf' },
+    { id: 'gf20', t: 'Taco de ouro', s: 'Fazer 20 buracos em um', n: 20, r: 15, v: () => tot('xUm'), ic: 'golf' },
+    { id: 'gf10', t: 'Volta completa', s: 'Terminar os 10 campos de mini-golfe', n: 10, r: 15, v: () => tot('xCampos'), ic: 'golf' },
+    { id: 'gfp', t: 'Campo perfeito', s: 'Fazer 9 estrelas em um campo', n: 1, r: 8, v: () => tot('xPerfeito'), ic: 'golf' },
+    { id: 'gf90', t: 'Lenda do golfe', s: 'Juntar as 90 estrelas do mini-golfe', n: 90, r: 40, v: () => tot('xEstrelas'), ic: 'golf' },
+    { id: 'fa100', t: 'Mão boa', s: 'Colher 100 plantas', n: 100, r: 8, v: () => tot('colher'), ic: 'leaf' },
+    { id: 'fa1000', t: 'Realeza do sítio', s: 'Colher 1000 plantas', n: 1000, r: 25, v: () => tot('colher'), ic: 'leaf' },
+    { id: 'co10', t: 'MasterTchan', s: 'Cozinhar 10 pratos a dois', n: 10, r: 12, v: () => tot('cozinha'), ic: 'cake' },
+    { id: 'ta100', t: 'Amor de bichinho', s: 'Cuidar do Tchamagotchi 100 vezes', n: 100, r: 10, v: () => tot('tama'), ic: 'pet' },
+    { id: 'fc20', t: 'Detetive de letras', s: 'Jogar a forca 20 vezes', n: 20, r: 8, v: () => tot('forca'), ic: 'forca' },
+    { id: 'gu50', t: 'Olho clínico', s: 'Tentar adivinhar 50 desenhos', n: 50, r: 10, v: () => tot('guess'), ic: 'guess' },
+    { id: 'ro10', t: 'Deixa a sorte decidir', s: 'Girar a roleta 10 vezes', n: 10, r: 5, v: () => tot('roleta'), ic: 'roleta' },
+    { id: 'li50', t: 'Casal organizado', s: 'Adicionar 50 itens nas listas', n: 50, r: 8, v: () => tot('list'), ic: 'list' },
+    { id: 'dt1000', t: 'Alma gêmea', s: 'Responder 1000 perguntas do Deep Talk', n: 1000, r: 50, v: () => tot('dtq'), ic: 'dtq' },
+    { id: 'dr50', t: 'Galeria de arte', s: 'Mandar 50 desenhos', n: 50, r: 20, v: () => tot('draw'), ic: 'draw' },
+    { id: 'col200', t: 'Vitrine cheia', s: 'Ter 200 itens na coleção', n: 200, r: 30, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
+    { id: 'col350', t: 'Acervo de respeito', s: 'Ter 350 itens na coleção', n: 350, r: 60, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
+    { id: 'len1', t: 'Brilho dourado', s: 'Ter um item lendário', n: 1, r: 5, v: () => lend(), ic: 'gem' },
+    { id: 'len15', t: 'Sorte grande', s: 'Ter 15 itens lendários', n: 15, r: 25, v: () => lend(), ic: 'gem' }
   ];
   const AUTO = [['Giro grátis', '1 por dia na máquina'], ['Missão secreta', '2 quando o outro confirma'], ['Dormir juntos', '1 por noite'], ['Nossa História', '1 por momento novo'], ['Desafio da forca', '1 ao acertar'], ['Repetidos', 'viram brilhos ✦']];
 
@@ -86,7 +149,8 @@
     const mb = monthBonus();
     const dm = dayMissions(), cl = f.cl[t] || {}, wm = weekMissions(), wc = f.wk[wkKey()] || {};
     const okd = dm.filter(m => !cl[m.id] && cnt(m.k) >= m.n).length, okw = wm.filter(m => !wc[m.id] && wcnt(m.k) >= m.n).length, ok = okd + okw, dn = dm.filter(m => cl[m.id]).length + wm.filter(m => wc[m.id]).length;
-    const achs = ACH.slice().sort((a, b) => (f.ach[a.id] ? 1 : 0) - (f.ach[b.id] ? 1 : 0) || (b.v() >= b.n) - (a.v() >= a.n));
+    const achs = ACH.slice().sort((a, b) => (f.ach[a.id] ? 1 : 0) - (f.ach[b.id] ? 1 : 0) || (b.v() >= b.n) - (a.v() >= a.n) || Math.min(1, b.v() / b.n) - Math.min(1, a.v() / a.n));
+    const pron = achs.filter(a => !f.ach[a.id] && a.v() >= a.n).length, mos = verTd ? achs : achs.slice(0, Math.max(8, pron));
     box.innerHTML = `
       <div class="card fz-hero"><div class="fz-hd">${ic('fire', 'linear-gradient(135deg,#FFB13B,#FF5A5A)')}<div><b>Presença diária</b><small class="mut">${f.ck.n && (got || f.ck.last === yest()) ? (got ? f.ck.n : f.ck.n) + (f.ck.n === 1 ? ' dia seguido' : ' dias seguidos') : 'Comece uma sequência hoje'}</small></div></div>
         <div class="fz-dots">${dots}</div>
@@ -94,7 +158,7 @@
       ${mb ? `<div class="card fz-month${f.mo[mb.key] ? ' done' : ''}">${ic('cake', 'linear-gradient(135deg,#FF8FC7,#FF5A8A)')}<div class="fz-tx"><b>${mb.t}!</b><small class="mut">${mb.s}</small></div>${f.mo[mb.key] ? '<span class="fz-ok">✓</span>' : `<button class="fz-go" onclick="fzMonth()">Pegar ${chip(mb.r)}</button>`}</div>` : ''}
       <button class="card fz-mis" onclick="parent.postMessage({t:'gGo',id:'missoesdia'},'*')">${ic('trophy', 'linear-gradient(135deg,#FFE08A,#FFB13B)')}<span class="fz-tx"><b>Missões do dia e da semana</b><small class="mut">${ok ? ok + (ok === 1 ? ' recompensa pronta' : ' recompensas prontas') + ' pra pegar' : dn + ' de ' + (dm.length + wm.length) + ' feitas'}</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="fz-sec"><b>Conquistas</b><small class="mut">${Object.keys(f.ach).length}/${ACH.length}</small></div>
-      <div class="card fz-list">${achs.map(a => row(a, a.v(), !!f.ach[a.id], 'fzAch')).join('')}</div>
+      <div class="card fz-list">${mos.map(a => row(a, a.v(), !!f.ach[a.id], 'fzAch')).join('')}${achs.length > mos.length || verTd ? `<button class="fz-tds" onclick="fzTodas()">${verTd ? 'Mostrar menos' : 'Ver todas as ' + achs.length}</button>` : ''}</div>
       <div class="fz-sec"><b>Também rendem fichas sozinhos</b></div>
       <div class="card fz-auto">${AUTO.map(([a, b]) => `<div><b>${a}</b><small class="mut">${b}</small></div>`).join('')}</div>
       ${MS ? '' : '<p class="mut" style="font-size:12px;text-align:center;margin:10px 0 0">Abra pelo app pra contar o progresso das missões.</p>'}`;
@@ -110,6 +174,7 @@
   #s-fichas{display:none}#s-fichas.on{display:block}
   .fz-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 42px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.08)}
   .fz-ic svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+  .fz-tds{width:100%;border:0;background:none;color:var(--pri);font:inherit;font-weight:900;font-size:14px;padding:14px 0 12px}
   .fz-hero{padding:16px}.fz-hd{display:flex;gap:12px;align-items:center}.fz-hd b,.fz-tx b{display:block;font-size:15px}.fz-hd small,.fz-tx small{display:block;font-size:12.5px;margin-top:2px}
   .fz-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 12px}
   .fz-d{display:flex;flex-direction:column;align-items:center;gap:4px}.fz-d>span{width:100%;aspect-ratio:1;max-width:44px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--pri) 8%,var(--card));border:2px solid color-mix(in srgb,var(--pri) 18%,transparent);opacity:.55}
