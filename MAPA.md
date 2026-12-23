@@ -85,3 +85,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Trocou um desenho (png)? Dá nome novo ao arquivo: o celular reaproveita a imagem antiga se o nome for igual (foi o caso da capivara, web 61 → `capi_b.png`).
 - Tela de entrada (web 64): `#intro` no topo do index.html (fotos, dias juntos) e `js/visual/entrada.js` (decide quando sai: mínimo 1,6 s, máximo 7 s).
 - Fazenda: `#fzL` em fazenda.html mostra "Carregando a fazenda…" até chegar o primeiro `fzState` (`GOT`). Nunca desenhar a fazenda em branco.
+
+## Tchantarola (web 71)
+- `js/jogos/tchantarola.js`: jogo de adivinhar a música. Telas `tchan`, `tchanJogo`, `tchanMandar`, `tchanRegras`. O dia vira às 20h de Brasília; dá pra jogar o dia atual e o anterior.
+- `js/jogos/tchan-lista.js`: músicas na ordem dos dias. **Nunca mudar a ordem nem apagar linha** (troca a música de todo mundo); música nova só no fim.
+- Estado `S.tch` (mesclado): `d[dia][uid] = {x:[{k,txt}],fim}`, `c = [desafios]`, `a[uid] = pontos antigos` (depois de 8 dias cada celular soma os seus em `a` e apaga o detalhe).
+- O som é o trecho oficial de 30 s, tocado direto do Deezer (JSONP). Os termos proíbem guardar o áudio: nunca salvar nem pôr no repositório.

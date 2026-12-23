@@ -20,16 +20,16 @@
     gartic: () => ((S.gartic || {}).inbox || []).filter(x => x.st === 'aberta').length + VEZ.desenho(),
     forca: () => ((S.forca || {}).ch || []).filter(c => c.st === 'jogando' && c.by !== myId()).length,
     desenho: () => { const ev = (S.themEv || []).filter(e => e.k === 'draw').slice(-1)[0]; return ev && Date.now() - ev.at < 30 * 6e4 ? 1 : 0; },
-    gacha: () => 0, pet: () => 0, perguntas: () => 0, missoes: () => 0, roleta: () => 0
+    tchan: () => window.tcVez ? tcVez() : 0, gacha: () => 0, pet: () => 0, perguntas: () => 0, missoes: () => 0, roleta: () => 0
   };
   /* ícones dos jogos: traço + preenchimento suave na cor do jogo */
   const D = (d) => `<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const F = 'fill="currentColor" fill-opacity=".18"';
-  const ICG = {}; [['gartic', 'gartic'], ['desenho', 'desenho'], ['forca', 'forca'], ['perguntas', 'perguntas'], ['roleta', 'roleta'], ['gacha', 'gacha'], ['pet', 'tama'], ['fazenda', 'sitio'], ['lontra', 'lontra']].forEach(([k, v]) => { ICG[k] = D(MTI[v]); });
+  const ICG = {}; [['gartic', 'gartic'], ['desenho', 'desenho'], ['forca', 'forca'], ['perguntas', 'perguntas'], ['roleta', 'roleta'], ['gacha', 'gacha'], ['pet', 'tama'], ['fazenda', 'sitio'], ['lontra', 'lontra'], ['tchan', 'tchan']].forEach(([k, v]) => { ICG[k] = D(MTI[v]); });
   /* Lumi: bichinho de orelhas de folha e anteninha */
   const GAMES = [
     ['gartic', 'Desenhar juntos', 'soft', 'pri'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
-    ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2'], ['fazenda', 'Nosso Sítio', 'green', 'green2']
+    ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2'], ['fazenda', 'Nosso Sítio', 'green', 'green2'], ['tchan', 'Tchantarola', 'soft', 'pri']
   ];
   /* ordem escolhida pelo casal (botão Organizar) */
   const order = () => { const o = Array.isArray(S.jgOrder) ? S.jgOrder : []; return GAMES.slice().sort((a, b) => { const ia = o.indexOf(a[0]), ib = o.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); };

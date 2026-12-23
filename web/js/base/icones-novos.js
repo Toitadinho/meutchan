@@ -1,6 +1,7 @@
 /* ===== Ícones da web 59: potinho, pista, busca, microfone, álbum... (mesma família do icones-tchan.js) ===== */
 (function () {
   Object.assign(window.MTI, {
+ "tchan": "<path d=\"M10.500 21C5 17 2.300 14.200 2.300 10.600A4.200 4.200 0 0 1 10.500 8.900A4.200 4.200 0 0 1 18.700 10.600C18.700 14.200 16 17 10.500 21Z\" fill=\"currentColor\" fill-opacity=\".18\"/><circle cx=\"10.500\" cy=\"13\" r=\"2.200\"/><path d=\"M5.500 12.200a5 5 0 0 1 1.600-2.700\" stroke-width=\"1.500\"/><path d=\"M21.300 3v8.200l-3.900 4.200\"/><circle cx=\"21.300\" cy=\"2.900\" r=\"1\" fill=\"currentColor\"/>",
  "pote": "<path d=\"M7 8.5h10c1.7 1.5 2.5 3.3 2.5 5.5v3.5a3.5 3.5 0 0 1-3.5 3.5H8a3.5 3.5 0 0 1-3.5-3.5V14c0-2.2.8-4 2.5-5.5z\" fill=\"currentColor\" fill-opacity=\".18\"/><rect x=\"6.5\" y=\"3.5\" width=\"11\" height=\"5\" rx=\"1.8\"/><path d=\"M12 17.42c-1.28 -.96 -3.2 -2.3 -3.2 -3.97a1.7 1.7 0 0 1 3.2 -.83 1.7 1.7 0 0 1 3.2 0.83c0 1.66 -1.92 3.01 -3.2 3.97z\" fill=\"currentColor\" stroke=\"none\"/>",
  "pista": "<circle cx=\"10.5\" cy=\"10.5\" r=\"7\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M15.7 15.7l5 5\"/><path d=\"M10.5 13.06c-1.12 -.84 -2.8 -2.02 -2.8 -3.47a1.48 1.48 0 0 1 2.8 -.73 1.48 1.48 0 0 1 2.8 0.73c0 1.46 -1.68 2.63 -2.8 3.47z\" fill=\"currentColor\" stroke=\"none\"/>",
  "busca": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"currentColor\" fill-opacity=\".14\"/><path d=\"M15.4 15.4l5 5\"/>",
@@ -14,6 +15,6 @@
  "relo": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"currentColor\" fill-opacity=\".14\"/><path d=\"M12 7v5l3.5 2\"/>"
 });
   /* ícone de cada aviso novo */
-  const KN = { pote: 'pote', encontro: 'pista', pista: 'pista', meta: 'trophy', voz: 'mic', match: 'hearts' }, o = window.mtKind;
+  const KN = { pote: 'pote', encontro: 'pista', pista: 'pista', meta: 'trophy', voz: 'mic', match: 'hearts', tcNovo: 'tchan', tcRes: 'tchan', tcDia: 'tchan' }, o = window.mtKind;
   window.mtKind = (k, s) => KN[k] ? mtIco(KN[k], s || 20) : o(k, s);
 })();
