@@ -16,6 +16,6 @@
  "relo": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"currentColor\" fill-opacity=\".14\"/><path d=\"M12 7v5l3.5 2\"/>"
 });
   /* ícone de cada aviso novo */
-  const KN = { pote: 'pote', encontro: 'pista', pista: 'pista', meta: 'trophy', voz: 'mic', match: 'hearts', fotoRx: 'hearts', petCabo: 'tama', tcNovo: 'tchan', tcRes: 'tchan', tcDia: 'tchan' }, o = window.mtKind;
+  const KN = { pote: 'pote', poteR: 'pote', encontro: 'pista', pista: 'pista', meta: 'trophy', voz: 'mic', match: 'hearts', fotoRx: 'hearts', petCabo: 'tama', tcNovo: 'tchan', tcRes: 'tchan', tcDia: 'tchan' }, o = window.mtKind;
   window.mtKind = (k, s) => KN[k] ? mtIco(KN[k], s || 20) : o(k, s);
 })();

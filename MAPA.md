@@ -77,7 +77,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/recursos/audio.js`: áudio no chat (`msg.aud`, `msg.dur`) e recado ao acordar (`S.wakeV[uid] = {at,d,u,dur,ok}`)
 - `js/visual/chat-busca-album.js`: busca em todas as mensagens e álbum
 - `js/recursos/match.js`: `S.mt = {d:{dia:{s,n,t}}, m:{mês}}`; só regrava o dia quando tem mais respostas (senão os dois celulares ficam trocando valor)
-- `js/recursos/potinho-encontro-metas.js`: `S.pote`, `S.enc`, `S.metas` (listas com id, mescladas)
+- `js/recursos/potinho.js`: `S.pote` (bilhete com texto, foto, áudio, papel, letra, adesivo, "abre quando", reação e resposta), bilhete do dia, livrinho do ano e o que vai pro widget. `js/recursos/potinho-encontro-metas.js`: `S.enc`, `S.metas` (listas com id, mescladas)
 - `js/recursos/ha-um-ano.js`: respostas de cada mês em `couples/{cid}/media/mem-AAAA-MM`
 - `js/ajustes/widgets.js`: manda `Android.setWidgetData(json)`; prévias em `media/widgets`
 - Avisos calmos: `S.calmo` (padrão ligado), `S.resumoH`; no Android em `Extras.java`

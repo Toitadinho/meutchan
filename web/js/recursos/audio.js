@@ -20,20 +20,20 @@
   /* ---------- gravar: no app é o gravador do Android; no navegador (teste) é o MediaRecorder ---------- */
   let R = null; /* { t0, wake, tm, mr, ch } */
   const nat = () => window.Android && Android.recStart;
-  async function start(wake) { if (R) return; if (window.Android && !Android.recStart) { toast('O áudio precisa do app 1.2. Instala o APK novo'); return; } audStop();
-    if (nat()) { const r = Android.recStart(); if (r === 'perm') { window.recPerm = ok => { window.recPerm = null; ok ? start(wake) : toast('Sem o microfone não dá pra gravar. Libera nas permissões do app'); }; return; } if (r !== 'ok') { toast('O microfone não abriu. Tenta de novo'); return; } R = { t0: Date.now(), wake }; }
-    else { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st), ch = []; mr.ondataavailable = e => ch.push(e.data); mr.start(); R = { t0: Date.now(), wake, mr, ch, st }; } catch (e) { toast('O microfone não abriu'); return; } }
+  async function start(wake, cb) { if (R) return; if (window.Android && !Android.recStart) { toast('O áudio precisa do app 1.2. Instala o APK novo'); return; } audStop();
+    if (nat()) { const r = Android.recStart(); if (r === 'perm') { window.recPerm = ok => { window.recPerm = null; ok ? start(wake, cb) : toast('Sem o microfone não dá pra gravar. Libera nas permissões do app'); }; return; } if (r !== 'ok') { toast('O microfone não abriu. Tenta de novo'); return; } R = { t0: Date.now(), wake, cb }; }
+    else { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st), ch = []; mr.ondataavailable = e => ch.push(e.data); mr.start(); R = { t0: Date.now(), wake, mr, ch, st, cb }; } catch (e) { toast('O microfone não abriu'); return; } }
     $('rcB').classList.add('on'); draw(); R.tm = setInterval(tick, 120); }
   const lv = []; function tick() { if (!R) return; const s = (Date.now() - R.t0) / 1e3; $('rcT').textContent = mm(s); let v = nat() && Android.recLevel ? Math.min(1, Android.recLevel() / 12000) : .3 + .5 * Math.abs(Math.sin(s * 5)); lv.push(v); while (lv.length > 34) lv.shift(); $('rcW').innerHTML = lv.map(x => `<i style="height:${(12 + x * 88).toFixed(0)}%"></i>`).join(''); if (s >= MAX) recSend(); }
   function stop(keep) { const r = R; if (!r) return Promise.resolve(''); clearInterval(r.tm); R = null; lv.length = 0; $('rcB').classList.remove('on'); if (nat()) { if (!keep) { Android.recCancel(); return Promise.resolve(''); } return Promise.resolve(Android.recStop()); }
     return new Promise(ok => { r.mr.onstop = () => { r.st.getTracks().forEach(t => t.stop()); if (!keep) return ok(''); const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(new Blob(r.ch, { type: r.mr.mimeType })); }; r.mr.stop(); }); }
-  window.recGo = wake => start(!!wake); window.recNo = () => stop(false);
+  /* cb(u, dur): grava pra outro lugar (potinho) em vez do chat */ window.recGo = (wake, cb) => start(!!wake, typeof cb === 'function' ? cb : null); window.recNo = () => stop(false);
   window.recWake = () => { if (R) { R.wake = !R.wake; draw(); } };
-  window.recSend = async () => { if (!R) return; const dur = Math.round((Date.now() - R.t0) / 1e3), wake = R.wake; if (dur < 1) { stop(false); toast('Muito curtinho. Grava de novo'); return; } const d = await stop(true); if (!d) { toast('Não gravou. Tenta de novo'); return; }
-    if (d.length > 98e4) { toast('Ficou grande demais. Tenta um mais curto'); return; } const u = await mtStore(d);
+  window.recSend = async () => { if (!R) return; const dur = Math.round((Date.now() - R.t0) / 1e3), wake = R.wake, cb = R.cb; if (dur < 1) { stop(false); toast('Muito curtinho. Grava de novo'); return; } const d = await stop(true); if (!d) { toast('Não gravou. Tenta de novo'); return; }
+    if (d.length > 98e4) { toast('Ficou grande demais. Tenta um mais curto'); return; } const u = await mtStore(d); if (cb) return cb(u, dur);
     if (wake) { const n = new Date(); if (n.getHours() >= 5) n.setDate(n.getDate() + 1); S.wakeV = { ...(S.wakeV || {}), [myId()]: { at: Date.now(), d: kOf(n), u, dur } }; save(); render(); toast('Guardado! ' + (S.them || 'Teu amor') + ' ouve quando acordar'); return; }
     S.msgs.push({ me: true, t: '', aud: u, dur, at: Date.now() }); S.msgs = S.msgs.slice(-80); save(); window.msInc && (msInc('chat'), msInc('voz')); render(); $('msgs').scrollTop = 1e6; };
-  function draw() { $('rcK').className = R.wake ? 'on' : ''; $('rcK').innerHTML = SV(MTI.sun, 18) + 'Ouvir ao acordar'; $('rcS').innerHTML = SV(R.wake ? MTI.sun : MTI.send, 22, 2.2); }
+  function draw() { $('rcK').style.visibility = R.cb ? 'hidden' : ''; $('rcK').className = R.wake ? 'on' : ''; $('rcK').innerHTML = SV(MTI.sun, 18) + 'Ouvir ao acordar'; $('rcS').innerHTML = SV(R.wake ? MTI.sun : R.cb ? MTI.check || MTI.send : MTI.send, 22, 2.2); }
   document.body.insertAdjacentHTML('beforeend', `<div id="rcB" role="dialog" aria-label="Gravando áudio"><div class="rc-t"><em></em><b id="rcT">0:00</b><span id="rcW"></span></div><div class="rc-b"><button class="rc-x" onclick="recNo()" aria-label="Apagar">${SV(MTI.lixo, 22)}</button><button id="rcK" onclick="recWake()"></button><button id="rcS" onclick="recSend()" aria-label="Enviar"></button></div></div>`);
 
   /* botão do microfone: aparece quando o campo tá vazio */
