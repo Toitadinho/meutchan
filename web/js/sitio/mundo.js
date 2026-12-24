@@ -54,7 +54,9 @@ const TIPOS = { oak: [32, 48], bigoak: [64, 80], spruce: [32, 48], bspruce: [64,
 const arv = (s, x, y, corta) => { const [w, h] = TIPOS[s], g = h === 80; const a = obj(s, [w, 0, w, h], x + .5 - w / 32, y + 1 - h / 16 + (g ? .9 : .5), y + .8, { arv: 1, x, y, corta, h }); bl[y * W + x] = 1; ARV.push(a); return a; };
 /* mata de cima do paredão e das bordas */
 for (let x = 0; x < W; x += 2) if (x < 25 || x > 30) { arv(rnd(x, 1) > .55 ? 'bspruce' : 'bigoak', x, 0); if (rnd(x, 2) > .5) arv('spruce', x + 1, 1); }
-[[1, 8], [1, 11], [0, 14], [1, 20], [0, 23], [1, 26], [0, 29], [1, 32], [25, 8], [33, 8], [31, 12], [45, 8], [45, 20], [45, 35], [43, 37], [36, 33], [35, 37]].forEach(([x, y], i) => arv(['bigoak', 'bspruce', 'bbirch'][i % 3], x, y));
+[0, 0, [0, 14], [1, 20], [0, 23], [1, 26], [0, 29], [1, 32], [25, 8], [33, 8], [31, 12], [45, 8], [45, 20], [45, 35], [43, 37], [36, 33], [35, 37]].forEach((p, i) => p && arv(['bigoak', 'bspruce', 'bbirch'][i % 3], ...p));
+/* canteiro de flores, atrás da colmeia: 2 × 4 */
+const FP = []; for (let y = 8; y <= 11; y++) for (let x = 2; x <= 3; x++) FP.push({ x, y }); const fpEm = (x, y) => FP.findIndex(p => p.x === x && p.y === y);
 [[32, 10], [33, 13], [31, 14], [30.0, 21], [31, 23], [36, 38], [18, 28], [19, 32], [18, 30], [37, 35], [40, 35], [42, 35], [38, 37], [40, 38]].forEach(([x, y], i) => arv(['oak', 'birch', 'spruce'][i % 3], Math.floor(x), y, 1));
 /* pomar (abre depois) */
 const POMAR = { x0: 2, y0: 32, x1: 14, y1: 38 }, FRUT = [];
@@ -72,7 +74,7 @@ const cerca = (s, x0, y0, x1, y1, portao) => { const p = (x, y) => portao.some(g
 const ENF = [], enf = (s, r, x, y) => ENF.push([s, r, x * TS, y * TS]);
 const flor = (x, y, i) => enf('flowers', [(i % 5) * 16, (Math.floor(i / 5) % 10) * 16, 16, 16], x, y);
 [[5, 15], [6, 15], [7, 15], [8, 15], [11, 15], [4, 16], [5, 16], [6, 16], [12, 16], [14, 16], [13, 16]].forEach(([x, y], i) => flor(x, y, i * 7 + 2));
-for (let y = 6; y < 39; y++) for (let x = 1; x < W - 1; x++) { const r = rnd(x, y, 5); if (em(x, y) || em(x, y - 1) || bl[y * W + x] || loteEm(x, y) >= 0 || (x > 2 && x < 13 && y > 19 && y < 32)) continue;
+for (let y = 6; y < 39; y++) for (let x = 1; x < W - 1; x++) { const r = rnd(x, y, 5); if (em(x, y) || em(x, y - 1) || bl[y * W + x] || loteEm(x, y) >= 0 || fpEm(x, y) >= 0 || (x > 2 && x < 13 && y > 19 && y < 32)) continue;
   if (r > .955) enf('deco', [Math.floor(rnd(x, y, 6) * 6) * 16, Math.floor(rnd(x, y, 7) * 3) * 16, 16, 16], x, y); else if (r > .945) enf('deco', [Math.floor(rnd(x, y, 6) * 3) * 16, 48, 16, 16], x, y); else if (r > .93) enf('deco', [Math.floor(rnd(x, y, 6) * 2) * 16, 80, 16, 16], x, y); else if (r > .9) enf('deco', [96, 32, 16, 16], x, y); }
 /* vitórias-régias, juncos e pedras no lago */
 const LAGO = [[23, 27, 3, 3], [25, 32, 5, 3], [31, 27, 5, 3], [22, 31, 3, 3], [30, 33, 3, 3], [27, 10, 5, 4], [29, 13, 8, 4], [27, 21, 6, 5], [29, 8, 4, 4], [33, 29, 6, 4], [26, 5.7, 3, 6], [29, 5.7, 5, 6]];

@@ -107,3 +107,4 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `fzSave` leva `b` (base): o app junta em 3 partes com `mtJunta`; `n` volta no `fzState`. `somaFz` existe em `ponte.js` e `sincronizacao.js` e tem que ser igual. `fzVis` avisa que a tela saiu (para o som).
 - `sincronizacao.js`: uma gravação por vez em cada campo mesclado e moedas não enviadas não somem quando chega coisa da nuvem.
 - Teste no navegador: `fazenda.html?rapido=1&novo=1&hora=10&festa=natal&chuva=1` (o par é simulado). Dois celulares: `t7/sit2.py`.
+- Flores e mel (web 80): `S.fl[i]={c,t,h}` (canteiro `FP` em `mundo.js`), `S.hive={p}`, `S.jars[id]={t,lab:{cor,emo,sh,txt},by,at,v?}`; feirinha só no domingo (`?domingo=1` pra testar). Em lote: `lote('plantar'|'regar'|'colher')`. Seta da missão: `setaAte`.
