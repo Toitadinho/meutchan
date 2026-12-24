@@ -108,3 +108,5 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `sincronizacao.js`: uma gravação por vez em cada campo mesclado e moedas não enviadas não somem quando chega coisa da nuvem.
 - Teste no navegador: `fazenda.html?rapido=1&novo=1&hora=10&festa=natal&chuva=1` (o par é simulado). Dois celulares: `t7/sit2.py`.
 - Flores e mel (web 80): `S.fl[i]={c,t,h}` (canteiro `FP` em `mundo.js`), `S.hive={p}`, `S.jars[id]={t,lab:{cor,emo,sh,txt},by,at,v?}`; feirinha só no domingo (`?domingo=1` pra testar). Em lote: `lote('plantar'|'regar'|'colher')`. Seta da missão: `setaAte`.
+- Letra grande do Android (web 83): `js/base/letra.js` mede o aumento e cria `--lz` e a classe `letra-g`. Conferir layout com `t7/letra.py LARGURA ALTURA 1.3` (abre todas as telas e janelinhas e lista o que espremeu, cortou ou sobrepôs). Regra global em index.html: `:where(.screen,.modal .box,.col)>*{flex-shrink:0}`.
+- Aviso da foto do dia vai no ping como `k:'caps', rk:'foto'`: o APK trata `caps` como carinho (toca na hora). `rk` é o tipo de verdade, lido em `sincronizacao.js`.

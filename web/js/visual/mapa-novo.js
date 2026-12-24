@@ -120,6 +120,7 @@
   .mt-sq{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--fg);box-shadow:var(--sh3);display:flex;align-items:center;justify-content:center;position:relative;flex:none}
   .mt-sq.on{background:var(--pri);color:#fff}.mt-dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
   .mt-pill{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;background:var(--card);box-shadow:var(--sh3);font-size:12.5px;font-weight:900;white-space:nowrap}
+  @media(max-width:380px){#mtTop .mt-pill{font-size:calc(11px*var(--lz,1));padding:0 10px;min-width:0;overflow:hidden}#mtTop .mt-sq{flex:none}}
   .mt-pill i{width:8px;height:8px;border-radius:50%}
   .mt-pop{position:absolute;top:calc(env(safe-area-inset-top) + 76px);z-index:470;background:var(--card);border-radius:22px;box-shadow:0 12px 30px rgba(120,40,80,.22);padding:16px;display:none}
   .mt-pop.on{display:block;animation:mtIn .18s ease}@keyframes mtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

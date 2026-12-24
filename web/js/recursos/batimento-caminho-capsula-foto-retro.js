@@ -100,7 +100,7 @@
   /* ================= cápsula do tempo ================= */
   scr('capsulas', 'Cápsula do tempo', `<div class="card col" style="gap:10px"><b>Nova cápsula</b><div class="mut" style="font-size:13px">Escreve uma carta (e se quiser uma foto). Só abre na data que você escolher.</div>
     <textarea class="field" id="cpT" rows="5" maxlength="2000" placeholder="Querido(a)…" style="height:auto;padding:12px;resize:vertical"></textarea>
-    <div class="row" style="gap:10px"><label class="btn sec" style="flex:1;justify-content:center;cursor:pointer"><input type="file" accept="image/*" style="display:none" onchange="cpPhoto(this)"><span id="cpPhL">Adicionar foto</span></label><input class="field" type="date" id="cpD" style="flex:1"></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><label class="btn sec" style="flex:1 1 auto;padding:0 14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box"><input type="file" accept="image/*" style="display:none" onchange="cpPhoto(this)"><span id="cpPhL">Adicionar foto</span></label><input class="field" type="date" id="cpD" style="flex:1 1 150px"></div>
     <button class="btn" onclick="cpSend()">Lacrar cápsula</button></div><div class="col" id="cpList" style="gap:10px"></div>`);
   let cpPh = '';
   window.cpPhoto = async inp => { const f = inp.files && inp.files[0]; if (!f) return; cpPh = await shrinkP(f, 900); $('cpPhL').textContent = 'Foto adicionada ✓'; inp.value = ''; };
@@ -126,17 +126,20 @@
   const seed = () => String(S.cid || S.start || 'meutchan');
   const fotoMin = k => { let h = 0; for (const c of seed() + k) h = (h * 31 + c.charCodeAt(0)) % 1000003; return 600 + h % 660; }; /* entre 10:00 e 20:59 */
   const fotoOpen = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes() >= fotoMin(today()); };
-  try { if (window.Android && Android.setPrefStr) Android.setPrefStr('fotoSeed', seed()); } catch (e) {}
+  let sdOk = ''; const mandaSeed = () => { try { if (sdOk !== seed() && window.Android && Android.setPrefStr) { Android.setPrefStr('fotoSeed', seed()); sdOk = seed(); } } catch (e) {} }; mandaSeed(); setInterval(mandaSeed, 20000); /* a hora surpresa sai daqui: se o casal conecta depois de abrir, tem que mandar de novo */
+  /* rk = tipo de verdade. Vai como 'caps' porque o Android trata esse tipo como carinho: toca na hora, não espera o resumo nem depende do grupo Jogos */
+  const FNA = { k: 'caps', rk: 'foto' };
+  window.fdCutuca = () => { if (Date.now() - (S.fdCut || 0) < 36e5) { toast('Já chamou faz pouco. Espera um tiquinho'); return; } S.fdCut = Date.now(); ev('foto', 'Falta a tua foto do dia', (S.me || 'Teu amor') + ' já mandou e tá esperando a tua', FNA); toast('Chamado enviado pra ' + S.them); render(); };
   scr('fotodia', 'Foto do dia', `<div class="mut" style="font-size:13px;line-height:1.45">Todo dia, numa hora surpresa, os dois recebem o aviso. A foto do outro só aparece depois que você manda a tua.</div><div id="fdToday"></div><b style="font-size:13px">DIAS ANTERIORES</b><div class="fd-grid" id="fdHist"></div>`);
   const fd = k => { S.fotoDia = S.fotoDia || {}; return S.fotoDia[k] = S.fotoDia[k] || {}; };
   window.fdShot = async inp => { const f = inp.files && inp.files[0]; if (!f) return; inp.value = ''; const u = await shrinkP(f, 900), ref = window.mtStore ? await mtStore(u) : u, k = today();
-    fd(k).me = ref; save(); writeMe({ foto: JSON.stringify({ k, ph: ref, at: Date.now() }) }); ev('foto', (S.me || 'Teu amor') + ' mandou a foto do dia 📸', 'Manda a tua pra ver a dele(a)'); inc('foto'); toast('Foto do dia enviada 📸'); render(); };
-  function syncThemFoto() { const t = S.themFoto; if (t && t.k && t.ph && fd(t.k).them !== t.ph) { fd(t.k).them = t.ph; save(); } }
+    fd(k).me = ref; save(); writeMe({ foto: JSON.stringify({ k, ph: ref, at: Date.now() }) }); ev('foto', (S.me || 'Teu amor') + ' mandou a foto do dia 📸', 'Manda a tua pra ver', FNA); inc('foto'); toast('Foto do dia enviada 📸'); render(); };
+  function syncThemFoto() { const t = S.themFoto; if (t && t.k && t.ph && fd(t.k).them !== t.ph) { fd(t.k).them = t.ph; save(); render(); } }
   const shotBtn = l => `<label class="btn" style="justify-content:center;cursor:pointer;width:100%">${ICON.cam}<span>${l}</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="fdShot(this)"></label>`;
   function fdPair(k, big) { const x = (S.fotoDia || {})[k] || {}, me = x.me, th = x.them;
     return `<div class="fd-pair${big ? ' big' : ''}"><div class="fd-ph">${me ? `<img src="${me}" alt="Tua foto">` : '<span>você</span>'}</div><div class="fd-ph${th && !me ? ' blur' : ''}">${th ? `<img src="${th}" alt="Foto de ${esc(S.them)}">${!me ? '<em>manda a tua pra ver</em>' : ''}` : `<span>${esc(S.them)}</span>`}</div></div>`; }
   function drawFoto() { const T = $('fdToday'); if (!T) return; const k = today(), x = (S.fotoDia || {})[k] || {};
-    T.innerHTML = fotoOpen() ? `<div class="card col" style="gap:10px">${fdPair(k, true)}${x.me ? '<div class="mut" style="text-align:center;font-size:13px">Tua foto de hoje tá enviada ✓</div>' : shotBtn('Tirar a foto de hoje')}</div>`
+    T.innerHTML = fotoOpen() ? `<div class="card col" style="gap:10px">${fdPair(k, true)}${x.me ? '<div class="mut" style="text-align:center;font-size:13px">Tua foto de hoje tá enviada ✓</div>' + (x.them ? '' : `<button class="btn sec" onclick="fdCutuca()">Chamar ${esc(S.them)} pra mandar</button>`) : shotBtn('Tirar a foto de hoje')}</div>`
       : `<div class="card" style="text-align:center"><b>A foto de hoje ainda não chegou</b><div class="mut" style="font-size:13px;margin-top:4px">O aviso vem numa hora surpresa entre 10h e 21h.</div></div>`;
     const H = $('fdHist'); const ks = Object.keys(S.fotoDia || {}).filter(z => z < k && (S.fotoDia[z].me || S.fotoDia[z].them)).sort().reverse()
     const vis = fdMore ? ks : ks.slice(0, 4);

@@ -63,6 +63,7 @@
   .jg3-day{position:relative;overflow:hidden;border-radius:26px;padding:18px;background:linear-gradient(135deg,#3A1F5C 0%,#7A2A6E 55%,#E6336E 100%);color:#fff;box-shadow:0 12px 28px rgba(122,42,110,.30);display:flex;align-items:center;gap:14px}
   .jg3-orb{position:absolute;right:-40px;top:-40px;opacity:.3}
   .jg3-di{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+  .letra-g .jg3-di{display:none}.letra-g .jg3-dt small{letter-spacing:.02em}
   .jg3-dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative}.jg3-dt small{font-size:11px;font-weight:900;letter-spacing:.1em;color:#FFD3E1}.jg3-dt b{font-size:20px;font-weight:900}.jg3-dt span{font-size:12.5px;font-weight:800;color:#FFE3EC;line-height:1.3}
   .jg3-day button{position:relative;border:0;background:#fff;color:#C2185B;font-family:inherit;font-weight:900;font-size:15px;height:42px;padding:0 18px;border-radius:14px;flex:none}
   .jg3-h2{font-size:20px!important;margin:4px 0 -6px!important}

@@ -7,7 +7,7 @@
   const sw = (id, on, fn) => `<button class="sw${on ? ' on' : ''}" id="${id}" onclick="${fn}" role="switch" aria-checked="${on}"></button>`;
 
   /* ---------- grupos de notificação ---------- */
-  const GROUPS = [['carinho', 'Carinho', 'Reações, Miss U, batimento e cápsulas'], ['chat', 'Chat', 'Mensagens novas'], ['jogos', 'Jogos', 'Desenhos, forca, Deep Talk, roleta e foto do dia'],
+  const GROUPS = [['carinho', 'Carinho', 'Reações, Miss U, batimento e cápsulas'], ['chat', 'Chat', 'Mensagens novas'], ['jogos', 'Jogos', 'Desenhos, forca, Deep Talk, roleta e o aviso da hora da foto do dia'],
     ['nos', 'Coisas do casal', 'Pedidos, listas, datas e Nossa História'], ['lugares', 'Lugares e "a caminho"', 'Chegou, saiu e quanto falta pra chegar']];
   S.ng = S.ng || {}; if (S.dnd === undefined) S.dnd = true;
   const syncPrefs = () => { GROUPS.forEach(([k]) => pref('g_' + k, S.ng[k] !== false)); pref('dnd', S.dnd !== false); pref('calmo', S.calmo !== false); try { A() && Android.setPrefStr && Android.setPrefStr('resumoH', S.resumoH || '12:30,19:00,21:30'); } catch (e) {} pref('pBat', !S.priv || S.priv.bat !== false); pref('pSpd', !S.priv || S.priv.spd !== false); pref('pSono', !S.priv || S.priv.sono !== false); };
