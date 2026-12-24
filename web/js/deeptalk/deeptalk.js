@@ -30,7 +30,7 @@
     if (k && escrita(q, a, b) && votos(q, k).c.some(x => x)) return { p: 100, c: [] };
     if (a.t != null || b.t != null) { const o = optsOf(q, 'me') || [], x = a.t != null ? a.t : o[a.o], y = b.t != null ? b.t : (optsOf(q, 'them') || [])[b.o]; return mtMatchTxt(x, y); }
     let p; if (q.k === 've') p = a.o !== b.o ? 100 : 0; else if (q.k === 'quem') p = a.o === [1, 0, 2, 3][b.o] ? 100 : (a.o === 2 || b.o === 2) && a.o !== 3 && b.o !== 3 ? 50 : 0;
-    else if (a.o === b.o) p = 100; else if (SC.includes(q.o[0]) && q.o.length === 5) p = 100 - 25 * Math.abs(a.o - b.o); else p = NEAR[q.o[a.o] + '|' + q.o[b.o]] || NEAR[q.o[b.o] + '|' + q.o[a.o]] || 0;
+    else if (a.o === b.o) p = 100; else if (q.par) p = a.o >> 1 === b.o >> 1 ? 50 : 0; else if (q.sc || (SC.includes(q.o[0]) && q.o.length === 5)) p = 100 - 25 * Math.abs(a.o - b.o); else p = NEAR[q.o[a.o] + '|' + q.o[b.o]] || NEAR[q.o[b.o] + '|' + q.o[a.o]] || 0;
     return { p, c: [] }; };
   const pctTalk = (qs, k) => { const m = mine(k), h = theirs(k), L = qs.map(q => pct(q, m[q.id], h[q.id], k)).filter(Boolean); return L.length ? { p: Math.round(L.reduce((s, x) => s + x.p, 0) / L.length), n: L.length } : null; };
   DEEP.pct = pct; DEEP.pctTalk = pctTalk;

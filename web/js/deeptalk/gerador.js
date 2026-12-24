@@ -128,6 +128,18 @@
         day.push({ id: 'n' + m + '_' + j, e: t.p.e, n: t.p.n, qs: h }); }
       days.push(day); }
     return cacheN[seed] = days; }
-  function talks(date, seed) { const n = dayN(date); if (n < NEW1) return talksOld(date, seed); const A = agenda(seed || 'meutchan'); return A[(n - NEW1) % A.length]; }
+  /* ---------- respostas próprias (26/12/2026 em diante, banco-h.js) ----------
+     a pergunta e a agenda são as mesmas; só as opções mudam. O id é outro ('h...') porque a resposta fica guardada pelo número da opção:
+     os dias antigos continuam lendo a lista antiga. sc = escala em ordem, par = opções 1-2 e 3-4 são do mesmo lado */
+  const NEW2 = dayN(new Date(2026, 11, 26)), H = window.DT4 || { sit: {}, need: {} }, NV = {};
+  const SCALE2 = ['Passa longe de mim', 'Só um tiquinho', 'Metade sim, metade não', 'Combina bastante', 'Sou eu todinho(a)'], AGREE2 = ['Assino embaixo', 'Concordo, com um porém', 'Depende do caso', 'Acho que não', 'De jeito nenhum'];
+  Object.values(ALL).forEach(q => { let o, x = {}, m;
+    if (q.o === SCALE) { o = SCALE2; x.sc = 1; } else if (q.o === AGREE) { o = AGREE2; x.sc = 1; }
+    else if (q.o === FEEL && (m = q.t.match(/sinto? quando (.+)\?$|sente quando (.+)\?$/))) { o = H.sit[m[1] || m[2]]; x.par = 1; }
+    else if (q.o === NEED && (m = q.t.match(/^“(.+?)\.” Quando/))) o = H.need[m[1].charAt(0).toLowerCase() + m[1].slice(1)];
+    if (!o) return; if (typeof o === 'string') o = o.split('/'); const n = Object.assign({}, q, x, { o, id: 'h' + q.id }); NV[q.id] = n; });
+  Object.values(NV).forEach(q => ALL[q.id] = q);
+  const nova = t => Object.assign({}, t, { qs: t.qs.map(q => NV[q.id] || q) });
+  function talks(date, seed) { const n = dayN(date); if (n < NEW1) return talksOld(date, seed); const A = agenda(seed || 'meutchan'), d = A[(n - NEW1) % A.length]; return n >= NEW2 ? d.map(nova) : d; }
   window.DT2GEN = { THEMES, ALL, talks, schedule, dayN };
 })();
