@@ -9,7 +9,7 @@
   #phView.on{display:flex}#phView img{max-width:100%;max-height:80vh;object-fit:contain}
   #phView .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px}
   .erz{height:30px;border-radius:15px!important;width:auto!important;padding:0 10px;display:inline-flex;align-items:center;gap:5px;background:var(--soft)!important;color:var(--pri2);font:800 12px Nunito,sans-serif;border:2px solid transparent!important}.erz.on{border-color:var(--fg)!important;background:#fff!important;color:#2B1B2E}
-  #gpens{flex-wrap:wrap;justify-content:center}#gpens button{width:30px;height:30px}
+  #gpens{flex-wrap:wrap;justify-content:center;width:100%}
   .pens2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pens2 button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
   .pens2 button.on{border-color:var(--fg);transform:scale(1.12)}
   .sizes{display:flex;gap:8px;justify-content:center}.sizes button{height:34px;min-width:44px;border-radius:17px;border:0;background:var(--soft);color:var(--pri2);font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}.sizes button.on{background:var(--pri);color:#fff}
@@ -77,9 +77,7 @@
   window.muUp = () => { clearTimeout(muT); clearInterval(muI); muT = null; };
 
   /* ---------- Desenho do casal ao vivo ---------- */
-  const PAL = ['#2B1B2E', '#6B5A6E', '#E6336E', '#FF7FA6', '#C2185B', '#8E63E8', '#B79CFF', '#1F6FB5', '#64B5F6', '#00A3A3', '#25A35A', '#9BCB3C', '#F5B529', '#F08A24', '#E53935', '#8D5A3B', '#ffffff'];
   const SIZES = [[3, 'Fino'], [7, 'Médio'], [14, 'Grosso']];
-  window.PAL = PAL;
   const ERASER = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M5.5 14.5 14 6a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3l-8.5 8.5H8.5l-3-3a2.1 2.1 0 0 1 0-3z"/><path d="m9 11 5 5"/></svg>';
   window.eraserBtn = (on, act) => `<button class="erz ${on ? 'on' : ''}" onclick="${act}" aria-label="Borracha">${ERASER}<span>Borracha</span></button>`;
   let dPen = '#E6336E', dW = 7, strokes = [], stk = null, cv = null, cx = null, lastPut = 0, widgetT = 0;
@@ -90,8 +88,8 @@
   function drawStroke(s, W) { if (!s.p || !s.p.length) return; cx.strokeStyle = s.c; cx.lineWidth = s.w * W / 360; cx.beginPath(); const p = s.p; cx.moveTo(p[0][0] * W, p[0][1] * W); if (p.length === 1) cx.lineTo(p[0][0] * W + .1, p[0][1] * W); for (let i = 1; i < p.length; i++) cx.lineTo(p[i][0] * W, p[i][1] * W); cx.stroke(); }
   function pensUI() {
     $('pens').className = 'col'; $('pens').style.gap = '10px';
-    $('pens').innerHTML = `<div class="pens2">${PAL.filter(c => c !== '#ffffff').map(c => `<button class="${c === dPen ? 'on' : ''}" style="background:${c}" aria-label="Cor" onclick="dSetPen('${c}')"></button>`).join('')}${eraserBtn(dPen === '#ffffff', "dSetPen('#ffffff')")}</div>
-      <div class="sizes">${SIZES.map(([w, n]) => `<button class="${w === dW ? 'on' : ''}" onclick="dSetW(${w})"><span style="width:${w + 2}px;height:${w + 2}px;border-radius:50%;background:currentColor;display:inline-block"></span>${n}</button>`).join('')}</div>`;
+    $('pens').innerHTML = `${mtCores(dPen, 'dSetPen')}
+      <div class="sizes">${SIZES.map(([w, n]) => `<button class="${w === dW ? 'on' : ''}" onclick="dSetW(${w})"><span style="width:${w + 2}px;height:${w + 2}px;border-radius:50%;background:currentColor;display:inline-block"></span>${n}</button>`).join('')}${eraserBtn(dPen === '#ffffff', "dSetPen('#ffffff')")}</div>`; mtCoresPos($('pens'));
   }
   window.dSetPen = c => { dPen = c; pensUI(); }; window.dSetW = w => { dW = w; pensUI(); };
   window.setupCv = function () {

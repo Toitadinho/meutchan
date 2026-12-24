@@ -87,9 +87,8 @@
 
   /* ---------- desenho: quem faz qual parte no desenho em dupla (igual nos dois celulares) ---------- */
   function myTop(q) { const ns = [S.me || '', S.them || ''].slice().sort(), first = ns[0] === (S.me || ''), flip = (q.id.charCodeAt(q.id.length - 1) % 2) === 1; return first !== flip; }
-  const COLS = ['#2B2B2B', '#E6336E', '#F28C28', '#F5C518', '#25A35A', '#2F80D8', '#7B4FE0', '#8B5A2B'];
   let dw = null; /* {strokes:[{c,w,p:[[x,y]...]}], col, size, er} */
-  function dwNew() { dw = { strokes: [], col: COLS[1], size: 8, er: false }; }
+  function dwNew() { dw = { strokes: [], col: '#E6336E', size: 8, er: false }; }
   function dwPaint() { const c = $('dtfCv'); if (!c || !dw) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round';
     dw.strokes.forEach(st => { x.globalCompositeOperation = st.er ? 'destination-out' : 'source-over'; x.strokeStyle = st.c; x.fillStyle = st.c; x.lineWidth = st.w * W / 600; const p = st.p;
       if (p.length === 1) { x.beginPath(); x.arc(p[0][0] * W, p[0][1] * H, x.lineWidth / 2, 0, 7); x.fill(); return; }
@@ -101,13 +100,13 @@
     c.onpointermove = e => { if (!st) return; e.preventDefault(); const p = pt(e), l = st.p[st.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .003) { st.p.push(p); dwPaint(); } };
     c.onpointerup = c.onpointercancel = () => { st = null; };
     dwPaint(); }
-  window.dtCol = i => { dw.col = COLS[i]; dw.er = false; dwTools(); P('tap'); };
+  window.dtCol = c => { dw.col = c; dw.er = false; dwTools(); P('tap'); };
   window.dtSize = v => { dw.size = v; dwTools(); P('tap'); };
   window.dtEr = () => { dw.er = !dw.er; dwTools(); P('tap'); };
   window.dtUndo = () => { dw.strokes.pop(); dwPaint(); P('tap'); };
   window.dtClear = () => { if (!dw.strokes.length) return; dw.strokes = []; dwPaint(); P('tap'); };
-  function dwTools() { const t = $('dtfTools'); if (!t) return; t.innerHTML = COLS.map((c, i) => `<button class="dtd-c${!dw.er && dw.col === c ? ' on' : ''}" style="background:${c}" onclick="dtCol(${i})" aria-label="Cor ${i + 1}"></button>`).join('') +
-    `<span class="dtd-sep"></span>${[4, 8, 16].map(v => `<button class="dtd-s${dw.size === v ? ' on' : ''}" onclick="dtSize(${v})" aria-label="Pincel ${v}"><i style="width:${v + 2}px;height:${v + 2}px"></i></button>`).join('')}<button class="dtd-s${dw.er ? ' on' : ''}" onclick="dtEr()" aria-label="Borracha">🧽</button>`; }
+  function dwTools() { const t = $('dtfTools'); if (!t) return; t.innerHTML = mtCores(dw.er ? '' : dw.col, 'dtCol') +
+    `${[4, 8, 16].map(v => `<button class="dtd-s${dw.size === v ? ' on' : ''}" onclick="dtSize(${v})" aria-label="Pincel ${v}"><i style="width:${v + 2}px;height:${v + 2}px"></i></button>`).join('')}<button class="dtd-s${dw.er ? ' on' : ''}" onclick="dtEr()" aria-label="Borracha">🧽</button>`; mtCoresPos(t); }
   function dwExport() { const c = $('dtfCv'), o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * c.height / c.width); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
   let dwBusy = false; window.dtDrawSkip = () => { dw = null; dtSave(1); };
   window.dtDrawSave = async () => { const q = fq[fi]; if (!q || !dw || !dw.strokes.length || dwBusy) return; dwBusy = true; const g = $('dtfGo'); if (g) { g.disabled = true; g.textContent = 'Guardando...'; }

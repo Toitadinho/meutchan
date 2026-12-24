@@ -163,6 +163,11 @@
       keys.forEach(k => { const hm = k in mine, hs = k in srv, hb = k in b; if (hm && hs) o[k] = m3(b[k], mine[k], srv[k]); else if (hm) { if (!hb || !eq(b[k], mine[k])) o[k] = mine[k]; } else if (hs) { if (!hb || !eq(b[k], srv[k])) o[k] = srv[k]; } });
       return o; }
     return mine; }
+  /* fazenda: experiência, mochila e contadores que os dois mexeram ao mesmo tempo somam, em vez de um apagar o outro (igual ao somaFz de js/sitio/ponte.js) */
+  const somaFz = (b, m, v, o) => { if (!o || !m || !v || typeof o !== 'object') return o; b = b || {}; const n = x => typeof x === 'number' ? x : 0, z = (B, M, V, O, k) => { if (n(M[k]) !== n(B[k]) && n(V[k]) !== n(B[k])) { O[k] = Math.max(0, n(V[k]) + n(M[k]) - n(B[k])); if (!O[k] && O === o.inv) delete O[k]; } };
+    ['xp', 'sin'].forEach(k => z(b, m, v, o, k)); [['inv'], ['viz'], ['st', ['col', 'gig', 'tchan']]].forEach(([c, L]) => { if (o[c] && m[c] && v[c]) (L || Object.keys(Object.assign({}, m[c], v[c]))).forEach(k => z(b[c] || {}, m[c], v[c], o[c], k)); }); return o; };
+  const junta = (b, m, v, f) => f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
+  window.mtJunta = (b, m, v) => junta(b, m, v, 'farm');
   const parse = j => { try { return j == null || j === '__' ? null : JSON.parse(j); } catch (e) { return null; } };
   const applyF = (f, v) => { if (inn[f]) inn[f](v); else if (v !== null) S[f] = v; };
   const mine = () => { const ml = {}, mu = {}, sl = {}, cut = (() => { const d = new Date(); d.setDate(d.getDate() - 60); return d.toISOString().slice(0, 10); })();
@@ -174,20 +179,20 @@
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
-  let pushT = 0; const pend = {};
+  let pushT = 0, deNovo = false; const pend = {};
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
   async function push() {
     if (!cid || !pu) return;
     const up = {};
     const mf = [];
-    SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
-    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); });
+    SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (pend[f]) deNovo = true; /* uma gravação por vez: duas juntas podiam desfazer uma à outra */ else if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
+    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
       F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
-        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : m3(parse(b), parse(j), parse(srv)); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
+        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
         tx.update(D('couples', cid), w); return res; })
-      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: a próxima gravação junta */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); })
-      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); }); }
+      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
     if (up['d.places'] && window.Android && Android.placesChanged) { setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 1500); }
     if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
@@ -219,9 +224,9 @@
         const d = c.d || {};
         if (d.places != null && d.places !== lastC.places && window.Android && Android.placesChanged) setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 500);
         SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) return; const loc = ser(f);
-          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = m3(parse(lastC[f]), parse(loc), parse(d[f])); applyF(f, merged); lastC[f] = d[f]; return; }
+          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; return; }
           const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
-        S.coins = c.coins == null ? 30 : c.coins; lastCoins = S.coins;
+        { const falta = lastCoins === null || first ? 0 : (S.coins || 0) - lastCoins; /* moedas que ainda não subiram não podem sumir quando chega coisa da nuvem */ lastCoins = c.coins == null ? 30 : c.coins; S.coins = Math.max(0, lastCoins + falta); }
         /* presente único: +2000 moedas do pet (recuperando as que se perderam entre versões). Uma vez por casal, marcado na nuvem. */
         if (!c.bonusPet2000 && !window.__bp2000) { window.__bp2000 = 1; F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).bonusPet2000) return false; tx.update(D('couples', cid), { coins: F.increment(2000), bonusPet2000: Date.now() }); return true; })
           .then(ok => { if (ok) setTimeout(() => toast('Presente: +2000 moedas do pet 🐾'), 1200); }).catch(() => { window.__bp2000 = 0; }); }

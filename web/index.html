@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="78">
+<meta name="mt-web" content="79">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -627,7 +627,7 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
 
 <section class="screen" id="desenho" style="gap:12px">
   <div class="top" style="margin:0">BACK<h1>Desenho do casal</h1></div>
-  <canvas id="cv" style="width:100%;height:58vh;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:none"></canvas>
+  <canvas id="cv" style="width:100%;height:50vh;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:none"></canvas>
   <div class="dots" id="pens"></div>
   <div class="row"><button class="btn sec" onclick="clearCv()">Limpar</button><button class="btn" onclick="sendDrawing()">Enviar</button></div>
 </section>
@@ -2044,6 +2044,42 @@ window.renderExtra = function () {
 if (S.logged && S.paired) render();
 })();
 </script>
+<script>/* ===== Paleta dos desenhos (desenho do casal, Desenha e adivinha e desenhos do Deep Talk) =====
+   mtCores(atual, fn): HTML da paleta. fn é o nome da função global que recebe a cor escolhida ('#rrggbb').
+   mtCoresPos(el): chamar depois de colocar na tela, mantém a rolagem e mostra a cor escolhida.
+   '#ffffff' é a borracha nos desenhos; o lápis branco é '#fefefe'. As cores criadas ficam em localStorage mt_cores (últimas 6). */
+(function () {
+  const L = [ /* pares: cada coluna da paleta tem a cor de cima e a de baixo */
+    '#2B1B2E', '#6B5A6E', '#A9A0AD', '#FEFEFE', '#7A1430', '#E53935', '#C2185B', '#E6336E', '#FF7FA6', '#FFC4D6', '#6A2C91', '#8E63E8', '#B79CFF', '#E2D6FF', '#1B2A6B', '#1F6FB5',
+    '#64B5F6', '#BFE3FF', '#006D77', '#00A3A3', '#7FE0D4', '#1B5E3A', '#25A35A', '#7CCB5E', '#C6E86B', '#8A7A1F', '#F5B529', '#FFE066', '#D9581E', '#F08A24', '#FFC28A', '#FF6F5E',
+    '#4A2A1A', '#7B4A2D', '#A66A3F', '#C98F62', '#E3B48A', '#F6D7BC'];
+  const LS = 'mt_cores', minhas = () => { try { const a = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(a) ? a.filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6) : []; } catch (e) { return []; } };
+  const eq = (a, b) => String(a).toLowerCase() === String(b).toLowerCase(), pos = {};
+  window.MT_CORES = L;
+  window.mtCores = (cur, fn) => { const m = minhas(), b = (c, x) => `<button class="mc-b${eq(c, cur) ? ' on' : ''}${eq(c, '#fefefe') ? ' br' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${x || 'Cor'} ${c}" aria-pressed="${eq(c, cur)}"></button>`;
+    return `<div class="mc"><button class="mc-mais" onclick="mtCorNova('${fn}','${/^#[0-9a-f]{6}$/i.test(cur) && !eq(cur, '#ffffff') ? cur : '#E6336E'}')" aria-label="Criar uma cor"><i></i><span>Criar cor</span></button><div class="mc-l" data-fn="${fn}" onscroll="mtCores.p['${fn}']=this.scrollLeft">${m.map(c => b(c, 'Sua cor')).join('')}${m.length % 2 ? '<span></span>' : ''}${L.map(c => b(c)).join('')}</div></div>`; };
+  window.mtCores.p = pos;
+  window.mtCoresPos = el => { const l = el && el.querySelector('.mc-l'); if (!l) return; const v = pos[l.dataset.fn]; if (v != null) l.scrollLeft = v; const o = l.querySelector('.on'); if (o && (o.offsetLeft < l.scrollLeft || o.offsetLeft + o.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = o.offsetLeft - l.clientWidth / 2; };
+
+  /* ---------- criar uma cor: três réguas (cor, força, claro/escuro) ---------- */
+  const hex = (h, s, l) => { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  const hsl = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; if (!d) return [0, 0, l * 100]; const s = d / (1 - Math.abs(2 * l - 1)), h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; };
+  let el, fnA, v;
+  const cor = () => { const c = hex(v[0], v[1], v[2]); return c === '#ffffff' ? '#fefefe' : c; };
+  const pinta = () => { el.querySelector('.mc-am').style.background = cor(); el.querySelector('[data-i="0"]').style.background = 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(h => `hsl(${h} 90% 55%)`) + ')'; el.querySelector('[data-i="1"]').style.background = `linear-gradient(90deg,hsl(${v[0]} 0% ${v[2]}%),hsl(${v[0]} 100% ${v[2]}%))`; el.querySelector('[data-i="2"]').style.background = `linear-gradient(90deg,#000,hsl(${v[0]} ${v[1]}% 50%),#fff)`; };
+  window.mtCorNova = (fn, cur) => { fnA = fn; v = hsl(cur).map(Math.round); if (!el) { el = document.createElement('div'); el.id = 'mcNova'; document.body.appendChild(el); el.onclick = e => { if (e.target === el) mtCorFecha(); }; }
+    el.innerHTML = `<div class="mc-cx" role="dialog" aria-modal="true" aria-label="Criar cor"><div class="mc-am"></div>${[['Cor', 360], ['Força', 100], ['Escuro e claro', 100]].map(([n, m], i) => `<label>${n}<input type="range" min="0" max="${m}" value="${v[i]}" data-i="${i}"></label>`).join('')}<div class="mc-ac"><button onclick="mtCorFecha()">Cancelar</button><button class="ok" onclick="mtCorUsa()">Usar essa cor</button></div></div>`;
+    el.oninput = e => { v[+e.target.dataset.i] = +e.target.value; pinta(); }; el.classList.add('on'); pinta(); };
+  window.mtCorFecha = () => el && el.classList.remove('on');
+  window.mtCorUsa = () => { const c = cor(); try { localStorage.setItem(LS, JSON.stringify([c].concat(minhas().filter(x => !eq(x, c))).slice(0, 6))); } catch (e) {} pos[fnA] = 0; mtCorFecha(); window[fnA](c); };
+
+  const st = document.createElement('style'); st.textContent = `.mc{display:flex;align-items:center;gap:10px;width:100%;min-width:0}.mc-l{position:relative;display:grid;grid-template-rows:36px 36px;grid-auto-flow:column;grid-auto-columns:36px;gap:5px;overflow-x:auto;flex:1;min-width:0;padding:5px 22px 5px 4px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}.mc-l::-webkit-scrollbar{display:none}
+  html body .mc .mc-b{width:34px;height:34px;padding:0;margin:0;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0000001f,0 0 0 2px var(--card)}html body .mc .mc-b.br{box-shadow:inset 0 0 0 2px var(--line)}html body .mc .mc-b.on{box-shadow:inset 0 0 0 1px #0000001f,0 0 0 2px var(--card),0 0 0 5px var(--pri);transform:scale(.88)}
+  html body .mc .mc-mais{flex:none;width:58px;height:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--fg);font:800 12px/1.1 inherit;font-family:inherit;padding:2px 0}.mc-mais i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#fff0 60%),conic-gradient(#f44,#fb0,#4c4,#0bd,#44f,#d3c,#f44);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
+  #mcNova{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-end;justify-content:center;background:#0007}#mcNova.on{display:flex}.mc-cx{width:100%;max-width:460px;background:var(--card);color:var(--fg);border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px}.mc-am{height:84px;border-radius:20px;box-shadow:inset 0 0 0 1px #0002}.mc-cx label{display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:14px}
+  .mc-cx input{-webkit-appearance:none;appearance:none;width:100%;height:30px;border-radius:15px;margin:0;box-shadow:inset 0 0 0 1px #0002}.mc-cx input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff0;border:5px solid #fff;box-shadow:0 1px 5px #0008,inset 0 0 0 1px #0003}.mc-ac{display:flex;gap:10px;margin-top:4px}.mc-ac button{flex:1;height:50px;border-radius:25px;border:0;background:var(--field);color:var(--fg);font:inherit;font-weight:900;font-size:16px}.mc-ac .ok{flex:1.6;background:var(--pri);color:#fff}`; document.head.appendChild(st);
+})();
+</script>
 <script>/* Meu Tchan – parte 2: sono, calendários, Miss U, Gartic, música no mapa, avisos */
 (function () {
 const $ = id => document.getElementById(id);
@@ -2374,8 +2410,8 @@ function gSetup() {
 }
 window.gUndo = () => { gStk.pop(); gRedraw(); };
 window.gSetPen = p => { gPen = p; gPens(); };
-function gPens() { const el = $('gpens'); if (!el) return; const pal = (window.PAL || ['#2B1B2E', '#E6336E', '#8E63E8', '#25A35A', '#F5B529', '#1F6FB5']).filter(c => c !== '#ffffff');
-  el.innerHTML = pal.map(c => `<button class="${gPen === c ? 'on' : ''}" style="background:${c}" aria-label="Cor" onclick="gSetPen('${c}')"></button>`).join('') + (window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''); }
+function gPens() { const el = $('gpens'); if (!el) return;
+  el.innerHTML = (window.mtCores ? mtCores(gPen, 'gSetPen') : '') + (window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''); if (window.mtCoresPos) mtCoresPos(el); }
 window.gSend = () => {
   const c = $('gcv'), t = document.createElement('canvas'), k = 480 / c.width; t.width = 480; t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
   const id = Date.now(); S.gartic.sent.unshift({ id, word: gCur.word, theme: gCur.theme, img: t.toDataURL('image/jpeg', .8), limit: gLimit, ts: id, st: 'aguardando' }); S.gartic.sent = S.gartic.sent.slice(0, 20); save();
@@ -2756,22 +2792,24 @@ if (S.logged && S.paired) render();
 (function () {
   const ref = $('lontra') || $('pet');
   if (!ref || $('fazenda')) return;
-  ref.insertAdjacentHTML('afterend', `<section class="screen" id="fazenda" style="gap:0;padding:0;overflow:hidden;background:#6AAF4C">
-    <iframe id="fzFrame" title="Nosso Sítio" style="flex:1;width:100%;height:100%;border:0;display:block;background:#6AAF4C"></iframe></section>`);
+  ref.insertAdjacentHTML('afterend', `<section class="screen" id="fazenda" style="gap:0;padding:0;overflow:hidden;background:#2f6b3c">
+    <iframe id="fzFrame" title="Nosso Sítio" style="flex:1;width:100%;height:100%;border:0;display:block;background:#2f6b3c"></iframe></section>`);
   const fr = $('fzFrame');
   let loaded = false;
   const ensure = () => { if (!loaded) { loaded = true; mtFrame(fr, 'fazenda.html?embed=1'); setTimeout(() => { try { weather(); } catch (e) {} }, 1500); } };
   const snd = () => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } };
 
   /* ---------- ponte ---------- */
-  let lastSig = '';
+  let lastSig = '', lastN = 0; /* lastN: número do último fzSave que entrou; volta no fzState pra fazenda saber o que já foi salvo */
   function push(force) {
     if (window.CLOUD && window.__gxReady !== true) return; /* espera a nuvem carregar antes de mostrar a fazenda */
-    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
+    const msg = { t: 'fzState', n: lastN, s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
   window.fzPush = push;
+  /* avisa quando a tela da fazenda aparece ou some: ela salva, para o desenho e o som */
+  let lastVis = null; const vis = () => { const on = typeof cur !== 'undefined' && cur === 'fazenda'; if (!loaded || on === lastVis) return; lastVis = on; try { fr.contentWindow.postMessage({ t: 'fzVis', on }, '*'); } catch (e) {} };
   /* ---------- clima de verdade (Open-Meteo, sem chave) pela localização de um de vocês ---------- */
   let WX = null, wxAt = 0;
   function wxPos() { const a = S.myPos, b = S.themPos; const ok = p => p && p.lat != null && p.lng != null; if (!window.CLOUD) return { lat: -23.55, lng: -46.63 }; return ok(a) ? a : ok(b) ? b : null; }
@@ -2786,10 +2824,10 @@ if (S.logged && S.paired) render();
   window.addEventListener('gxready', () => setTimeout(() => push(true), 300));
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
-    if (d.t === 'fzHello') push(true);
+    if (d.t === 'fzHello') { lastN = 0; push(true); lastVis = null; vis(); }
     else if (d.t === 'fzSave' && d.s && typeof d.s === 'object') {
-      S.farm = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
-      save(); lastSig = ''; try { window.renderPetBits && renderPetBits(); } catch (x) {}
+      S.farm = S.farm && d.b && window.mtJunta ? mtJunta(d.b, d.s, S.farm, true) : d.s; /* só o que ela mexeu entra; o que chegou do par no meio fica */ lastN = d.n | 0; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
+      save(); lastSig = ''; setTimeout(push, 0); try { window.renderPetBits && renderPetBits(); } catch (x) {}
     }
     else if (d.t === 'fzPos' && d.p && typeof d.p === 'object') { S.fzPos = d.p; save(); }
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na fazendinha de vocês 🌾', 2); }
@@ -2797,7 +2835,7 @@ if (S.logged && S.paired) render();
     else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
-  setInterval(() => { if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
+  setInterval(() => { vis(); if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
 
   /* ---------- comidinhas feitas na fazenda, pros pets (a mochila é do casal) ---------- */
   const PETF = [['lo_petisco', 'Petisco de peixe', 216, { fome: 45, feliz: 10 }], ['lo_sushi', 'Sushi da fazenda', 217, { fome: 70, feliz: 15 }], ['lo_bolinho', 'Bolinho de peixe e mel', 218, { fome: 55, feliz: 25 }],
@@ -2807,7 +2845,7 @@ if (S.logged && S.paired) render();
 
   /* ---------- navegação: tela cheia, sem barra de abas ---------- */
   const oGo = window.go;
-  window.go = function (id) { if (id === 'fazenda') ensure(); const r = oGo.apply(this, arguments); document.documentElement.classList.toggle('fzOn', id === 'fazenda'); if (id === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; setTimeout(() => push(true), 60); } return r; };
+  window.go = function (id) { if (id === 'fazenda') ensure(); const r = oGo.apply(this, arguments); document.documentElement.classList.toggle('fzOn', id === 'fazenda'); if (id === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; setTimeout(() => push(true), 60); } vis(); return r; };
   const prevR = window.renderExtra2;
   window.renderExtra2 = function () { try { prevR && prevR(); } catch (e) { window.logErr && logErr('fazenda', e); } document.documentElement.classList.toggle('fzOn', typeof cur !== 'undefined' && cur === 'fazenda'); if (typeof cur !== 'undefined' && cur === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; const bb = $('bubble'); if (bb) bb.style.display = 'none'; } };
   const st = document.createElement('style');
@@ -5604,6 +5642,11 @@ re2js/build/index.js:
       keys.forEach(k => { const hm = k in mine, hs = k in srv, hb = k in b; if (hm && hs) o[k] = m3(b[k], mine[k], srv[k]); else if (hm) { if (!hb || !eq(b[k], mine[k])) o[k] = mine[k]; } else if (hs) { if (!hb || !eq(b[k], srv[k])) o[k] = srv[k]; } });
       return o; }
     return mine; }
+  /* fazenda: experiência, mochila e contadores que os dois mexeram ao mesmo tempo somam, em vez de um apagar o outro (igual ao somaFz de js/sitio/ponte.js) */
+  const somaFz = (b, m, v, o) => { if (!o || !m || !v || typeof o !== 'object') return o; b = b || {}; const n = x => typeof x === 'number' ? x : 0, z = (B, M, V, O, k) => { if (n(M[k]) !== n(B[k]) && n(V[k]) !== n(B[k])) { O[k] = Math.max(0, n(V[k]) + n(M[k]) - n(B[k])); if (!O[k] && O === o.inv) delete O[k]; } };
+    ['xp', 'sin'].forEach(k => z(b, m, v, o, k)); [['inv'], ['viz'], ['st', ['col', 'gig', 'tchan']]].forEach(([c, L]) => { if (o[c] && m[c] && v[c]) (L || Object.keys(Object.assign({}, m[c], v[c]))).forEach(k => z(b[c] || {}, m[c], v[c], o[c], k)); }); return o; };
+  const junta = (b, m, v, f) => f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
+  window.mtJunta = (b, m, v) => junta(b, m, v, 'farm');
   const parse = j => { try { return j == null || j === '__' ? null : JSON.parse(j); } catch (e) { return null; } };
   const applyF = (f, v) => { if (inn[f]) inn[f](v); else if (v !== null) S[f] = v; };
   const mine = () => { const ml = {}, mu = {}, sl = {}, cut = (() => { const d = new Date(); d.setDate(d.getDate() - 60); return d.toISOString().slice(0, 10); })();
@@ -5615,20 +5658,20 @@ re2js/build/index.js:
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
-  let pushT = 0; const pend = {};
+  let pushT = 0, deNovo = false; const pend = {};
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
   async function push() {
     if (!cid || !pu) return;
     const up = {};
     const mf = [];
-    SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
-    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); });
+    SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (pend[f]) deNovo = true; /* uma gravação por vez: duas juntas podiam desfazer uma à outra */ else if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
+    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
       F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
-        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : m3(parse(b), parse(j), parse(srv)); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
+        mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
         tx.update(D('couples', cid), w); return res; })
-      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: a próxima gravação junta */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); })
-      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); }); }
+      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
     if (up['d.places'] && window.Android && Android.placesChanged) { setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 1500); }
     if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
@@ -5660,9 +5703,9 @@ re2js/build/index.js:
         const d = c.d || {};
         if (d.places != null && d.places !== lastC.places && window.Android && Android.placesChanged) setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 500);
         SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) return; const loc = ser(f);
-          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = m3(parse(lastC[f]), parse(loc), parse(d[f])); applyF(f, merged); lastC[f] = d[f]; return; }
+          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; return; }
           const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
-        S.coins = c.coins == null ? 30 : c.coins; lastCoins = S.coins;
+        { const falta = lastCoins === null || first ? 0 : (S.coins || 0) - lastCoins; /* moedas que ainda não subiram não podem sumir quando chega coisa da nuvem */ lastCoins = c.coins == null ? 30 : c.coins; S.coins = Math.max(0, lastCoins + falta); }
         /* presente único: +2000 moedas do pet (recuperando as que se perderam entre versões). Uma vez por casal, marcado na nuvem. */
         if (!c.bonusPet2000 && !window.__bp2000) { window.__bp2000 = 1; F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).bonusPet2000) return false; tx.update(D('couples', cid), { coins: F.increment(2000), bonusPet2000: Date.now() }); return true; })
           .then(ok => { if (ok) setTimeout(() => toast('Presente: +2000 moedas do pet 🐾'), 1200); }).catch(() => { window.__bp2000 = 0; }); }
@@ -5862,7 +5905,7 @@ re2js/build/index.js:
   #phView.on{display:flex}#phView img{max-width:100%;max-height:80vh;object-fit:contain}
   #phView .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px}
   .erz{height:30px;border-radius:15px!important;width:auto!important;padding:0 10px;display:inline-flex;align-items:center;gap:5px;background:var(--soft)!important;color:var(--pri2);font:800 12px Nunito,sans-serif;border:2px solid transparent!important}.erz.on{border-color:var(--fg)!important;background:#fff!important;color:#2B1B2E}
-  #gpens{flex-wrap:wrap;justify-content:center}#gpens button{width:30px;height:30px}
+  #gpens{flex-wrap:wrap;justify-content:center;width:100%}
   .pens2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pens2 button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
   .pens2 button.on{border-color:var(--fg);transform:scale(1.12)}
   .sizes{display:flex;gap:8px;justify-content:center}.sizes button{height:34px;min-width:44px;border-radius:17px;border:0;background:var(--soft);color:var(--pri2);font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}.sizes button.on{background:var(--pri);color:#fff}
@@ -5930,9 +5973,7 @@ re2js/build/index.js:
   window.muUp = () => { clearTimeout(muT); clearInterval(muI); muT = null; };
 
   /* ---------- Desenho do casal ao vivo ---------- */
-  const PAL = ['#2B1B2E', '#6B5A6E', '#E6336E', '#FF7FA6', '#C2185B', '#8E63E8', '#B79CFF', '#1F6FB5', '#64B5F6', '#00A3A3', '#25A35A', '#9BCB3C', '#F5B529', '#F08A24', '#E53935', '#8D5A3B', '#ffffff'];
   const SIZES = [[3, 'Fino'], [7, 'Médio'], [14, 'Grosso']];
-  window.PAL = PAL;
   const ERASER = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M5.5 14.5 14 6a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3l-8.5 8.5H8.5l-3-3a2.1 2.1 0 0 1 0-3z"/><path d="m9 11 5 5"/></svg>';
   window.eraserBtn = (on, act) => `<button class="erz ${on ? 'on' : ''}" onclick="${act}" aria-label="Borracha">${ERASER}<span>Borracha</span></button>`;
   let dPen = '#E6336E', dW = 7, strokes = [], stk = null, cv = null, cx = null, lastPut = 0, widgetT = 0;
@@ -5943,8 +5984,8 @@ re2js/build/index.js:
   function drawStroke(s, W) { if (!s.p || !s.p.length) return; cx.strokeStyle = s.c; cx.lineWidth = s.w * W / 360; cx.beginPath(); const p = s.p; cx.moveTo(p[0][0] * W, p[0][1] * W); if (p.length === 1) cx.lineTo(p[0][0] * W + .1, p[0][1] * W); for (let i = 1; i < p.length; i++) cx.lineTo(p[i][0] * W, p[i][1] * W); cx.stroke(); }
   function pensUI() {
     $('pens').className = 'col'; $('pens').style.gap = '10px';
-    $('pens').innerHTML = `<div class="pens2">${PAL.filter(c => c !== '#ffffff').map(c => `<button class="${c === dPen ? 'on' : ''}" style="background:${c}" aria-label="Cor" onclick="dSetPen('${c}')"></button>`).join('')}${eraserBtn(dPen === '#ffffff', "dSetPen('#ffffff')")}</div>
-      <div class="sizes">${SIZES.map(([w, n]) => `<button class="${w === dW ? 'on' : ''}" onclick="dSetW(${w})"><span style="width:${w + 2}px;height:${w + 2}px;border-radius:50%;background:currentColor;display:inline-block"></span>${n}</button>`).join('')}</div>`;
+    $('pens').innerHTML = `${mtCores(dPen, 'dSetPen')}
+      <div class="sizes">${SIZES.map(([w, n]) => `<button class="${w === dW ? 'on' : ''}" onclick="dSetW(${w})"><span style="width:${w + 2}px;height:${w + 2}px;border-radius:50%;background:currentColor;display:inline-block"></span>${n}</button>`).join('')}${eraserBtn(dPen === '#ffffff', "dSetPen('#ffffff')")}</div>`; mtCoresPos($('pens'));
   }
   window.dSetPen = c => { dPen = c; pensUI(); }; window.dSetW = w => { dW = w; pensUI(); };
   window.setupCv = function () {
@@ -8274,9 +8315,8 @@ window.DT4 = {
 
   /* ---------- desenho: quem faz qual parte no desenho em dupla (igual nos dois celulares) ---------- */
   function myTop(q) { const ns = [S.me || '', S.them || ''].slice().sort(), first = ns[0] === (S.me || ''), flip = (q.id.charCodeAt(q.id.length - 1) % 2) === 1; return first !== flip; }
-  const COLS = ['#2B2B2B', '#E6336E', '#F28C28', '#F5C518', '#25A35A', '#2F80D8', '#7B4FE0', '#8B5A2B'];
   let dw = null; /* {strokes:[{c,w,p:[[x,y]...]}], col, size, er} */
-  function dwNew() { dw = { strokes: [], col: COLS[1], size: 8, er: false }; }
+  function dwNew() { dw = { strokes: [], col: '#E6336E', size: 8, er: false }; }
   function dwPaint() { const c = $('dtfCv'); if (!c || !dw) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round';
     dw.strokes.forEach(st => { x.globalCompositeOperation = st.er ? 'destination-out' : 'source-over'; x.strokeStyle = st.c; x.fillStyle = st.c; x.lineWidth = st.w * W / 600; const p = st.p;
       if (p.length === 1) { x.beginPath(); x.arc(p[0][0] * W, p[0][1] * H, x.lineWidth / 2, 0, 7); x.fill(); return; }
@@ -8288,13 +8328,13 @@ window.DT4 = {
     c.onpointermove = e => { if (!st) return; e.preventDefault(); const p = pt(e), l = st.p[st.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .003) { st.p.push(p); dwPaint(); } };
     c.onpointerup = c.onpointercancel = () => { st = null; };
     dwPaint(); }
-  window.dtCol = i => { dw.col = COLS[i]; dw.er = false; dwTools(); P('tap'); };
+  window.dtCol = c => { dw.col = c; dw.er = false; dwTools(); P('tap'); };
   window.dtSize = v => { dw.size = v; dwTools(); P('tap'); };
   window.dtEr = () => { dw.er = !dw.er; dwTools(); P('tap'); };
   window.dtUndo = () => { dw.strokes.pop(); dwPaint(); P('tap'); };
   window.dtClear = () => { if (!dw.strokes.length) return; dw.strokes = []; dwPaint(); P('tap'); };
-  function dwTools() { const t = $('dtfTools'); if (!t) return; t.innerHTML = COLS.map((c, i) => `<button class="dtd-c${!dw.er && dw.col === c ? ' on' : ''}" style="background:${c}" onclick="dtCol(${i})" aria-label="Cor ${i + 1}"></button>`).join('') +
-    `<span class="dtd-sep"></span>${[4, 8, 16].map(v => `<button class="dtd-s${dw.size === v ? ' on' : ''}" onclick="dtSize(${v})" aria-label="Pincel ${v}"><i style="width:${v + 2}px;height:${v + 2}px"></i></button>`).join('')}<button class="dtd-s${dw.er ? ' on' : ''}" onclick="dtEr()" aria-label="Borracha">🧽</button>`; }
+  function dwTools() { const t = $('dtfTools'); if (!t) return; t.innerHTML = mtCores(dw.er ? '' : dw.col, 'dtCol') +
+    `${[4, 8, 16].map(v => `<button class="dtd-s${dw.size === v ? ' on' : ''}" onclick="dtSize(${v})" aria-label="Pincel ${v}"><i style="width:${v + 2}px;height:${v + 2}px"></i></button>`).join('')}<button class="dtd-s${dw.er ? ' on' : ''}" onclick="dtEr()" aria-label="Borracha">🧽</button>`; mtCoresPos(t); }
   function dwExport() { const c = $('dtfCv'), o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * c.height / c.width); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
   let dwBusy = false; window.dtDrawSkip = () => { dw = null; dtSave(1); };
   window.dtDrawSave = async () => { const q = fq[fi]; if (!q || !dw || !dw.strokes.length || dwBusy) return; dwBusy = true; const g = $('dtfGo'); if (g) { g.disabled = true; g.textContent = 'Guardando...'; }

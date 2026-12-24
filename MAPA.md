@@ -57,9 +57,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 | visual | `chat-novo.js` | topo do chat, balões com horário, cartões de carinho, chips e caixa de mensagem |
 | visual | `menu-novo.js` | Menu com perfil no topo e seções em cartões |
 | gacha | `visual-novo.js` | gacha e perfil seguindo o tema do app |
-- `faz/mais.js`: extras da fazendinha (clima real, noite, abelhas, viajantes, álbum, receitas dos pets).
-- `faz/coz.png`, `faz/coz_bg.png` e as células 200+ de `faz/food32.png`: comidas e cozinha dos minijogos. Fontes: Free Pixel foods (ghostpixxells, CC0), Cute Food Sprites (cwendeku, CC0), LPC cakes (WhitePaperChan, CC0), Teapot (FSV, CC0), Breakfast Pixel Art (peony, CC-BY 3.0, recolorido), Cute Fantasy (Kenmi).
-- `faz/tempo.js`: cozinhar a dois, estações e festas, bilhetinho na horta e visita da Lontrinha. `faz/tops.png` (coberturas): M484 Games, CC0. `faz/fe_*.png` (festas): Cute Fantasy.
+- Células 200+ de `faz/food32.png` e a cozinha (`coz`, `coz_bg`, `tops` em `js/sitio/arte.js`; coberturas M484 Games, CC0). Fontes: Free Pixel foods (ghostpixxells, CC0), Cute Food Sprites (cwendeku, CC0), LPC cakes (WhitePaperChan, CC0), Teapot (FSV, CC0), Breakfast Pixel Art (peony, CC-BY 3.0, recolorido), Cute Fantasy (Kenmi).
 - `js/telas/hoje-semana-mes.js`: card "Hoje", missão da semana (`S.sem`) e resumo do mês, na aba Dia a dia.
 - Publicação: depois de copiar pra `web/`, rodar `webpack.py web` (embute js/css nas páginas) e só então `webver.py`.
 - `js/base/digitando.js`: não deixa o redesenho das telas apagar o que a pessoa tá escrevendo (carrega primeiro em todas as páginas).
@@ -68,6 +66,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/visual/chat-novo.js`: o chat tem duas abas, Conversa (mensagens e fotos) e Avisos (o que rolou, com filtro).
 - `js/deeptalk/banco-f.js`: perguntas novas e 10 temas (a partir de 24/12/2026), com Você ou Eu e Sim ou Não. `js/deeptalk/match.js`: % de match. A agenda nova fica no fim de `gerador.js`; os dias antigos usam `talksOld`.
 - `js/deeptalk/banco-g.js`: reforço do banco pra 2 anos. Conferir repetição com `node t7/ano.js`.
+- `js/recursos/cores-desenho.js`: paleta única dos desenhos (casal, Desenha e adivinha, Deep Talk), 38 cores + "Criar cor".
 - `js/deeptalk/banco-h.js`: 4 respostas próprias pra cada situação de "como você se sente" e "do que você precisa" (a partir de 26/12/2026). Situação nova nos bancos precisa de uma linha lá; sem ela, usa a lista genérica.
 - O banco das Perguntas do dia (`js/conteudo/perguntas*.js`) também entra no Deep Talk, no tema que combina (fim de `gerador.js`). O card Perguntas do dia saiu da aba Jogos (a tela `perguntas` ficou no código, sem atalho).
 
@@ -85,7 +84,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Android: `G.java` (desenho de vidro), `WBase`/`W*.java`, `Cloud.java` (Miss U, carinho e petisco sem abrir o app), `Pet.java` (contas da Lontrinha e da horta), `WData2.java`, `Rec.java`, `Extras.java`
 - Trocou um desenho (png)? Dá nome novo ao arquivo: o celular reaproveita a imagem antiga se o nome for igual (foi o caso da capivara, web 61 → `capi_b.png`).
 - Tela de entrada (web 64): `#intro` no topo do index.html (fotos, dias juntos) e `js/visual/entrada.js` (decide quando sai: mínimo 1,6 s, máximo 7 s).
-- Fazenda: `#fzL` em fazenda.html mostra "Carregando a fazenda…" até chegar o primeiro `fzState` (`GOT`). Nunca desenhar a fazenda em branco.
 
 ## Tchantarola (web 71)
 - `js/jogos/tchantarola.js`: jogo de adivinhar a música. Telas `tchan`, `tchanJogo`, `tchanMandar`, `tchanRegras`. O dia vira às 20h de Brasília; dá pra jogar o dia atual e o anterior.
@@ -100,3 +98,12 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Tchamagotchi vivo: desenhos da tela (fundos, brinquedos, caminhas, cartas) em `js/pet/cenas.js`; passeio, falas, carinho, caminha, jeitinho, diário e os jogos memória/corrida/cabo de guerra dentro do `pet.html` (bloco CENÁRIO...); a ponte com o casal (sono, clima, diário `S.petD`, ao vivo em `couples/<id>/live/pet`) em `js/pet/vida-do-casal.js`. Testes: `t7/vida76.py` (telas) e `t7/vida_live.py` (dois celulares no emulador).
 - Tchamagotchi tem 12 linhas (`LINES` em `pet.html`). Bicho novo: PNG em `sp2/`, nome em `LINES`, rosto em `FACES` (olhos, boca), e em `ESQ` se o desenho olha pra esquerda. Recorte das 8 linhas novas: `/home/claude/rec/novo.py` e `rosto.py`; conferir com `t7/rostos.py` e `t7/linhas76.py`.
 - Widget do Tchamagotchi: só aceita imagem em dado (`data:`). `puxa()` em `pet.html` lê o PNG e troca o do arquivo. Teste: `t7/widget77.py`.
+
+## Nosso Sítio novo (web 79)
+- `fazenda.html` + `js/sitio/`: `dados.js` (plantas, peixes, receitas), `mundo.js` (mapa 46×46), `moveis.js`, `ponte.js` (o que é salvo e a conversa com o app), `epoca.js` (estações e festas), `som.js` (tudo feito na hora, sem arquivo), `casa.js`, `jogo.js`.
+- `js/sitio/arte.js` são os desenhos embutidos (a troca de cor das estações lê os pixels, e com arquivo local o Android não deixa). Não editar à mão. Roupas dos bonecos em `faz/look`, roupas da Lontrinha em `lo/roupa`.
+- Estado `S.farm` (mesmo formato de antes): `plots[i]={c,g,t,wu,n,q,am,v,gig}`, `inv`, `home`, `looks`, `an[id]={p,h,pet:{nome:dia}}`, `ped`, `tr` (árvores), `fr` (frutas), `hive`, `moe`, `duo/duoH`, `bil/bilH`, `metas`, `q/qn` (missão). Tempo sempre em horário de verdade.
+- Minutos das plantas repetem em `dados.js`, `js/telas/hoje-semana-mes.js` e `Pet.java`.
+- `fzSave` leva `b` (base): o app junta em 3 partes com `mtJunta`; `n` volta no `fzState`. `somaFz` existe em `ponte.js` e `sincronizacao.js` e tem que ser igual. `fzVis` avisa que a tela saiu (para o som).
+- `sincronizacao.js`: uma gravação por vez em cada campo mesclado e moedas não enviadas não somem quando chega coisa da nuvem.
+- Teste no navegador: `fazenda.html?rapido=1&novo=1&hora=10&festa=natal&chuva=1` (o par é simulado). Dois celulares: `t7/sit2.py`.

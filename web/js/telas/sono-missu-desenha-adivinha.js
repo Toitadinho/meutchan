@@ -328,8 +328,8 @@ function gSetup() {
 }
 window.gUndo = () => { gStk.pop(); gRedraw(); };
 window.gSetPen = p => { gPen = p; gPens(); };
-function gPens() { const el = $('gpens'); if (!el) return; const pal = (window.PAL || ['#2B1B2E', '#E6336E', '#8E63E8', '#25A35A', '#F5B529', '#1F6FB5']).filter(c => c !== '#ffffff');
-  el.innerHTML = pal.map(c => `<button class="${gPen === c ? 'on' : ''}" style="background:${c}" aria-label="Cor" onclick="gSetPen('${c}')"></button>`).join('') + (window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''); }
+function gPens() { const el = $('gpens'); if (!el) return;
+  el.innerHTML = (window.mtCores ? mtCores(gPen, 'gSetPen') : '') + (window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''); if (window.mtCoresPos) mtCoresPos(el); }
 window.gSend = () => {
   const c = $('gcv'), t = document.createElement('canvas'), k = 480 / c.width; t.width = 480; t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
   const id = Date.now(); S.gartic.sent.unshift({ id, word: gCur.word, theme: gCur.theme, img: t.toDataURL('image/jpeg', .8), limit: gLimit, ts: id, st: 'aguardando' }); S.gartic.sent = S.gartic.sent.slice(0, 20); save();

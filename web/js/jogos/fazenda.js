@@ -2,22 +2,24 @@
 (function () {
   const ref = $('lontra') || $('pet');
   if (!ref || $('fazenda')) return;
-  ref.insertAdjacentHTML('afterend', `<section class="screen" id="fazenda" style="gap:0;padding:0;overflow:hidden;background:#6AAF4C">
-    <iframe id="fzFrame" title="Nosso Sítio" style="flex:1;width:100%;height:100%;border:0;display:block;background:#6AAF4C"></iframe></section>`);
+  ref.insertAdjacentHTML('afterend', `<section class="screen" id="fazenda" style="gap:0;padding:0;overflow:hidden;background:#2f6b3c">
+    <iframe id="fzFrame" title="Nosso Sítio" style="flex:1;width:100%;height:100%;border:0;display:block;background:#2f6b3c"></iframe></section>`);
   const fr = $('fzFrame');
   let loaded = false;
   const ensure = () => { if (!loaded) { loaded = true; mtFrame(fr, 'fazenda.html?embed=1'); setTimeout(() => { try { weather(); } catch (e) {} }, 1500); } };
   const snd = () => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } };
 
   /* ---------- ponte ---------- */
-  let lastSig = '';
+  let lastSig = '', lastN = 0; /* lastN: número do último fzSave que entrou; volta no fzState pra fazenda saber o que já foi salvo */
   function push(force) {
     if (window.CLOUD && window.__gxReady !== true) return; /* espera a nuvem carregar antes de mostrar a fazenda */
-    const msg = { t: 'fzState', s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
+    const msg = { t: 'fzState', n: lastN, s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
   window.fzPush = push;
+  /* avisa quando a tela da fazenda aparece ou some: ela salva, para o desenho e o som */
+  let lastVis = null; const vis = () => { const on = typeof cur !== 'undefined' && cur === 'fazenda'; if (!loaded || on === lastVis) return; lastVis = on; try { fr.contentWindow.postMessage({ t: 'fzVis', on }, '*'); } catch (e) {} };
   /* ---------- clima de verdade (Open-Meteo, sem chave) pela localização de um de vocês ---------- */
   let WX = null, wxAt = 0;
   function wxPos() { const a = S.myPos, b = S.themPos; const ok = p => p && p.lat != null && p.lng != null; if (!window.CLOUD) return { lat: -23.55, lng: -46.63 }; return ok(a) ? a : ok(b) ? b : null; }
@@ -32,10 +34,10 @@
   window.addEventListener('gxready', () => setTimeout(() => push(true), 300));
   window.addEventListener('message', e => {
     if (e.source !== fr.contentWindow) return; const d = e.data || {};
-    if (d.t === 'fzHello') push(true);
+    if (d.t === 'fzHello') { lastN = 0; push(true); lastVis = null; vis(); }
     else if (d.t === 'fzSave' && d.s && typeof d.s === 'object') {
-      S.farm = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
-      save(); lastSig = ''; try { window.renderPetBits && renderPetBits(); } catch (x) {}
+      S.farm = S.farm && d.b && window.mtJunta ? mtJunta(d.b, d.s, S.farm, true) : d.s; /* só o que ela mexeu entra; o que chegou do par no meio fica */ lastN = d.n | 0; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
+      save(); lastSig = ''; setTimeout(push, 0); try { window.renderPetBits && renderPetBits(); } catch (x) {}
     }
     else if (d.t === 'fzPos' && d.p && typeof d.p === 'object') { S.fzPos = d.p; save(); }
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na fazendinha de vocês 🌾', 2); }
@@ -43,7 +45,7 @@
     else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
-  setInterval(() => { if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
+  setInterval(() => { vis(); if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
 
   /* ---------- comidinhas feitas na fazenda, pros pets (a mochila é do casal) ---------- */
   const PETF = [['lo_petisco', 'Petisco de peixe', 216, { fome: 45, feliz: 10 }], ['lo_sushi', 'Sushi da fazenda', 217, { fome: 70, feliz: 15 }], ['lo_bolinho', 'Bolinho de peixe e mel', 218, { fome: 55, feliz: 25 }],
@@ -53,7 +55,7 @@
 
   /* ---------- navegação: tela cheia, sem barra de abas ---------- */
   const oGo = window.go;
-  window.go = function (id) { if (id === 'fazenda') ensure(); const r = oGo.apply(this, arguments); document.documentElement.classList.toggle('fzOn', id === 'fazenda'); if (id === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; setTimeout(() => push(true), 60); } return r; };
+  window.go = function (id) { if (id === 'fazenda') ensure(); const r = oGo.apply(this, arguments); document.documentElement.classList.toggle('fzOn', id === 'fazenda'); if (id === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; setTimeout(() => push(true), 60); } vis(); return r; };
   const prevR = window.renderExtra2;
   window.renderExtra2 = function () { try { prevR && prevR(); } catch (e) { window.logErr && logErr('fazenda', e); } document.documentElement.classList.toggle('fzOn', typeof cur !== 'undefined' && cur === 'fazenda'); if (typeof cur !== 'undefined' && cur === 'fazenda') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; const bb = $('bubble'); if (bb) bb.style.display = 'none'; } };
   const st = document.createElement('style');
