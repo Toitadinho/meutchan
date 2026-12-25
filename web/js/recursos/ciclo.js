@@ -183,7 +183,7 @@
   css.textContent = `
   #ciclo .top{display:flex;align-items:center}.cy-gear{margin-left:auto;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
   .cy-hero{background:var(--card);border-radius:26px;padding:16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center;flex-wrap:wrap}.cy-hero p{margin:0;font-size:14px;color:var(--mut);font-weight:700;line-height:1.45;width:100%}.cy-ht{font-weight:900;font-size:18px;width:100%}
-  .cy-ring{width:104px;height:104px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:color-mix(in srgb,var(--c) 14%,var(--card));border:6px solid var(--c);padding:6px}.cy-ring b{font-size:26px;line-height:1;color:var(--c)}.cy-ring small{font-size:11px;font-weight:800;color:var(--mut);line-height:1.15;margin-top:3px}
+  .cy-ring{width:104px;height:104px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:color-mix(in srgb,var(--c) 14%,var(--card));border:6px solid var(--c);padding:6px}.cy-ring b{font-size:26px;line-height:1;color:var(--c)}.cy-ring small{font-size:calc(11px*var(--lz,1));font-weight:800;color:var(--mut);line-height:1.15;margin-top:3px}
   .cy-hi{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cy-hi b{font-size:17px}.cy-hi small{font-size:13px;color:var(--mut);font-weight:700}
   .cy-chip{color:#fff;font-weight:900;font-size:12.5px;padding:5px 10px;border-radius:999px}
   .cy-acts{display:flex;flex-direction:column;gap:10px}.cy-go{width:100%;justify-content:center;gap:8px}
