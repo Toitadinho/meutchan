@@ -32,10 +32,11 @@
     <label class="lb">Senha<input class="field" id="lgPass" type="password" autocomplete="current-password" placeholder="Pelo menos 6 caracteres"></label>
     <button class="btn" id="lgGo" onclick="cloudAuth()">Entrar</button>
     <button class="btn sec" id="lgSwap" onclick="cloudSwap()">Criar conta nova</button>
-    <button style="border:0;background:none;color:var(--pri2);font-weight:800;font-size:13px" id="lgForgot" onclick="cloudForgot()">Esqueci a senha</button>`;
+    <button style="border:0;background:none;color:var(--pri2);font-weight:800;font-size:15px;padding:10px;text-decoration:underline" id="lgForgot" onclick="cloudForgot()">Esqueci a senha</button>
+    <div id="lgMsg" role="status" style="display:none;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere"></div>`;
   const note = document.querySelector('#login > p.mut'); if (note) note.textContent = 'Cada um cria a própria conta. Depois vocês se conectam com um código.';
   let signup = false;
-  window.cloudSwap = () => { signup = !signup; $('lgTitle').textContent = signup ? 'Criar conta' : 'Entrar'; $('lgNameL').style.display = signup ? '' : 'none'; $('lgGo').textContent = signup ? 'Criar conta' : 'Entrar'; $('lgSwap').textContent = signup ? 'Já tenho conta' : 'Criar conta nova'; $('lgForgot').style.display = signup ? 'none' : ''; $('lgPass').autocomplete = signup ? 'new-password' : 'current-password'; };
+  window.cloudSwap = () => { signup = !signup; $('lgTitle').textContent = signup ? 'Criar conta' : 'Entrar'; $('lgNameL').style.display = signup ? '' : 'none'; $('lgGo').textContent = signup ? 'Criar conta' : 'Entrar'; $('lgSwap').textContent = signup ? 'Já tenho conta' : 'Criar conta nova'; $('lgForgot').style.display = signup ? 'none' : ''; $('lgMsg').style.display = 'none'; $('lgPass').autocomplete = signup ? 'new-password' : 'current-password'; };
   const ERR = { 'auth/invalid-email': 'E-mail inválido', 'auth/email-already-in-use': 'Esse e-mail já tem conta. Toca em "Já tenho conta"', 'auth/weak-password': 'Senha fraca, usa pelo menos 6 caracteres', 'auth/invalid-credential': 'E-mail ou senha errados', 'auth/wrong-password': 'E-mail ou senha errados', 'auth/user-not-found': 'Não achei conta com esse e-mail', 'auth/too-many-requests': 'Muitas tentativas. Espera um pouco', 'auth/network-request-failed': 'Sem internet' };
   const err = e => toast(ERR[e && e.code] || 'Deu ruim: ' + ((e && e.code) || e));
   let busy = false;
@@ -49,7 +50,16 @@
     } catch (e) { err(e); }
     busy = false; $('lgGo').textContent = signup ? 'Criar conta' : 'Entrar';
   };
-  window.cloudForgot = async () => { const em = $('lgEmail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Escreve teu e-mail primeiro'); try { await F.sendPasswordResetEmail(auth, em); toast('Mandei um link pro teu e-mail'); } catch (e) { err(e); } };
+  /* esqueci a senha: o Firebase não conta se o e-mail tem conta ou não, então o texto fala "se tiver conta" */
+  let fgAt = 0;
+  window.cloudForgot = async () => {
+    const em = $('lgEmail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Escreve teu e-mail primeiro'); return $('lgEmail').focus(); }
+    const w = Math.ceil((fgAt + 60000 - Date.now()) / 1000); if (w > 0) return toast('Já mandei. Dá pra pedir de novo em ' + w + 's');
+    fgAt = Date.now(); $('lgForgot').textContent = 'Mandando...';
+    try { auth.languageCode = 'pt-BR'; await F.sendPasswordResetEmail(auth, em); $('lgMsg').textContent = 'Se ' + em + ' tiver conta aqui, o link pra criar a senha nova chega em alguns minutos. Olha o spam também. Depois é só voltar e entrar.'; $('lgMsg').style.display = ''; }
+    catch (e) { fgAt = 0; err(e); }
+    $('lgForgot').textContent = 'Esqueci a senha';
+  };
   window.doLogin = () => cloudAuth();
 
   const pr = $('pair');

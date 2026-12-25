@@ -62,7 +62,7 @@ function logout(){ask('Desconectar e sair? Os dados salvos aqui serão apagados.
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 function bdays(){const g=S.gx&&S.gx.me,t=S.themGx&&S.themGx.me;return [[S.me,g&&g.bday],[S.them,t&&t.bday]].filter(x=>x[1])}
 function autoTheme(){const n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate(),t=new Date(y,m-1,d),s=new Date(S.start+'T12:00');
-  if(s.getMonth()+1===m&&s.getDate()===d)return 'aniver';
+  if(s.getMonth()+1===m&&s.getDate()===d&&s.getFullYear()<new Date().getFullYear())return 'aniver'; // no dia em que começa (ou sem casal ainda) não é aniversário
   if(bdays().some(([,b])=>{const x=new Date(b+'T12:00');return x.getMonth()+1===m&&x.getDate()===d}))return 'niver';
   if(m===12&&d<=26)return 'natal';if((m===12&&d>=27)||(m===1&&d<=3))return 'reveillon';
   const e=easter(y),car=new Date(e.getFullYear(),e.getMonth(),e.getDate()-47);if(t>=new Date(car.getFullYear(),car.getMonth(),car.getDate()-3)&&t<=new Date(car.getFullYear(),car.getMonth(),car.getDate()+1))return 'carnaval';
