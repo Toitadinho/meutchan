@@ -160,7 +160,7 @@ function renderAdulto() {
       <button class="btn" onclick="adUnlock()">${S.adPin ? 'Entrar' : 'Criar PIN e entrar'}</button></div>`;
     return;
   }
-  const g = [['dice','Dados eróticos','Onde + o que fazer','dados'],['mask','Verdade ou desafio',(VD[1].v.length * 6) + ' cartas em 3 níveis','vd'],['mail','Missões secretas','Uma por dia','missoes'],['bed','Posição da noite',POS.length + ' pra testar','posicoes'],['camera','Foto surpresa','Com sugestões','fotosurp']];
+  const g = [['dice','Dados eróticos','Onde + o que fazer','dados'],['mask','Verdade ou desafio',[1, 2, 3].reduce((n, l) => n + VD[l].v.length + VD[l].d.length, 0) + ' cartas em 3 níveis','vd'],['mail','Missões secretas','Uma por dia','missoes'],['bed','Posição da noite',POS.length + ' pra testar','posicoes'],['camera','Foto surpresa','Com sugestões','fotosurp']];
   $('adHub').innerHTML = `<div class="grid2">${g.map(([e, t, s, id]) => `<button onclick="go('${id}')" style="border:0;border-radius:22px;background:#2B1B2E;color:#fff;min-height:130px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left">${icTile(e, '#FF6B9A', '#3A2840')}<span><b style="font-size:15px">${t}</b><br><span style="font-size:12px;color:#FF9DBB;font-weight:800">${s}</span></span></button>`).join('')}</div>
     <button class="btn sec" style="background:#3A2840;color:#FFB3CB" onclick="adLock()">Trancar área</button>`;
 }

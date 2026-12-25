@@ -50,7 +50,8 @@
   if (!window.CLOUD && !box().ch.length) { box().ch.push({ id: 1, by: 'them', word: 'praia', hint: 'onde a gente quer ir nas férias', g: '', st: 'jogando', at: Date.now() }); save(); }
 
   window.fcSolo = () => { const GT = window.GT || {}, keys = Object.keys(GT), k = cat === 'Tudo' ? keys[Math.floor(Math.random() * keys.length)] : cat, L = GT[k] || ['amor'];
-    S.forcaSolo = { word: L[Math.floor(Math.random() * L.length)], theme: k, g: '', st: 'jogando' }; save(); fp = { kind: 'solo' }; go('forcaPlay'); fcDraw(); };
+    S.forcaSolo = { word: window.gtSorteia && GT[k] ? gtSorteia(k) : L[Math.floor(Math.random() * L.length)], theme: k, g: '', st: 'jogando' }; save(); fp = { kind: 'solo' }; go('forcaPlay'); fcDraw(); };
+  let catTudo = false; window.fcMais = () => { catTudo = !catTudo; fcList(); };
   window.fcCat = k => { cat = k; fcList(); };
   window.fcOpen = id => { fp = { kind: 'ch', id }; go('forcaPlay'); fcDraw(); };
   window.fcSend = () => { const w = $('fcWord').value.trim().replace(/\s+/g, ' '), h = $('fcHint').value.trim();
@@ -91,7 +92,8 @@
   /* ---------- listas ---------- */
   const stTxt = c => c.st === 'jogando' ? 'jogando' : c.st === 'ganhou' ? 'acertou' : 'não acertou';
   function fcList() { if (!$('fcCats')) return; const keys = ['Tudo'].concat(Object.keys(window.GT || {}));
-    $('fcCats').innerHTML = keys.map(k => `<button class="fcCat${k === cat ? ' on' : ''}" onclick="fcCat('${k.replace(/'/g, "\\'")}')">${esc(k)}</button>`).join('');
+    const vis = catTudo ? keys : keys.slice(0, 9); if (!vis.includes(cat)) vis.push(cat);
+    $('fcCats').innerHTML = vis.map(k => `<button class="fcCat${k === cat ? ' on' : ''}" onclick="fcCat('${k.replace(/'/g, "\\'")}')">${esc(k)}</button>`).join('') + `<button class="fcCat" style="background:var(--lilsoft);color:var(--lil2)" onclick="fcMais()">${catTudo ? 'Mostrar menos' : 'Ver todas (' + (keys.length - 1) + ')'}</button>`;
     const st = S.forcaStats || { w: 0, l: 0 }; $('fcStats').textContent = st.w + st.l ? `${st.w} vitórias · ${st.l} derrotas` : '';
     $('fcDesTit').textContent = 'Desafiar ' + (S.them || 'teu amor');
     const all = box().ch, inn = all.filter(c => c.by !== myId()), out = all.filter(c => c.by === myId());

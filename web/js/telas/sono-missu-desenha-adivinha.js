@@ -113,15 +113,22 @@ const GT = {
   'Folclore': ['saci', 'curupira', 'mula sem cabeça', 'boitatá', 'iara', 'boto cor-de-rosa', 'lobisomem', 'cuca', 'caipora', 'bumba meu boi', 'mapinguari', 'vitória-régia', 'cobra grande', 'homem do saco']
 };
 const GI = { 'Ditados populares': 'book', 'Folclore': 'flame', 'Animais': 'paw', 'Comidas': 'pizza', 'Objetos': 'key', 'Lugares': 'pin', 'Profissões': 'briefcase', 'Ações': 'bolt', 'Natal': 'tree', 'Casal': 'hearts' };
+/* mais palavras e categorias em js/conteudo/palavras.js */
+Object.entries(window.PALAVRAS || {}).forEach(([k, c]) => { const L = GT[k] = GT[k] || []; c.w.forEach(w => { if (!L.includes(w)) L.push(w); }); });
 window.GT = GT;
-const GEMO = new Proxy({}, { get: (o, k) => ic(GI[k] || 'star', 'currentColor', 16, 'vertical-align:-3px') });
+const gIc = (k, cor, n, css) => { const p = window.PALAVRAS && PALAVRAS[k], m = p && p.i && window.MTI && MTI[p.i]; return m ? `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:${cor};${css || ''}" aria-hidden="true">${m}</svg>` : ic(GI[k] || 'star', cor, n, css); };
+const GEMO = new Proxy({}, { get: (o, k) => gIc(k, 'currentColor', 16, 'vertical-align:-3px') });
+/* sorteia sem repetir até acabar a categoria (guarda só o número da palavra; vale pro desenho e pra forca) */
+window.gtSorteia = k => { const L = GT[k]; if (!L) return ''; S.gtU = S.gtU || {}; let u = S.gtU[k] || []; if (u.length >= L.length) u = u.slice(-5); const F = L.map((_, i) => i).filter(i => !u.includes(i)), i = F[Math.floor(Math.random() * F.length)]; S.gtU[k] = u.concat(i); save(); return L[i]; };
+let gTudo = false; window.gTemas = () => { gTudo = !gTudo; render(); };
+window.gSurpresa = () => { const K = Object.keys(GT); gPick(K[Math.floor(Math.random() * K.length)]); };
 const REW = { 5: 30, 10: 20, 30: 10 };
 const gartic = scr('gartic', `${top('Desenha & Adivinha')}
   <div class="card row" style="justify-content:space-around;text-align:center"><div><div class="mut" style="font-size:12px" id="gkMeN"></div><div style="font-size:26px;font-weight:900;color:var(--pri2)" id="gkMe">0</div><div class="mut" style="font-size:11px">acertos</div></div>
     ${ic('trophy','#F5B529',30)}<div><div class="mut" style="font-size:12px" id="gkThN"></div><div style="font-size:26px;font-weight:900;color:var(--lil2)" id="gkTh">0</div><div class="mut" style="font-size:11px">acertos</div></div>
     <div><div class="mut" style="font-size:12px">Moedas do pet</div><div style="font-size:22px;font-weight:900;color:#B4610E" id="gkCoins">0</div><div class="mut" style="font-size:11px">moedas</div></div></div>
   <div class="row" style="justify-content:space-between"><h2>Escolhe um tema pra desenhar</h2></div>
-  <div class="grid4" id="gThemes" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="grid4" id="gThemes"></div>
   <h2>Pra você adivinhar</h2><div class="col" id="gInbox"></div>
   <h2>Teus desenhos</h2><div class="col" id="gSent"></div>
   <div class="mut" style="font-size:11px;text-align:center">Acertou dentro do tempo: 5 min vale 30 moedas, 10 min vale 20, 30 min vale 10. Não acertou, não ganha.</div>`);
@@ -301,8 +308,8 @@ function gSeed() {
 }
 const left = g => g.ts + g.limit * 6e4 - Date.now();
 const mmss = ms => { ms = Math.max(0, ms); return pad(Math.floor(ms / 6e4)) + ':' + pad(Math.floor(ms / 1000) % 60); };
-window.gPick = t => { gCur = { theme: t, word: GT[t][Math.floor(Math.random() * GT[t].length)] }; go('gdraw'); gSetup(); gClear(); render(); };
-window.gNewWord = () => { const L = GT[gCur.theme].filter(w => w !== gCur.word); gCur.word = L[Math.floor(Math.random() * L.length)]; render(); };
+window.gPick = t => { gCur = { theme: t, word: gtSorteia(t) }; go('gdraw'); gSetup(); gClear(); render(); };
+window.gNewWord = () => { gCur.word = gtSorteia(gCur.theme); render(); };
 window.gSetT = t => { gLimit = t; render(); };
 /* traços guardados como dados: redimensionar ou esconder a tela nunca apaga o desenho */
 let gStk = [];
@@ -347,7 +354,9 @@ const gMoreBtn = (k, n, tot) => tot <= 3 ? '' : `<button class="gmore" onclick="
 function renderGartic() {
   gSeed(); const G = S.gartic;
   $('gkMeN').textContent = S.me; $('gkThN').textContent = S.them; $('gkMe').textContent = G.score.me; $('gkTh').textContent = G.score.them; $('gkCoins').textContent = S.coins;
-  $('gThemes').innerHTML = Object.keys(GT).map(t => `<button class="tile" style="background:var(--card);color:var(--fg);box-shadow:var(--shadow)" onclick="gPick('${t}')">${ic(GI[t],'var(--pri2)',26)}${t}</button>`).join('');
+  { const K = Object.keys(GT), V = gTudo ? K : K.slice(0, 11), bt = (f, i, n) => `<button class="tile" style="background:var(--lilsoft);color:var(--lil2)" onclick="${f}">${i}${n}</button>`, m = (k, c) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.MTI && MTI[k] || ''}</svg>`;
+  $('gThemes').innerHTML = bt('gSurpresa()', m('dice'), 'Surpresa') + V.map(t => `<button class="tile" style="background:var(--card);color:var(--fg);box-shadow:var(--shadow)" onclick="gPick('${t}')">${gIc(t, 'var(--pri2)', 26)}${t}</button>`).join('');
+  if (!$('gMais')) $('gThemes').insertAdjacentHTML('afterend', '<button class="btn sec" id="gMais" onclick="gTemas()"></button>'); $('gMais').textContent = gTudo ? 'Mostrar menos' : 'Ver todas as ' + K.length + ' categorias'; }
   const st = { aberta: ['Adivinhar', 'var(--pri)'], acertei: ['Acertou', '#25A35A'], expirou: ['Tempo esgotou', '#9C8197'] };
   const byNew = l => l.slice().sort((x, y) => (+y.ts || +y.id || 0) - (+x.ts || +x.id || 0)), cut = (l, k, keep) => { const all = byNew(l); if (window.gMore[k] || all.length <= 3) return { v: all, n: 0 }; const v = all.filter((g, i) => i < 3 || (keep && keep(g))); return { v, n: all.length - v.length }; };
   const IB = cut(G.inbox, 'in', g => g.st === 'aberta'), SN = cut(G.sent, 'sent');

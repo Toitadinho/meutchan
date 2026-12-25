@@ -121,3 +121,8 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `sincronizacao.js`: `T0` = hora em que o app abriu. Desenho enviado (`gartic`) só sobe se `id >= T0`; momento da Nossa História só sobe antes da primeira lista chegar (`stOk`) se for novo. Nunca reenviar o que veio do celular ao abrir: apaga o que o outro mudou na nuvem.
 - Quem adivinhou devolve o "acertou" se a nuvem voltar pra `aberta`/`expirou` (usa a lista local e os últimos avisos `gRes`). Teste: `t7/des87.py`.
 - `musDiag()` (música no "Copiar diagnóstico") e "Lendo agora" na tela da música.
+
+## Web 88: mais palavras e cartas
+- `js/conteudo/palavras.js` (`PALAVRAS`): palavras do Desenha & Adivinha e da forca, separadas por `|`. 34 categorias, umas 2500 palavras com as antigas. Só letra, espaço e hífen; sem repetir entre categorias. `gtSorteia(k)` não repete até acabar a categoria (`S.gtU` guarda o NÚMERO da palavra: só acrescentar no fim).
+- `js/conteudo/area-hot-2.js`: segunda leva do Verdade ou desafio (77 verdades e 77 desafios por nível no total). Também só acrescentar no fim (`S.vdU`).
+- Teste: `t7/pal88.py`.
