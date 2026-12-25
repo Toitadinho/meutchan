@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="85">
+<meta name="mt-web" content="86">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -2254,10 +2254,6 @@ st.textContent = `.slc{border-radius:24px;padding:16px;color:#fff}.slbar{height:
 #fillL,#fillR{transition:y .5s ease}#waveR{animation:wv 2.4s linear infinite}@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-25px)}}
 .fh{position:absolute;bottom:40px;font-size:22px;animation:fh 1.4s ease-out forwards}@keyframes fh{to{transform:translateY(-200px) scale(1.4);opacity:0}}
 #muBtn:active{transform:scale(.96)}
-.pin.music{animation:mring 1.4s ease-in-out infinite;border-color:#fff}@keyframes mring{0%,100%{box-shadow:0 0 0 3px #22D3A6,0 0 0 7px rgba(34,211,166,.35)}50%{box-shadow:0 0 0 5px #22D3A6,0 0 0 12px rgba(34,211,166,.15)}}
-.note{position:absolute;font-size:14px;animation:nt 2.2s ease-out infinite;opacity:0}@keyframes nt{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(14px,-34px);opacity:0}}
-#songPill{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 76px);background:rgba(43,27,46,.92);color:#fff;border-radius:16px;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;z-index:5;transition:.3s}
-.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:#22D3A6;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 #locBanner{position:absolute;left:16px;right:16px;bottom:70px;background:#fff;color:#2B1B2E;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:5}`;
 document.head.appendChild(st);
 
@@ -2473,15 +2469,9 @@ function renderGartic() {
       : g.st === 'acertei' ? `<div class="card" style="text-align:center;font-weight:900;color:#1C7A44">Acertou! +${REW[g.limit]} moedas pro pet</div>` : `<div class="card" style="text-align:center;font-weight:900;color:var(--mut)">O tempo acabou. Dessa vez não rolou moeda.</div>`; }
 }
 
-/* ================= MAPA: música + pausa ================= */
-document.getElementById('map').insertAdjacentHTML('beforeend', `<div id="songPill" style="display:none"><div class="eq"><i></i><i></i><i></i></div><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="songTxt"></div><button onclick="S.songHide=S.themSong.t;save();render()" aria-label="Fechar" style="border:0;background:none;color:#fff;width:32px;height:32px">✕</button></div><div id="locBanner" style="display:none"></div>`);
-['avThem', 'avMe'].forEach(id => { const a = $(id); a.style.position = 'absolute'; a.insertAdjacentHTML('beforeend', '<span class="note" style="left:44px;top:40px">' + ic('music','#22D3A6',16) + '</span><span class="note" style="left:-6px;top:46px;animation-delay:-1.1s">' + ic('music','#22D3A6',13) + '</span>'); });
-let myMusic = false;
+/* ================= MAPA: pausa ================= */
+document.getElementById('map').insertAdjacentHTML('beforeend', `<div id="locBanner" style="display:none"></div>`);
 function renderMap() {
-  const tm = false; /* "ouvindo música" removido */
-  $('pinThem').classList.toggle('music', tm); $('pinMe').classList.toggle('music', myMusic);
-  $('avThem').querySelectorAll('.note').forEach(n => n.style.display = tm ? '' : 'none'); $('avMe').querySelectorAll('.note').forEach(n => n.style.display = myMusic ? '' : 'none');
-  const show = false && tm && S.songHide !== S.themSong.t; /* música desligada por enquanto */ $('songPill').style.display = show ? 'flex' : 'none';
   const b = $('locBanner');
   if (S.themLoc === false) { b.style.display = ''; b.textContent = S.them + ' pausou o compartilhamento de localização'; }
   else if (!S.loc) { b.style.display = ''; b.textContent = 'Tua localização tá pausada. ' + S.them + ' foi avisado(a).'; }
@@ -2597,7 +2587,7 @@ function renderPlaces() {
   map.classList.toggle('placing', !!S.placing);
   const h = $('plHint'); h.style.display = S.placing ? 'flex' : 'none';
   h.innerHTML = `${ic('pin', '#FF8FB3', 18)}<span style="flex:1">Toca no mapa onde fica o lugar</span><button onclick="plCancel()" style="border:0;background:#4A2A4A;color:#fff;border-radius:10px;height:32px;padding:0 10px;font-weight:800">Cancelar</button>`;
-  if (S.placing && $('songPill')) $('songPill').style.display = 'none';
+ 
   const pm = near(30, 72), pt = near(66, 42);
   if (pm) $('labMe').textContent = (S.me || 'Você') + ' · ' + pm.n + ' · há 1h 23min';
   if (pt && S.themLoc !== false) $('labThem').textContent = S.them + ' · ' + pt.n + ' · há 2h 10min';
@@ -3783,7 +3773,7 @@ html body .ft-cassino{font-family:'MT Cassino',cursive!important;font-weight:400
     const pl = placeAt(p), mv = p.spd >= 7 && p.ts && Date.now() - p.ts < 3 * 6e4, zz = window.slpLabel ? slpLabel(who) : ''; const cut = t => t && t.length > 16 ? t.slice(0, 15).trim() + '…' : t; return nmFx(who, name) + esc(' · ' + cut(pl ? pl.n : short(p.addr) || 'por aí') + (zz ? ' · 😴 dormindo' : mv ? ' · ' + (p.spd >= 25 ? '🚗 ' : '') + p.spd + ' km/h' : p.since ? ' · há ' + ago(p.since) : '')); };
   const pinHtml = (name, photo, color, lab, off, who) => { const fr = who && eqOf(who).fr;
     const av = fr && window.GFR ? `<div class="gfr v3" style="margin-top:14px">${GFR.frame(fr, 60, (name || '?').charAt(0).toUpperCase(), photo)}</div>` : `<div class="pin" style="background-color:${color};${photo ? `background-image:url(${photo})` : ''}">${photo ? '' : esc((name || '?').charAt(0).toUpperCase())}</div>`;
-    return `<div class="lav${off ? ' off' : ''}"><div class="lab${/class="nmx/.test(lab) ? ' fxn' : ''}">${lab}</div>${av}</div>`; };
+    return `<div class="lav${off ? ' off' : ''}"><div class="lab${/class="nmx/.test(lab) ? ' fxn' : ''}">${lab}</div>${av}${who && !off && window.musPin ? musPin(who) : ''}</div>`; };
   const deco = mk => { try { if (mk && window.GFR) setTimeout(() => GFR.decorate(mk.getElement() || document.body), 30); } catch (e) {} };
   const icon = h => L.divIcon({ className: '', html: h, iconSize: [0, 0] });
 
@@ -3814,7 +3804,7 @@ html body .ft-cassino{font-family:'MT Cassino',cursive!important;font-weight:400
       const mid = [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], pl = placeAt({ lat: mid[0], lng: mid[1] });
       /* juntinhos também mostra a moldura do Gatchan de cada um */
       const av = (n, ph, col, w) => { const fr = eqOf(w).fr; return fr && window.GFR ? `<div class="gfr v3 dfr" data-w="${w}">${GFR.frame(fr, 56, (n || '?').charAt(0).toUpperCase(), ph)}</div>` : `<div class="pin" data-w="${w}" style="background-color:${col};${ph ? `background-image:url(${ph})` : ''}">${ph ? '' : esc((n || '?').charAt(0).toUpperCase())}</div>`; };
-      const h = `<div class="lduo"><div class="lab">Juntinhos · ${esc(pl ? pl.n : (a.addr || '').split(' · ')[0] || 'por aí')}</div><div class="row2">${av(S.me, S.photoMe, 'var(--pri)', 'me')}<div class="hz">${ic('heartf', '#E6336E', 20)}</div>${av(S.them, S.photoThem, 'var(--lil)', 'them')}</div></div>`;
+      const h = `<div class="lduo"><div class="lab">Juntinhos · ${esc(pl ? pl.n : (a.addr || '').split(' · ')[0] || 'por aí')}</div><div class="row2">${av(S.me, S.photoMe, 'var(--pri)', 'me')}<div class="hz">${ic('heartf', '#E6336E', 20)}</div>${av(S.them, S.photoThem, 'var(--lil)', 'them')}</div>${window.musPin ? musPin('me', S.me) + musPin('them', S.them) : ''}</div>`;
       if (!duo) { duo = L.marker(mid, { icon: icon(h), zIndexOffset: 700 }).addTo(LM); duo.on('click', e => { /* juntinhos: toca na foto de um dos dois e abre o perfil dele; no resto abre o do parceiro */ const t = e.originalEvent && e.originalEvent.target, pn = t && t.closest && t.closest('[data-w]'); focusOn('duo'); window.openProfile && setTimeout(() => openProfile(pn ? pn.getAttribute('data-w') : 'them'), 350); }); deco(duo); } else { slide(duo, mid); if (duo._h !== h) { duo.setIcon(icon(h)); deco(duo); } } duo._h = h; }
     else if (duo) { LM.removeLayer(duo); duo = null; }
     if (a && b && !together) { const d = dist(a, b); line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { className: 'mt-dash', color: '#C2185B', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(LM);
@@ -5519,7 +5509,7 @@ re2js/build/index.js:
     const prefs = { dark: S.dark, theme: S.theme, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
     S = Object.assign(JSON.parse(JSON.stringify(DEF)), prefs, {
       cloud: 1, logged: !!keepLogin, paired: false, me: '', them: '', pts: { me: 0, them: 0 }, mood: 1, rx: [], msgs: [], reqs: [], dates: [], stories: [], places: [],
-      lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, themSong: { on: false }, nlog: [], photoThem: ''
+      lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, nlog: [], photoThem: ''
     });
     S.start = today();
   }
@@ -5576,13 +5566,6 @@ re2js/build/index.js:
   window.copyCode = () => { try { navigator.clipboard.writeText(myCode).catch(() => {}); } catch (e) {} toast('Código copiado: ' + myCode); };
   window.shareCode = () => { const t = 'Baixa o Meu Tchan e digita meu código pra gente se conectar: ' + myCode; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyCode(); };
 
-  /* música: permissão de ler o que tá tocando (Android) */
-  const locRow = $('swLoc') && $('swLoc').closest('.li');
-  if (locRow && window.Android && Android.hasMusicAccess) {
-    locRow.insertAdjacentHTML('afterend', '<div class="li"><span style="flex:1">Mostrar a música que tô ouvindo<br><span class="mut" style="font-size:12px" id="musSt"></span></span><button class="chip" style="border:0;background:var(--soft);color:var(--pri2);padding:8px 12px;font-weight:800;border-radius:12px" onclick="Android.openMusicAccess()">Ajustar</button></div>');
-    const musUp = () => { try { $('musSt').textContent = Android.hasMusicAccess() ? 'Ligado: ' + (S.them || 'teu amor') + ' vê no mapa' : 'Desligado. Toca em Ajustar e ativa o Meu Tchan'; } catch (e) {} };
-    musUp(); document.addEventListener('visibilitychange', musUp);
-  }
 
   /* ---------- sessão ---------- */
   let me = null, cid = null, pu = null, myCode = '', unsub = [], codeUnsub = null;
@@ -5763,16 +5746,16 @@ re2js/build/index.js:
         const ml = p.moodLog ? JSON.parse(p.moodLog) : {}; S.moodLog = S.moodLog || {}; Object.entries(ml).forEach(([k, v]) => { S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].them = v.m; S.moodLog[k].themNote = v.n; });
         const mu = p.missu ? JSON.parse(p.missu) : {}; S.missu = S.missu || {}; Object.entries(mu).forEach(([k, v]) => { S.missu[k] = S.missu[k] || { me: 0, them: 0 }; S.missu[k].them = v; });
         const sl = p.sleep ? JSON.parse(p.sleep) : {}; S.sleepLog = S.sleepLog || {}; Object.entries(sl).forEach(([k, v]) => { S.sleepLog[k] = S.sleepLog[k] || {}; S.sleepLog[k].them = v; });
-        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
+        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
         const rx = p.rx ? JSON.parse(p.rx) : null; if (rx && rx.at > (S.rxSeen || 0)) { if (S.rxSeen != null) { S.rx = S.rx || []; S.rx.push({ t: rx.t + ' de ' + S.them, h: new Date(rx.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), in: 1 }); S.rx = S.rx.slice(-20); setTimeout(() => toast(S.them + ' te mandou ' + rx.t), 200); } S.rxSeen = rx.at; } else if (S.rxSeen == null) S.rxSeen = 0;
         if (p.mood != null && S.themMoodSeen !== undefined && S.themMoodSeen !== null && p.mood !== S.themMoodSeen) { const M = (window.MOODS || [])[p.mood]; if (M) setTimeout(() => toast(S.them + ' tá ' + M[1].toLowerCase() + ' ' + M[0]), 200); } S.themMoodSeen = p.mood == null ? null : p.mood;
         const pe = p.placeEv ? JSON.parse(p.placeEv) : []; const peMax = pe.reduce((m, e) => Math.max(m, e.at || 0), 0);
         if (peMax > (S.peSeen || 0)) { if (S.peSeen != null && S.notif.lugares !== false) pe.filter(e => e.at > S.peSeen && Date.now() - e.at < 30 * 6e4).forEach((e, n) => setTimeout(() => toast(S.them + (e.t === 'chegou' ? ' chegou em ' : ' saiu de ') + e.n), 300 + n * 2600)); S.peSeen = peMax; } else if (S.peSeen == null) S.peSeen = 0;
       });
-      if (window.mapUpdate) mapUpdate();
+      if (window.mapUpdate) mapUpdate(); if (window.musMudou) musMudou();
     }));
     startDraw();
-    unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } }));
+    unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } try { S.myMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.myMus = null; } if (window.musMudou) musMudou(); }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'msgs'), F.orderBy('at'), F.limitToLast(100)), s => {
       applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.aud ? '' : x.t, img: x.img || undefined, aud: x.aud || undefined, dur: x.dur || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
       if (cur === 'chat' && $('msgs')) $('msgs').scrollTop = 1e9; }));
@@ -6670,8 +6653,8 @@ window.tcTeste={part,dia,musica,faixa,au,ler,chuta,soma,lista,enxuga};
 
   const devOf = L => L && L.bat && !L.paused ? { bat: L.bat, chg: !!L.chg, net: L.net || '', wifi: !!L.wifi, ts: L.ts || 0 } : null;
   const data = extra => Object.assign({ t: 'gData', gx: S.gx || null, add: S.gxPend || 0, start: S.start, theme: S.theme || 'auto', ms: window.msData ? msData() : null,
-    me: { name: S.me, photo: S.photoMe || '', mood: moodTxt(S.mood), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), slp: window.slpData ? slpData('me') : null },
-    them: { name: S.them, photo: S.photoThem || '', mood: moodTxt(S.themMood), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
+    me: { name: S.me, photo: S.photoMe || '', mood: moodTxt(S.mood), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), mus: window.musDados ? musDados('me') : null, slp: window.slpData ? slpData('me') : null },
+    them: { name: S.them, photo: S.photoThem || '', mood: moodTxt(S.themMood), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), mus: window.musDados ? musDados('them') : null, slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
 
   /* cartão por cima de tudo */
   document.body.insertAdjacentHTML('beforeend', '<div id="mpOv" style="position:fixed;inset:0;z-index:9000;display:none"><iframe id="mpFrame" title="Perfil" style="width:100%;height:100%;border:0;background:transparent;color-scheme:normal" allowtransparency="true"></iframe></div>');
@@ -8932,7 +8915,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const GROUPS = [['carinho', 'Carinho', 'Reações, Miss U, batimento e cápsulas'], ['chat', 'Chat', 'Mensagens novas'], ['jogos', 'Jogos', 'Desenhos, forca, Deep Talk, roleta e o aviso da hora da foto do dia'],
     ['nos', 'Coisas do casal', 'Pedidos, listas, datas e Nossa História'], ['lugares', 'Lugares e "a caminho"', 'Chegou, saiu e quanto falta pra chegar']];
   S.ng = S.ng || {}; if (S.dnd === undefined) S.dnd = true;
-  const syncPrefs = () => { GROUPS.forEach(([k]) => pref('g_' + k, S.ng[k] !== false)); pref('dnd', S.dnd !== false); pref('calmo', S.calmo !== false); try { A() && Android.setPrefStr && Android.setPrefStr('resumoH', S.resumoH || '12:30,19:00,21:30'); } catch (e) {} pref('pBat', !S.priv || S.priv.bat !== false); pref('pSpd', !S.priv || S.priv.spd !== false); pref('pSono', !S.priv || S.priv.sono !== false); };
+  const syncPrefs = () => { GROUPS.forEach(([k]) => pref('g_' + k, S.ng[k] !== false)); pref('dnd', S.dnd !== false); pref('calmo', S.calmo !== false); try { A() && Android.setPrefStr && Android.setPrefStr('resumoH', S.resumoH || '12:30,19:00,21:30'); } catch (e) {} pref('pBat', !S.priv || S.priv.bat !== false); pref('pSpd', !S.priv || S.priv.spd !== false); pref('pSono', !S.priv || S.priv.sono !== false); pref('pMus', !S.priv || S.priv.mus !== false); };
   window.ngT = k => { S.ng[k] = S.ng[k] === false; save(); syncPrefs(); drawNotif(); };
   window.dndT = () => { S.dnd = S.dnd === false; save(); syncPrefs(); drawNotif(); };
   window.calmoT = () => { S.calmo = S.calmo === false; save(); syncPrefs(); drawNotif(); };
@@ -8957,7 +8940,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* checklist */
   const st = () => { let L = {}, n = true, us = false, sn = {}; try { L = JSON.parse(Android.locStatus()); } catch (e) {} try { n = Android.notifOk ? Android.notifOk() : true; } catch (e) {} try { us = Android.hasUsageAccess ? Android.hasUsageAccess() : false; } catch (e) {} try { sn = JSON.parse(Android.sensors ? Android.sensors() : '{}'); } catch (e) {} return { L, n, us, sn }; };
   window.pmDo = k => { try { ({ notif: () => Android.openNotifSettings ? Android.openNotifSettings() : Android.openAppSettings(), loc: () => Android.restartLoc(), bg: () => Android.askBgLocation(), gps: () => Android.openLocSettings ? Android.openLocSettings() : Android.openAppSettings(),
-      bat: () => Android.askBattery(), svc: () => Android.restartLoc(), app: () => Android.openAppSettings() })[k](); } catch (e) { toast('Abre as configurações do app pra liberar'); } setTimeout(pmRefresh, 2500); };
+      bat: () => Android.askBattery(), svc: () => Android.restartLoc(), app: () => Android.openAppSettings(), mus: () => musTela() })[k](); } catch (e) { toast('Abre as configurações do app pra liberar'); } setTimeout(pmRefresh, 2500); };
   function items() { if (!A()) return null; const { L, n, us, sn } = st(), now = Date.now(), alive = L.tickAt && now - L.tickAt < 6 * 6e4;
     return [
       ['notif', 'Notificações', n, n ? 'Liberadas' : 'Bloqueadas: tu não recebe nada do teu amor', 'Liberar'],
@@ -8967,12 +8950,13 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
       ['bat', 'Sem economia de bateria pro app', !L.battOpt, !L.battOpt ? 'O Android não vai fechar o app' : 'O Android pode fechar o app e parar tudo', 'Desativar economia'],
       ['svc', 'Serviço rodando', !!alive, alive ? 'Última atualização há ' + Math.max(1, Math.round((now - L.tickAt) / 6e4)) + ' min' : 'Parado' + (L.err ? ': ' + L.err : ''), 'Reiniciar'],
       ['sens', 'Sensores do sono', sn.acc !== false, (sn.acc !== false ? 'Movimento ok' : 'Sem acelerômetro') + (sn.light ? ' · luz ok' : ' · sem sensor de luz (usa só tela e movimento)'), null],
+      ...(Android.musicStatus ? [['mus', 'Música que tá tocando (opcional)', window.musOk && musOk(), window.musOk && musOk() ? 'Ligada' : 'Desligada: não aparece no teu pin', 'Ativar']] : []),
       ['use', 'Acesso de uso (opcional)', us, us ? 'Ativo: melhora o histórico de tela' : 'Não é obrigatório pro sono', us ? null : 'Ativar']
     ]; }
   window.pmRefresh = () => { const box = $('pmList'); if (!box) return; const it = items();
     if (!it) { box.innerHTML = '<div class="li"><span class="mut">Essa tela funciona no app instalado no Android.</span></div>'; return; }
     box.innerHTML = it.map(([k, t, ok, d, b]) => `<div class="li" style="gap:10px"><span class="pm-dot ${ok ? 'ok' : 'no'}">${ok ? '✓' : '!'}</span><span style="flex:1;min-width:0">${t}<br><span class="mut" style="font-size:12px">${esc(d)}</span></span>${!ok && b ? `<button class="pm-b" onclick="pmDo('${k === 'use' ? 'app' : k}')">${b}</button>` : ''}</div>`).join('');
-    const bad = it.filter(x => !x[2] && x[0] !== 'use' && x[0] !== 'sens').length; const d = $('pmDot'); if (d) d.innerHTML = bad ? `<span class="pm-badge">${bad}</span>` : ''; };
+    const bad = it.filter(x => !x[2] && x[0] !== 'use' && x[0] !== 'mus' && x[0] !== 'sens').length; const d = $('pmDot'); if (d) d.innerHTML = bad ? `<span class="pm-badge">${bad}</span>` : ''; };
   if (A() && Android.hasUsageAccess === undefined) {}
 
   /* privacidade */
@@ -8980,6 +8964,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const PV = [['loc', 'Localização', 'Onde você tá no mapa', () => S.loc !== false, () => { if (typeof toggleLoc === 'function') toggleLoc(); }],
     ['bat', 'Bateria e rede', 'Porcentagem, carregando e Wi-Fi/dados', () => S.priv.bat !== false, null], ['spd', 'Velocidade', '"🚗 40 km/h" quando você tá em movimento', () => S.priv.spd !== false, null],
     ['sono', 'Sono', 'Se tá dormindo, horários e horas dormidas', () => S.priv.sono !== false, null], ['ct', 'Celular na cama', 'Minutos de tela depois de deitar', () => S.priv.ct !== false, null],
+    ['mus', 'Música que tá tocando', 'Nome, artista e capa no teu pin e no teu perfil', () => S.priv.mus !== false, null],
     ['eta', '"A caminho"', 'Quanto falta pra você chegar quando avisar que tá indo', () => S.priv.eta !== false, null]];
   window.pvT = k => { const p = PV.find(x => x[0] === k); if (p[4]) p[4](); else { S.priv[k] = S.priv[k] === false; } save(); syncPrefs(); drawPriv(); toast('Atualizado'); };
   function drawPriv() { const b = $('pvList'); if (!b) return; b.innerHTML = PV.map(([k, t, d, on]) => `<div class="li"><span style="flex:1">${t}<br><span class="mut" style="font-size:12px">${d}</span></span>${sw('pv_' + k, on(), `pvT('${k}')`)}</div>`).join('') +
@@ -9297,7 +9282,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const css = document.createElement('style'); css.textContent = '#nos .grid2{grid-auto-rows:1fr}#nos .grid2 .tile.nu{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:14px;min-height:78px;text-align:left}#nos .nu-ic{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:rgba(255,255,255,.72);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}#nos .nu-tx{display:flex;flex-direction:column;gap:2px;min-width:0}#nos .nu-tx b{font-size:15px;color:#3A2140}#nos .nu-sub{font-size:12px;font-weight:800;opacity:.8;line-height:1.25;white-space:normal}body.dark #nos .nu-ic{background:rgba(255,255,255,.14)}body.dark #nos .nu-tx b{color:inherit}.mn-h{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:14px 6px 6px;font-family:inherit;color:var(--pri2);font-size:13px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}.mn-h svg{transition:transform .2s;transform:rotate(-90deg)}.mn-h.open svg{transform:none}.mn-box{display:flex;flex-direction:column;gap:10px}.mn-box .card{margin:0}.jg-mb{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:16px;border:2px dashed var(--line);background:transparent;color:var(--pri2);font-weight:900;font-size:15px;font-family:inherit;width:100%}'; document.head.appendChild(css);
   /* ===== Menu em seções (algumas recolhidas) ===== */
   const SECS = [['casal', 'Você e o casal', ['Meu nome', 'Mudar minha foto', 'Data que começamos', 'Widgets e foto do casal'], true],
-    ['local', 'Localização e privacidade', ['Compartilhar localização', '#locDiag', 'Privacidade: o que meu amor vê', 'Permissões e funcionamento'], true],
+    ['local', 'Localização e privacidade', ['Compartilhar localização', '#locDiag', 'Música que tá tocando', 'Privacidade: o que meu amor vê', 'Permissões e funcionamento'], true],
     ['notif', 'Notificações', ['@notif', '#ngBox'], false],
     ['visual', 'Aparência e sons', ['Tema escuro', 'Tema do ano', 'Ver datas dos temas', 'Sons do app'], false],
     ['mem', 'Memórias e ajuda', ['#otaThem', 'Exportar nossas memórias', 'Restaurar de um backup', 'Copiar diagnóstico', 'Limpar erros'], false]];
@@ -9855,13 +9840,13 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     bell: MTI.bell, paw: MTI.paw,
     smile: MTI.smile, flag: MTI.flag,
     bat: MTI.bat, moon: MTI.moon,
-    heart: MTI.heart, chat: MTI.chat,
+    heart: MTI.heart, chat: MTI.chat, mus: MTI.music || '<path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>',
     game: MTI.game, home: MTI.home,
     spark: MTI.spark, sound: MTI.sound,
     down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>', key: MTI.key,
     pen: MTI.pen, out: MTI.out, trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/>', dot: '<circle cx="12" cy="12" r="3.5"/>'
   };
-  const MAP = [[/^meu nome/i, 'user'], [/meu perfil/i, 'user'], [/perfil de/i, 'heart'], [/widget/i, 'grid'], [/foto/i, 'cam'], [/data que/i, 'cal'], [/compartilhar loc/i, 'pin'], [/privacidade/i, 'eye'], [/diagn/i, 'clip'], [/limpar erros/i, 'trash'], [/permiss/i, 'shield'],
+  const MAP = [[/^música que/i, 'mus'], [/^meu nome/i, 'user'], [/meu perfil/i, 'user'], [/perfil de/i, 'heart'], [/widget/i, 'grid'], [/foto/i, 'cam'], [/data que/i, 'cal'], [/compartilhar loc/i, 'pin'], [/privacidade/i, 'eye'], [/diagn/i, 'clip'], [/limpar erros/i, 'trash'], [/permiss/i, 'shield'],
     [/avisos calmos/i, 'bell'], [/fixa/i, 'bell'], [/pet/i, 'paw'], [/humor/i, 'smile'], [/chegada|lugares/i, 'flag'], [/bateria/i, 'bat'], [/sono|tema escuro|silêncio|não perturbe/i, 'moon'], [/carinho/i, 'heart'], [/^chat/i, 'chat'],
     [/jogos/i, 'game'], [/coisas do casal|casal/i, 'home'], [/tema/i, 'spark'], [/datas/i, 'cal'], [/som/i, 'sound'], [/exportar/i, 'down'], [/restaurar/i, 'up'], [/código/i, 'key']];
   const icFor = t => { const m = MAP.find(([r]) => r.test(t)); return P[m ? m[1] : 'dot']; };
@@ -10073,7 +10058,8 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* nomes dos pins (nome · lugar · há quanto tempo): nunca saem da tela; se encostarem na borda, deslizam pra dentro */
   function clampLabs() { const mp = $('map'); if (!mp) return; const mr = mp.getBoundingClientRect(); if (!mr.width) return;
     mp.querySelectorAll('.lav .lab').forEach(l => { l.style.transform = ''; const r = l.getBoundingClientRect(); let dx = 0;
-      if (r.left < mr.left + 8) dx = mr.left + 8 - r.left; else if (r.right > mr.right - 8) dx = mr.right - 8 - r.right; if (dx) l.style.transform = 'translateX(' + Math.round(dx) + 'px)'; }); }
+      if (r.left < mr.left + 8) dx = mr.left + 8 - r.left; else if (r.right > mr.right - 8) dx = mr.right - 8 - r.right; if (dx) l.style.transform = 'translateX(' + Math.round(dx) + 'px)'; });
+    mp.querySelectorAll('.lav .mus-p').forEach(l => { l.style.setProperty('--dx', '0px'); const r = l.getBoundingClientRect(), dx = r.left < mr.left + 8 ? mr.left + 8 - r.left : r.right > mr.right - 8 ? mr.right - 8 - r.right : 0; if (dx && Math.abs(dx) < 90) l.style.setProperty('--dx', Math.round(dx) + 'px'); }); }
   window.mtClamp = clampLabs; setInterval(() => { if (typeof cur === 'undefined' || cur === 'home') clampLabs(); }, 1200);
   let bound = false; const bindClamp = () => { if (bound || !window.LMAP) return; bound = true; LMAP.on('move zoom moveend zoomend resize', () => requestAnimationFrame(clampLabs)); };
   window.mtTog = w => { open = open === w ? '' : w; if (w === 'feed' && open) { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } paint(); };
@@ -11479,6 +11465,71 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
 
   let era = false; setInterval(() => { const a = aberto(); if (a !== era) { era = a; liga(); clima(); ctx(true); } if (a) { liga(); clima(); if (Date.now() - vT > 40000) { vT = Date.now(); grava({ o: vT }); } } ctx(); }, 2000);
   document.addEventListener('visibilitychange', () => liga());
+})();
+</script>
+<script>/* ===== Música que tá tocando: pin do mapa, perfil e ativação =====
+   Quem lê é o Android (MusicWatch.java), que grava people/<uid>.music = {on,t,a,app,d,p,at,c,fim}. Aqui só mostra.
+   d/p = duração e posição em ms · c = capa em base64 · S.themMus / S.myMus vêm de sincronizacao.js */
+(function () {
+  const $ = id => document.getElementById(id), A = () => window.Android || null, raw = w => w === 'me' ? S.myMus : S.themMus;
+  const APPS = { 'com.spotify.music': 'Spotify', 'com.spotify.lite': 'Spotify', 'com.google.android.apps.youtube.music': 'YouTube Music', 'deezer.android.app': 'Deezer', 'com.apple.android.music': 'Apple Music', 'com.amazon.mp3': 'Amazon Music', 'com.aspiro.tidal': 'Tidal', 'com.soundcloud.android': 'SoundCloud', 'com.studiosol.palcomp3': 'Palco MP3' };
+  const capa = m => m && /^[A-Za-z0-9+/=]{60,}$/.test(m.c || '') ? 'data:image/jpeg;base64,' + m.c : '';
+  /* tocando de verdade: se o celular dela desligar no meio, a música não fica presa pra sempre */
+  const viva = m => !!(m && m.on && m.t && Date.now() < (m.d > 0 ? m.at + (m.d - (m.p || 0)) + 9e4 : m.at + 12 * 6e4));
+  const mostra = w => w !== 'me' || !S.priv || S.priv.mus !== false;
+  window.musDados = w => { const m = raw(w); if (!m || !m.t || !mostra(w)) return null; const on = viva(m), fim = on ? 0 : m.fim || (m.d > 0 ? Math.min(Date.now(), m.at + m.d - (m.p || 0)) : m.at);
+    if (!on && Date.now() - fim > 24 * 36e5) return null; return { on, t: m.t, a: m.a || '', c: capa(m), app: APPS[m.app] || '', d: m.d || 0, p: m.p || 0, at: m.at, fim }; };
+
+  /* ---------- pin ---------- */
+  const NOTA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>';
+  window.musPin = (w, nome) => { const m = musDados(w); if (!m || !m.on) return ''; const tx = (nome ? nome + ': ' : '') + m.t + (m.a ? ' · ' + m.a : ''), longo = tx.length > 19;
+    return `<div class="mus-p" aria-label="Ouvindo ${esc(tx)}"><i class="mus-d"${m.c ? ` style="background-image:url(${m.c})"` : ''}>${m.c ? '' : NOTA}</i><span class="mus-j${longo ? ' lg' : ''}"><span style="--s:${Math.max(6, Math.round(tx.length / 3.2))}s">${esc(tx)}${longo ? `<em>${esc(tx)}</em>` : ''}</span></span></div>`; };
+
+  /* ---------- ouvir também ---------- */
+  window.musAbre = w => { const m = raw(w), eu = S.myMus && S.myMus.app, ap = eu || (m && m.app) || ''; if (!m || !m.t) return; const q = encodeURIComponent((m.t + ' ' + (m.a || '')).trim());
+    const u = /youtube\.music/.test(ap) ? 'https://music.youtube.com/search?q=' + q : /deezer/.test(ap) ? 'https://www.deezer.com/search/' + q : /apple/.test(ap) ? 'https://music.apple.com/br/search?term=' + q : 'https://open.spotify.com/search/' + q;
+    try { if (A() && Android.openUrl) return Android.openUrl(u); } catch (e) {} window.open(u, '_blank'); };
+
+  /* ---------- quando muda ---------- */
+  let ult = '';
+  function avisa() { const j = JSON.stringify(['me', 'them'].map(w => { const m = musDados(w); return m ? [m.on, m.t, m.a, m.at, !!m.c] : 0; })); if (j === ult) return; ult = j;
+    if (cur === 'home' && window.mapUpdate) try { mapUpdate(); } catch (e) { window.logErr && logErr('musica', e); }
+    document.querySelectorAll('iframe').forEach(f => { if (/gacha\.html/.test(f.getAttribute('src') || f.dataset.src || '') || f.id === 'mpFrame' || f.id === 'gachaFrame') try { f.contentWindow.postMessage({ t: 'gMus', me: musDados('me'), them: musDados('them') }, '*'); } catch (e) {} }); }
+  window.musMudou = avisa; setInterval(avisa, 10000);
+  window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'gOuvir' && (d.w === 'me' || d.w === 'them')) musAbre(d.w); });
+
+  /* ---------- ativar ---------- */
+  const novo = () => !!(A() && Android.musicStatus), st = () => { try { return JSON.parse(Android.musicStatus()); } catch (e) { return {}; } };
+  window.musOk = () => novo() && !!st().ok;
+  document.body.insertAdjacentHTML('beforeend', '<div class="modal" id="mMus" onclick="if(event.target===this)closeModal()"><div class="box col" id="mMusIn"></div></div>');
+  function folha() { const s = st(), n = S.them || 'teu amor', b = $('mMusIn');
+    if (!novo()) b.innerHTML = `<h2>Música que tá tocando</h2><p class="mus-x">Precisa do app 1.3 instalado nesse celular. A tela se atualiza sozinha, mas essa parte vem no APK.</p><button class="btn" onclick="closeModal()">Entendi</button>`;
+    else if (s.ok) b.innerHTML = `<h2>Tá ligado!</h2><p class="mus-x">Quando você ouvir música, ${esc(n)} vê no teu pin e no teu perfil. Pra esconder, desliga em Privacidade.</p><button class="btn" onclick="closeModal()">Beleza</button><button class="btn sec" onclick="musLiga()">Abrir ajuste do Android</button>`;
+    else b.innerHTML = `<h2>Mostrar tua música</h2><p class="mus-x">O Android chama isso de "acesso às notificações". O Meu Tchan só olha o player de música: não lê nenhuma notificação tua.</p>
+      <ol class="mus-l"><li>Toca em <b>Ativar</b> e liga o <b>Meu Tchan</b> na tela que abrir.</li>${s.sdk >= 33 ? '<li>Se aparecer <b>"Configuração restrita"</b>, volta aqui e toca em <b>Tá bloqueado</b>. Lá em cima, nos três pontinhos, escolhe <b>Permitir configurações restritas</b>. Depois toca em Ativar de novo.</li>' : ''}</ol>
+      <button class="btn" onclick="musLiga()">Ativar</button>${s.sdk >= 33 ? '<button class="btn sec" onclick="Android.openAppSettings()">Tá bloqueado</button>' : ''}`; }
+  window.musTela = () => { folha(); $('mMus').classList.add('on'); };
+  window.musLiga = () => { try { Android.openMusicAccess(); } catch (e) { toast('Não consegui abrir o ajuste do Android'); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (novo()) try { Android.musicKick(); } catch (e) {} setTimeout(() => { linha(); if ($('mMus').classList.contains('on')) folha(); }, 500); });
+  if (novo()) setTimeout(() => { try { Android.musicKick(); } catch (e) {} }, 4000);
+
+  /* linha no Menu, embaixo de "Compartilhar localização" */
+  function linha() { const l = $('swLoc') && $('swLoc').closest('.li'); if (!l) return; let el = $('musLi');
+    if (!el) { l.insertAdjacentHTML('afterend', '<button class="li" id="musLi" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left;font-family:inherit" onclick="musTela()"><span style="flex:1">Música que tá tocando<br><span class="mut" style="font-size:12px" id="musSt"></span></span><span class="mut">›</span></button>'); el = $('musLi'); }
+    const ok = window.musOk(), tx = !novo() ? 'Precisa do app 1.3' : !mostra('me') ? 'Escondida em Privacidade' : ok ? 'Ligada: ' + (S.them || 'teu amor') + ' vê no pin e no perfil' : 'Desligada. Toca pra ativar'; if ($('musSt').textContent !== tx) $('musSt').textContent = tx; }
+
+  const css = document.createElement('style');
+  css.textContent = `.mus-p{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(calc(-50% + var(--dx,0px)));display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 3px;border-radius:999px;background:#2B1B2E;color:#fff;box-shadow:0 4px 12px rgba(43,27,46,.35);max-width:168px;box-sizing:border-box}
+  .lduo .mus-p{position:static;transform:none;margin-top:5px}
+  .mus-d{width:22px;height:22px;flex:none;border-radius:50%;background:#E6336E center/cover;display:flex;align-items:center;justify-content:center;position:relative;animation:musG 5s linear infinite}.mus-d[style]:after{content:"";position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:#2B1B2E;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+  @keyframes musG{to{transform:rotate(360deg)}}.mus-j{overflow:hidden;white-space:nowrap;font-size:calc(12px*var(--lz,1));font-weight:800;line-height:28px;min-width:0}.mus-j>span{display:inline-block}
+  .mus-j.lg{-webkit-mask:linear-gradient(90deg,transparent,#000 7px,#000 calc(100% - 12px),transparent);mask:linear-gradient(90deg,transparent,#000 7px,#000 calc(100% - 12px),transparent)}.mus-j.lg>span{animation:musT var(--s) linear infinite}.mus-j em{font-style:normal;padding-left:26px}.mus-j.lg>span{padding-right:26px}
+  @keyframes musT{0%,12%{transform:none}100%{transform:translateX(-50%)}}
+  .mus-x{margin:0;font-size:15px;line-height:1.45;color:var(--mut)}.mus-l{margin:0;padding-left:22px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:8px}
+  @media (prefers-reduced-motion:reduce){.mus-d,.mus-j.lg>span{animation:none}}`;
+  document.head.appendChild(css);
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { if (cur === 'perfil') linha(); } catch (e) { window.logErr && logErr('musica', e); } return r; };
+  setTimeout(linha, 600);
 })();
 </script>
 <script>/* ===== Widgets: manda os dados pro Android, soma o Miss U do widget e tela de widgets com prévia ===== */

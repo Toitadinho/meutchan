@@ -32,7 +32,17 @@ public class Bridge {
         @JavascriptInterface
         public void askBgLocation() { a.runOnUiThread(new UiBg(a)); }
         @JavascriptInterface
-        public void setPref(String k, boolean v) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putBoolean(k, v).apply(); }
+        public void setPref(String k, boolean v) { android.content.SharedPreferences p = a.getSharedPreferences("cloud", Context.MODE_PRIVATE); boolean mus = "pMus".equals(k) && p.getBoolean(k, true) != v; p.edit().putBoolean(k, v).apply(); if (mus) MusicWatch.kick(a); }
+        /* música que tá tocando */
+        @JavascriptInterface
+        public boolean hasMusicAccess() { return MusicWatch.allowed(a); }
+        @JavascriptInterface
+        public void openMusicAccess() { try { Intent i; if (Build.VERSION.SDK_INT >= 30) i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new android.content.ComponentName(a, MusicWatch.class).flattenToString()); else i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); a.startActivity(i); }
+            catch (Exception e) { try { a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } catch (Exception x) { } } }
+        @JavascriptInterface
+        public void musicKick() { MusicWatch.kick(a); }
+        @JavascriptInterface
+        public String musicStatus() { try { return new org.json.JSONObject().put("ok", MusicWatch.allowed(a)).put("vivo", MusicWatch.live != null).put("err", a.getSharedPreferences("cloud", 0).getString("musErr", "")).put("sdk", Build.VERSION.SDK_INT).toString(); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface
         public void placesChanged() { LocService.placesDirty = true; a.kickService(); }
         @JavascriptInterface

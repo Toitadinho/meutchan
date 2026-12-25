@@ -53,7 +53,7 @@ function renderPlaces() {
   map.classList.toggle('placing', !!S.placing);
   const h = $('plHint'); h.style.display = S.placing ? 'flex' : 'none';
   h.innerHTML = `${ic('pin', '#FF8FB3', 18)}<span style="flex:1">Toca no mapa onde fica o lugar</span><button onclick="plCancel()" style="border:0;background:#4A2A4A;color:#fff;border-radius:10px;height:32px;padding:0 10px;font-weight:800">Cancelar</button>`;
-  if (S.placing && $('songPill')) $('songPill').style.display = 'none';
+ 
   const pm = near(30, 72), pt = near(66, 42);
   if (pm) $('labMe').textContent = (S.me || 'Você') + ' · ' + pm.n + ' · há 1h 23min';
   if (pt && S.themLoc !== false) $('labThem').textContent = S.them + ' · ' + pt.n + ' · há 2h 10min';

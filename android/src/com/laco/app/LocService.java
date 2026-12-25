@@ -212,7 +212,6 @@ public class LocService extends Service implements LocationListener, Runnable {
         String url = base(c) + "couples/" + c.optString("cid") + "/people/" + c.optString("uid") + "?updateMask.fieldPaths=" + k;
         Rest.call("PATCH", url, new JSONObject().put("fields", new JSONObject().put(k, new JSONObject().put("stringValue", v))).toString(), token(c), null);
     }
-    /* o que tá tocando: título vem do Spotify ou players compatíveis; senão só "Ouvindo música" */
 
     String name0(JSONObject c) { return sp.getString("pName", "Teu amor"); }
     static String str(JSONObject f, String k) { JSONObject v = f.optJSONObject(k); if (v == null) return ""; String r = v.optString("stringValue", v.has("integerValue") ? v.optString("integerValue") : v.has("doubleValue") ? String.valueOf(Math.round(v.optDouble("doubleValue"))) : ""); return "null".equals(r) ? "" : r; }

@@ -101,7 +101,8 @@
   /* nomes dos pins (nome · lugar · há quanto tempo): nunca saem da tela; se encostarem na borda, deslizam pra dentro */
   function clampLabs() { const mp = $('map'); if (!mp) return; const mr = mp.getBoundingClientRect(); if (!mr.width) return;
     mp.querySelectorAll('.lav .lab').forEach(l => { l.style.transform = ''; const r = l.getBoundingClientRect(); let dx = 0;
-      if (r.left < mr.left + 8) dx = mr.left + 8 - r.left; else if (r.right > mr.right - 8) dx = mr.right - 8 - r.right; if (dx) l.style.transform = 'translateX(' + Math.round(dx) + 'px)'; }); }
+      if (r.left < mr.left + 8) dx = mr.left + 8 - r.left; else if (r.right > mr.right - 8) dx = mr.right - 8 - r.right; if (dx) l.style.transform = 'translateX(' + Math.round(dx) + 'px)'; });
+    mp.querySelectorAll('.lav .mus-p').forEach(l => { l.style.setProperty('--dx', '0px'); const r = l.getBoundingClientRect(), dx = r.left < mr.left + 8 ? mr.left + 8 - r.left : r.right > mr.right - 8 ? mr.right - 8 - r.right : 0; if (dx && Math.abs(dx) < 90) l.style.setProperty('--dx', Math.round(dx) + 'px'); }); }
   window.mtClamp = clampLabs; setInterval(() => { if (typeof cur === 'undefined' || cur === 'home') clampLabs(); }, 1200);
   let bound = false; const bindClamp = () => { if (bound || !window.LMAP) return; bound = true; LMAP.on('move zoom moveend zoomend resize', () => requestAnimationFrame(clampLabs)); };
   window.mtTog = w => { open = open === w ? '' : w; if (w === 'feed' && open) { S.feedSeenAt = Date.now(); try { save(); } catch (e) {} } paint(); };

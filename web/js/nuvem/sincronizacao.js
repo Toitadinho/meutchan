@@ -18,7 +18,7 @@
     const prefs = { dark: S.dark, theme: S.theme, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
     S = Object.assign(JSON.parse(JSON.stringify(DEF)), prefs, {
       cloud: 1, logged: !!keepLogin, paired: false, me: '', them: '', pts: { me: 0, them: 0 }, mood: 1, rx: [], msgs: [], reqs: [], dates: [], stories: [], places: [],
-      lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, themSong: { on: false }, nlog: [], photoThem: ''
+      lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, nlog: [], photoThem: ''
     });
     S.start = today();
   }
@@ -75,13 +75,6 @@
   window.copyCode = () => { try { navigator.clipboard.writeText(myCode).catch(() => {}); } catch (e) {} toast('Código copiado: ' + myCode); };
   window.shareCode = () => { const t = 'Baixa o Meu Tchan e digita meu código pra gente se conectar: ' + myCode; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyCode(); };
 
-  /* música: permissão de ler o que tá tocando (Android) */
-  const locRow = $('swLoc') && $('swLoc').closest('.li');
-  if (locRow && window.Android && Android.hasMusicAccess) {
-    locRow.insertAdjacentHTML('afterend', '<div class="li"><span style="flex:1">Mostrar a música que tô ouvindo<br><span class="mut" style="font-size:12px" id="musSt"></span></span><button class="chip" style="border:0;background:var(--soft);color:var(--pri2);padding:8px 12px;font-weight:800;border-radius:12px" onclick="Android.openMusicAccess()">Ajustar</button></div>');
-    const musUp = () => { try { $('musSt').textContent = Android.hasMusicAccess() ? 'Ligado: ' + (S.them || 'teu amor') + ' vê no mapa' : 'Desligado. Toca em Ajustar e ativa o Meu Tchan'; } catch (e) {} };
-    musUp(); document.addEventListener('visibilitychange', musUp);
-  }
 
   /* ---------- sessão ---------- */
   let me = null, cid = null, pu = null, myCode = '', unsub = [], codeUnsub = null;
@@ -262,16 +255,16 @@
         const ml = p.moodLog ? JSON.parse(p.moodLog) : {}; S.moodLog = S.moodLog || {}; Object.entries(ml).forEach(([k, v]) => { S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].them = v.m; S.moodLog[k].themNote = v.n; });
         const mu = p.missu ? JSON.parse(p.missu) : {}; S.missu = S.missu || {}; Object.entries(mu).forEach(([k, v]) => { S.missu[k] = S.missu[k] || { me: 0, them: 0 }; S.missu[k].them = v; });
         const sl = p.sleep ? JSON.parse(p.sleep) : {}; S.sleepLog = S.sleepLog || {}; Object.entries(sl).forEach(([k, v]) => { S.sleepLog[k] = S.sleepLog[k] || {}; S.sleepLog[k].them = v; });
-        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
+        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
         const rx = p.rx ? JSON.parse(p.rx) : null; if (rx && rx.at > (S.rxSeen || 0)) { if (S.rxSeen != null) { S.rx = S.rx || []; S.rx.push({ t: rx.t + ' de ' + S.them, h: new Date(rx.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), in: 1 }); S.rx = S.rx.slice(-20); setTimeout(() => toast(S.them + ' te mandou ' + rx.t), 200); } S.rxSeen = rx.at; } else if (S.rxSeen == null) S.rxSeen = 0;
         if (p.mood != null && S.themMoodSeen !== undefined && S.themMoodSeen !== null && p.mood !== S.themMoodSeen) { const M = (window.MOODS || [])[p.mood]; if (M) setTimeout(() => toast(S.them + ' tá ' + M[1].toLowerCase() + ' ' + M[0]), 200); } S.themMoodSeen = p.mood == null ? null : p.mood;
         const pe = p.placeEv ? JSON.parse(p.placeEv) : []; const peMax = pe.reduce((m, e) => Math.max(m, e.at || 0), 0);
         if (peMax > (S.peSeen || 0)) { if (S.peSeen != null && S.notif.lugares !== false) pe.filter(e => e.at > S.peSeen && Date.now() - e.at < 30 * 6e4).forEach((e, n) => setTimeout(() => toast(S.them + (e.t === 'chegou' ? ' chegou em ' : ' saiu de ') + e.n), 300 + n * 2600)); S.peSeen = peMax; } else if (S.peSeen == null) S.peSeen = 0;
       });
-      if (window.mapUpdate) mapUpdate();
+      if (window.mapUpdate) mapUpdate(); if (window.musMudou) musMudou();
     }));
     startDraw();
-    unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } }));
+    unsub.push(F.onSnapshot(D('couples', cid, 'people', me), s => { const p = s.data() || {}; try { if (p.slp) S.mySlp = JSON.parse(p.slp); } catch (e) {} if (p.loc) { S.myPos = JSON.parse(p.loc); if (window.mapUpdate) mapUpdate(); } try { S.myMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.myMus = null; } if (window.musMudou) musMudou(); }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'msgs'), F.orderBy('at'), F.limitToLast(100)), s => {
       applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.aud ? '' : x.t, img: x.img || undefined, aud: x.aud || undefined, dur: x.dur || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
       if (cur === 'chat' && $('msgs')) $('msgs').scrollTop = 1e9; }));

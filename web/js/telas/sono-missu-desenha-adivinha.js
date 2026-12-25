@@ -150,10 +150,6 @@ st.textContent = `.slc{border-radius:24px;padding:16px;color:#fff}.slbar{height:
 #fillL,#fillR{transition:y .5s ease}#waveR{animation:wv 2.4s linear infinite}@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-25px)}}
 .fh{position:absolute;bottom:40px;font-size:22px;animation:fh 1.4s ease-out forwards}@keyframes fh{to{transform:translateY(-200px) scale(1.4);opacity:0}}
 #muBtn:active{transform:scale(.96)}
-.pin.music{animation:mring 1.4s ease-in-out infinite;border-color:#fff}@keyframes mring{0%,100%{box-shadow:0 0 0 3px #22D3A6,0 0 0 7px rgba(34,211,166,.35)}50%{box-shadow:0 0 0 5px #22D3A6,0 0 0 12px rgba(34,211,166,.15)}}
-.note{position:absolute;font-size:14px;animation:nt 2.2s ease-out infinite;opacity:0}@keyframes nt{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(14px,-34px);opacity:0}}
-#songPill{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 76px);background:rgba(43,27,46,.92);color:#fff;border-radius:16px;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;z-index:5;transition:.3s}
-.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;background:#22D3A6;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 #locBanner{position:absolute;left:16px;right:16px;bottom:70px;background:#fff;color:#2B1B2E;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:5}`;
 document.head.appendChild(st);
 
@@ -369,15 +365,9 @@ function renderGartic() {
       : g.st === 'acertei' ? `<div class="card" style="text-align:center;font-weight:900;color:#1C7A44">Acertou! +${REW[g.limit]} moedas pro pet</div>` : `<div class="card" style="text-align:center;font-weight:900;color:var(--mut)">O tempo acabou. Dessa vez não rolou moeda.</div>`; }
 }
 
-/* ================= MAPA: música + pausa ================= */
-document.getElementById('map').insertAdjacentHTML('beforeend', `<div id="songPill" style="display:none"><div class="eq"><i></i><i></i><i></i></div><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="songTxt"></div><button onclick="S.songHide=S.themSong.t;save();render()" aria-label="Fechar" style="border:0;background:none;color:#fff;width:32px;height:32px">✕</button></div><div id="locBanner" style="display:none"></div>`);
-['avThem', 'avMe'].forEach(id => { const a = $(id); a.style.position = 'absolute'; a.insertAdjacentHTML('beforeend', '<span class="note" style="left:44px;top:40px">' + ic('music','#22D3A6',16) + '</span><span class="note" style="left:-6px;top:46px;animation-delay:-1.1s">' + ic('music','#22D3A6',13) + '</span>'); });
-let myMusic = false;
+/* ================= MAPA: pausa ================= */
+document.getElementById('map').insertAdjacentHTML('beforeend', `<div id="locBanner" style="display:none"></div>`);
 function renderMap() {
-  const tm = false; /* "ouvindo música" removido */
-  $('pinThem').classList.toggle('music', tm); $('pinMe').classList.toggle('music', myMusic);
-  $('avThem').querySelectorAll('.note').forEach(n => n.style.display = tm ? '' : 'none'); $('avMe').querySelectorAll('.note').forEach(n => n.style.display = myMusic ? '' : 'none');
-  const show = false && tm && S.songHide !== S.themSong.t; /* música desligada por enquanto */ $('songPill').style.display = show ? 'flex' : 'none';
   const b = $('locBanner');
   if (S.themLoc === false) { b.style.display = ''; b.textContent = S.them + ' pausou o compartilhamento de localização'; }
   else if (!S.loc) { b.style.display = ''; b.textContent = 'Tua localização tá pausada. ' + S.them + ' foi avisado(a).'; }

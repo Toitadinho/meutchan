@@ -110,3 +110,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Flores e mel (web 80): `S.fl[i]={c,t,h}` (canteiro `FP` em `mundo.js`), `S.hive={p}`, `S.jars[id]={t,lab:{cor,emo,sh,txt},by,at,v?}`; feirinha só no domingo (`?domingo=1` pra testar). Em lote: `lote('plantar'|'regar'|'colher')`. Seta da missão: `setaAte`.
 - Letra grande do Android (web 83): `js/base/letra.js` mede o aumento e cria `--lz` e a classe `letra-g`. Conferir layout com `t7/letra.py LARGURA ALTURA 1.3` (abre todas as telas e janelinhas e lista o que espremeu, cortou ou sobrepôs). Regra global em index.html: `:where(.screen,.modal .box,.col)>*{flex-shrink:0}`.
 - Aviso da foto do dia vai no ping como `k:'caps', rk:'foto'`: o APK trata `caps` como carinho (toca na hora). `rk` é o tipo de verdade, lido em `sincronizacao.js`.
+
+## Web 86 + APK 1.3.0 (versionCode 38): música que tá tocando
+- Android: `MusicWatch.java` (+ `MusicCb.java`) é um NotificationListenerService que só olha o player (MediaSession) de apps da lista `APPS`; não lê notificação. Grava `people/<uid>.music` = `{on,t,a,app,d,p,at,c,fim}` (`c` = capa 144px em base64). Pausa só vira `on:false` depois de 20 s; mínimo de 8 s entre envios. `pMus=false` (Privacidade) grava `{}`.
+- App: `js/recursos/musica.js` (pin `musPin`, dados `musDados`, ativação `musTela`). Perfil: `musRow` no `gacha.html`, atualizado pela mensagem `gMus`. `S.themMus`/`S.myMus` vêm de `sincronizacao.js`.
+- Sem classe anônima no Java: o d8 daqui quebra.
+- Testes: `t7/mus86.py` (dois celulares), `t7/mus86b.py` (telas).

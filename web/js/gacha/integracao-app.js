@@ -21,8 +21,8 @@
 
   const devOf = L => L && L.bat && !L.paused ? { bat: L.bat, chg: !!L.chg, net: L.net || '', wifi: !!L.wifi, ts: L.ts || 0 } : null;
   const data = extra => Object.assign({ t: 'gData', gx: S.gx || null, add: S.gxPend || 0, start: S.start, theme: S.theme || 'auto', ms: window.msData ? msData() : null,
-    me: { name: S.me, photo: S.photoMe || '', mood: moodTxt(S.mood), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), slp: window.slpData ? slpData('me') : null },
-    them: { name: S.them, photo: S.photoThem || '', mood: moodTxt(S.themMood), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
+    me: { name: S.me, photo: S.photoMe || '', mood: moodTxt(S.mood), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), mus: window.musDados ? musDados('me') : null, slp: window.slpData ? slpData('me') : null },
+    them: { name: S.them, photo: S.photoThem || '', mood: moodTxt(S.themMood), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), mus: window.musDados ? musDados('them') : null, slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
 
   /* cartão por cima de tudo */
   document.body.insertAdjacentHTML('beforeend', '<div id="mpOv" style="position:fixed;inset:0;z-index:9000;display:none"><iframe id="mpFrame" title="Perfil" style="width:100%;height:100%;border:0;background:transparent;color-scheme:normal" allowtransparency="true"></iframe></div>');

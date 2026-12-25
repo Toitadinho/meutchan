@@ -44,7 +44,7 @@ public class PartnerNotif {
     }
     static String groupOf(int id) { if (id == 11 || id == 12 || id == 18) return "carinho"; if (id == 13) return "chat"; if (id == 14 || id == 20 || id == 21) return "lugares";
         if (id == 15 || id == 22) return "sono"; if (id == 16 || id == 17) return "jogos"; if (id == 19) return "bateria"; if (id == 23 || id == 24) return "carinho"; return "nos"; }
-    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "roleta": case "gRes": case "deep": case "fcNew": case "fcRes": case "draw": case "foto": return "jogos"; case "beat": case "caps": case "encontro": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
+    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "roleta": case "gRes": case "deep": case "fcNew": case "fcRes": case "tcNovo": case "tcRes": case "tcDia": case "draw": case "foto": return "jogos"; case "beat": case "caps": case "encontro": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
     /* dentro do horário de dormir (salvo pelo app) */
     static boolean quiet(Context a) { android.content.SharedPreferences p = a.getSharedPreferences("cloud", Context.MODE_PRIVATE); if (!p.getBoolean("dnd", true)) return false;
         int bm = SleepWatch.minOf(p.getString("bed", "23:00"), 1380), wm = SleepWatch.minOf(p.getString("wake", "07:00"), 420); java.util.Calendar c = java.util.Calendar.getInstance(); int m = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);

@@ -229,6 +229,16 @@ label.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--m
 .mp .rows{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
 .ir{display:flex;gap:10px;align-items:center;background:#1C1626;border-radius:16px;padding:10px 12px}
 .ir .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#2A2138;flex-shrink:0}
+.mus-w:empty{display:none}
+.mus{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px;border-radius:18px;background:var(--field);color:var(--fg)}
+.mus.on{background:linear-gradient(120deg,#C2185B,#7B3FE0);color:#fff}
+.mus-c{width:58px;height:58px;border-radius:13px;background:#E6336E center/cover;display:flex;align-items:center;justify-content:center}.mus:not(.on) .mus-c{width:46px;height:46px}
+.mus-i{min-width:0;display:flex;flex-direction:column;gap:1px}.mus-i small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;opacity:.9}.mus-i b{font-size:16px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mus-i span{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#C2185B;display:flex;align-items:center;justify-content:center;flex:none}
+.mus:not(.on) button{background:var(--pri);color:#fff}
+.mus-b{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}.mus-b>i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}.mus-b>i>i{display:block;height:100%;border-radius:9px;background:#fff}
+.mus-q{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.mus-q i{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;animation:musQ .9s ease-in-out infinite}.mus-q i:nth-child(2){animation-delay:-.3s}.mus-q i:nth-child(3){animation-delay:-.6s}@keyframes musQ{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.mus-q i{animation:none}}
 .ir small{display:block;color:var(--mut);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:#2A2138;border-radius:14px;padding:5px 11px;font-size:13px;font-weight:800}
@@ -857,6 +867,19 @@ function devRow(d) { if (!d) return ''; const b = parseInt(d.bat, 10), ago = d.t
       <div style="display:flex;align-items:center;gap:8px;min-width:0">${bat}<div style="min-width:0;line-height:1.15"><b style="font-size:17px">${esc(d.bat)}</b>${d.chg ? '<div style="display:inline-block;margin-top:2px;font-size:11.5px;font-weight:900;color:#1C7A44;background:#D9F5E3;border-radius:8px;padding:2px 7px;white-space:nowrap">⚡ Carregando</div>' : `<div style="font-size:11.5px;opacity:.7;white-space:nowrap">${lv <= 20 ? 'bateria baixa' : 'descarregando'}</div>`}</div></div>
       <div style="display:flex;align-items:center;gap:8px;min-width:0">${ni}<div style="min-width:0;line-height:1.15"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nt)}</b><div style="font-size:11.5px;opacity:.7">${sub}</div></div></div>
     </div></div></div>`; }
+/* música: vem do app (js/recursos/musica.js). on = tocando agora */
+const musMMSS = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const musPos = m => Math.min(m.d, m.p + Date.now() - m.at);
+const musAgo = t => { const n = Math.max(1, Math.round((Date.now() - t) / 6e4)); return n < 60 ? 'há ' + n + ' min' : 'há ' + Math.round(n / 60) + ' h'; };
+function musRow(m, me) { if (!m || !m.t) return ''; const dk = m.on && m.d > 0;
+  return `<div class="mus${m.on ? ' on' : ''}"><div class="mus-c"${m.c ? ` style="background-image:url(${m.c})"` : ''}>${m.c ? '' : '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>'}</div>
+    <div class="mus-i"><small>${m.on ? '<i class="mus-q"><i></i><i></i><i></i></i>Ouvindo agora' : 'Última música · ' + musAgo(m.fim)}</small><b>${esc(m.t)}</b><span>${esc([m.a, m.app].filter(Boolean).join(' · '))}</span></div>
+    ${me ? '' : '<button onclick="musOuvir()" aria-label="Ouvir essa música também"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>'}
+    ${dk ? `<div class="mus-b"><span data-at="${m.at}" data-p="${m.p}" data-d="${m.d}">${musMMSS(musPos(m))}</span><i><i style="width:${(musPos(m) / m.d * 100).toFixed(1)}%"></i></i><span>${musMMSS(m.d)}</span></div>` : ''}</div>`; }
+function musOuvir() { parent.postMessage({ t: 'gOuvir', w: 'them' }, '*'); }
+setInterval(() => document.querySelectorAll('.mus-b [data-at]').forEach(e => { const m = { at: +e.dataset.at, p: +e.dataset.p, d: +e.dataset.d }, x = musPos(m); e.textContent = musMMSS(x); e.nextElementSibling.firstElementChild.style.width = (x / m.d * 100).toFixed(1) + '%'; }), 1000);
+window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'gMus' || !S.me) return; S.me.mus = d.me; if (typeof THEM !== 'undefined' && THEM) THEM.mus = d.them;
+  document.querySelectorAll('.mus-w').forEach(w => { const me = w.dataset.w === 'me'; w.innerHTML = musRow(me ? d.me : d.them, me); }); });
 function miniCard(p, eq, me, closable) {
   const ems = (eq.em || []).slice(0, 3);
   return `<div class="mp">${closable ? '<button class="x" onclick="closeMp()" aria-label="Fechar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}
@@ -867,6 +890,7 @@ function miniCard(p, eq, me, closable) {
       ${p.bio ? `<div class="mut" style="margin-top:8px;font-size:14px">${esc(p.bio)}</div>` : ''}
     </div>
     <div class="rows">
+      <div class="mus-w" data-w="${me ? 'me' : 'them'}">${musRow(p.mus, me)}</div>
       <div class="ir"><div class="ic"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></div><div><small>Humor de hoje</small>${esc(p.mood)}</div></div>
       ${slpRow(p.slp)}
       ${devRow(p.dev)}
@@ -1065,10 +1089,10 @@ if (EMB) {
   window.addEventListener('message', e => { const d = e.data || {};
     if (d.t === 'gData') {
       const g = d.gx; if (g) { ['tok', 'sh', 'own', 'eq', 'pity', 'free', 'theme', 'fm'].forEach(k => { if (g[k] !== undefined) S[k] = g[k]; }); if (g.me) Object.assign(S.me, g.me); S.at = g.at; }
-      const m = d.me || {}; Object.assign(S.me, { name: m.name || S.me.name, photo: m.photo || '', mood: m.mood || '—', pet: m.pet || '', rx: m.rx || 0, song: m.song || '', dev: m.dev || null, slp: m.slp || null });
+      const m = d.me || {}; Object.assign(S.me, { name: m.name || S.me.name, photo: m.photo || '', mood: m.mood || '—', pet: m.pet || '', rx: m.rx || 0, song: m.song || '', dev: m.dev || null, mus: m.mus || null, slp: m.slp || null });
       if (!g) { if (S.me.full === 'Raphael Toita') Object.assign(S.me, { full: '', bday: '', bio: '', tags: [] }); }
       const t = d.them || {}, tg = t.gx || {};
-      THEM = Object.assign({ full: '', bday: '', bio: '', tags: [] }, tg.me || {}, { name: t.name || 'Teu amor', photo: t.photo || '', mood: t.mood || '—', pet: t.pet || '', rx: t.rx || 0, song: t.song || '', dev: t.dev || null, slp: t.slp || null, eq: tg.eq || { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: '', em: [] } });
+      THEM = Object.assign({ full: '', bday: '', bio: '', tags: [] }, tg.me || {}, { name: t.name || 'Teu amor', photo: t.photo || '', mood: t.mood || '—', pet: t.pet || '', rx: t.rx || 0, song: t.song || '', dev: t.dev || null, mus: t.mus || null, slp: t.slp || null, eq: tg.eq || { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: '', em: [] } });
       if (d.start) S.start = d.start; if (d.theme) S.theme = d.theme;
       if (d.add > 0) { S.tok += d.add; gAck = d.add; toast('+' + d.add + (d.add === 1 ? ' ficha' : ' fichas') + ' ganhas no app'); }
       applyTheme(); render(); if (gAck || !g) save();

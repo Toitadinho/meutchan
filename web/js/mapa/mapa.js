@@ -53,7 +53,7 @@
     const pl = placeAt(p), mv = p.spd >= 7 && p.ts && Date.now() - p.ts < 3 * 6e4, zz = window.slpLabel ? slpLabel(who) : ''; const cut = t => t && t.length > 16 ? t.slice(0, 15).trim() + '…' : t; return nmFx(who, name) + esc(' · ' + cut(pl ? pl.n : short(p.addr) || 'por aí') + (zz ? ' · 😴 dormindo' : mv ? ' · ' + (p.spd >= 25 ? '🚗 ' : '') + p.spd + ' km/h' : p.since ? ' · há ' + ago(p.since) : '')); };
   const pinHtml = (name, photo, color, lab, off, who) => { const fr = who && eqOf(who).fr;
     const av = fr && window.GFR ? `<div class="gfr v3" style="margin-top:14px">${GFR.frame(fr, 60, (name || '?').charAt(0).toUpperCase(), photo)}</div>` : `<div class="pin" style="background-color:${color};${photo ? `background-image:url(${photo})` : ''}">${photo ? '' : esc((name || '?').charAt(0).toUpperCase())}</div>`;
-    return `<div class="lav${off ? ' off' : ''}"><div class="lab${/class="nmx/.test(lab) ? ' fxn' : ''}">${lab}</div>${av}</div>`; };
+    return `<div class="lav${off ? ' off' : ''}"><div class="lab${/class="nmx/.test(lab) ? ' fxn' : ''}">${lab}</div>${av}${who && !off && window.musPin ? musPin(who) : ''}</div>`; };
   const deco = mk => { try { if (mk && window.GFR) setTimeout(() => GFR.decorate(mk.getElement() || document.body), 30); } catch (e) {} };
   const icon = h => L.divIcon({ className: '', html: h, iconSize: [0, 0] });
 
@@ -84,7 +84,7 @@
       const mid = [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], pl = placeAt({ lat: mid[0], lng: mid[1] });
       /* juntinhos também mostra a moldura do Gatchan de cada um */
       const av = (n, ph, col, w) => { const fr = eqOf(w).fr; return fr && window.GFR ? `<div class="gfr v3 dfr" data-w="${w}">${GFR.frame(fr, 56, (n || '?').charAt(0).toUpperCase(), ph)}</div>` : `<div class="pin" data-w="${w}" style="background-color:${col};${ph ? `background-image:url(${ph})` : ''}">${ph ? '' : esc((n || '?').charAt(0).toUpperCase())}</div>`; };
-      const h = `<div class="lduo"><div class="lab">Juntinhos · ${esc(pl ? pl.n : (a.addr || '').split(' · ')[0] || 'por aí')}</div><div class="row2">${av(S.me, S.photoMe, 'var(--pri)', 'me')}<div class="hz">${ic('heartf', '#E6336E', 20)}</div>${av(S.them, S.photoThem, 'var(--lil)', 'them')}</div></div>`;
+      const h = `<div class="lduo"><div class="lab">Juntinhos · ${esc(pl ? pl.n : (a.addr || '').split(' · ')[0] || 'por aí')}</div><div class="row2">${av(S.me, S.photoMe, 'var(--pri)', 'me')}<div class="hz">${ic('heartf', '#E6336E', 20)}</div>${av(S.them, S.photoThem, 'var(--lil)', 'them')}</div>${window.musPin ? musPin('me', S.me) + musPin('them', S.them) : ''}</div>`;
       if (!duo) { duo = L.marker(mid, { icon: icon(h), zIndexOffset: 700 }).addTo(LM); duo.on('click', e => { /* juntinhos: toca na foto de um dos dois e abre o perfil dele; no resto abre o do parceiro */ const t = e.originalEvent && e.originalEvent.target, pn = t && t.closest && t.closest('[data-w]'); focusOn('duo'); window.openProfile && setTimeout(() => openProfile(pn ? pn.getAttribute('data-w') : 'them'), 350); }); deco(duo); } else { slide(duo, mid); if (duo._h !== h) { duo.setIcon(icon(h)); deco(duo); } } duo._h = h; }
     else if (duo) { LM.removeLayer(duo); duo = null; }
     if (a && b && !together) { const d = dist(a, b); line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { className: 'mt-dash', color: '#C2185B', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(LM);
