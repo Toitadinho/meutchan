@@ -116,3 +116,8 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - App: `js/recursos/musica.js` (pin `musPin`, dados `musDados`, ativação `musTela`). Perfil: `musRow` no `gacha.html`, atualizado pela mensagem `gMus`. `S.themMus`/`S.myMus` vêm de `sincronizacao.js`.
 - Sem classe anônima no Java: o d8 daqui quebra.
 - Testes: `t7/mus86.py` (dois celulares), `t7/mus86b.py` (telas).
+
+## Web 87: desenhos não perdem o "acertou"
+- `sincronizacao.js`: `T0` = hora em que o app abriu. Desenho enviado (`gartic`) só sobe se `id >= T0`; momento da Nossa História só sobe antes da primeira lista chegar (`stOk`) se for novo. Nunca reenviar o que veio do celular ao abrir: apaga o que o outro mudou na nuvem.
+- Quem adivinhou devolve o "acertou" se a nuvem voltar pra `aberta`/`expirou` (usa a lista local e os últimos avisos `gRes`). Teste: `t7/des87.py`.
+- `musDiag()` (música no "Copiar diagnóstico") e "Lendo agora" na tela da música.

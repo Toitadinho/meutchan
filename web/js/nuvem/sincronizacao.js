@@ -205,16 +205,17 @@
       F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at, ...(x.aud ? { aud: x.aud, dur: x.dur || 0, t: '🎤 Áudio (atualiza o app pra ouvir)' } : {}) }).catch(() => {});
       F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.aud ? '🎤 Mensagem de voz' : x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
     const G = S.gartic || {};
-    (G.sent || []).forEach(g => { const id = String(g.id); if (lastG[id]) return; lastG[id] = 1; S.gNewAt = g.ts;
+    /* só sobe desenho feito agora (id = hora em que foi feito). Reenviar os antigos ao abrir apagava o "acertou" que já tava na nuvem */
+    (G.sent || []).forEach(g => { const id = String(g.id); if (lastG[id] || +g.id < T0) return; lastG[id] = 1; S.gNewAt = g.ts;
       F.setDoc(D('couples', cid, 'gartic', id), { from: me, word: g.word, theme: g.theme, img: g.img, limit: g.limit, ts: g.ts, st: 'aberta', tries: 0 }).catch(() => {});
       F.setDoc(D('couples', cid, 'people', me), mine(), { merge: true }).catch(() => {}); });
     (G.inbox || []).forEach(g => { const id = String(g.id), st = g.st === 'acertei' ? 'acertou' : g.st, j = st + '|' + (g.tries || 0); if (lastGi[id] === undefined || lastGi[id] === j) return; lastGi[id] = j;
       F.setDoc(D('couples', cid, 'gartic', id), { st, tries: g.tries || 0 }, { merge: true }).catch(() => {}); });
     const ids = new Set();
-    (S.stories || []).forEach(st => { const id = String(st.id); ids.add(id); const j = JSON.stringify(st); if (lastStory[id] !== j) { lastStory[id] = j; F.setDoc(D('couples', cid, 'stories', id), { j, at: Date.now() }).catch(() => {}); } });
+    (S.stories || []).forEach(st => { const id = String(st.id); ids.add(id); if (!stOk && !(+st.id >= T0)) return; const j = JSON.stringify(st); if (lastStory[id] !== j) { lastStory[id] = j; F.setDoc(D('couples', cid, 'stories', id), { j, at: Date.now() }).catch(() => {}); } });
     Object.keys(lastStory).forEach(id => { if (!ids.has(id)) { delete lastStory[id]; F.deleteDoc(D('couples', cid, 'stories', id)).catch(() => {}); } });
   }
-  let lastName = '', lastStory = {}, lastG = {}, lastGi = {};
+  let lastName = '', lastStory = {}, lastG = {}, lastGi = {}, stOk = false; const T0 = Date.now() - 2000;
   const applyNow = fn => { applying = true; try { fn(); } finally { origSave(); applying = false; } if (typeof render === 'function' && S.paired) render(); };
 
   function startCouple(id) {
@@ -269,15 +270,18 @@
       applyNow(() => { S.msgs = s.docs.map(d => { const x = d.data(); return { _id: d.id, me: x.from === me, t: x.aud ? '' : x.t, img: x.img || undefined, aud: x.aud || undefined, dur: x.dur || undefined, surprise: x.surprise || undefined, at: x.at || undefined }; }); });
       if (cur === 'chat' && $('msgs')) $('msgs').scrollTop = 1e9; }));
     unsub.push(F.onSnapshot(F.query(F.collection(db, 'couples', cid, 'gartic'), F.orderBy('ts'), F.limitToLast(40)), s => {
-      applyNow(() => { const sc = (S.gartic || {}).score || { me: 0, them: 0 }; const sent = [], inbox = []; lastG = {}; lastGi = {};
+      applyNow(() => { const sc = (S.gartic || {}).score || { me: 0, them: 0 }; const sent = [], inbox = []; lastG = {}; lastGi = {}; const velho = new Map(((S.gartic || {}).inbox || []).map(g => [String(g.id), g])), novos = ((S.gartic || {}).sent || []).filter(g => +g.id >= T0); let conserta = false;
+          /* palavras que eu acertei e foram avisadas ao par: servem pra devolver o "acertou" que o bug antigo apagou */
+          const acertei = x => x.st === 'expirou' && (S.pingEv || []).some(e => e.k === 'gRes' && String(e.b).endsWith(' acertou teu desenho: ' + x.word) && e.at >= x.ts && e.at <= x.ts + (x.limit + 1) * 6e4);
         s.docs.forEach(d => { const x = d.data(), id = Number(d.id);
           if (x.from === me) { lastG[d.id] = 1; sent.unshift({ id, word: x.word, theme: x.theme, img: x.img, limit: x.limit, ts: x.ts, st: x.st === 'aberta' ? 'aguardando' : x.st === 'expirou' ? 'errou' : x.st, tries: x.tries }); }
-          else { const st = x.st === 'acertou' ? 'acertei' : x.st; lastGi[d.id] = (x.st) + '|' + (x.tries || 0); inbox.unshift({ id, word: x.word, theme: x.theme, img: x.img, limit: x.limit, ts: x.ts, st, tries: x.tries || 0 }); } });
+          else { const v = velho.get(d.id); let st = x.st === 'acertou' ? 'acertei' : x.st; /* resultado que já saiu aqui não volta atrás */ if ((v && v.st === 'acertei' && st !== 'acertei') || acertei(x)) { st = 'acertei'; conserta = true; } else if (st === 'aberta' && v && v.st === 'expirou') { st = 'expirou'; conserta = true; } lastGi[d.id] = (x.st) + '|' + (x.tries || 0); inbox.unshift({ id, word: x.word, theme: x.theme, img: x.img, limit: x.limit, ts: x.ts, st, tries: x.tries || 0 }); } });
+        novos.forEach(g => { if (!lastG[String(g.id)]) sent.unshift(g); }); if (conserta) setTimeout(push, 200);
         S.gartic = { sent: sent.slice(0, 20), inbox: inbox.slice(0, 20), score: sc, seeded: true }; });
       s.docChanges().forEach(c => { const x = c.doc.data(); if (c.type === 'added' && x.from === pu && x.st === 'aberta' && Date.now() - x.ts < 6e4) toast(S.them + ' te mandou um desenho pra adivinhar!');
         if (c.type === 'modified' && x.from === me && x.st === 'acertou') toast(S.them + ' acertou "' + x.word + '"!'); }); }));
     unsub.push(F.onSnapshot(F.collection(db, 'couples', cid, 'stories'), s => {
-      applyNow(() => { lastStory = {}; S.stories = s.docs.map(d => { lastStory[d.id] = d.data().j; return JSON.parse(d.data().j); }); }); }));
+      applyNow(() => { const novas = stOk ? [] : (S.stories || []).filter(x => +x.id >= T0); lastStory = {}; stOk = true; S.stories = s.docs.map(d => { lastStory[d.id] = d.data().j; return JSON.parse(d.data().j); }); novas.forEach(x => { if (!lastStory[String(x.id)]) S.stories.push(x); }); }); }));
   }
 
   /* ---------- dormir juntos ---------- */

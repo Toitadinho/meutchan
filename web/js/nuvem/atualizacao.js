@@ -58,6 +58,7 @@
     const txt = ['DIAGNÓSTICO MEU TCHAN · ' + new Date().toLocaleString('pt-BR'),
       'Eu (' + (S.me || '?') + '): app ' + (I ? I.apkName + ' · web ' + I.web : 'navegador') + ' · tela ' + ((document.querySelector('meta[name="mt-web"]') || {}).content || 'antiga') + (window.__mtLate ? ' (+' + window.__mtLate + ' tardio)' : '') + (window.jgTurn ? ' · cards ok' : ' · cards não') + ' · ' + navigator.userAgent.replace(/.*Android/, 'Android').slice(0, 60),
       'Permissões: ' + JSON.stringify({ loc: pm.fine, bg: pm.bg, gps: pm.gps, bat: !pm.battOpt, err: pm.err || '' }),
+      'Música: ' + (window.musDiag ? musDiag() : '—'),
       'Meus erros:\n' + fmt(mine), '', 'Telas ao abrir: ' + ((() => { try { return JSON.parse(localStorage.getItem('mt_boot') || '[]').join(' | '); } catch (e) { return '—'; } })() || '—'),
       (S.them || 'Parceiro(a)') + ': ' + (them ? 'app ' + them.apk + ' · web ' + them.web + '\nErros:\n' + fmt(JSON.parse(them.list || '[]')) : 'sem dados ainda')].join('\n\n');
     try { await navigator.clipboard.writeText(txt); toast('Diagnóstico copiado. Cola no chat do Claude'); } catch (e) { prompt('Copia o texto abaixo:', txt); } };

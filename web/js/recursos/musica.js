@@ -26,7 +26,7 @@
   function avisa() { const j = JSON.stringify(['me', 'them'].map(w => { const m = musDados(w); return m ? [m.on, m.t, m.a, m.at, !!m.c] : 0; })); if (j === ult) return; ult = j;
     if (cur === 'home' && window.mapUpdate) try { mapUpdate(); } catch (e) { window.logErr && logErr('musica', e); }
     document.querySelectorAll('iframe').forEach(f => { if (/gacha\.html/.test(f.getAttribute('src') || f.dataset.src || '') || f.id === 'mpFrame' || f.id === 'gachaFrame') try { f.contentWindow.postMessage({ t: 'gMus', me: musDados('me'), them: musDados('them') }, '*'); } catch (e) {} }); }
-  window.musMudou = avisa; setInterval(avisa, 10000);
+  window.musMudou = avisa; setInterval(avisa, 10000); setInterval(() => { const a = $('musAg'); if (a && $('mMus').classList.contains('on')) a.textContent = agora(); }, 2000);
   window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'gOuvir' && (d.w === 'me' || d.w === 'them')) musAbre(d.w); });
 
   /* ---------- ativar ---------- */
@@ -35,7 +35,7 @@
   document.body.insertAdjacentHTML('beforeend', '<div class="modal" id="mMus" onclick="if(event.target===this)closeModal()"><div class="box col" id="mMusIn"></div></div>');
   function folha() { const s = st(), n = S.them || 'teu amor', b = $('mMusIn');
     if (!novo()) b.innerHTML = `<h2>Música que tá tocando</h2><p class="mus-x">Precisa do app 1.3 instalado nesse celular. A tela se atualiza sozinha, mas essa parte vem no APK.</p><button class="btn" onclick="closeModal()">Entendi</button>`;
-    else if (s.ok) b.innerHTML = `<h2>Tá ligado!</h2><p class="mus-x">Quando você ouvir música, ${esc(n)} vê no teu pin e no teu perfil. Pra esconder, desliga em Privacidade.</p><button class="btn" onclick="closeModal()">Beleza</button><button class="btn sec" onclick="musLiga()">Abrir ajuste do Android</button>`;
+    else if (s.ok) b.innerHTML = `<h2>Tá ligado!</h2><p class="mus-x">Quando você ouvir música, ${esc(n)} vê no teu pin e no teu perfil. Pra esconder, desliga em Privacidade.</p><p class="mus-x" id="musAg" style="background:var(--soft);color:var(--fg);font-weight:800;border-radius:14px;padding:11px 13px">${esc(agora())}</p><button class="btn" onclick="closeModal()">Beleza</button><button class="btn sec" onclick="musLiga()">Abrir ajuste do Android</button>`;
     else b.innerHTML = `<h2>Mostrar tua música</h2><p class="mus-x">O Android chama isso de "acesso às notificações". O Meu Tchan só olha o player de música: não lê nenhuma notificação tua.</p>
       <ol class="mus-l"><li>Toca em <b>Ativar</b> e liga o <b>Meu Tchan</b> na tela que abrir.</li>${s.sdk >= 33 ? '<li>Se aparecer <b>"Configuração restrita"</b>, volta aqui e toca em <b>Tá bloqueado</b>. Lá em cima, nos três pontinhos, escolhe <b>Permitir configurações restritas</b>. Depois toca em Ativar de novo.</li>' : ''}</ol>
       <button class="btn" onclick="musLiga()">Ativar</button>${s.sdk >= 33 ? '<button class="btn sec" onclick="Android.openAppSettings()">Tá bloqueado</button>' : ''}`; }
@@ -43,6 +43,11 @@
   window.musLiga = () => { try { Android.openMusicAccess(); } catch (e) { toast('Não consegui abrir o ajuste do Android'); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (novo()) try { Android.musicKick(); } catch (e) {} setTimeout(() => { linha(); if ($('mMus').classList.contains('on')) folha(); }, 500); });
   if (novo()) setTimeout(() => { try { Android.musicKick(); } catch (e) {} }, 4000);
+
+  /* pro "Copiar diagnóstico" e pra tela de ajuste: o que o Android leu e o que chegou na nuvem */
+  const haM = t => t ? 'há ' + Math.max(0, Math.round((Date.now() - t) / 6e4)) + ' min' : 'nunca';
+  window.musDiag = () => { const s = novo() ? st() : null, f = m => m && m.t ? (m.on ? 'tocando' : 'parada') + ' (' + (APPS[m.app] || m.app) + ', ' + haM(m.at) + (viva(m) || !m.on ? '' : ', vencida') + (m.c ? '' : ', sem capa') + ')' : 'nada na nuvem'; return (s ? 'acesso ' + (s.ok ? 'sim' : 'não') + ' · leitor ' + (s.vivo ? 'ligado' : 'desligado') + (s.err ? ' · erro: ' + s.err : '') : 'app antigo') + (mostra('me') ? '' : ' · escondida') + ' · minha: ' + f(S.myMus) + ' · do par: ' + f(S.themMus); };
+  function agora() { const s = st(), m = musDados('me'); return !mostra('me') ? 'Tá escondida em Privacidade.' : !s.vivo ? 'O Android ainda não ligou o leitor. Desliga e liga o Meu Tchan no ajuste do Android.' : s.err ? 'Não consegui mandar: ' + s.err : m && m.on ? 'Lendo agora: ' + m.t + (m.a ? ' · ' + m.a : '') : 'Não achei música tocando agora. Dá play e espera uns segundos.'; }
 
   /* linha no Menu, embaixo de "Compartilhar localização" */
   function linha() { const l = $('swLoc') && $('swLoc').closest('.li'); if (!l) return; let el = $('musLi');
