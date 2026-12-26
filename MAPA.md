@@ -129,6 +129,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 89: casa da Lontrinha, status mais rápidos e corrida do Tchamagotchi
 - Casa: tudo gerado por `t7/lo2/gera.py` (`moveis.py` = móveis, `papel.py` = paredes e chãos, `kit.py` = pincéis e paletas tiradas dos móveis originais) → `lo/decor2.png` (móveis de número 200 pra cima), `lo/papel.png` (pedaços que se repetem) e `lo/casa-itens.js` (nomes, preços, caixas). Depois de publicado, só acrescentar no FIM, senão o que já foi comprado troca de desenho; imagem mudada = nome de arquivo novo. Três lugares novos na sala: `room.quadro`, `room.canto`, `room.topo` ('' = vazio), sempre em escala 1. Porta com escala `PORTA`. Estilo: 5 a 6 tons por material, luz de cima à esquerda, sombra fria, linha interna escura; muita peça é o desenho original com outra rampa de cor.
+- Sala em dobro (`HD = 2` em lo/lontra.js): `mainC` e `prevC` têm 384×320 e desenham em coordenadas de 192×160; assim brinquedo (escala .5), tapete e quadro reduzido não perdem pixel. Teste `t7/hd90.py`.
 - Regra da sala: nada em cima de nada. Quadro e tapeçaria acham lugar sozinhos (`pendurados` em lo/lontra.js); testes `t7/sobrepoe89.py` (pares) e `t7/salas89.py` (40 mil salas cheias). Rodar os dois ao criar item novo.
 - Status: `RATE` (lo/lontra.js) = `R8` (js/pet/lontra.js) = Pet.java. Saúde só cai pelas horas em que algo ficou zerado.
 - Corrida: `CV`, `CP`, `CG` em pet.html; teste `t7/corrida89.py`. Casa: `t7/casa89.py`, `t7/loja89.py`.

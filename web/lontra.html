@@ -297,6 +297,8 @@ const coinPill = () => `<span class="pill"><i>🪙</i>${fmt(COINS)}</span>`;
 
 /* ---------- pisos e paredes (desenhados) ---------- */
 const RW = 192, RH = 160, FLOORY = 96;
+/* a sala é desenhada em dobro (HD): o que aparece reduzido (brinquedo, tapete, quadro) não perde pixel do desenho original */
+const HD = 2;
 function wallPaint(g, id, w, h) { if (loPinta(window.LOPAR, g, id, w, h, 0)) return;
   const F = (c, x, y, ww, hh) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); };
   const ST = { rosa: ['#F8C9D6', '#F3B5C6'], listazul: ['#CFE6F7', '#B8D8F0'], listverde: ['#D6F0D8', '#BFE5C3'], listlilas: ['#E6DAFA', '#D3C2F3'] }, DOT = { azul: ['#BFDDF2', '#FFFFFF'], rosab: ['#FAD0DD', '#FFFFFF'] }, BR = { tijolo: ['#C9714F', '#E0D2C0', '#B8603F'], tijbranco: ['#EFEAE4', '#C9C1B6', '#E0D8CE'] }, TB = { tabua: ['#C99A6B', '#BE8D5E', '#D2A675', '#9C6E45'], tabbranca: ['#F1ECE6', '#E6DFD6', '#F8F4EF', '#CFC6BA'] };
@@ -392,7 +394,7 @@ function drawRoad(g, t, w, h, k, wear) { g.imageSmoothingEnabled = false; const 
 const anim = { extra: null };
 let raf = 0;
 function loop() { raf = requestAnimationFrame(loop); const t = performance.now(), s = cur(); if (!s) return; const v = tick(s);
-  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
+  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); g.setTransform(HD, 0, 0, HD, 0, 0); g.imageSmoothingEnabled = false; if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
   if (anim.extra) try { anim.extra(t); } catch (e) {} }
 
 /* ---------- mensagens ---------- */
@@ -424,7 +426,7 @@ function render() { const m = $('main'), s = cur(); if (!m) return; if (!s) { m.
       ${done ? `<button class="btn w" onclick="claimTrip()">✨ Receber ${esc(v.name)} e os presentes</button>` : el >= 30 * 6e4 ? `<button class="btn sec w" onclick="fastTrip()">⏩ Acelerar viagem (ganhos −10%)</button>` : `<div class="mut" style="font-size:12.5px;font-weight:800;text-align:center">O botão de acelerar aparece depois de 30 min de viagem</div>`}</div>`; }
   const hot = k => ({ feed: v.st.fome < 35 || v.st.saude < 40, bath: v.st.higiene < 35, sleep: sleepy() || v.st.energia < 25, play: v.st.feliz < 35 }[k] ? ' hot' : '');
   m.innerHTML = `<div class="row"><div class="sp" style="min-width:0"><input class="name" id="loName" value="${esc(v.name)}" maxlength="16" aria-label="Nome do pet" onchange="rename(this.value)"></div>${coinPill()}<button class="ib" onclick="openShop()" aria-label="Loja">🛍️</button><button class="ib" onclick="toggleSnd()" aria-label="Som">${sndOn() ? '🔊' : '🔇'}</button></div>
-    <div class="room"><canvas id="mainC" width="${RW}" height="${RH}"></canvas>${b ? `<div class="bub">${esc(b)}</div>` : ''}<div class="tag">${md === 'doente' && !busy ? '<span>🤒 Doente</span>' : ''}${v.wear && !busy ? '<span>👕 ' + esc((ROUPAS.find(r => r[0] === v.wear) || [0, ''])[1]) + '</span>' : ''}</div></div>
+    <div class="room"><canvas id="mainC" width="${RW * HD}" height="${RH * HD}"></canvas>${b ? `<div class="bub">${esc(b)}</div>` : ''}<div class="tag">${md === 'doente' && !busy ? '<span>🤒 Doente</span>' : ''}${v.wear && !busy ? '<span>👕 ' + esc((ROUPAS.find(r => r[0] === v.wear) || [0, ''])[1]) + '</span>' : ''}</div></div>
     ${ctrl}
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lvl">Nv ${lv}<div class="tr"><i style="width:${clamp((v.xp - x0) / (x1 - x0) * 100, 0, 100)}%"></i></div><span class="mut" style="font-size:12px">${v.xp - x0}/${x1 - x0} XP</span></div>${bars(v)}${v.st.saude < 70 ? `<div class="bar"><span class="e">❤️‍🩹</span><div class="t">Saúde<div class="tr"><i style="width:${Math.round(v.st.saude)}%;background:var(--c-saude)"></i></div></div></div>` : ''}</div>
     ${busy ? '' : `<div class="acts"><button class="act${hot('feed')}" onclick="openFeed()"><span class="e">🐟</span>Comer</button><button class="act${hot('bath')}" onclick="openBath()"><span class="e">🛁</span>Banho</button><button class="act${hot('sleep')}" onclick="goSleep()"><span class="e">🌙</span>Dormir</button>
@@ -495,10 +497,10 @@ function using(s, it) { if (shopK === 'roupa') return s.wear === it.v; return St
 function drawShop() { const s = tick(cur()), items = itemsOf(shopK), sel = shopSel ? items.find(i => i.id === shopSel) : null, c = CAT.find(x => x.k === shopK);
   const act = sel ? (owned(s, sel) ? (using(s, sel) ? (shopK === 'roupa' ? `<button class="btn sec" onclick="useIt('')">Tirar</button>` : (c.opc ? `<button class="btn sec" onclick="useIt('')">Tirar</button>` : `<span class="chip">Usando</span>`)) : `<button class="btn" onclick="useIt('${sel.id}')">Usar</button>`) : `<button class="btn" onclick="buyIt('${sel.id}')" ${COINS < sel.p ? 'disabled' : ''}>Comprar 🪙${fmt(sel.p)}</button>`) : '';
   $('fShop').innerHTML = `<div class="fhead">${backBtn()}<h2>Loja</h2>${coinPill()}</div><div class="fbody"><div class="tabs">${CAT.map(x => `<button class="${x.k === shopK ? 'on' : ''}" onclick="shopTab('${x.k}')">${x.e} ${x.n}</button>`).join('')}</div>
-    <div class="prev"><canvas id="prevC" width="${shopK === 'roupa' ? 160 : RW}" height="${shopK === 'roupa' ? 110 : RH}"></canvas><div class="pn"><b>${sel ? esc(sel.n) : shopK === 'roupa' ? 'Toca numa roupa pra provar' : 'Toca num item pra ver na sala'}</b>${act}</div></div>
+    <div class="prev"><canvas id="prevC" width="${(shopK === 'roupa' ? 160 : RW) * HD}" height="${(shopK === 'roupa' ? 110 : RH) * HD}"></canvas><div class="pn"><b>${sel ? esc(sel.n) : shopK === 'roupa' ? 'Toca numa roupa pra provar' : 'Toca num item pra ver na sala'}</b>${act}</div></div>
     <div class="grid">${items.map(it => `<button class="it${it.id === shopSel ? ' sel' : ''}" onclick="shopPick('${it.id}')"><canvas data-it="${it.id}" width="48" height="48"></canvas><span class="${owned(s, it) ? 'own' : ''}">${owned(s, it) ? 'Seu' : '🪙' + fmt(it.p)}</span>${using(s, it) ? '<span class="use">usando</span>' : NOVO.has(it.id) && !owned(s, it) ? '<span class="use nv">novo</span>' : ''}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#fShop canvas[data-it]').forEach(cv => thumb(cv, items.find(i => i.id === cv.dataset.it)));
-  const pc = $('prevC').getContext('2d');
+  const pc = $('prevC').getContext('2d'); pc.setTransform(HD, 0, 0, HD, 0, 0); pc.imageSmoothingEnabled = false;
   anim.extra = t => { pc.imageSmoothingEnabled = false; if (shopK === 'roupa') { pc.fillStyle = '#FFE3EC'; pc.fillRect(0, 0, 160, 110); pc.fillStyle = '#F8C9D6'; for (let x = 0; x < 160; x += 16) pc.fillRect(x, 0, 8, 80); pc.fillStyle = '#E9B98A'; pc.fillRect(0, 80, 160, 30); drawPet(pc, 'idle', 80, 104, 1.3, t, sel ? sel.v : s.wear); }
     else { const room = Object.assign({}, s.room); if (sel) room[shopK] = sel.v; drawRoom(pc, room, t, { mode: 'idle', wear: s.wear }); } }; }
 function thumb(cv, it) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const go = () => { g.clearRect(0, 0, 48, 48);
