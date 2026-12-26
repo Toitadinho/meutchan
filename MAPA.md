@@ -154,3 +154,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 93 + APK 1.3.2 (versionCode 40)
 - **Encontro surpresa**: `enVigia` (`js/recursos/potinho-encontro-metas.js`) põe a pista em Avisos, mostra na tela e chama `Android.placesChanged()` pro serviço ler na hora. No Android, `Extras.pistas` usa a cópia guardada (`encJ`), anota cada pista avisada em `pistaOk` e avisa também a hora do encontro (vale do APK 1.3.2 em diante; `Android.pistasOk`). Testes: `t7/enc93.py` e `rb` (`mvn -o -q test -Dtest=EncTest`).
+
+## Web 94
+- Fazenda: quarto canteiro do começo (`CANT[4]`, obra `cant5`, irrigador `irr4`). `rocaL()` diz em qual roça a pessoa tá e os botões de plantar, regar e colher tudo valem só pra ela, na horta de baixo também. Teste: `t7/horta94.py`.

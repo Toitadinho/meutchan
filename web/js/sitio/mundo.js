@@ -36,7 +36,7 @@ bloq(0, 0, W - 1, 5);
 
 /* ---------- roça: 3 canteiros de 4 × 5 ---------- */
 const CANT = [{ x: 3, y: 21 }, { x: 8, y: 21 }, { x: 3, y: 28, preco: 350 }], LOTES = [];
-CANT[2] = { x: 8, y: 27, preco: 350 }; CANT[3] = { x: 30, y: 30 }; /* horta de baixo: 7 × 4, abre na obra cant4 */
+CANT[2] = { x: 8, y: 27, preco: 350 }; CANT[3] = { x: 30, y: 30 }; /* horta de baixo: 7 × 4, abre na obra cant4 */ CANT[4] = { x: 3, y: 27 }; /* quarto canteiro do começo, obra cant5. Canteiro novo vai sempre no fim: a ordem dos lotes é o que fica salvo */
 CANT.forEach((c, k) => { for (let j = 0; j < (k > 1 ? 4 : 5); j++) for (let i = 0; i < (k === 3 ? 7 : 4); i++) LOTES.push({ x: c.x + i, y: c.y + j, k }); });
 const loteEm = (x, y) => LOTES.findIndex(l => l.x === x && l.y === y);
 
