@@ -126,3 +126,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/conteudo/palavras.js` (`PALAVRAS`): palavras do Desenha & Adivinha e da forca, separadas por `|`. 34 categorias, umas 2500 palavras com as antigas. Só letra, espaço e hífen; sem repetir entre categorias. `gtSorteia(k)` não repete até acabar a categoria (`S.gtU` guarda o NÚMERO da palavra: só acrescentar no fim).
 - `js/conteudo/area-hot-2.js`: segunda leva do Verdade ou desafio (77 verdades e 77 desafios por nível no total). Também só acrescentar no fim (`S.vdU`).
 - Teste: `t7/pal88.py`.
+
+## Web 89: casa da Lontrinha, status mais rápidos e corrida do Tchamagotchi
+- Casa: tudo gerado por `t7/lo2/gera.py` (`moveis.py` = móveis, `papel.py` = paredes e chãos, `kit.py` = pincéis e paletas tiradas dos móveis originais) → `lo/decor2.png` (móveis de número 200 pra cima), `lo/papel.png` (pedaços que se repetem) e `lo/casa-itens.js` (nomes, preços, caixas). Depois de publicado, só acrescentar no FIM, senão o que já foi comprado troca de desenho; imagem mudada = nome de arquivo novo. Três lugares novos na sala: `room.quadro`, `room.canto`, `room.topo` ('' = vazio), sempre em escala 1. Porta com escala `PORTA`. Estilo: 5 a 6 tons por material, luz de cima à esquerda, sombra fria, linha interna escura; muita peça é o desenho original com outra rampa de cor.
+- Regra da sala: nada em cima de nada. Quadro e tapeçaria acham lugar sozinhos (`pendurados` em lo/lontra.js); testes `t7/sobrepoe89.py` (pares) e `t7/salas89.py` (40 mil salas cheias). Rodar os dois ao criar item novo.
+- Status: `RATE` (lo/lontra.js) = `R8` (js/pet/lontra.js) = Pet.java. Saúde só cai pelas horas em que algo ficou zerado.
+- Corrida: `CV`, `CP`, `CG` em pet.html; teste `t7/corrida89.py`. Casa: `t7/casa89.py`, `t7/loja89.py`.

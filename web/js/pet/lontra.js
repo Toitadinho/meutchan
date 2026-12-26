@@ -38,10 +38,10 @@
   setInterval(() => { if (loaded && cur === 'lontra') push(); }, 1500);
 
   /* ---------- avisos do pet: necessidades e mensagens fofas (pra quem tá com o app aberto e pro outro) ---------- */
-  const R8 = { awake: { fome: 5, energia: 3.5, higiene: 3, feliz: 4 }, sleep: { fome: 1.5, energia: -12.5, higiene: 1, feliz: 0 } };
-  function loNow(l) { const s = JSON.parse(JSON.stringify(l)), now = Date.now(); if (s.trip) return s; let t = s.lt || now; const dec = (r, h) => Object.keys(r).forEach(k => { s.st[k] = Math.max(0, Math.min(100, s.st[k] - r[k] * h)); });
+  const R8 = { awake: { fome: 10, energia: 6.5, higiene: 6, feliz: 8 }, sleep: { fome: 2.5, energia: -12.5, higiene: 1.5, feliz: 0 } };
+  function loNow(l) { const s = JSON.parse(JSON.stringify(l)), now = Date.now(); if (s.trip) return s; let t = s.lt || now; let zh = 0; const dec = (r, h) => { ['fome', 'higiene', 'energia'].forEach(k => { if (r[k] > 0) zh += Math.max(0, h - s.st[k] / r[k]); }); Object.keys(r).forEach(k => { s.st[k] = Math.max(0, Math.min(100, s.st[k] - r[k] * h)); }); };
     if (s.sleep) { const e = Math.min(now, s.sleep.until); if (e > t) { dec(R8.sleep, (e - t) / 36e5); t = e; } if (now >= s.sleep.until) s.sleep = null; } if (!s.sleep && now > t) dec(R8.awake, (now - t) / 36e5);
-    const z = ['fome', 'higiene', 'energia'].filter(k => s.st[k] <= 0).length; if (z) s.st.saude = Math.max(0, (s.st.saude || 100) - 5 * z * Math.max(0, (now - (l.lt || now)) / 36e5)); return s; }
+    if (zh > 0) s.st.saude = Math.max(0, (s.st.saude == null ? 100 : s.st.saude) - 5 * zh); return s; }
   window.loNow = loNow;
   const CUTE = ['Amo morar com vocês dois 💗', 'Vocês são os melhores donos do mundo! 🦦', 'Tô com saudade de vocês, vem me ver?', 'Sabia que lontras dormem de mãos dadas? Igual vocês 💞', 'Bora brincar um pouquinho? 🎮', 'Hoje eu acordei muito feliz por ter vocês ✨', 'Quando a gente viaja de novo? 🚗', 'Mandei um beijinho de lontra pra vocês 😘'];
   function loAlerts() { const l = S.lontra; if (!l || l.v !== 2) return; const v = loNow(l), now = Date.now(), n = l.name || 'Lontrinha', h = new Date().getHours(), al = Object.assign({}, l.al || {}); let msg = null, key = null;
