@@ -157,3 +157,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 94
 - Fazenda: quarto canteiro do começo (`CANT[4]`, obra `cant5`, irrigador `irr4`). `rocaL()` diz em qual roça a pessoa tá e os botões de plantar, regar e colher tudo valem só pra ela, na horta de baixo também. Teste: `t7/horta94.py`.
+
+## Web 95
+- **Encontro surpresa** saiu de `potinho-encontro-metas.js` e mora em `js/recursos/encontro.js` (formato do `S.enc` no topo do arquivo). Novo: ideias prontas, contagem, pista na hora (`ex`), pista vista (`vs`), palpites (`pa`), rolou ou não (`fim`), avaliação dos dois (`av`), placar, histórico com detalhe e levar pra Nossa História (`hs`). `enVigia` também pergunta se rolou 2 h depois. Teste: `t7/enc95.py`.
