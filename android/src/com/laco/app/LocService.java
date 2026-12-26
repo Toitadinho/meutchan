@@ -112,6 +112,7 @@ public class LocService extends Service implements LocationListener, Runnable {
         PowerManager.WakeLock wl = null; try { wl = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "meutchan:poll"); wl.acquire(30000); } catch (Exception e) { }
         try {
             if (c.optString("uid").length() > 0) {
+                Extras.pistas(this, System.currentTimeMillis());
                 boolean paused = sp.getBoolean("paused", false);
                 ensureListening(!paused);
                 if (paused) { if (!pubPaused) { patchLoc(c, new JSONObject().put("paused", true).put("ts", System.currentTimeMillis())); pubPaused = true; } }
@@ -267,7 +268,7 @@ public class LocService extends Service implements LocationListener, Runnable {
             long gn = po.optLong("gNew"), gs = sp.getLong("gSeen", -1); if (gn > gs) { if (gs >= 0) PartnerNotif.alert(this, 17, "Desenha & Adivinha", name + " te mandou um desenho pra adivinhar"); ed.putLong("gSeen", gn); }
             /* eventos gerais: pedidos, datas, listas, história, lugares, roleta, Deep Talk, forca, desenho */
             try { JSONArray ev = po.optJSONArray("ev"); long es = sp.getLong("evSeen", -1), mx = es;
-                if (ev != null) for (int k = 0; k < ev.length(); k++) { JSONObject e = ev.getJSONObject(k); long at = e.optLong("at"); if (at <= es) continue; if (at > mx) mx = at;
+                if (ev != null) for (int k = 0; k < ev.length(); k++) { JSONObject e = ev.getJSONObject(k); long at = e.optLong("at"); if (at <= es) continue; if (at > mx) mx = at; if ("encontro".equals(e.optString("k"))) placesDirty = true;
                     if (es >= 0 && now - at < 6 * 3600000L) { if (bg && "beat".equals(e.optString("k")) && now - at < 10 * 60000L && !PartnerNotif.quiet(this)) beat(e.optInt("n", 6)); PartnerNotif.alert(this, 30 + (Math.abs(e.optString("k").hashCode()) % 40), e.optString("t", "Meu Tchan"), e.optString("b"), PartnerNotif.groupOfEv(e.optString("k")), PartnerNotif.goOf(e.optString("k"))); } }
                 if (mx != es || es < 0) ed.putLong("evSeen", mx < 0 ? 0 : mx); } catch (Exception x) { } }
         } catch (Exception e) { }

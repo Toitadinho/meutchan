@@ -151,3 +151,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
   - `dados.js`: 9 plantas novas. Os minutos também estão em `hoje-semana-mes.js` e `Pet.java` (o widget só conta as novas no próximo APK).
   - Desenhos novos: `t7/bichos92.py` acrescenta em `arte.js`. Testes: `t7/uif92.py`, `t7/sit2.py`, mapa inteiro em `t7/mapa_sitio.py`.
   - Filhotes (`FILHO`, `nasce`, `cresceB`, `S.reb[id].fil`, `S.nas`), andar a cavalo (`monta`/`desce`, `eu.cav`, vai pro par em `fzPos.cv`, folhas `mont_1..5`), concurso semanal (`conc()`, `S.conc`, tema e rivais saem do número da semana) e produtos (queijo, manteiga, novelo, manta, travesseiro em `FEITO`). Teste: `t7/vida92.py`.
+
+## Web 93 + APK 1.3.2 (versionCode 40)
+- **Encontro surpresa**: `enVigia` (`js/recursos/potinho-encontro-metas.js`) põe a pista em Avisos, mostra na tela e chama `Android.placesChanged()` pro serviço ler na hora. No Android, `Extras.pistas` usa a cópia guardada (`encJ`), anota cada pista avisada em `pistaOk` e avisa também a hora do encontro (vale do APK 1.3.2 em diante; `Android.pistasOk`). Testes: `t7/enc93.py` e `rb` (`mvn -o -q test -Dtest=EncTest`).

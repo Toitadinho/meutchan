@@ -35,6 +35,16 @@
     const o = { id: F.id || nid(), by: my(), t: F.t, pl: F.pl, x: F.x, d: F.d, h: F.h, ps, at: Date.now() }; S.enc = A('enc').filter(x => x.id !== o.id).concat(o).slice(-40); save(); closeModal(); render(); toast(F.id ? 'Surpresa atualizada' : 'Marcado! Segredo guardado'); if (!F.id) pingEv('encontro', me() + ' tá planejando uma surpresa', 'Guarda ' + fE(o) + '. As pistas vão chegando no app'); };
   window.enDel = id => ask('Cancelar essa surpresa?', false, () => { S.enc = A('enc').filter(x => x.id !== id); save(); render(); });
 
+  /* pista que chegou: entra em Avisos, avisa na tela se o app tá aberto e acorda o serviço do Android pra ele notificar na hora.
+     encF = { pista: 1 } já contadas neste celular. pistasOk() = APK 1.3.2 em diante, que já avisa até sem internet */
+  let encSig = null; const chama = () => { try { window.Android && Android.placesChanged && Android.placesChanged(); } catch (e) {} };
+  window.enVigia = () => { if (window.CLOUD && !S.paired) return; const now = Date.now(), V = A('enc').filter(e => e.by !== my()), sig = JSON.stringify(V.map(e => [e.id, e.d, e.h, e.ps])); if (sig !== encSig) { encSig = sig; if (V.length) chama(); }
+    const f = S.encF = S.encF || {}; let novo = 0; V.forEach(e => { const T = e.ps.map((p, i) => ({ k: e.id + ':' + (p.id || i) + ':' + p.at, at: p.at, t: 'Nova pista do encontro surpresa', b: 'Pista ' + (i + 1) + ' de ' + e.ps.length })).concat({ k: e.id + ':h:' + tE(e), at: tE(e), h: 1, t: 'Chegou a hora do encontro surpresa', b: 'Abre pra ver o que é' });
+      T.forEach(x => { if (x.at > now || f[x.k]) return; f[x.k] = 1; novo = 1; if (now - x.at > 864e5) return; if (window.feedAdd) feedAdd('them', 'pista', x.t, x.at, x.b); if (now - x.at > 6 * 36e5) return; chama();
+        if (!document.hidden) { if (now - x.at < 6e5) { toast(x.h ? 'Chegou a hora! Abre o encontro surpresa' : 'Chegou uma pista do encontro surpresa'); P('pop'); } } else if (x.h && now - x.at < 36e5 && window.Android && !Android.pistasOk && Android.notifySimple) try { Android.notifySimple('Chegou a hora! 💜', 'Abre pra ver qual é a surpresa'); } catch (e) {} }); });
+    if (novo) { const K = Object.keys(f); if (K.length > 200) K.slice(0, K.length - 200).forEach(k => delete f[k]); save(); render(); } };
+  setInterval(() => { try { enVigia(); } catch (e) {} }, 15000); setTimeout(() => { try { enVigia(); } catch (e) {} }, 6000);
+
   /* ---------- metas ---------- */
   const KD = { grana: ['Economia', 'cofre', 'R$'], viagem: ['Viagem', 'aviao', 'R$'], outra: ['Outra', 'trophy', ''] }, tot = m => (m.L || []).reduce((a, x) => a + x.v, 0);
   const fm = (m, v) => { const n = (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: m.k !== 'outra' && v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return m.k === 'outra' ? n + (m.u ? ' ' + m.u : '') : 'R$ ' + n; }, num = s => { s = String(s).replace(/[^\d.,-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return parseFloat(s) || 0; };
@@ -61,6 +71,6 @@
   .me-b{position:relative;height:18px;border-radius:10px;background:color-mix(in srgb,#2BB57E 16%,transparent);overflow:hidden}.me-b i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#7FDDA9,#1FA36B);transition:width .6s}.me-b u{position:absolute;top:5px;bottom:5px;width:2px;background:rgba(255,255,255,.75)}.me-w{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--mut)}.me-f{font-size:14px;font-weight:900}.me-ok{background:#DDF3E4;color:#1C6B40;border-radius:14px;padding:11px;text-align:center;font-weight:900;font-size:14.5px}
   .me-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.me-k button{border:2px solid var(--line);background:none;color:var(--fg);border-radius:18px;padding:12px 4px;font-family:inherit;font-weight:900;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:6px}.me-k .on{border-color:var(--pri);background:var(--soft);color:var(--pri2)}.me-l{max-height:40vh;overflow-y:auto}.me-l div{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:14.5px;font-weight:800;border-bottom:1px solid var(--line)}.me-l small{display:block;font-size:12.5px;color:var(--mut)}.me-l b{color:#1C8A5C}.me-l .n{color:#D23A3A}` }));
   const D = { encontro: dEnc, metas: dMet }, oR = window.renderExtra2; window.renderExtra2 = function () { const r = oR ? oR.apply(this, arguments) : null; try { D[cur] && D[cur](); } catch (e) { window.logErr && logErr(cur, e); } return r; };
-  /* pista que chega com o app aberto */
-  let kE = ''; setInterval(() => { try { const k = A('enc').map(e => e.id + got(e).length + (tE(e) <= Date.now())).join(); if (kE && k !== kE) { if (enDot()) toast('Chegou uma pista nova'); render(); } kE = k; } catch (e) {} }, 20000);
+  /* redesenha quando a pista abre (o aviso é da enVigia) */
+  let kE = ''; setInterval(() => { try { const k = A('enc').map(e => e.id + got(e).length + (tE(e) <= Date.now())).join(); if (kE && k !== kE) render(); kE = k; } catch (e) {} }, 20000);
 })();
