@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="91">
+<meta name="mt-web" content="92">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -2821,7 +2821,8 @@ if (S.logged && S.paired) render();
       if ((d.k === 'rec' || d.k === 'recS') && window.pingEv) pingEv('recorde', who + ' passou teu recorde ' + (d.k === 'rec' ? '' : 'da semana ') + 'no ' + x + ': ' + String(d.v || '').slice(0, 20), 'Bora dar o troco? 😏', 0);
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
-      S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
+      /* chegou coisa do par depois que a tela da lontra leu o estado (d.b)? junta em vez de passar por cima */
+      S.lontra = d.b && S.lontra && window.mtM3 && JSON.stringify(d.b) !== JSON.stringify(S.lontra) ? mtM3(d.b, d.s, S.lontra) : d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
       const gx = Math.max(0, Math.min(10, Math.round(Number(d.gx) || 0))); if (gx) { if (S.gx) { S.gx.tok = (S.gx.tok || 0) + gx; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + gx; }
       save(); push(true); try { window.renderPetBits && renderPetBits(); } catch (x) {}
     }
@@ -3091,12 +3092,16 @@ if (S.logged && S.paired) render();
   /* menstruações = sequências de dias com fluxo (aceita 1 dia de folga no meio) */
   function periods() { const ds = bleedDays(), out = []; ds.forEach(k => { const l = out[out.length - 1]; if (l && diff(l.e, k) <= 2) l.e = k; else out.push({ s: k, e: k }); }); return out; }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  function stats() { const ps = periods(), cfg = C().cfg, cyc = [];
-    for (let i = 1; i < ps.length; i++) { const n = diff(ps[i - 1].s, ps[i].s); if (n >= 15 && n <= 60) cyc.push(n); }
+  const med = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  /* duração do ciclo: mediana dos últimos 6 (um mês fora do comum não puxa a conta). Intervalo de quase dois ciclos = mês que ficou sem registro: divide em vez de virar um ciclo gigante */
+  function stats() { const ps = periods(), cfg = C().cfg, cyc = [], bruto = []; let pulos = 0;
+    for (let i = 1; i < ps.length; i++) { const n = diff(ps[i - 1].s, ps[i].s); if (n >= 15 && n <= 130) bruto.push(n); }
+    const curtos = bruto.filter(n => n <= 45), ref = curtos.length ? med(curtos) : (+cfg.len || 28);
+    bruto.forEach(n => { const k = n >= 1.75 * ref ? Math.round(n / ref) : 1; if (k > 1) pulos += k - 1; if (n / k >= 15 && n / k <= 60) for (let i = 0; i < k; i++) cyc.push(n / k); });
     const lc = cyc.slice(-6), lp = ps.slice(-6).filter((p, i, a) => i < a.length - 1 || diff(p.e, today()) > 1).map(p => diff(p.s, p.e) + 1).filter(n => n <= 12);
-    const len = lc.length ? Math.round(avg(lc)) : (+cfg.len || 28), per = lp.length ? Math.round(avg(lp)) : (+cfg.per || 5);
+    const fixo = !!cfg.fixo, len = !fixo && lc.length ? Math.round(med(lc)) : (+cfg.len || 28), per = lp.length ? Math.round(avg(lp)) : (+cfg.per || 5);
     const sd = lc.length >= 3 ? Math.sqrt(avg(lc.map(x => (x - avg(lc)) ** 2))) : 0;
-    return { ps, cyc, len, per, sd, irr: sd > 4, last: ps[ps.length - 1] || null }; }
+    return { ps, cyc, fixo, pulos, len, per, sd, irr: !fixo && sd > 4, last: ps[ps.length - 1] || null }; }
   /* previsão: menstruações futuras, ovulação ~14 dias antes de cada uma, janela fértil 5 dias antes até 1 depois */
   function model() { const st = stats(), t = today(); if (!st.last) return Object.assign(st, { next: null, marks: {} });
     let next = add(st.last.s, st.len); const inPer = diff(st.last.e, t) <= 1 && diff(st.last.s, t) < st.per + 3 && flowOf(st.last.e) > 0 && diff(st.last.s, t) >= 0;
@@ -3155,8 +3160,12 @@ if (S.logged && S.paired) render();
   function mimo() { const own = iAmOwner(), on = nm(owner()), L = C().mimo.filter(x => x && diff(kOf(new Date(x.at)), today()) <= 2).slice(-4).reverse();
     return `<div class="cy-mimo"><b class="cy-mh">${own ? 'Pedir mimo pro ' + nm(S.them) : 'Mandar mimo pra ' + on}</b><div class="cy-mg">${MIMOS.map(([k, e, t]) => `<button onclick="cyMimo('${k}')"><span>${mtEmo(e, 28)}</span>${t}</button>`).join('')}</div>
       ${L.length ? `<div class="cy-ml">${L.map(x => { const m = MIMOS.find(y => y[0] === x.k) || ['', '💗', x.t]; return `<span>${m[1]} ${x.by === S.me ? 'Você' : nm(x.by)} ${x.t === 'pede' ? 'pediu' : 'mandou'} ${esc(m[2].toLowerCase())} · ${new Date(x.at).toLocaleDateString('pt-BR', { weekday: 'short' })} ${new Date(x.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; }).join('')}</div>` : ''}</div>`; }
+  /* mostra a conta aberta, pra dar pra conferir */
+  function conta(M) { const px = M.late ? M.starts[2] : M.starts[1], ov = add(px, -14);
+    return `<div class="cy-hist"><b>Como essa conta é feita</b><span>Última menstruação <em>${ddmm(M.last.s)}</em> + ciclo de <em>${M.len} dias</em></span><span>${M.late ? 'Como atrasou, conto a próxima a partir de amanhã. A seguinte' : 'Próxima menstruação'}: <em>${ddmm(px)}</em></span><span>Ovulação, 14 dias antes: <em>${ddmm(ov)}</em></span><span>Janela fértil: <em>${ddmm(add(ov, -5))} a ${ddmm(add(ov, 1))}</em></span>${M.pulos ? `<span>${M.pulos === 1 ? 'Um mês parece ter ficado' : M.pulos + ' meses parecem ter ficado'} sem registro, então não conto o intervalo inteiro como um ciclo só.</span>` : ''}<span class="mut">Data ou duração errada? ${iAmOwner() ? 'Corrige o dia no calendário ou fixa a duração na engrenagem.' : nm(owner()) + ' corrige no celular dela, no calendário ou na engrenagem.'}</span></div>`; }
   function info(M) { if (!M.last) return ''; const own = iAmOwner();
-    return `<div class="cy-st"><div><b>${M.len}</b><small>dias de ciclo${M.cyc.length ? ' (média)' : ''}</small></div><div><b>${M.per}</b><small>dias de menstruação</small></div><div><b>${M.ps.length}</b><small>${M.ps.length === 1 ? 'ciclo registrado' : 'ciclos registrados'}</small></div></div>
+    return `<div class="cy-st"><div><b>${M.len}</b><small>dias de ciclo${M.fixo ? ' (fixado)' : M.cyc.length ? ' (típico)' : ''}</small></div><div><b>${M.per}</b><small>dias de menstruação</small></div><div><b>${M.ps.length}</b><small>${M.ps.length === 1 ? 'ciclo registrado' : 'ciclos registrados'}</small></div></div>
+      ${conta(M)}
       ${M.irr ? '<div class="cy-warn">Os ciclos têm variado bastante, então a previsão é uma faixa aproximada.</div>' : ''}
       ${M.ps.length > 1 ? `<div class="cy-hist"><b>Últimas menstruações</b>${M.ps.slice(-5).reverse().map((p, i, a) => `<span><em>${ddmm(p.s)}</em> ${diff(p.s, p.e) + 1} dias${a[i + 1] ? ' · ciclo de ' + diff(a[i + 1].s, p.s) + ' dias' : ''}</span>`).join('')}</div>` : ''}
       <small class="cy-mini">${own ? (share() === 'tudo' ? nm(S.them) + ' vê a fase, as previsões, teus sintomas e humor.' : nm(S.them) + ' vê a fase e as previsões. Teus sintomas, humor e notas ficam só no teu celular.') + ' Dá pra mudar na engrenagem.' : 'É uma estimativa pelo calendário: não serve como método pra evitar gravidez.'}</small>`; }
@@ -3199,10 +3208,11 @@ if (S.logged && S.paired) render();
       <div class="cy-sl">De quem é o ciclo</div><div class="cy-fl cy-2">${[S.me, S.them].map(n => `<button class="${owner() === n ? 'on' : ''}" onclick="cyOwner('${esc(n)}')">${esc(n)}</button>`).join('')}</div>
       ${own ? `<div class="cy-sl">O que o ${nm(S.them)} vê</div><div class="cy-fl cy-2"><button class="${share() === 'fase' ? 'on' : ''}" onclick="cyShare('fase');cyCfg()">Só fase e previsões</button><button class="${share() === 'tudo' ? 'on' : ''}" onclick="cyShare('tudo');cyCfg()">Tudo, com sintomas e humor</button></div>
       <div class="cy-sl">Avisos pro ${nm(S.them)}</div><div class="cy-fl cy-2"><button class="${cf.avisa !== false ? 'on' : ''}" onclick="cyAvisa(true)">Avisar</button><button class="${cf.avisa === false ? 'on' : ''}" onclick="cyAvisa(false)">Não avisar</button></div><small class="cy-mini">Quando a menstruação começa, 2 dias antes da próxima e quando atrasar.</small>
-      <div class="cy-sl">Antes de ter 2 ciclos registrados, usar</div><div class="cy-two"><label class="cy-lab">Ciclo<select onchange="cyNum('len',this.value)">${Array.from({ length: 21 }, (_, i) => 21 + i).map(n => `<option ${n === (+cf.len || 28) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label><label class="cy-lab">Menstruação<select onchange="cyNum('per',this.value)">${Array.from({ length: 8 }, (_, i) => 2 + i).map(n => `<option ${n === (+cf.per || 5) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label></div>` : ''}`;
+      <div class="cy-sl">Duração do ciclo</div><div class="cy-fl cy-2"><button class="${!cf.fixo ? 'on' : ''}" onclick="cyFixo(false)">Calcular pelos registros</button><button class="${cf.fixo ? 'on' : ''}" onclick="cyFixo(true)">Usar sempre o número abaixo</button></div><small class="cy-mini" style="margin:6px 0 10px">${cf.fixo ? 'A previsão usa os dias que você escolher aqui.' : 'Antes de ter 2 menstruações registradas, uso os números abaixo.'}</small><div class="cy-two"><label class="cy-lab">Ciclo<select onchange="cyNum('len',this.value)">${Array.from({ length: 21 }, (_, i) => 21 + i).map(n => `<option ${n === (+cf.len || 28) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label><label class="cy-lab">Menstruação<select onchange="cyNum('per',this.value)">${Array.from({ length: 8 }, (_, i) => 2 + i).map(n => `<option ${n === (+cf.per || 5) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label></div>` : ''}`;
     $('cySh').classList.add('on'); };
   window.cyOwner = n => { C().cfg.owner = n; save(); cyCfg(); draw(); };
   window.cyAvisa = v => { C().cfg.avisa = v; save(); cyCfg(); draw(); };
+  window.cyFixo = v => { const c = C().cfg; if (v && !c.fixo) c.len = Math.max(21, Math.min(41, stats().len)); c.fixo = v ? 1 : 0; save(); cyCfg(); draw(); };
   window.cyNum = (k, v) => { C().cfg[k] = +v; save(); draw(); };
 
   /* aviso pro parceiro 2 dias antes da próxima (sai do celular dela, uma vez por ciclo) */
@@ -5728,6 +5738,7 @@ re2js/build/index.js:
   const somaFz = (b, m, v, o) => { if (!o || !m || !v || typeof o !== 'object') return o; b = b || {}; const n = x => typeof x === 'number' ? x : 0, z = (B, M, V, O, k) => { if (n(M[k]) !== n(B[k]) && n(V[k]) !== n(B[k])) { O[k] = Math.max(0, n(V[k]) + n(M[k]) - n(B[k])); if (!O[k] && O === o.inv) delete O[k]; } };
     ['xp', 'sin'].forEach(k => z(b, m, v, o, k)); [['inv'], ['viz'], ['st', ['col', 'gig', 'tchan']]].forEach(([c, L]) => { if (o[c] && m[c] && v[c]) (L || Object.keys(Object.assign({}, m[c], v[c]))).forEach(k => z(b[c] || {}, m[c], v[c], o[c], k)); }); return o; };
   const junta = (b, m, v, f) => f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
+  window.mtM3 = m3;
   window.mtJunta = (b, m, v) => junta(b, m, v, 'farm');
   const parse = j => { try { return j == null || j === '__' ? null : JSON.parse(j); } catch (e) { return null; } };
   const applyF = (f, v) => { if (inn[f]) inn[f](v); else if (v !== null) S[f] = v; };
@@ -5740,7 +5751,15 @@ re2js/build/index.js:
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
-  let pushT = 0, deNovo = false; const pend = {};
+  let pushT = 0, deNovo = false, pulou = false, relT = 0, falhas = 0; const pend = {};
+  /* o que chega da nuvem entra por aqui. Campo com gravação minha no meio do caminho espera (pulou) e é relido quando ela termina: sem isso a mudança do par ficava perdida só neste celular */
+  function recebeD(d, prim) { let falta = false; SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) { pulou = true; return; } const loc = ser(f);
+      if (MERGE.includes(f) && !prim && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; if (ser(f) !== d[f]) falta = true; return; }
+      const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
+    if (falta) { clearTimeout(pushT); pushT = setTimeout(push, 400); } }
+  /* confere com o servidor: depois de gravação que segurou alguma coisa e quando o app volta pra tela */
+  function rele(ms) { clearTimeout(relT); relT = setTimeout(() => { if (!cid || !navigator.onLine) return; pulou = false; F.getDoc(D('couples', cid)).then(s => { const d = (s.data() || {}).d; if (!d || (s.metadata && s.metadata.fromCache)) return; const muda = SHARED.some(f => d[f] != null && d[f] !== lastC[f] && !pend[f]); if (muda) applyNow(() => recebeD(d, false)); }).catch(() => {}); }, ms); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rele(2500); });
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
   async function push() {
@@ -5748,12 +5767,16 @@ re2js/build/index.js:
     const up = {};
     const mf = [];
     SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (pend[f]) deNovo = true; /* uma gravação por vez: duas juntas podiam desfazer uma à outra */ else if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
-    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
-      F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
+    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (pulou) rele(250); if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
+      /* internet travada: depois de 15 s desiste e tenta de novo, senão o campo ficava preso sem receber nada do par */
+      const prazo = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('demorou')), 15000))]);
+      prazo(F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
         mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
-        tx.update(D('couples', cid), w); return res; })
-      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
-      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
+        tx.update(D('couples', cid), w); return res; }))
+      .then(res => { falhas = 0; unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .catch(e => { unp(); console.warn('merge', e); falhas++; /* tenta de novo juntando (volta a base de antes). Só na quarta falha grava por cima, pra não perder o que é meu */
+        if (falhas < 4) { mf.forEach(([f, b]) => { lastC[f] = b; }); clearTimeout(pushT); pushT = setTimeout(push, 1500 * falhas); if (pulou) rele(1000); return; }
+        falhas = 0; const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
     if (up['d.places'] && window.Android && Android.placesChanged) { setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 1500); }
     if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
@@ -5785,9 +5808,7 @@ re2js/build/index.js:
         if (c.start && !(c.d && c.d.start)) S.start = c.start;
         const d = c.d || {};
         if (d.places != null && d.places !== lastC.places && window.Android && Android.placesChanged) setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 500);
-        SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) return; const loc = ser(f);
-          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; return; }
-          const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
+        recebeD(d, first);
         { const falta = lastCoins === null || first ? 0 : (S.coins || 0) - lastCoins; /* moedas que ainda não subiram não podem sumir quando chega coisa da nuvem */ lastCoins = c.coins == null ? 30 : c.coins; S.coins = Math.max(0, lastCoins + falta); }
         /* presente único: +2000 moedas do pet (recuperando as que se perderam entre versões). Uma vez por casal, marcado na nuvem. */
         if (!c.bonusPet2000 && !window.__bp2000) { window.__bp2000 = 1; F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).bonusPet2000) return false; tx.update(D('couples', cid), { coins: F.increment(2000), bonusPet2000: Date.now() }); return true; })
@@ -9410,7 +9431,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const I = { cam: MTI.cam, talk: MTI.talk, smile: MTI.smile,
     paw: MTI.paw, leaf: MTI.leaf, cake: MTI.cake, tchan: MTI.tchan,
     check: MTI.check, caps: MTI.caps, star: MTI.star };
-  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300 };
+  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300, cebola: 180, alho: 360, pimenta: 300, pepino: 240, mandioquinha: 720, alhoporo: 600, pimentao_v: 360, pimentao_a: 420, pimentao: 480 };
   function farmNow() { const f = S.farm, n = Date.now(); let r = 0, d = 0; if (!f || !f.plots) return { r, d }; Object.values(f.plots).forEach(p => { if (!p || !MIN[p.c]) return; const g = (p.g || 0) + Math.max(0, Math.min(n, p.wu || 0) - p.t); if (g >= MIN[p.c] * 6e4) r++; else if ((p.wu || 0) <= n) d++; }); return { r, d }; }
   function items() { const L = [], t = kOf(new Date()), a = (i, tx, fn, sub) => L.push({ i, tx, fn, sub });
     const f = (S.fotoDia || {})[t] || {}; if (window.fdIsOpen && fdIsOpen() && !f.me) a('cam', 'Foto do dia', "go('fotodia')", f.them ? them() + ' já mandou' : 'Mostra o que tá fazendo agora');

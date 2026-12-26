@@ -31,7 +31,8 @@
       if ((d.k === 'rec' || d.k === 'recS') && window.pingEv) pingEv('recorde', who + ' passou teu recorde ' + (d.k === 'rec' ? '' : 'da semana ') + 'no ' + x + ': ' + String(d.v || '').slice(0, 20), 'Bora dar o troco? 😏', 0);
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
-      S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
+      /* chegou coisa do par depois que a tela da lontra leu o estado (d.b)? junta em vez de passar por cima */
+      S.lontra = d.b && S.lontra && window.mtM3 && JSON.stringify(d.b) !== JSON.stringify(S.lontra) ? mtM3(d.b, d.s, S.lontra) : d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
       const gx = Math.max(0, Math.min(10, Math.round(Number(d.gx) || 0))); if (gx) { if (S.gx) { S.gx.tok = (S.gx.tok || 0) + gx; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + gx; }
       save(); push(true); try { window.renderPetBits && renderPetBits(); } catch (x) {}
     }

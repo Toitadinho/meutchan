@@ -170,6 +170,7 @@
   const somaFz = (b, m, v, o) => { if (!o || !m || !v || typeof o !== 'object') return o; b = b || {}; const n = x => typeof x === 'number' ? x : 0, z = (B, M, V, O, k) => { if (n(M[k]) !== n(B[k]) && n(V[k]) !== n(B[k])) { O[k] = Math.max(0, n(V[k]) + n(M[k]) - n(B[k])); if (!O[k] && O === o.inv) delete O[k]; } };
     ['xp', 'sin'].forEach(k => z(b, m, v, o, k)); [['inv'], ['viz'], ['st', ['col', 'gig', 'tchan']]].forEach(([c, L]) => { if (o[c] && m[c] && v[c]) (L || Object.keys(Object.assign({}, m[c], v[c]))).forEach(k => z(b[c] || {}, m[c], v[c], o[c], k)); }); return o; };
   const junta = (b, m, v, f) => f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
+  window.mtM3 = m3;
   window.mtJunta = (b, m, v) => junta(b, m, v, 'farm');
   const parse = j => { try { return j == null || j === '__' ? null : JSON.parse(j); } catch (e) { return null; } };
   const applyF = (f, v) => { if (inn[f]) inn[f](v); else if (v !== null) S[f] = v; };
@@ -182,7 +183,15 @@
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
-  let pushT = 0, deNovo = false; const pend = {};
+  let pushT = 0, deNovo = false, pulou = false, relT = 0, falhas = 0; const pend = {};
+  /* o que chega da nuvem entra por aqui. Campo com gravação minha no meio do caminho espera (pulou) e é relido quando ela termina: sem isso a mudança do par ficava perdida só neste celular */
+  function recebeD(d, prim) { let falta = false; SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) { pulou = true; return; } const loc = ser(f);
+      if (MERGE.includes(f) && !prim && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; if (ser(f) !== d[f]) falta = true; return; }
+      const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
+    if (falta) { clearTimeout(pushT); pushT = setTimeout(push, 400); } }
+  /* confere com o servidor: depois de gravação que segurou alguma coisa e quando o app volta pra tela */
+  function rele(ms) { clearTimeout(relT); relT = setTimeout(() => { if (!cid || !navigator.onLine) return; pulou = false; F.getDoc(D('couples', cid)).then(s => { const d = (s.data() || {}).d; if (!d || (s.metadata && s.metadata.fromCache)) return; const muda = SHARED.some(f => d[f] != null && d[f] !== lastC[f] && !pend[f]); if (muda) applyNow(() => recebeD(d, false)); }).catch(() => {}); }, ms); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rele(2500); });
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
   async function push() {
@@ -190,12 +199,16 @@
     const up = {};
     const mf = [];
     SHARED.forEach(f => { const j = ser(f); if (j !== lastC[f]) { if (pend[f]) deNovo = true; /* uma gravação por vez: duas juntas podiam desfazer uma à outra */ else if (MERGE.includes(f) && navigator.onLine) mf.push([f, lastC[f], j]); else { lastC[f] = j; up['d.' + f] = j; } } });
-    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
-      F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
+    if (mf.length) { mf.forEach(([f, , j]) => { lastC[f] = j; pend[f] = (pend[f] || 0) + 1; }); const unp = () => mf.forEach(([f]) => { pend[f] = Math.max(0, (pend[f] || 1) - 1); }), segue = () => { if (pulou) rele(250); if (deNovo) { deNovo = false; clearTimeout(pushT); pushT = setTimeout(push, 50); } };
+      /* internet travada: depois de 15 s desiste e tenta de novo, senão o campo ficava preso sem receber nada do par */
+      const prazo = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('demorou')), 15000))]);
+      prazo(F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const d = (sn.data() || {}).d || {}, w = {}, res = [];
         mf.forEach(([f, b, j]) => { const srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
-        tx.update(D('couples', cid), w); return res; })
-      .then(res => { unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
-      .catch(e => { unp(); console.warn('merge', e); const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
+        tx.update(D('couples', cid), w); return res; }))
+      .then(res => { falhas = 0; unp(); let ch = false; applyNow(() => res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .catch(e => { unp(); console.warn('merge', e); falhas++; /* tenta de novo juntando (volta a base de antes). Só na quarta falha grava por cima, pra não perder o que é meu */
+        if (falhas < 4) { mf.forEach(([f, b]) => { lastC[f] = b; }); clearTimeout(pushT); pushT = setTimeout(push, 1500 * falhas); if (pulou) rele(1000); return; }
+        falhas = 0; const w = {}; mf.forEach(([f, , j]) => { w['d.' + f] = j; }); F.updateDoc(D('couples', cid), w).catch(() => {}); segue(); }); }
     if (up['d.places'] && window.Android && Android.placesChanged) { setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 1500); }
     if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
@@ -227,9 +240,7 @@
         if (c.start && !(c.d && c.d.start)) S.start = c.start;
         const d = c.d || {};
         if (d.places != null && d.places !== lastC.places && window.Android && Android.placesChanged) setTimeout(() => { try { Android.placesChanged(); } catch (e) {} }, 500);
-        SHARED.forEach(f => { if (d[f] == null) return; if (d[f] === lastC[f]) return; if (pend[f]) return; const loc = ser(f);
-          if (MERGE.includes(f) && !first && lastC[f] !== undefined && lastC[f] !== '__' && loc !== lastC[f]) { const merged = junta(parse(lastC[f]), parse(loc), parse(d[f]), f); applyF(f, merged); lastC[f] = d[f]; return; }
-          const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
+        recebeD(d, first);
         { const falta = lastCoins === null || first ? 0 : (S.coins || 0) - lastCoins; /* moedas que ainda não subiram não podem sumir quando chega coisa da nuvem */ lastCoins = c.coins == null ? 30 : c.coins; S.coins = Math.max(0, lastCoins + falta); }
         /* presente único: +2000 moedas do pet (recuperando as que se perderam entre versões). Uma vez por casal, marcado na nuvem. */
         if (!c.bonusPet2000 && !window.__bp2000) { window.__bp2000 = 1; F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).bonusPet2000) return false; tx.update(D('couples', cid), { coins: F.increment(2000), bonusPet2000: Date.now() }); return true; })

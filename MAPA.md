@@ -141,3 +141,13 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Um contra o outro: `js/pet/duelo.js` (`S.duel`, mesclado) e as cenas `velha2`/`jokenpo2` no `pet.html`. Avisos `duVez` e `duFim`. Teste com dois celulares: `t7/duelo91.py`.
 - Avisos: `S.nv[grupo]` = 0 na hora, 1 resumo, 2 só em Avisos (padrões em `GROUPS`, permissoes-privacidade.js) → `nv_<grupo>` no Android (`Extras.nivel`). Tipo novo de aviso: pôr em `groupOfEv` e, se abrir tela própria, em `goOf` (PartnerNotif.java).
 - Widget da Lontrinha: ritmo novo (`Pet.java`) e agora com a roupa que ela tá usando.
+
+## Web 92
+- **Sincronia** (`js/nuvem/sincronizacao.js`): o que chega do par enquanto o meu envio tá no ar não é mais descartado (`recebeD`, `rele`, prazo de 15 s, junta de novo se falhar). A tela da Lontrinha manda a base `b` no `loSave` e o app junta com `mtM3`. Teste: `t7/falhas92.py 8765`.
+- **Ciclo** (`js/recursos/ciclo.js`): duração = mediana dos últimos 6; intervalo de quase 2 ciclos = mês sem registro (`pulos`); `cfg.fixo` fixa a duração; `conta()` mostra a conta aberta. Teste: `t7/ciclo92.py`.
+- **Fazenda** (`js/sitio/`): mapa 94 × 46. Da esquerda pra direita: casa e roça, bichos, riacho e lago, vila, loja, oficina, pedreira e bosque.
+  - `mundo.js`: `CERC` (um cercado por bicho), `CANT[3]` (horta de baixo, 7 × 4), `MINA` (pedras; a ordem é o que fica salvo em `S.pe`), `FOGO`. Árvore de madeira nova vai SEMPRE no fim (ordem salva em `S.tr`).
+  - `jogo.js`: `RACA` (loja de bichos: preço, limite, cores), `S.reb` (comprados), `S.an[id].nm` (nome), `cuidaCerc`, `OFI`/`FEITO` (oficina), `S.ob` (construídos: irrK, coc_X, amp_X, machado, picareta, forno, fogo), `S.cant4`.
+  - `dados.js`: 9 plantas novas. Os minutos também estão em `hoje-semana-mes.js` e `Pet.java` (o widget só conta as novas no próximo APK).
+  - Desenhos novos: `t7/bichos92.py` acrescenta em `arte.js`. Testes: `t7/uif92.py`, `t7/sit2.py`, mapa inteiro em `t7/mapa_sitio.py`.
+  - Filhotes (`FILHO`, `nasce`, `cresceB`, `S.reb[id].fil`, `S.nas`), andar a cavalo (`monta`/`desce`, `eu.cav`, vai pro par em `fzPos.cv`, folhas `mont_1..5`), concurso semanal (`conc()`, `S.conc`, tema e rivais saem do número da semana) e produtos (queijo, manteiga, novelo, manta, travesseiro em `FEITO`). Teste: `t7/vida92.py`.

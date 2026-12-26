@@ -40,12 +40,16 @@
   /* menstruações = sequências de dias com fluxo (aceita 1 dia de folga no meio) */
   function periods() { const ds = bleedDays(), out = []; ds.forEach(k => { const l = out[out.length - 1]; if (l && diff(l.e, k) <= 2) l.e = k; else out.push({ s: k, e: k }); }); return out; }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  function stats() { const ps = periods(), cfg = C().cfg, cyc = [];
-    for (let i = 1; i < ps.length; i++) { const n = diff(ps[i - 1].s, ps[i].s); if (n >= 15 && n <= 60) cyc.push(n); }
+  const med = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  /* duração do ciclo: mediana dos últimos 6 (um mês fora do comum não puxa a conta). Intervalo de quase dois ciclos = mês que ficou sem registro: divide em vez de virar um ciclo gigante */
+  function stats() { const ps = periods(), cfg = C().cfg, cyc = [], bruto = []; let pulos = 0;
+    for (let i = 1; i < ps.length; i++) { const n = diff(ps[i - 1].s, ps[i].s); if (n >= 15 && n <= 130) bruto.push(n); }
+    const curtos = bruto.filter(n => n <= 45), ref = curtos.length ? med(curtos) : (+cfg.len || 28);
+    bruto.forEach(n => { const k = n >= 1.75 * ref ? Math.round(n / ref) : 1; if (k > 1) pulos += k - 1; if (n / k >= 15 && n / k <= 60) for (let i = 0; i < k; i++) cyc.push(n / k); });
     const lc = cyc.slice(-6), lp = ps.slice(-6).filter((p, i, a) => i < a.length - 1 || diff(p.e, today()) > 1).map(p => diff(p.s, p.e) + 1).filter(n => n <= 12);
-    const len = lc.length ? Math.round(avg(lc)) : (+cfg.len || 28), per = lp.length ? Math.round(avg(lp)) : (+cfg.per || 5);
+    const fixo = !!cfg.fixo, len = !fixo && lc.length ? Math.round(med(lc)) : (+cfg.len || 28), per = lp.length ? Math.round(avg(lp)) : (+cfg.per || 5);
     const sd = lc.length >= 3 ? Math.sqrt(avg(lc.map(x => (x - avg(lc)) ** 2))) : 0;
-    return { ps, cyc, len, per, sd, irr: sd > 4, last: ps[ps.length - 1] || null }; }
+    return { ps, cyc, fixo, pulos, len, per, sd, irr: !fixo && sd > 4, last: ps[ps.length - 1] || null }; }
   /* previsão: menstruações futuras, ovulação ~14 dias antes de cada uma, janela fértil 5 dias antes até 1 depois */
   function model() { const st = stats(), t = today(); if (!st.last) return Object.assign(st, { next: null, marks: {} });
     let next = add(st.last.s, st.len); const inPer = diff(st.last.e, t) <= 1 && diff(st.last.s, t) < st.per + 3 && flowOf(st.last.e) > 0 && diff(st.last.s, t) >= 0;
@@ -104,8 +108,12 @@
   function mimo() { const own = iAmOwner(), on = nm(owner()), L = C().mimo.filter(x => x && diff(kOf(new Date(x.at)), today()) <= 2).slice(-4).reverse();
     return `<div class="cy-mimo"><b class="cy-mh">${own ? 'Pedir mimo pro ' + nm(S.them) : 'Mandar mimo pra ' + on}</b><div class="cy-mg">${MIMOS.map(([k, e, t]) => `<button onclick="cyMimo('${k}')"><span>${mtEmo(e, 28)}</span>${t}</button>`).join('')}</div>
       ${L.length ? `<div class="cy-ml">${L.map(x => { const m = MIMOS.find(y => y[0] === x.k) || ['', '💗', x.t]; return `<span>${m[1]} ${x.by === S.me ? 'Você' : nm(x.by)} ${x.t === 'pede' ? 'pediu' : 'mandou'} ${esc(m[2].toLowerCase())} · ${new Date(x.at).toLocaleDateString('pt-BR', { weekday: 'short' })} ${new Date(x.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; }).join('')}</div>` : ''}</div>`; }
+  /* mostra a conta aberta, pra dar pra conferir */
+  function conta(M) { const px = M.late ? M.starts[2] : M.starts[1], ov = add(px, -14);
+    return `<div class="cy-hist"><b>Como essa conta é feita</b><span>Última menstruação <em>${ddmm(M.last.s)}</em> + ciclo de <em>${M.len} dias</em></span><span>${M.late ? 'Como atrasou, conto a próxima a partir de amanhã. A seguinte' : 'Próxima menstruação'}: <em>${ddmm(px)}</em></span><span>Ovulação, 14 dias antes: <em>${ddmm(ov)}</em></span><span>Janela fértil: <em>${ddmm(add(ov, -5))} a ${ddmm(add(ov, 1))}</em></span>${M.pulos ? `<span>${M.pulos === 1 ? 'Um mês parece ter ficado' : M.pulos + ' meses parecem ter ficado'} sem registro, então não conto o intervalo inteiro como um ciclo só.</span>` : ''}<span class="mut">Data ou duração errada? ${iAmOwner() ? 'Corrige o dia no calendário ou fixa a duração na engrenagem.' : nm(owner()) + ' corrige no celular dela, no calendário ou na engrenagem.'}</span></div>`; }
   function info(M) { if (!M.last) return ''; const own = iAmOwner();
-    return `<div class="cy-st"><div><b>${M.len}</b><small>dias de ciclo${M.cyc.length ? ' (média)' : ''}</small></div><div><b>${M.per}</b><small>dias de menstruação</small></div><div><b>${M.ps.length}</b><small>${M.ps.length === 1 ? 'ciclo registrado' : 'ciclos registrados'}</small></div></div>
+    return `<div class="cy-st"><div><b>${M.len}</b><small>dias de ciclo${M.fixo ? ' (fixado)' : M.cyc.length ? ' (típico)' : ''}</small></div><div><b>${M.per}</b><small>dias de menstruação</small></div><div><b>${M.ps.length}</b><small>${M.ps.length === 1 ? 'ciclo registrado' : 'ciclos registrados'}</small></div></div>
+      ${conta(M)}
       ${M.irr ? '<div class="cy-warn">Os ciclos têm variado bastante, então a previsão é uma faixa aproximada.</div>' : ''}
       ${M.ps.length > 1 ? `<div class="cy-hist"><b>Últimas menstruações</b>${M.ps.slice(-5).reverse().map((p, i, a) => `<span><em>${ddmm(p.s)}</em> ${diff(p.s, p.e) + 1} dias${a[i + 1] ? ' · ciclo de ' + diff(a[i + 1].s, p.s) + ' dias' : ''}</span>`).join('')}</div>` : ''}
       <small class="cy-mini">${own ? (share() === 'tudo' ? nm(S.them) + ' vê a fase, as previsões, teus sintomas e humor.' : nm(S.them) + ' vê a fase e as previsões. Teus sintomas, humor e notas ficam só no teu celular.') + ' Dá pra mudar na engrenagem.' : 'É uma estimativa pelo calendário: não serve como método pra evitar gravidez.'}</small>`; }
@@ -148,10 +156,11 @@
       <div class="cy-sl">De quem é o ciclo</div><div class="cy-fl cy-2">${[S.me, S.them].map(n => `<button class="${owner() === n ? 'on' : ''}" onclick="cyOwner('${esc(n)}')">${esc(n)}</button>`).join('')}</div>
       ${own ? `<div class="cy-sl">O que o ${nm(S.them)} vê</div><div class="cy-fl cy-2"><button class="${share() === 'fase' ? 'on' : ''}" onclick="cyShare('fase');cyCfg()">Só fase e previsões</button><button class="${share() === 'tudo' ? 'on' : ''}" onclick="cyShare('tudo');cyCfg()">Tudo, com sintomas e humor</button></div>
       <div class="cy-sl">Avisos pro ${nm(S.them)}</div><div class="cy-fl cy-2"><button class="${cf.avisa !== false ? 'on' : ''}" onclick="cyAvisa(true)">Avisar</button><button class="${cf.avisa === false ? 'on' : ''}" onclick="cyAvisa(false)">Não avisar</button></div><small class="cy-mini">Quando a menstruação começa, 2 dias antes da próxima e quando atrasar.</small>
-      <div class="cy-sl">Antes de ter 2 ciclos registrados, usar</div><div class="cy-two"><label class="cy-lab">Ciclo<select onchange="cyNum('len',this.value)">${Array.from({ length: 21 }, (_, i) => 21 + i).map(n => `<option ${n === (+cf.len || 28) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label><label class="cy-lab">Menstruação<select onchange="cyNum('per',this.value)">${Array.from({ length: 8 }, (_, i) => 2 + i).map(n => `<option ${n === (+cf.per || 5) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label></div>` : ''}`;
+      <div class="cy-sl">Duração do ciclo</div><div class="cy-fl cy-2"><button class="${!cf.fixo ? 'on' : ''}" onclick="cyFixo(false)">Calcular pelos registros</button><button class="${cf.fixo ? 'on' : ''}" onclick="cyFixo(true)">Usar sempre o número abaixo</button></div><small class="cy-mini" style="margin:6px 0 10px">${cf.fixo ? 'A previsão usa os dias que você escolher aqui.' : 'Antes de ter 2 menstruações registradas, uso os números abaixo.'}</small><div class="cy-two"><label class="cy-lab">Ciclo<select onchange="cyNum('len',this.value)">${Array.from({ length: 21 }, (_, i) => 21 + i).map(n => `<option ${n === (+cf.len || 28) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label><label class="cy-lab">Menstruação<select onchange="cyNum('per',this.value)">${Array.from({ length: 8 }, (_, i) => 2 + i).map(n => `<option ${n === (+cf.per || 5) ? 'selected' : ''}>${n}</option>`).join('')}</select><small>dias</small></label></div>` : ''}`;
     $('cySh').classList.add('on'); };
   window.cyOwner = n => { C().cfg.owner = n; save(); cyCfg(); draw(); };
   window.cyAvisa = v => { C().cfg.avisa = v; save(); cyCfg(); draw(); };
+  window.cyFixo = v => { const c = C().cfg; if (v && !c.fixo) c.len = Math.max(21, Math.min(41, stats().len)); c.fixo = v ? 1 : 0; save(); cyCfg(); draw(); };
   window.cyNum = (k, v) => { C().cfg[k] = +v; save(); draw(); };
 
   /* aviso pro parceiro 2 dias antes da próxima (sai do celular dela, uma vez por ciclo) */

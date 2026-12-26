@@ -14,7 +14,7 @@ const movel = (i, al) => { const [sx, sy, w, h, x, y] = caixa(i); g.globalAlpha 
 /* ---------- entrar e sair ---------- */
 let foraEm = null, zFora = 0; const DEC = { on: false, sel: null, cat: 'moveis', arr: null };
 const entra2 = p => { p.casa = 1; p.rota = []; p.ate = 0; p.fim = null; p.a = 'parado'; p.dir = 2; p.x = 5 + (p === ela ? 0 : 1); p.y = CH - 1; p.px = p.x * TS + 8; p.py = p.y * TS + 11; };
-const entrar = () => { if (eu.casa) return; som('porta'); FILA.length = 0; zFora = Z; FX = []; entra2(eu); mede(); $('hud').classList.add('casa'); semUI(); dica('Lar doce lar! Toca em Decorar pra arrumar'); missao('casa'); setPos(); if (DEMO) setTimeout(() => { if (eu.casa && !ela.casa) { entra2(ela); som('porta'); } }, 1800); };
+const entrar = () => { if (eu.casa) return; desce(); som('porta'); FILA.length = 0; zFora = Z; FX = []; entra2(eu); mede(); $('hud').classList.add('casa'); semUI(); dica('Lar doce lar! Toca em Decorar pra arrumar'); missao('casa'); setPos(); if (DEMO) setTimeout(() => { if (eu.casa && !ela.casa) { entra2(ela); som('porta'); } }, 1800); };
 const sair = () => { if (!eu.casa) return; som('porta'); decora(false); (DEMO ? [eu, ela] : [eu]).forEach((p, i) => { if (i && !p.casa) return; p.casa = 0; p.rota = []; p.ate = 0; p.fim = null; p.a = 'parado'; p.x = 9 + i; p.y = 15; p.px = p.x * TS + 8; p.py = p.y * TS + 11; p.dir = 0; }); FX = []; Z = zFora; mede(); cam.x = eu.px; cam.y = eu.py; $('hud').classList.remove('casa'); setPos(); };
 
 /* ---------- desenho ---------- */

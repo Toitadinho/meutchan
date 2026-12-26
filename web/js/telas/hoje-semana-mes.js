@@ -23,7 +23,7 @@
   const I = { cam: MTI.cam, talk: MTI.talk, smile: MTI.smile,
     paw: MTI.paw, leaf: MTI.leaf, cake: MTI.cake, tchan: MTI.tchan,
     check: MTI.check, caps: MTI.caps, star: MTI.star };
-  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300 };
+  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300, cebola: 180, alho: 360, pimenta: 300, pepino: 240, mandioquinha: 720, alhoporo: 600, pimentao_v: 360, pimentao_a: 420, pimentao: 480 };
   function farmNow() { const f = S.farm, n = Date.now(); let r = 0, d = 0; if (!f || !f.plots) return { r, d }; Object.values(f.plots).forEach(p => { if (!p || !MIN[p.c]) return; const g = (p.g || 0) + Math.max(0, Math.min(n, p.wu || 0) - p.t); if (g >= MIN[p.c] * 6e4) r++; else if ((p.wu || 0) <= n) d++; }); return { r, d }; }
   function items() { const L = [], t = kOf(new Date()), a = (i, tx, fn, sub) => L.push({ i, tx, fn, sub });
     const f = (S.fotoDia || {})[t] || {}; if (window.fdIsOpen && fdIsOpen() && !f.me) a('cam', 'Foto do dia', "go('fotodia')", f.them ? them() + ' já mandou' : 'Mostra o que tá fazendo agora');

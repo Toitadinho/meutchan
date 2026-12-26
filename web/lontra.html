@@ -248,7 +248,7 @@ function itemsOf(k) { if (k === 'roupa') return ROUPAS.map(([id, n, p]) => ({ id
 
 /* ---------- estado ---------- */
 let FARM = []; /* comidinhas feitas na fazenda */
-let REM = null, COINS = 0, GOT = false, ME = 'Eu', THEM = 'Amor', PM = '', PT = '';
+let REM = null, BASE = null /* último estado que o app mandou, pra juntar em vez de sobrescrever */, COINS = 0, GOT = false, ME = 'Eu', THEM = 'Amor', PM = '', PT = '';
 const LS = 'mt_lontra2_teste';
 function fresh() { const n = NOW(), own = {}; Object.entries(DEF).forEach(([k, v]) => { own[typeof v === 'number' ? 'd' + v : (k === 'chao' ? 'f' : 'w') + v] = 1; });
   return { v: 2, name: 'Lontrinha', st: { fome: 80, energia: 80, higiene: 80, feliz: 80, saude: 100 }, lt: n, xp: 0, wear: '', own, room: Object.assign({}, DEF), sleep: null, trip: null, games: {}, born: n, al: {}, msgAt: n + 2 * 36e5, log: {} }; }
@@ -271,7 +271,7 @@ const sleepy = () => { const h = new Date().getHours(); return h >= 22 || h < 6;
 function commit(fn, o) { o = o || {}; let s = cur(); if (!s) { toast('Carregando…'); return false; } s = tick(s); const lv0 = lvlOf(s.xp); const r = fn(s); if (r === false) return false;
   if (o.xp) s.xp = (s.xp || 0) + o.xp; if (o.log) { const id = NOW().toString(36) + Math.random().toString(36).slice(2, 5); s.log[id] = { at: NOW(), w: ME, k: o.log, x: o.x || '' }; const ks = Object.keys(s.log).sort((a, b) => s.log[a].at - s.log[b].at); while (ks.length > 90) delete s.log[ks.shift()]; }
   REM = s; const dc = o.dc || 0; COINS = Math.max(0, COINS + dc);
-  if (EMBED) parent.postMessage({ t: 'loSave', s, dc, gx: o.gx || 0 }, '*'); else { try { localStorage.setItem(LS, JSON.stringify({ s, coins: COINS })); } catch (e) {} }
+  if (EMBED) { parent.postMessage({ t: 'loSave', s, b: BASE, dc, gx: o.gx || 0 }, '*'); BASE = JSON.parse(JSON.stringify(s)); } else { try { localStorage.setItem(LS, JSON.stringify({ s, coins: COINS })); } catch (e) {} }
   if (o.log && EMBED) parent.postMessage({ t: 'loEv', k: o.log, x: o.x || '', name: s.name }, '*');
   if (lvlOf(s.xp) > lv0) { setTimeout(() => { sfx('level'); toast('Subiu pro nível ' + lvlOf(s.xp) + '! 🎉'); }, 400); }
   render(); return true; }
@@ -280,7 +280,7 @@ function pay(p) { if (COINS < p) { toast('Moedas insuficientes 🪙'); sfx('hit'
 /* ---------- ponte com o app ---------- */
 window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
   COINS = d.coins || 0; FARM = Array.isArray(d.farm) ? d.farm : []; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; if (d.id) window.LOID = d.id; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
-  const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null;
+  const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null; BASE = REM ? JSON.parse(JSON.stringify(REM)) : null;
   if (!REM && first) { REM = fresh(); parent.postMessage({ t: 'loSave', s: REM, dc: 0 }, '*'); }
   render(); });
 if (EMBED) { parent.postMessage({ t: 'loHello' }, '*'); setTimeout(() => { if (!GOT) parent.postMessage({ t: 'loHello' }, '*'); }, 1500); }
