@@ -69,6 +69,8 @@ public class Bridge {
                 return m.requestPinAppWidget(new android.content.ComponentName(a, k), null, null);
             } catch (Exception e) { return false; } }
         @JavascriptInterface
+        public boolean nivel3() { return true; }
+        @JavascriptInterface
         public String recStart() { return Rec.start(a); }
         @JavascriptInterface
         public String recStop() { return Rec.stop(); }

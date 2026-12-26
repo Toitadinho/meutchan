@@ -129,7 +129,15 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 89: casa da Lontrinha, status mais rápidos e corrida do Tchamagotchi
 - Casa: tudo gerado por `t7/lo2/gera.py` (`moveis.py` = móveis, `papel.py` = paredes e chãos, `kit.py` = pincéis e paletas tiradas dos móveis originais) → `lo/decor2.png` (móveis de número 200 pra cima), `lo/papel.png` (pedaços que se repetem) e `lo/casa-itens.js` (nomes, preços, caixas). Depois de publicado, só acrescentar no FIM, senão o que já foi comprado troca de desenho; imagem mudada = nome de arquivo novo. Três lugares novos na sala: `room.quadro`, `room.canto`, `room.topo` ('' = vazio), sempre em escala 1. Porta com escala `PORTA`. Estilo: 5 a 6 tons por material, luz de cima à esquerda, sombra fria, linha interna escura; muita peça é o desenho original com outra rampa de cor.
-- Sala em dobro (`HD = 2` em lo/lontra.js): `mainC` e `prevC` têm 384×320 e desenham em coordenadas de 192×160; assim brinquedo (escala .5), tapete e quadro reduzido não perdem pixel. Teste `t7/hd90.py`.
 - Regra da sala: nada em cima de nada. Quadro e tapeçaria acham lugar sozinhos (`pendurados` em lo/lontra.js); testes `t7/sobrepoe89.py` (pares) e `t7/salas89.py` (40 mil salas cheias). Rodar os dois ao criar item novo.
 - Status: `RATE` (lo/lontra.js) = `R8` (js/pet/lontra.js) = Pet.java. Saúde só cai pelas horas em que algo ficou zerado.
 - Corrida: `CV`, `CP`, `CG` em pet.html; teste `t7/corrida89.py`. Casa: `t7/casa89.py`, `t7/loja89.py`.
+
+## Web 91 + APK 1.3.1 (versionCode 39): jogos da Lontrinha novos, placar dos dois, avisos em 3 níveis
+- Nitidez: `nitido(canvas, w, h)` em lo/lontra.js dá ao canvas um múltiplo inteiro da medida do desenho (sala = 192×160) e a classe `nit` (redução suave). Sem filtro no desenho: é o pixel original.
+- Roupas: camadas originais em `t7/lo3/orig`; `t7/lo3/veste2.py` monta `lo/roupa/<nome>-p` (parada), `-t` (triste), `-c` (comendo, 2 camadas), `-v` (carro), já vestidas. O rabo é sempre o do quadro e o sapato fica no chão. Mudou desenho depois de publicado = letra nova no nome.
+- Jogos: `lo/jogos.js` (motor de 192 de largura) + `lo/jogos.png` (`t7/lo4/jogos_arte.py`, só acrescentar no fim). `dbg()` de cada jogo existe pros robôs de `t7/robos91.py` (dificuldade e medalhas). Telas: `t7/jogos91.py`, `t7/jogos91b.py`. Golfe continua com as contas em px da tela, só o desenho é em 192.
+- Placar: `S.lontra.games[id].p[uid] = {b,m,k,w,n}` (recorde, medalha, semana, melhor da semana, partidas). `loState` leva `id` (uid). Passou o recorde do outro: `loEv` `rec`/`recS` → aviso `recorde`.
+- Um contra o outro: `js/pet/duelo.js` (`S.duel`, mesclado) e as cenas `velha2`/`jokenpo2` no `pet.html`. Avisos `duVez` e `duFim`. Teste com dois celulares: `t7/duelo91.py`.
+- Avisos: `S.nv[grupo]` = 0 na hora, 1 resumo, 2 só em Avisos (padrões em `GROUPS`, permissoes-privacidade.js) → `nv_<grupo>` no Android (`Extras.nivel`). Tipo novo de aviso: pôr em `groupOfEv` e, se abrir tela própria, em `goOf` (PartnerNotif.java).
+- Widget da Lontrinha: ritmo novo (`Pet.java`) e agora com a roupa que ela tá usando.

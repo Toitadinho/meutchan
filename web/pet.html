@@ -82,7 +82,7 @@ input.f{width:100%;height:46px;border-radius:12px;border:1.5px solid rgba(150,10
 .coins b.go{animation:cpop 1.2s ease-out}
 @keyframes cpop{0%{opacity:1;transform:translateY(6px)}100%{opacity:0;transform:translateY(-14px)}}
 .gm{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:center}
-.gm.g7{align-content:start;overflow:auto;gap:8px}.gm.g7 button{min-height:108px;padding:9px 6px;gap:5px}.gm.g7 canvas{width:46px;height:46px;object-fit:contain}.gm.g7 b{font-size:13px}.gm.g7 button:last-of-type{grid-column:1/3}.gm button{border:3px solid var(--px);border-radius:18px;background:rgba(255,255,255,.28);color:var(--px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;font-family:Silkscreen,monospace;min-height:150px}
+.gm.g7{align-content:start;overflow:auto;gap:8px}.gm.g7 button{min-height:120px;height:auto;padding:9px 6px;gap:4px;grid-auto-rows:auto}.gm.g7 canvas{width:46px;height:40px;object-fit:contain;flex:none}.gm.g7 b{font-size:13px}.gm.g7 button:last-of-type{grid-column:1/3}.gm .du{background:rgba(255,255,255,.5)}.gm .du.vez{background:var(--px)}.gm .du.vez b,.gm .du.vez small{color:#E4ECD2}.gm .du.vez canvas{filter:invert(1)}.gm button{border:3px solid var(--px);border-radius:18px;background:rgba(255,255,255,.28);color:var(--px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;font-family:Silkscreen,monospace;min-height:150px}
 .gm button:active{transform:scale(.97);background:rgba(255,255,255,.45)}.gm canvas{width:72px;height:72px;image-rendering:pixelated}
 .gm b{font-size:14px;line-height:1.15;text-align:center}.gm small{font-size:10px;opacity:.85;text-align:center;line-height:1.3}
 .gm .en{grid-column:1/3;text-align:center;font:400 11px Silkscreen,monospace;color:var(--px);opacity:.85}
@@ -481,7 +481,7 @@ const SHOPFOOD = [['cafe', 'Café', 240, 'cafe', { energia: 35, feliz: 3 }, 'Ene
 const COLORS = PA.COLORS;
 const BGS = PA.BGS;
 const TOYS = PA.TOYS, CAMAS = PA.CAMAS;
-const GAMES = [['velha', 'Jogo da velha', 'Vitória: 20 moedas'], ['jokenpo', 'Pedra, papel...', 'Melhor de 3 · vitória: 15'], ['pegar', 'Pega comida', '2 moedas por comida'], ['martelo', 'Acerta o bichinho', '2 moedas por acerto'], ['memoria', 'Memória', 'Até 20 moedas'], ['corrida', 'Corrida', '1 moeda a cada 20 m'], ['cabo', 'Cabo de guerra', 'Vitória: 20 moedas']];
+const GAMES = [['velha', 'Jogo da velha', 'Vitória: 20 moedas'], ['jokenpo', 'Pedra, papel...', 'Melhor de 3 · vitória: 15'], ['pegar', 'Pega comida', '2 moedas por comida'], ['martelo', 'Toca bichinho', '2 moedas por acerto'], ['memoria', 'Memória', 'Até 20 moedas'], ['corrida', 'Corrida', '1 moeda a cada 20 m'], ['cabo', 'Cabo de guerra', 'Vitória: 20 moedas']];
 function drawIcon(cv, rows, sc, col) { const h = rows.length, w = Math.max(...rows.map(r => r.length)); cv.width = w * sc; cv.height = h * sc; const x = cv.getContext('2d'); x.fillStyle = col || '#1E2A1C'; rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') x.fillRect(i * sc, j * sc, sc, sc); })); }
 
 /* ============ ESTADO ============ */
@@ -508,7 +508,7 @@ const curName = () => node()[0];
 function okToEvolve() { return Object.values(S.st).reduce((a, b) => a + b) / 6 >= 40; }
 
 /* ============ TELA ============ */
-const JOGOS = ['velha', 'jokenpo', 'pegar', 'martelo', 'memoria', 'corrida', 'cabo'];
+const JOGOS = ['velha2', 'jokenpo2', 'velha', 'jokenpo', 'pegar', 'martelo', 'memoria', 'corrida', 'cabo'];
 const W = 44, H = 36, cv = $('scr'); let cell = 7, on = new Uint8Array(W * H);
 let mode = 'pet', posX = 6, dir = 1, hop = 0, flash = 0, A = null, nextBlink = performance.now() + 2500, game = null, sub = null;
 if (S.mDead) mode = 'rip';
@@ -779,7 +779,28 @@ function sceneJokenpo(now) { const g = game; T('Você ' + g.me + ' x ' + g.pet +
   if (!g.res) { const d = (g.pick - g.pp + 3) % 3; g.res = d === 0 ? 'Empate' : d === 1 ? 'Ponto seu!' : 'Ponto dele!'; if (d === 1) g.me++; if (d === 2) g.pet++; g.round++;
     if (g.me === 2 || g.pet === 2) setTimeout(() => { endGame(g.me === 2 ? 'Você ganhou!' : S.name + ' ganhou!', g.me === 2 ? 15 : 3, g.me === 2 ? 15 : 5, () => { if (g.me === 2) S.wins++; }); sub = null; renderUI(); }, 900); }
   T(g.over || g.res, W / 2, 28, 2.2, 'center'); if (g.over) T('toque pra sair', W / 2, 31, 1.5, 'center', 400); }
-window.rpsPick = i => { const g = game; if (!g || g.over || (g.pick >= 0 && performance.now() - g.t0 < 1300)) return; g.pick = i; g.pp = rnd(3); g.t0 = performance.now(); g.res = ''; };
+window.rpsPick = i => { if (mode === 'jokenpo2') return vaiDuelo(i); const g = game; if (!g || g.over || (g.pick >= 0 && performance.now() - g.t0 < 1300)) return; g.pick = i; g.pp = rnd(3); g.t0 = performance.now(); g.res = ''; };
+/* ---------- um contra o outro (js/pet/duelo.js guarda o jogo) ---------- */
+let DU = { velha: { st: 'novo' }, jokenpo: { st: 'novo' }, pv: [0, 0], pj: [0, 0], me: 'Você', them: 'Amor' }, duVi = 0, duT = 0, duPg = '';
+const escH = s => String(s).slice(0, 9).replace(/[<>&"']/g, ''), nmD = s => String(s).slice(0, 8);
+const stDuelo = k => { const v = DU[k], p = k === 'velha' ? DU.pv : DU.pj, x = `Você ${p[0]} x ${p[1]} ${escH(DU.them)}`; return (v.st === 'novo' || v.fim ? 'Começar um jogo' : v.vez ? 'TUA VEZ!' : 'Esperando ' + escH(DU.them)) + '<br>' + x; };
+const falaDu = t => parent.postMessage(t, '*');
+function recebeDuelo(c) { DU = c; const v = DU.jokenpo; if (mode === 'jokenpo2') { if (v.R && v.R.length > duVi && !duT) duT = performance.now(); if (v.R && v.R.length < duVi) { duVi = 0; duT = 0; } } if (mode === 'games' || mode === 'jokenpo2') renderUI(); }
+window.abreDuelo = k => { const v = DU[k]; if (v.st === 'novo' || (v.fim && v.pg) || Date.now() - (v.at || 0) > 36 * 36e5) falaDu({ t: 'dueloNovo', k }); mode = k + '2'; duVi = v.R && !(v.fim && v.pg) ? Math.max(0, v.R.length - (v.fim ? 1 : 0)) : 0; duT = v.fim && !v.pg && k === 'jokenpo' ? performance.now() : 0; sub = k === 'jokenpo' ? 'rps' : null; save(); renderUI(); };
+const vaiDuelo = i => { const k = mode === 'velha2' ? 'velha' : 'jokenpo', v = DU[k]; if (!v.vez || v.fim || duT) return; if (k === 'velha') { v.b[i] = 1; } else v.meu = i; v.vez = false; falaDu({ t: 'dueloVai', k, i }); };
+function pagaDuelo(k) { const v = DU[k]; if (!v.fim || v.pg || duPg === k + v.id) return; duPg = k + v.id; const c = v.fim === 'eu' ? (k === 'velha' ? 20 : 15) : v.fim === 'empate' ? 8 : 5; S.coins += c; S.st.feliz = clamp(S.st.feliz + (v.fim === 'eu' ? 15 : 8)); S.xp++; if (v.fim === 'eu') S.wins++; save(); falaDu({ t: 'dueloPago', k }); toast('+' + c + ' moedas'); }
+const fimTxt = v => v.fim === 'eu' ? 'Você ganhou!' : v.fim === 'empate' ? 'Deu velha!' : nmD(DU.them) + ' ganhou!';
+function sceneVelha2(now) { const v = DU.velha, ox = 7, oy = 4, s = 10; for (let i = 1; i < 3; i++) for (let j = 0; j < 30; j++) { put(ox + i * s, oy + j); put(ox + j, oy + i * s); }
+  (v.b || []).forEach((q, i) => { if (v.linha && v.linha.includes(i) && Math.floor(now / 260) % 2) return; const x = ox + (i % 3) * s + 1, y = oy + Math.floor(i / 3) * s + 2; if (q === 1) icon(FX.cabeca, x, y); if (q === 2) icon(FX.coracao, x, y); });
+  T('Você ' + DU.pv[0] + ' x ' + DU.pv[1] + ' ' + nmD(DU.them), W / 2, 1.6, 1.7, 'center');
+  if (v.fim) { if (!duT) duT = now; if (now - duT > 900) { pagaDuelo('velha'); clearR(3, 14, 38, 9); for (let i = 3; i < 41; i++) { put(i, 14); put(i, 22); } T(fimTxt(v), W / 2, 17.4, 2.3, 'center'); T('toque pra jogar outra', W / 2, 20.4, 1.5, 'center', 400); } } else { duT = 0; T(v.st !== 'jogo' ? 'Arrumando a mesa...' : v.vez ? 'Tua vez!' : 'Esperando ' + nmD(DU.them), W / 2, 35.2, 1.7, 'center', v.vez ? 700 : 400); } }
+function sceneJokenpo2(now) { const v = DU.jokenpo, R = v.R || [], par = nmD(DU.them), vis = R.slice(0, duVi), a = vis.filter(r => r[2] === 1).length, b = vis.filter(r => r[2] === 2).length; T('Você ' + a + ' x ' + b + ' ' + par, W / 2, 3, 2, 'center');
+  if (duT && R[duVi]) { const r = R[duVi], t = (now - duT) / 1200; if (t < 1) { const s = Math.round(Math.sin(t * 18) * 2); icon(FX.pedra, 6, 10 + s); icon(FX.pedra, 26, 10 - s); T(['1', '2', '3'][Math.min(2, Math.floor(t * 3))], W / 2, 24, 3, 'center'); return; }
+    icon(FX[RPS[r[0]]], 6, 10); icon(FX[RPS[r[1]]], 26, 10); T('Você', 12, 22, 1.6, 'center', 400); T(par, 32, 22, 1.6, 'center', 400); T(r[2] === 0 ? 'Empate' : r[2] === 1 ? 'Ponto seu!' : 'Ponto de ' + par, W / 2, 28, 2.2, 'center'); if (t > 2.6) { duVi++; duT = R.length > duVi ? now : 0; } return; }
+  if (v.fim && duVi >= R.length) { pagaDuelo('jokenpo'); icon(FX[v.fim === 'eu' ? 'brilho' : 'coracao'], 18, 9); T(fimTxt(v), W / 2, 21, 2.6, 'center'); T('Placar: ' + DU.pj[0] + ' x ' + DU.pj[1], W / 2, 25, 1.8, 'center', 400); T('toque pra jogar outra', W / 2, 29, 1.5, 'center', 400); return; }
+  if (v.meu >= 0) { icon(FX[RPS[v.meu]], 6, 9); T('?', 32, 14, 6, 'center'); T('Você já jogou.', W / 2, 24, 1.9, 'center', 400); T('Esperando ' + par, W / 2, 27.5, 1.9, 'center'); } else { icon(FX.pedra, 6, 8); icon(FX.pedra, 26, 8); T(v.dele ? par + ' já escolheu!' : 'Melhor de 3', W / 2, 22, 1.9, 'center', 400); T('Escolhe aí embaixo', W / 2, 26, 2, 'center'); } }
+window.__du = () => ({ DU, duVi, mode, OX, OY, cell });
+function clickDuelo(cx, cy) { const k = mode === 'velha2' ? 'velha' : 'jokenpo', v = DU[k]; if (v.fim) { if (v.pg || duPg === k + v.id) { duT = 0; duVi = 0; falaDu({ t: 'dueloNovo', k }); } return; } if (k === 'jokenpo') return; const i = Math.floor((cx - 7) / 10), j = Math.floor((cy - 4) / 10); if (i < 0 || j < 0 || i > 2 || j > 2 || v.b[j * 3 + i]) return; vaiDuelo(j * 3 + i); }
 const FOODK = ['maca', 'pao', 'burger', 'bolo', 'sorvete', 'coxa', 'pizza'];
 function scenePegar(now) { const g = game, dt = (now - g.last) / 1000; g.last = now; const left = Math.max(0, 30 - (now - g.t0) / 1000);
   const el = (now - g.t0) / 1000, k = curKey(), pb = imgBox(k, 11) || { w: 10, h: 11 };
@@ -800,7 +821,7 @@ let pintaErr = 0;
 let fundoT = 0, fundoN = 1, pintouT = 0;
 function paint(now) { requestAnimationFrame(paint); if (now - pintouT < 24) return; pintouT = now; try { pinta(now); } catch (e) { if (!pintaErr++) { console.warn('pet', e); try { refaz(); } catch (x) {} } } }
 function pinta(now) { if (mode !== 'pet' || now - fundoT > 110) { fundo = new Map(); fundoN = 1; fundoT = now; } else fundoN = 0; frente = new Map(); bal = new Map(); giro = 0; on = new Uint8Array(W * H); txt = []; imgs = []; extraPx = []; topPx = [];
-  if (mode === 'pet') scenePet(now); else if (mode === 'rip') sceneRip(now); else if (mode === 'visit') sceneVisit(now); else if (mode === 'stats') sceneStats(); else if (mode === 'games') sceneGames(); else if (mode === 'velha') sceneVelha(); else if (mode === 'jokenpo') sceneJokenpo(now); else if (mode === 'pegar') scenePegar(now); else if (mode === 'martelo') sceneMartelo(now); else if (mode === 'memoria') sceneMemoria(now); else if (mode === 'corrida') sceneCorrida(now); else if (mode === 'cabo') sceneCabo(now);
+  if (mode === 'pet') scenePet(now); else if (mode === 'rip') sceneRip(now); else if (mode === 'visit') sceneVisit(now); else if (mode === 'stats') sceneStats(); else if (mode === 'games') sceneGames(); else if (mode === 'velha') sceneVelha(); else if (mode === 'velha2') sceneVelha2(now); else if (mode === 'jokenpo2') sceneJokenpo2(now); else if (mode === 'jokenpo') sceneJokenpo(now); else if (mode === 'pegar') scenePegar(now); else if (mode === 'martelo') sceneMartelo(now); else if (mode === 'memoria') sceneMemoria(now); else if (mode === 'corrida') sceneCorrida(now); else if (mode === 'cabo') sceneCabo(now);
   const x = cv.getContext('2d'), dark = S.sleep && mode === 'pet', inv = flash % 2 === 1;
   x.setTransform(1, 0, 0, 1, 0, 0); const dpr = cv.width / CW; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = fundoT0 = corTela(); OY = gameOY(); x.fillRect(0, 0, CW, CH); x.translate(OX, OY);
   const ex = Math.ceil(OX / cell), et = Math.ceil(OY / cell), eb = Math.ceil((CH - OY - H * cell) / cell);
@@ -821,7 +842,7 @@ cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), 
   else if (mode === 'stats') { mode = 'pet'; sub = null; renderUI(); }
   else if (mode === 'visit') { mode = 'pet'; visit = null; renderUI(); }
   else if (mode === 'games') { const i = Math.floor((cy - 8) / 7); if (i >= 0 && i < 4) startGame(GAMES[i][0]); }
-  else if (mode === 'velha') clickVelha(cx, cy);
+  else if (mode === 'velha') clickVelha(cx, cy); else if (mode === 'velha2' || mode === 'jokenpo2') clickDuelo(cx, cy);
   else if (mode === 'jokenpo') { if (game.over) { mode = 'games'; sub = null; renderUI(); } }
   else if (mode === 'pegar') { if (game.over) { mode = 'games'; renderUI(); } else game.x = Math.max(0, Math.min(W - 13, Math.round(cx - 6))); }
   else if (mode === 'martelo') clickMartelo(cx, cy); else if (mode === 'memoria') clickMemoria(cx, cy); else if (mode === 'corrida') clickCorrida(); else if (mode === 'cabo') clickCabo(); });
@@ -861,11 +882,11 @@ window.askRetire = () => { if (S.stage < 3) { toast('Só dá pra aposentar depoi
 window.doRetire = () => { closeM(); S.aposentados = S.aposentados || []; S.aposentados.unshift(record()); const n = S.name; freshPet(); save(); renderUI(); toast(n + ' se aposentou! Escolham um ovo novo'); };
 window.newAfterRip = () => { freshPet(); save(); renderUI(); };
 window.visitPet = i => { visit = S.aposentados[i]; panel = null; mode = 'visit'; renderUI(); };
-const GDESC = { velha: 'Faça 3 em linha antes dele', jokenpo: 'Pedra, papel ou tesoura', pegar: 'Pegue o máximo em 30s', martelo: 'Toque quando ele aparecer', memoria: 'Ache os 6 pares', corrida: 'Toque pra pular', cabo: 'Vocês dois, um contra o outro' };
+const GDESC = { velha: 'Faça 3 em linha antes dele', jokenpo: 'Pedra, papel ou tesoura', pegar: 'Pegue o máximo em 30s', martelo: 'Toque quando aparecer', memoria: 'Ache os 6 pares', corrida: 'Toque pra pular', cabo: 'Vocês dois, um contra o outro' };
 function renderGMenu() { const el = $('gmenu'), on = mode === 'games'; const was = el.classList.contains('on'); el.classList.toggle('on', on); if (!on) { el._h = ''; return; }
   if (!was) { el.style.pointerEvents = 'none'; clearTimeout(el._lk); el._lk = setTimeout(() => { el.style.pointerEvents = ''; }, 450); }
   const h = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Minigames</h3><button class="act" style="height:32px;width:32px" aria-label="Fechar" onclick="doAct('brincar')">X</button></div>
-    <div class="gm g7">${GAMES.map(([k, t, d]) => `<button onclick="startGame('${k}')"><canvas data-gi="${k}"></canvas><b>${t}</b><small>${GDESC[k] || ''}<br>${d}</small></button>`).join('')}
+    <div class="gm g7">${EMBED ? ['velha', 'jokenpo'].map(k => `<button class="du${DU[k].vez && DU[k].id && !DU[k].fim ? ' vez' : ''}" onclick="abreDuelo('${k}')"><canvas data-gi="${k}"></canvas><b>${k === 'velha' ? 'Velha' : 'Jokenpô'} vs ${escH(DU.them)}</b><small>${stDuelo(k)}</small></button>`).join('') : ''}${GAMES.map(([k, t, d]) => `<button onclick="startGame('${k}')"><canvas data-gi="${k}"></canvas><b>${t}</b><small>${GDESC[k] || ''}<br>${d}</small></button>`).join('')}
     <div class="en">Cada partida gasta 10 de energia</div></div>`;
   if (el._h === h) return; el._h = h; el.innerHTML = h; el.querySelectorAll('canvas[data-gi]').forEach(c => drawIcon(c, IC[c.dataset.gi], 6)); el.querySelectorAll('.gm').forEach(g => { if (el._sc) g.scrollTop = el._sc; g.onscroll = () => el._sc = g.scrollTop; }); }
 function renderPanel() { const el = $('panel'); el.classList.toggle('on', !!panel); if (!panel) { el._h = ''; return; }
@@ -957,7 +978,7 @@ function postFace() { if (S.line < 0) return; const k = curKey(); const f = home
   homeFm = id; parent.postMessage({ t: 'petFace', url, sleep: !!S.sleep, dead: mode === 'rip' }, '*'); }
 if (EMBED) setInterval(postFace, 110);
 if (EMBED) { window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petPoke') { pokeT = Date.now(); homeFm = ''; } if (d.t === 'coins') { S.coins = d.n; coinSync = d.n; renderUI(); } if (d.t === 'petLoad' && d.s) { /* cosméticos comprados são do casal: junta o que cada um comprou */ const uni = [...new Set([...(S.owned || []), ...(d.s.owned || [])])], extra = uni.length > (d.s.owned || []).length; d.s.owned = uni; if (uni.length > (S.owned || []).length) { S.owned = uni; try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } if (extra) setTimeout(postFull, 300); }
-  if (d.t === 'petCtx') recebeCtx(d.c); if (d.t === 'petDupla') dupla(); if (d.t === 'petMao') maoDela = performance.now(); if (d.t === 'live') recebeLive(d.p);
+  if (d.t === 'petCtx') recebeCtx(d.c); if (d.t === 'duelo') recebeDuelo(d.c); if (d.t === 'petDupla') dupla(); if (d.t === 'petMao') maoDela = performance.now(); if (d.t === 'live') recebeLive(d.p);
   if (d.t === 'petLoad' && d.s && (d.s.actT || 0) > (S.actT || 0)) { const c = S.coins, sp = S.speed, lineBefore = S.line; Object.assign(S, d.s, { coins: c, speed: sp }); if (S.line !== lineBefore) { mode = 'pet'; sub = null; A = null; }
       if (S.mDead) mode = 'rip'; let h = Math.min(96, (Date.now() - (d.s.lastT || Date.now())) / 36e5); while (h > 0 && mode !== 'rip') { const x = Math.min(.25, h); step(x); h -= x; } try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } });
   parent.postMessage({ t: 'petHello' }, '*');

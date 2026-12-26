@@ -43,8 +43,10 @@ public class PartnerNotif {
         ((NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).notify(1, n);
     }
     static String groupOf(int id) { if (id == 11 || id == 12 || id == 18) return "carinho"; if (id == 13) return "chat"; if (id == 14 || id == 20 || id == 21) return "lugares";
-        if (id == 15 || id == 22) return "sono"; if (id == 16 || id == 17) return "jogos"; if (id == 19) return "bateria"; if (id == 23 || id == 24) return "carinho"; return "nos"; }
-    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "roleta": case "gRes": case "deep": case "fcNew": case "fcRes": case "tcNovo": case "tcRes": case "tcDia": case "draw": case "foto": return "jogos"; case "beat": case "caps": case "encontro": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
+        if (id == 15 || id == 22) return "sono"; if (id == 17) return "vez"; if (id == 16) return "jogos"; if (id == 19) return "bateria"; if (id == 23 || id == 24) return "carinho"; return "nos"; }
+    static String groupOfEv(String k) { if (k == null) return "nos"; switch (k) { case "fcNew": case "duVez": case "tcNovo": case "petCabo": case "recorde": return "vez"; case "online": return "leve"; case "lontra": case "lontraMsg": case "fazenda": return "pets"; case "roleta": case "gRes": case "deep": case "duFim": case "fcRes": case "tcRes": case "tcDia": case "draw": case "foto": return "jogos"; case "beat": case "caps": case "encontro": return "carinho"; case "eta": case "chegou": return "lugares"; default: return "nos"; } }
+    /* tela que abre ao tocar no aviso (null = Avisos) */
+    static String goOf(String k) { if (k == null) return null; switch (k) { case "fcNew": case "fcRes": return "forca"; case "duVez": case "duFim": case "petCabo": return "pet"; case "recorde": case "lontra": case "lontraMsg": return "lontra"; case "tcNovo": case "tcRes": return "tchan"; case "gRes": return "gartic"; default: return null; } }
     /* dentro do horário de dormir (salvo pelo app) */
     static boolean quiet(Context a) { android.content.SharedPreferences p = a.getSharedPreferences("cloud", Context.MODE_PRIVATE); if (!p.getBoolean("dnd", true)) return false;
         int bm = SleepWatch.minOf(p.getString("bed", "23:00"), 1380), wm = SleepWatch.minOf(p.getString("wake", "07:00"), 420); java.util.Calendar c = java.util.Calendar.getInstance(); int m = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
@@ -55,8 +57,8 @@ public class PartnerNotif {
     public static void alert(Context a, int id, String title, String text, String group) { alert(a, id, title, text, group, null); }
     public static void alert(Context a, int id, String title, String text, String group, String go) {
         android.content.SharedPreferences pr = a.getSharedPreferences("cloud", Context.MODE_PRIVATE);
-        if (!pr.getBoolean("g_" + group, true)) return;
-        if (Extras.calm(a, id, group)) { Extras.queue(a, title, text); return; }
+        String nvs = pr.getString("nv_" + group, ""); if (nvs.length() == 0 && !pr.getBoolean("g_" + group, true)) return;
+        int nv = Extras.nivel(a, id, group); if (nv == 2) return; if (nv == 1) { Extras.queue(a, title, text); return; }
         boolean q = quiet(a) && !"chat".equals(group); if (q) silentChannel(a);
 
         PendingIntent pi = WBase.act(a, 0, "go:" + (go != null ? go : "chat".equals(group) ? "chat" : "avisos"));

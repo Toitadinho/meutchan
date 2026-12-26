@@ -26,7 +26,7 @@
     const e = S.themEta; const ek = e && e.on ? 'on' + e.at : ''; if (seenEta === null) seenEta = ek; else if (ek && ek !== seenEta) { seenEta = ek; add('them', 'eta', th + ' tá indo te encontrar 🚗', e.at, e.min != null ? 'chegada em ~' + e.min + ' min' : ''); } }
 
   /* tela */
-  const IC = { lontraMsg: '🦦', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
+  const IC = { lontraMsg: '🦦', recorde: '🏆', duVez: '🎮', duFim: '🎮', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
   window.FEED_IC = IC;
   /* ícone do aviso (humor mostra a carinha) e texto sem emoji */
   window.feedIco = (x, s) => { const m = x.k === 'mood' && (x.t || '').match(/\p{Extended_Pictographic}\uFE0F?/u); return m && window.MTF && MTF[m[0]] ? mtEmo(m[0], s + 4) : mtKind(x.k, s); };

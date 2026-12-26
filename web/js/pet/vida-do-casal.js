@@ -61,6 +61,7 @@
     else if (d.t === 'petToque') { meuT = Date.now(); grava({ t: meuT, o: meuT }); junta(); if (!window.CLOUD) setTimeout(() => recebe(Object.assign({}, live, { t: Date.now(), o: Date.now() })), 1800); }
     else if (d.t === 'liveSet' && d.g) { const g = { id: String(d.g.id || '').slice(0, 20), st: String(d.g.st || '').slice(0, 6), at: +d.g.at || 0, n: +d.g.n || 0 }; grava({ g, o: Date.now() });
       if (g.st === 'conv' && window.pingEv && !(live.o && Date.now() - live.o < 60000)) pingEv('petCabo', 'Cabo de guerra', nm(S.me) + ' te chamou pro cabo de guerra. Abre o Tchamagotchi!', 1); if (!window.CLOUD) demo(g); } });
+  window.petJunto = () => !!(live.o && Date.now() - live.o < 60000 && aberto()); /* os dois com o Tchamagotchi aberto agora */
   /* na demonstração, o outro lado é de mentirinha */
   let dT = 0; function demo(g) { if (g.st !== 'conv') return; clearInterval(dT); let n = 0, i = 0; setTimeout(() => { recebe({ o: Date.now(), g: { id: g.id, st: 'sim', at: Date.now(), n: 0 } }); dT = setInterval(() => { i++; if (i > 4) n += 3 + Math.floor(Math.random() * 2); const fim = i > 26; recebe({ o: Date.now(), g: { id: g.id, st: fim ? 'fim' : 'vai', at: Date.now(), n } }); if (fim) clearInterval(dT); }, 700); }, 1500); }
 

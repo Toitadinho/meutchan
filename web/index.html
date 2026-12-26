@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="90">
+<meta name="mt-web" content="91">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -2805,7 +2805,7 @@ if (S.logged && S.paired) render();
   /* ---------- ponte ---------- */
   let lastSig = '';
   function push(force) {
-    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, farm: window.fzPetFood ? fzPetFood('lo') : [], pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
+    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, id: S.uid || '', me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, farm: window.fzPetFood ? fzPetFood('lo') : [], pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
@@ -2818,6 +2818,7 @@ if (S.logged && S.paired) render();
       const T = { feed: 'deu ' + (x ? x.toLowerCase() : 'comida') + ' pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'jogou ' + x + ' com a ' + n + ' 🎮', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'mandou a ' + n + ' viajar ' + x + ' 🚗', claim: 'buscou a ' + n + ' de ' + x + ' ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕' }[d.k];
       if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) { window.semInc && semInc('pet'); window.msInc && msInc('lo'); }
       if (window.msInc) { if (d.k === 'play') { msInc('lojog'); if (/golfe/i.test(x)) msInc('golfe'); } if (d.k === 'bath') msInc('lobanho'); if (d.k === 'claim') msInc('loViagem'); }
+      if ((d.k === 'rec' || d.k === 'recS') && window.pingEv) pingEv('recorde', who + ' passou teu recorde ' + (d.k === 'rec' ? '' : 'da semana ') + 'no ' + x + ': ' + String(d.v || '').slice(0, 20), 'Bora dar o troco? 😏', 0);
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);
@@ -5676,7 +5677,7 @@ re2js/build/index.js:
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -5706,7 +5707,7 @@ re2js/build/index.js:
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {
@@ -8984,20 +8985,26 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const sw = (id, on, fn) => `<button class="sw${on ? ' on' : ''}" id="${id}" onclick="${fn}" role="switch" aria-checked="${on}"></button>`;
 
   /* ---------- grupos de notificação ---------- */
-  const GROUPS = [['carinho', 'Carinho', 'Reações, Miss U, batimento e cápsulas'], ['chat', 'Chat', 'Mensagens novas'], ['jogos', 'Jogos', 'Desenhos, forca, Deep Talk, roleta e o aviso da hora da foto do dia'],
-    ['nos', 'Coisas do casal', 'Pedidos, listas, datas e Nossa História'], ['lugares', 'Lugares e "a caminho"', 'Chegou, saiu e quanto falta pra chegar']];
+  /* nível de cada grupo: 0 na hora, 1 no resumo, 2 só na aba Avisos. No Android fica em nv_<grupo> (PartnerNotif.java diz qual aviso é de qual grupo) */
+  const GROUPS = [['carinho', 'Carinho', 'Miss U, reações, batimento, cápsulas e encontro surpresa', 0], ['chat', 'Chat', 'Mensagens novas', 0], ['lugares', 'Lugares e "a caminho"', 'Chegou, saiu e quanto falta pra chegar', 0], ['vez', 'Tua vez de jogar', 'Velha, jokenpô, forca, desenho pra adivinhar e recorde passado', 0],
+    ['jogos', 'Outros jogos', 'Resultados, Deep Talk, roleta, Tchantarola e foto do dia', 1], ['nos', 'Coisas do casal', 'Pedidos, listas, datas, metas, potinho e Nossa História', 1], ['pets', 'Pets e fazendinha', 'O que rolou com a Lontrinha, o Tchamagotchi e o Sítio', 1], ['leve', 'Ficou online', 'Quando teu amor abre o app', 2]];
+  const NOMES = ['Na hora', 'Resumo', 'Só em Avisos'];
   S.ng = S.ng || {}; if (S.dnd === undefined) S.dnd = true;
-  const syncPrefs = () => { GROUPS.forEach(([k]) => pref('g_' + k, S.ng[k] !== false)); pref('dnd', S.dnd !== false); pref('calmo', S.calmo !== false); try { A() && Android.setPrefStr && Android.setPrefStr('resumoH', S.resumoH || '12:30,19:00,21:30'); } catch (e) {} pref('pBat', !S.priv || S.priv.bat !== false); pref('pSpd', !S.priv || S.priv.spd !== false); pref('pSono', !S.priv || S.priv.sono !== false); pref('pMus', !S.priv || S.priv.mus !== false); };
-  window.ngT = k => { S.ng[k] = S.ng[k] === false; save(); syncPrefs(); drawNotif(); };
+  /* quem já tinha desligado um grupo continua com ele quieto; quem não usava avisos calmos continua recebendo tudo na hora */
+  if (!S.nv) { S.nv = {}; const antigo = S.calmo === false; GROUPS.forEach(([k]) => { const v = { vez: 'jogos', pets: 'nos', leve: 'nos' }[k] || k; if (S.ng[v] === false) S.nv[k] = 2; else if (antigo) S.nv[k] = 0; }); }
+  const nv = k => S.nv[k] == null ? GROUPS.find(g => g[0] === k)[3] : S.nv[k];
+  window.mtNivel = nv;
+  const syncPrefs = () => { GROUPS.forEach(([k]) => { try { A() && Android.setPrefStr && Android.setPrefStr('nv_' + k, String(nv(k))); } catch (e) {} }); ['carinho', 'chat', 'lugares', 'jogos', 'nos'].forEach(k => pref('g_' + k, k === 'jogos' ? nv('jogos') < 2 || nv('vez') < 2 : k === 'nos' ? nv('nos') < 2 || nv('pets') < 2 : nv(k) < 2)); pref('dnd', S.dnd !== false); pref('calmo', nv('jogos') > 0 || nv('nos') > 0); try { A() && Android.setPrefStr && Android.setPrefStr('resumoH', S.resumoH || '12:30,19:00,21:30'); } catch (e) {} pref('pBat', !S.priv || S.priv.bat !== false); pref('pSpd', !S.priv || S.priv.spd !== false); pref('pSono', !S.priv || S.priv.sono !== false); pref('pMus', !S.priv || S.priv.mus !== false); };
+  window.nvT = (k, n) => { S.nv = Object.assign({}, S.nv, { [k]: n }); save(); syncPrefs(); drawNotif(); };
   window.dndT = () => { S.dnd = S.dnd === false; save(); syncPrefs(); drawNotif(); };
-  window.calmoT = () => { S.calmo = S.calmo === false; save(); syncPrefs(); drawNotif(); };
   window.calmoH = i => { const L = (S.resumoH || '12:30,19:00,21:30').split(','), OP = [['11:00', '12:30', '14:00'], ['17:00', '19:00', '20:00'], ['21:00', '21:30', '22:30']][i], n = OP.indexOf(L[i]); L[i] = OP[(n + 1) % 3]; S.resumoH = L.join(','); save(); syncPrefs(); drawNotif(); };
-  const calmoHtml = () => { const on = S.calmo !== false, novo = !A() || Android.recStart; return `<div class="li"><span style="flex:1">Avisos calmos<br><span class="mut" style="font-size:12.5px">Junta jogos, pets, listas e o resto num resumo só. Carinho, chat e chegada continuam na hora.${novo ? '' : ' Precisa do app 1.2.'}</span></span>${sw('swCalmo', on, 'calmoT()')}</div>` + (on ? `<div class="row" style="gap:8px;padding:0 0 12px;align-items:center"><span class="mut" style="font-size:13px;font-weight:800;flex:1">Resumo às</span>${(S.resumoH || '12:30,19:00,21:30').split(',').map((h, i) => `<button class="cal-h" onclick="calmoH(${i})" aria-label="Trocar horário">${h}</button>`).join('')}</div>` : ''); };
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.cal-h{border:0;height:40px;padding:0 13px;border-radius:13px;background:var(--soft);color:var(--pri2);font-family:inherit;font-weight:900;font-size:14px}' }));
+  const resumoHtml = () => GROUPS.some(g => nv(g[0]) === 1) ? `<div class="row" style="gap:8px;padding:12px 0;align-items:center;flex-wrap:wrap"><span class="mut" style="font-size:13px;font-weight:800;flex:1;min-width:90px">Resumo às</span>${(S.resumoH || '12:30,19:00,21:30').split(',').map((h, i) => `<button class="cal-h" onclick="calmoH(${i})" aria-label="Trocar horário">${h}</button>`).join('')}</div>` : '';
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.cal-h{border:0;height:40px;padding:0 13px;border-radius:13px;background:var(--soft);color:var(--pri2);font-family:inherit;font-weight:900;font-size:14px}.nvl{padding:12px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.07))}.nvs{display:flex;gap:4px;margin-top:9px;background:var(--soft);border-radius:14px;padding:4px}.nvs button{flex:1;min-width:0;border:0;min-height:38px;padding:4px;border-radius:11px;background:none;color:var(--mut);font-family:inherit;font-weight:800;font-size:13px;line-height:1.15}.nvs button.on{background:var(--pri);color:#fff}' }));
   function drawNotif() { const n4 = $('swN4'); if (!n4) return; const card = n4.closest('.card'); let box = $('ngBox');
     if (!box) { card.insertAdjacentHTML('afterend', '<div class="card" style="padding:4px 16px" id="ngBox"></div>'); box = $('ngBox'); }
-    box.innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--pri2);padding-top:12px">AVISOS POR GRUPO</div>` + calmoHtml() +
-      GROUPS.map(([k, t, d]) => `<div class="li"><span style="flex:1">${t}<br><span class="mut" style="font-size:12px">${d}</span></span>${sw('ng_' + k, S.ng[k] !== false, `ngT('${k}')`)}</div>`).join('') +
+    const novo = !A() || Android.nivel3;
+    box.innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--pri2);padding-top:12px">QUANDO CADA AVISO CHEGA</div><div class="mut" style="font-size:12.5px;padding-top:4px;line-height:1.4">Na hora toca no celular. Resumo junta tudo numa notificação só. Só em Avisos fica guardado no app, sem apitar.${novo ? '' : ' Fica completo no app 1.3.1.'}</div>` +
+      GROUPS.map(([k, t, d]) => `<div class="nvl"><b style="font-weight:800">${t}</b><br><span class="mut" style="font-size:12px">${d}</span><div class="nvs" role="group" aria-label="${t}">${NOMES.map((n, i) => `<button class="${nv(k) === i ? 'on' : ''}" aria-pressed="${nv(k) === i}" onclick="nvT('${k}',${i})">${n}</button>`).join('')}</div></div>`).join('') + resumoHtml() +
       `<div class="li"><span style="flex:1">Não perturbe no horário de dormir<br><span class="mut" style="font-size:12px">Entre ${S.bed || '23:00'} e ${S.wake || '07:00'} os avisos chegam sem som. Chat continua tocando.</span></span>${sw('swDnd', S.dnd !== false, 'dndT()')}</div>`; }
 
   /* ---------- telas novas ---------- */
@@ -9721,7 +9728,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     const e = S.themEta; const ek = e && e.on ? 'on' + e.at : ''; if (seenEta === null) seenEta = ek; else if (ek && ek !== seenEta) { seenEta = ek; add('them', 'eta', th + ' tá indo te encontrar 🚗', e.at, e.min != null ? 'chegada em ~' + e.min + ' min' : ''); } }
 
   /* tela */
-  const IC = { lontraMsg: '🦦', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
+  const IC = { lontraMsg: '🦦', recorde: '🏆', duVez: '🎮', duFim: '🎮', beat: '💓', rx: '💗', mood: '😊', sono: '🌙', eta: '🚗', chegou: '💞', foto: '📸', caps: '💌', deep: '💬', dt: '💬', draw: '🎨', gRes: '🎨', fcNew: '🔤', fcRes: '🔤', roleta: '🎡', req: '🙏', reqDone: '✅', reqOk: '✅', date: '📅', list: '📝', hist: '📖', histRx: '📖', place: '📍', gym: '💪', lontra: '🦦', missu: '💗', qd: '❓', online: '💚', fs: '📷', bn: '🌙', bd: '☀️' };
   window.FEED_IC = IC;
   /* ícone do aviso (humor mostra a carinha) e texto sem emoji */
   window.feedIco = (x, s) => { const m = x.k === 'mood' && (x.t || '').match(/\p{Extended_Pictographic}\uFE0F?/u); return m && window.MTF && MTF[m[0]] ? mtEmo(m[0], s + 4) : mtKind(x.k, s); };
@@ -11533,11 +11540,43 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     else if (d.t === 'petToque') { meuT = Date.now(); grava({ t: meuT, o: meuT }); junta(); if (!window.CLOUD) setTimeout(() => recebe(Object.assign({}, live, { t: Date.now(), o: Date.now() })), 1800); }
     else if (d.t === 'liveSet' && d.g) { const g = { id: String(d.g.id || '').slice(0, 20), st: String(d.g.st || '').slice(0, 6), at: +d.g.at || 0, n: +d.g.n || 0 }; grava({ g, o: Date.now() });
       if (g.st === 'conv' && window.pingEv && !(live.o && Date.now() - live.o < 60000)) pingEv('petCabo', 'Cabo de guerra', nm(S.me) + ' te chamou pro cabo de guerra. Abre o Tchamagotchi!', 1); if (!window.CLOUD) demo(g); } });
+  window.petJunto = () => !!(live.o && Date.now() - live.o < 60000 && aberto()); /* os dois com o Tchamagotchi aberto agora */
   /* na demonstração, o outro lado é de mentirinha */
   let dT = 0; function demo(g) { if (g.st !== 'conv') return; clearInterval(dT); let n = 0, i = 0; setTimeout(() => { recebe({ o: Date.now(), g: { id: g.id, st: 'sim', at: Date.now(), n: 0 } }); dT = setInterval(() => { i++; if (i > 4) n += 3 + Math.floor(Math.random() * 2); const fim = i > 26; recebe({ o: Date.now(), g: { id: g.id, st: fim ? 'fim' : 'vai', at: Date.now(), n } }); if (fim) clearInterval(dT); }, 700); }, 1500); }
 
   let era = false; setInterval(() => { const a = aberto(); if (a !== era) { era = a; liga(); clima(); ctx(true); } if (a) { liga(); clima(); if (Date.now() - vT > 40000) { vT = Date.now(); grava({ o: vT }); } } ctx(); }, 2000);
   document.addEventListener('visibilitychange', () => liga());
+})();
+</script>
+<script>/* ===== Velha e pedra, papel e tesoura um contra o outro (telas dentro do pet.html) =====
+   S.duel = { velha: { id, by, inv, at, m: { casa: uid }, pg: { uid: 1 } }, jokenpo: { id, by, at, r: { rodada: { uid: 0 a 2 } }, pg }, pl: { velha: { uid: vitórias }, jokenpo: {…} } }
+   Tudo em mapas por pessoa, pra mesclagem não perder jogada quando os dois mexem juntos. inv = 1: quem começa é o outro. */
+(function () {
+  const fr = document.getElementById('petFrame'); if (!fr) return;
+  const my = () => (window.CLOUD ? S.uid : 'me') || 'me', eu = () => S.me || 'Teu amor';
+  const D = () => { const d = S.duel && typeof S.duel === 'object' ? S.duel : (S.duel = {}); d.pl = d.pl || {}; return d; };
+  const LN = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  /* resumo de cada jogo visto por mim */
+  function ver(k) { const g = D()[k], m = my(); if (!g || !g.id) return { st: 'novo' };
+    if (k === 'velha') { const M = g.m || {}, n = Object.keys(M).length, b = Array.from({ length: 9 }, (_, i) => M[i] ? (M[i] === m ? 1 : 2) : 0), w = LN.find(l => b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]), eu0 = (g.by === m) !== !!g.inv; return { id: g.id, b, linha: w || null, fim: w ? (b[w[0]] === 1 ? 'eu' : 'par') : n === 9 ? 'empate' : '', vez: n % 2 === 0 ? eu0 : !eu0, at: g.at, st: 'jogo', pg: !!(g.pg || {})[m] }; }
+    const R = []; let a = 0, b = 0, i = 0, meu = -1, dele = false; for (; i < 60; i++) { const r = (g.r || {})[i] || {}, o = Object.keys(r).find(x => x !== m); if (r[m] == null || !o) { meu = r[m] == null ? -1 : r[m]; dele = !!o; break; } const d = (r[m] - r[o] + 3) % 3; R.push([r[m], r[o], d]); if (d === 1) a++; if (d === 2) b++; if (a === 2 || b === 2) { i++; break; } }
+    return { id: g.id, R, a, b, meu, dele, fim: a === 2 ? 'eu' : b === 2 ? 'par' : '', vez: a < 2 && b < 2 && meu < 0, at: g.at, st: 'jogo', pg: !!(g.pg || {})[m] }; }
+  const placar = k => { const p = D().pl[k] || {}, m = my(); return [p[m] || 0, Object.entries(p).filter(([u]) => u !== m).reduce((s, x) => s + x[1], 0)]; };
+  let ult = '';
+  function manda(ja) { const c = { velha: ver('velha'), jokenpo: ver('jokenpo'), pv: placar('velha'), pj: placar('jokenpo'), me: S.me || 'Você', them: S.them || 'Amor' }, j = JSON.stringify(c); if (!ja && j === ult) return; ult = j; try { fr.contentWindow.postMessage({ t: 'duelo', c }, '*'); } catch (e) {} }
+  const NM = { velha: 'na velha', jokenpo: 'no pedra, papel e tesoura' };
+  function novo(k) { const d = D(), g = d[k], m = my(); d[k] = k === 'velha' ? { id: Date.now(), by: m, inv: g && (g.by === m) !== !!g.inv ? 1 : 0, at: Date.now(), m: {}, pg: {} } : { id: Date.now(), by: m, at: Date.now(), r: {}, pg: {} }; }
+  window.addEventListener('message', e => { if (e.source !== fr.contentWindow) return; const d = e.data || {}, k = d.k === 'velha' ? 'velha' : 'jokenpo', m = my();
+    if (d.t === 'petHello') setTimeout(() => manda(true), 700);
+    else if (d.t === 'dueloNovo') { const v = ver(k); if (v.st === 'novo' || v.fim || Date.now() - (v.at || 0) > 36 * 36e5) { novo(k); save(); if (k === 'velha' && !ver(k).vez && window.pingEv) pingEv('duVez', eu() + ' te chamou pra velha', 'Tu começa! Abre o Tchamagotchi.', 0); } manda(true); }
+    else if (d.t === 'dueloVai') { const g = D()[k], v = ver(k), i = Math.floor(+d.i); if (!g || v.fim || !v.vez) return manda(true);
+      if (k === 'velha') { if (!(i >= 0 && i < 9) || g.m[i]) return manda(true); g.m[i] = m; } else { if (!(i >= 0 && i < 3)) return; const n = v.R.length; g.r[n] = Object.assign({}, g.r[n], { [m]: i }); }
+      g.at = Date.now(); save(); const w = ver(k); if (window.pingEv && !(window.petJunto && petJunto())) { if (!w.fim) { if (k === 'velha' || !v.dele) pingEv('duVez', eu() + ' jogou ' + NM[k], 'Tua vez! Abre o Tchamagotchi.', k === 'velha' ? 0 : 1); } else pingEv('duFim', w.fim === 'empate' ? 'Deu velha!' : eu() + (w.fim === 'eu' ? ' ganhou de ti ' : ' perdeu pra ti ') + NM[k], 'Bora outra?', 0); }
+      manda(true); if (!window.CLOUD) setTimeout(() => demo(k), 1300); }
+    else if (d.t === 'dueloPago') { const g = D()[k], v = ver(k); if (!g || !v.fim || v.pg) return; g.pg = Object.assign({}, g.pg, { [m]: 1 }); if (v.fim === 'eu') { const p = D().pl[k] = Object.assign({}, D().pl[k]); p[m] = (p[m] || 0) + 1; } window.msInc && msInc('tama'); save(); manda(true); } });
+  /* na demonstração, o outro lado é de mentirinha */
+  function demo(k) { const g = D()[k], v = ver(k); if (!g || v.fim) return; if (k === 'velha') { if (v.vez) return; const L = v.b.map((x, i) => x ? -1 : i).filter(i => i >= 0); g.m[L[Math.random() * L.length | 0]] = 'par'; } else { const n = v.R.length; if ((g.r[n] || {}).par != null) return; g.r[n] = Object.assign({}, g.r[n], { par: Math.random() * 3 | 0 }); } g.at = Date.now(); save(); manda(true); }
+  window.dueloDemo = demo; setInterval(() => manda(), 900);
 })();
 </script>
 <script>/* ===== Música que tá tocando: pin do mapa, perfil e ativação =====
@@ -11626,7 +11665,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   function datas() { const t = kOf(new Date()), L = (S.cds || []).filter(c => c.d >= t).map(c => ({ t: c.t, d: c.d })); (S.dates || []).forEach(x => { let d = x.d; if (x.r) { const y = new Date().getFullYear(); d = y + d.slice(4); if (d < t) d = y + 1 + d.slice(4); } if (d >= t) L.push({ t: x.n, d }); }); return L.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5); }
   function pack() { const k = kOf(new Date()), mu = (S.missu || {})[k] || {}, l = S.lontra, p = S.petSnap;
     return { me: S.me || '', them: S.them || '', vidro: S.wgV || 'escuro', vidroA: S.wgA || 62, missu: { day: k, me: mu.me || 0, them: mu.them || 0 }, datas: datas(), match: window.mcInfo ? mcInfo() : null, meta: window.metaInfo ? metaInfo() : null, pote: window.ptWidget ? ptWidget() : [],
-      ...(l && l.v === 2 ? { lontra: { v: 2, name: l.name, st: l.st, lt: l.lt, sleep: l.sleep || null, trip: l.trip || null, xp: l.xp } } : {}), ...(S.farm && S.farm.plots ? { farm: { plots: S.farm.plots } } : {}), ...(p && p.img && !p.dead ? { pet: { name: p.name, st: p.st, sleep: !!p.sleep, at: p.at || Date.now() } } : {}) }; }
+      ...(l && l.v === 2 ? { lontra: { v: 2, name: l.name, st: l.st, lt: l.lt, sleep: l.sleep || null, trip: l.trip || null, wear: l.wear || '', xp: l.xp } } : {}), ...(S.farm && S.farm.plots ? { farm: { plots: S.farm.plots } } : {}), ...(p && p.img && !p.dead ? { pet: { name: p.name, st: p.st, sleep: !!p.sleep, at: p.at || Date.now() } } : {}) }; }
   let last = '', im = {}, tm = 0; async function send() { if (!NEW || !S.paired) return; try { for (const [k, u] of [['me', S.photoMe], ['them', S.photoThem], ['pet', (S.petSnap || {}).img]]) { if (im[k] === (u || '')) continue; if (k === 'pet' && u && !u.startsWith('data:')) continue; /* ainda é só o nome do arquivo: espera a imagem de verdade */ im[k] = u || ''; const d = u ? await mtLoad(u) : ''; A.setWidgetImg(k, d || ''); last = ''; }
       const j = JSON.stringify(pack()), c = j.replace(/"at":\d+/g, ''); if (c !== last) { last = c; A.setWidgetData(j); } } catch (e) { window.logErr && logErr('widget', e); } }
   let at = 0; const later = now => { if (now === true) at = 0; clearTimeout(tm); tm = setTimeout(() => { at = Date.now(); send(); }, Math.max(1500, at + 60000 - Date.now())); };

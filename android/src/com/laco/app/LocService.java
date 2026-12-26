@@ -268,7 +268,7 @@ public class LocService extends Service implements LocationListener, Runnable {
             /* eventos gerais: pedidos, datas, listas, história, lugares, roleta, Deep Talk, forca, desenho */
             try { JSONArray ev = po.optJSONArray("ev"); long es = sp.getLong("evSeen", -1), mx = es;
                 if (ev != null) for (int k = 0; k < ev.length(); k++) { JSONObject e = ev.getJSONObject(k); long at = e.optLong("at"); if (at <= es) continue; if (at > mx) mx = at;
-                    if (es >= 0 && now - at < 6 * 3600000L) { if (bg && "beat".equals(e.optString("k")) && now - at < 10 * 60000L && !PartnerNotif.quiet(this)) beat(e.optInt("n", 6)); PartnerNotif.alert(this, 30 + (Math.abs(e.optString("k").hashCode()) % 40), e.optString("t", "Meu Tchan"), e.optString("b"), PartnerNotif.groupOfEv(e.optString("k"))); } }
+                    if (es >= 0 && now - at < 6 * 3600000L) { if (bg && "beat".equals(e.optString("k")) && now - at < 10 * 60000L && !PartnerNotif.quiet(this)) beat(e.optInt("n", 6)); PartnerNotif.alert(this, 30 + (Math.abs(e.optString("k").hashCode()) % 40), e.optString("t", "Meu Tchan"), e.optString("b"), PartnerNotif.groupOfEv(e.optString("k")), PartnerNotif.goOf(e.optString("k"))); } }
                 if (mx != es || es < 0) ed.putLong("evSeen", mx < 0 ? 0 : mx); } catch (Exception x) { } }
         } catch (Exception e) { }
         try {

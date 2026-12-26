@@ -43,14 +43,15 @@ const SPR = { idle: { s: 'lo/idle.png', w: 72, h: 72, n: 8, ms: 120 }, sad: { s:
   eat: { s: 'lo/eat.png', w: 30, h: 31, n: 8, ms: 150 }, bath: { s: 'lo/bath.png', w: 84, h: 84, n: 9, ms: 130 }, sleep: { s: 'lo/sleep.png', w: 76, h: 76, n: 9, ms: 260 } };
 Object.values(SPR).forEach(p => img(p.s)); img('lo/decor.png'); img('lo/decor2.png'); img('lo/papel.png');
 const ok = i => i && i.complete && i.naturalWidth > 0;
-/* folhas da roupa: i parada, s triste, e comendo, d dirigindo (o Tamagotchi parado foi redesenhado: i2) */
-const roupa = (w, m) => 'lo/roupa/' + w + '-' + (m === 'i' && w === 'pixeltamagotch' ? 'i2' : m) + '.png';
+/* folhas da roupa, já vestida (t7/lo3/veste2.py): p parada, t triste, c comendo (2 camadas), v no carro */
+const roupa = (w, m) => 'lo/roupa/' + w + '-' + ({ i: 'p', s: 't', e: 'c', d: 'v' }[m] || m) + '.png';
 /* desenha o pet (cx = centro, by = base) */
 function drawPet(g, mode, cx, by, sc, t, wear) {
-  const p = SPR[mode] || SPR.idle; let im = img(p.s); if (wear && mode === 'drive') { const o = img(roupa(wear, 'd')); if (ok(o)) im = o; } if (!ok(im)) return; const f = Math.floor(t / p.ms) % p.n, w = p.w * sc, h = p.h * sc, x = Math.round(cx - w / 2), y = Math.round(by - h);
-  g.drawImage(im, f * p.w, 0, p.w, p.h, x, y, w, h);
-  if (wear && (mode === 'idle' || mode === 'sad')) { const o = img(roupa(wear, mode === 'sad' ? 's' : 'i')); if (ok(o)) g.drawImage(o, f * p.w, 0, p.w, p.h, x, y, w, h); }
-}
+  const p = SPR[mode] || SPR.idle, M = { idle: 'i', sad: 's', drive: 'd' }[mode]; let im = img(p.s); if (wear && M) { const o = img(roupa(wear, M)); if (ok(o)) im = o; } if (!ok(im)) return;
+  const f = Math.floor(t / p.ms) % p.n, w = p.w * sc, h = p.h * sc, z = g.getTransform ? g.getTransform().a || 1 : 1, x = Math.round((cx - w / 2) * z) / z, y = Math.round((by - h) * z) / z;
+  g.drawImage(im, f * p.w, 0, p.w, p.h, x, y, w, h); }
+/* deixa um canvas nítido: resolução em múltiplo inteiro do desenho, igual ou maior que a da tela, assim todo pixel sai do mesmo tamanho */
+function nitido(c, w, h) { if (!c) return null; const g = c.getContext('2d'), cw = c.clientWidth || w * 2, k = Math.max(2, Math.min(6, Math.ceil(cw * Math.min(3, window.devicePixelRatio || 1) / w - .02))); if (c.width !== w * k) { c.width = w * k; c.height = h * k; c.classList.add('nit'); } g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; return g; }
 /* móveis de 200 pra cima ficam em decor2.png (lo/casa-itens.js, gerado por t7/lo2/gera.py) */
 /* papel de parede e chão novos: repete o pedaço de papel.png (LOPAR/LOCHAO em casa-itens.js) */
 function loPinta(T, g, id, w, h, y0) { const d = (T || {})[id]; if (!d) return false; const a = img('lo/papel.png'); if (!ok(a)) { g.fillStyle = '#E9D9CC'; g.fillRect(0, y0, w, h); return true; }
@@ -118,7 +119,7 @@ function pay(p) { if (COINS < p) { toast('Moedas insuficientes 🪙'); sfx('hit'
 
 /* ---------- ponte com o app ---------- */
 window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'loState') return;
-  COINS = d.coins || 0; FARM = Array.isArray(d.farm) ? d.farm : []; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
+  COINS = d.coins || 0; FARM = Array.isArray(d.farm) ? d.farm : []; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; if (d.id) window.LOID = d.id; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
   const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null;
   if (!REM && first) { REM = fresh(); parent.postMessage({ t: 'loSave', s: REM, dc: 0 }, '*'); }
   render(); });
@@ -137,8 +138,6 @@ const coinPill = () => `<span class="pill"><i>🪙</i>${fmt(COINS)}</span>`;
 
 /* ---------- pisos e paredes (desenhados) ---------- */
 const RW = 192, RH = 160, FLOORY = 96;
-/* a sala é desenhada em dobro (HD): o que aparece reduzido (brinquedo, tapete, quadro) não perde pixel do desenho original */
-const HD = 2;
 function wallPaint(g, id, w, h) { if (loPinta(window.LOPAR, g, id, w, h, 0)) return;
   const F = (c, x, y, ww, hh) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); };
   const ST = { rosa: ['#F8C9D6', '#F3B5C6'], listazul: ['#CFE6F7', '#B8D8F0'], listverde: ['#D6F0D8', '#BFE5C3'], listlilas: ['#E6DAFA', '#D3C2F3'] }, DOT = { azul: ['#BFDDF2', '#FFFFFF'], rosab: ['#FAD0DD', '#FFFFFF'] }, BR = { tijolo: ['#C9714F', '#E0D2C0', '#B8603F'], tijbranco: ['#EFEAE4', '#C9C1B6', '#E0D8CE'] }, TB = { tabua: ['#C99A6B', '#BE8D5E', '#D2A675', '#9C6E45'], tabbranca: ['#F1ECE6', '#E6DFD6', '#F8F4EF', '#CFC6BA'] };
@@ -234,7 +233,7 @@ function drawRoad(g, t, w, h, k, wear) { g.imageSmoothingEnabled = false; const 
 const anim = { extra: null };
 let raf = 0;
 function loop() { raf = requestAnimationFrame(loop); const t = performance.now(), s = cur(); if (!s) return; const v = tick(s);
-  const mc = $('mainC'); if (mc) { const g = mc.getContext('2d'); g.setTransform(HD, 0, 0, HD, 0, 0); g.imageSmoothingEnabled = false; if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
+  const mc = $('mainC'); if (mc) { const g = nitido(mc, RW, RH); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
   if (anim.extra) try { anim.extra(t); } catch (e) {} }
 
 /* ---------- mensagens ---------- */
@@ -266,7 +265,7 @@ function render() { const m = $('main'), s = cur(); if (!m) return; if (!s) { m.
       ${done ? `<button class="btn w" onclick="claimTrip()">✨ Receber ${esc(v.name)} e os presentes</button>` : el >= 30 * 6e4 ? `<button class="btn sec w" onclick="fastTrip()">⏩ Acelerar viagem (ganhos −10%)</button>` : `<div class="mut" style="font-size:12.5px;font-weight:800;text-align:center">O botão de acelerar aparece depois de 30 min de viagem</div>`}</div>`; }
   const hot = k => ({ feed: v.st.fome < 35 || v.st.saude < 40, bath: v.st.higiene < 35, sleep: sleepy() || v.st.energia < 25, play: v.st.feliz < 35 }[k] ? ' hot' : '');
   m.innerHTML = `<div class="row"><div class="sp" style="min-width:0"><input class="name" id="loName" value="${esc(v.name)}" maxlength="16" aria-label="Nome do pet" onchange="rename(this.value)"></div>${coinPill()}<button class="ib" onclick="openShop()" aria-label="Loja">🛍️</button><button class="ib" onclick="toggleSnd()" aria-label="Som">${sndOn() ? '🔊' : '🔇'}</button></div>
-    <div class="room"><canvas id="mainC" width="${RW * HD}" height="${RH * HD}"></canvas>${b ? `<div class="bub">${esc(b)}</div>` : ''}<div class="tag">${md === 'doente' && !busy ? '<span>🤒 Doente</span>' : ''}${v.wear && !busy ? '<span>👕 ' + esc((ROUPAS.find(r => r[0] === v.wear) || [0, ''])[1]) + '</span>' : ''}</div></div>
+    <div class="room"><canvas id="mainC" width="${RW}" height="${RH}"></canvas>${b ? `<div class="bub">${esc(b)}</div>` : ''}<div class="tag">${md === 'doente' && !busy ? '<span>🤒 Doente</span>' : ''}${v.wear && !busy ? '<span>👕 ' + esc((ROUPAS.find(r => r[0] === v.wear) || [0, ''])[1]) + '</span>' : ''}</div></div>
     ${ctrl}
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lvl">Nv ${lv}<div class="tr"><i style="width:${clamp((v.xp - x0) / (x1 - x0) * 100, 0, 100)}%"></i></div><span class="mut" style="font-size:12px">${v.xp - x0}/${x1 - x0} XP</span></div>${bars(v)}${v.st.saude < 70 ? `<div class="bar"><span class="e">❤️‍🩹</span><div class="t">Saúde<div class="tr"><i style="width:${Math.round(v.st.saude)}%;background:var(--c-saude)"></i></div></div></div>` : ''}</div>
     ${busy ? '' : `<div class="acts"><button class="act${hot('feed')}" onclick="openFeed()"><span class="e">🐟</span>Comer</button><button class="act${hot('bath')}" onclick="openBath()"><span class="e">🛁</span>Banho</button><button class="act${hot('sleep')}" onclick="goSleep()"><span class="e">🌙</span>Dormir</button>
@@ -301,14 +300,14 @@ window.openFeed = () => { const v = tick(cur()); eatImgs(v.wear); $('fFeed').inn
   <div class="feed">${FOODS.map(([id, e, n, p, ef]) => `<button class="food" onclick="eat('${id}')">${fIc(e, 48)}<span><b>${n}</b><small>${p ? '🪙' + fmt(p) : 'Grátis'} · ${Object.entries(ef).map(([k, x]) => '+' + x + ' ' + ({ fome: 'barriga', feliz: 'felicidade', energia: 'energia', saude: 'saúde' }[k])).join(', ')}</small></span></button>`).join('')}</div></div>`; openF('fFeed'); };
 window.eat = id => { const fz = FARM.find(f => f.k === id), F = fz ? [fz.k, fz.ic, fz.n, 0, fz.fx] : FOODS.find(f => f[0] === id); if (!F) return; const v = tick(cur()); if (id !== 'remedio' && v.st.fome >= 96) { toast('Tô cheinha! 😋'); return; } if (id === 'remedio' && v.st.saude >= 95) { toast('Tô bem de saúde! 💪'); return; } if (!pay(F[3])) return; if (fz) { fz.q--; if (EMBED) parent.postMessage({ t: 'loUse', k: fz.k }, '*'); }
   $('fFeed').innerHTML = `<div class="fhead">${backBtn()}<h2>Nhac nhac</h2></div><div class="fbody" style="justify-content:center"><div class="stage" style="background:radial-gradient(circle,#FFF4E0,#FFD9A8)"><canvas id="eatC" width="54" height="47"></canvas></div><div style="text-align:center">${fIc(F[1], 64)}</div><div class="big">${esc(v.name)} tá comendo ${F[2].toLowerCase()}…</div></div>`;
-  sfx('eat'); const c = $('eatC').getContext('2d'); const t0 = performance.now();
+  sfx('eat'); const c = nitido($('eatC'), EW, EH); const t0 = performance.now();
   anim.extra = t => drawEat(c, v.wear, id, t - t0, 2600);
   setTimeout(() => { anim.extra = null; commit(s => { Object.entries(F[4]).forEach(([k, x]) => { s.st[k] = clamp(s.st[k] + x, 0, 100); }); }, { dc: -F[3], xp: fz ? 10 : F[3] ? 5 : 1, log: 'feed', x: F[2] }); closeF(); toast(F[2] + '? Delícia! 😋'); }, 2600); };
 
 /* ---------- banho ---------- */
 window.openBath = () => { const v = tick(cur()); if (v.st.higiene >= 96) { toast('Já tô cheirosinha! ✨'); return; }
   $('fBath').innerHTML = `<div class="fhead"><h2>Banho!</h2></div><div class="fbody" style="justify-content:center"><div class="stage"><canvas id="bathC" width="224" height="160"></canvas></div><div class="big">🫧 Esfrega, esfrega…</div></div>`; openF('fBath');
-  sfx('bath'); setTimeout(() => sfx('bath'), 1800); const c = $('bathC').getContext('2d'); anim.extra = t => drawBath(c, t, 224, 160);
+  sfx('bath'); setTimeout(() => sfx('bath'), 1800); const c = nitido($('bathC'), 224, 160); anim.extra = t => drawBath(c, t, 224, 160);
   setTimeout(() => { anim.extra = null; commit(s => { s.st.higiene = 100; s.st.feliz = clamp(s.st.feliz + 5, 0, 100); }, { xp: 8, log: 'bath' }); closeF(); toast('Cheirosinha! 🛁'); }, 4000); };
 
 /* ---------- sono ---------- */
@@ -337,14 +336,14 @@ function using(s, it) { if (shopK === 'roupa') return s.wear === it.v; return St
 function drawShop() { const s = tick(cur()), items = itemsOf(shopK), sel = shopSel ? items.find(i => i.id === shopSel) : null, c = CAT.find(x => x.k === shopK);
   const act = sel ? (owned(s, sel) ? (using(s, sel) ? (shopK === 'roupa' ? `<button class="btn sec" onclick="useIt('')">Tirar</button>` : (c.opc ? `<button class="btn sec" onclick="useIt('')">Tirar</button>` : `<span class="chip">Usando</span>`)) : `<button class="btn" onclick="useIt('${sel.id}')">Usar</button>`) : `<button class="btn" onclick="buyIt('${sel.id}')" ${COINS < sel.p ? 'disabled' : ''}>Comprar 🪙${fmt(sel.p)}</button>`) : '';
   $('fShop').innerHTML = `<div class="fhead">${backBtn()}<h2>Loja</h2>${coinPill()}</div><div class="fbody"><div class="tabs">${CAT.map(x => `<button class="${x.k === shopK ? 'on' : ''}" onclick="shopTab('${x.k}')">${x.e} ${x.n}</button>`).join('')}</div>
-    <div class="prev"><canvas id="prevC" width="${(shopK === 'roupa' ? 160 : RW) * HD}" height="${(shopK === 'roupa' ? 110 : RH) * HD}"></canvas><div class="pn"><b>${sel ? esc(sel.n) : shopK === 'roupa' ? 'Toca numa roupa pra provar' : 'Toca num item pra ver na sala'}</b>${act}</div></div>
+    <div class="prev"><canvas id="prevC" width="${shopK === 'roupa' ? 160 : RW}" height="${shopK === 'roupa' ? 110 : RH}"></canvas><div class="pn"><b>${sel ? esc(sel.n) : shopK === 'roupa' ? 'Toca numa roupa pra provar' : 'Toca num item pra ver na sala'}</b>${act}</div></div>
     <div class="grid">${items.map(it => `<button class="it${it.id === shopSel ? ' sel' : ''}" onclick="shopPick('${it.id}')"><canvas data-it="${it.id}" width="48" height="48"></canvas><span class="${owned(s, it) ? 'own' : ''}">${owned(s, it) ? 'Seu' : '🪙' + fmt(it.p)}</span>${using(s, it) ? '<span class="use">usando</span>' : NOVO.has(it.id) && !owned(s, it) ? '<span class="use nv">novo</span>' : ''}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#fShop canvas[data-it]').forEach(cv => thumb(cv, items.find(i => i.id === cv.dataset.it)));
-  const pc = $('prevC').getContext('2d'); pc.setTransform(HD, 0, 0, HD, 0, 0); pc.imageSmoothingEnabled = false;
+  const pc = nitido($('prevC'), shopK === 'roupa' ? 160 : RW, shopK === 'roupa' ? 110 : RH);
   anim.extra = t => { pc.imageSmoothingEnabled = false; if (shopK === 'roupa') { pc.fillStyle = '#FFE3EC'; pc.fillRect(0, 0, 160, 110); pc.fillStyle = '#F8C9D6'; for (let x = 0; x < 160; x += 16) pc.fillRect(x, 0, 8, 80); pc.fillStyle = '#E9B98A'; pc.fillRect(0, 80, 160, 30); drawPet(pc, 'idle', 80, 104, 1.3, t, sel ? sel.v : s.wear); }
     else { const room = Object.assign({}, s.room); if (sel) room[shopK] = sel.v; drawRoom(pc, room, t, { mode: 'idle', wear: s.wear }); } }; }
 function thumb(cv, it) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const go = () => { g.clearRect(0, 0, 48, 48);
-    if (shopK === 'roupa') { const o = img(roupa(it.v, 'i')), b = img(SPR.idle.s); if (ok(b)) g.drawImage(b, 0, 0, 72, 72, -12, -16, 72, 72); if (ok(o)) g.drawImage(o, 0, 0, 72, 72, -12, -16, 72, 72); }
+    if (shopK === 'roupa') { const o = img(roupa(it.v, 'i')), b = ok(o) ? o : img(SPR.idle.s); if (ok(b)) g.drawImage(b, 0, 0, 72, 72, -12, -16, 72, 72); }
     else if (shopK === 'chao') { floorPaint(g, it.v, 48, 48, 0); } else if (shopK === 'parede') { wallPaint(g, it.v, 48, 48); } else drawDecor(g, it.v, 0, 0, 1); };
   go(); const o = shopK === 'roupa' ? img(roupa(it.v, 'i')) : img(shopK === 'parede' || shopK === 'chao' ? 'lo/papel.png' : +it.v >= 200 ? 'lo/decor2.png' : 'lo/decor.png'); if (!ok(o)) o.addEventListener('load', go, { once: true }); }
 window.shopPick = id => { shopSel = shopSel === id ? null : id; sfx('pop'); drawShop(); };

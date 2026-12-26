@@ -15,7 +15,7 @@
   /* ---------- ponte ---------- */
   let lastSig = '';
   function push(force) {
-    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, farm: window.fzPetFood ? fzPetFood('lo') : [], pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
+    const msg = { t: 'loState', s: S.lontra || null, coins: S.coins || 0, id: S.uid || '', me: S.me || 'Eu', them: S.them || 'Amor', dark: !!S.dark, farm: window.fzPetFood ? fzPetFood('lo') : [], pm: S.photoMe || '', pt: S.photoThem || '', snd: (() => { try { return localStorage.getItem('mt_snd') !== '0'; } catch (e) { return true; } })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
@@ -28,6 +28,7 @@
       const T = { feed: 'deu ' + (x ? x.toLowerCase() : 'comida') + ' pra ' + n + ' 🐟', bath: 'deu banho na ' + n + ' 🛁', play: 'jogou ' + x + ' com a ' + n + ' 🎮', sleep: 'colocou a ' + n + ' pra dormir 🌙', wake: 'acordou a ' + n + ' ☀️', trip: 'mandou a ' + n + ' viajar ' + x + ' 🚗', claim: 'buscou a ' + n + ' de ' + x + ' ✨', buy: 'comprou ' + x + ' pra ' + n + ' 🛍️', wear: 'trocou o look da ' + n + ' 👕' }[d.k];
       if (['feed', 'bath', 'play', 'sleep', 'trip', 'claim'].includes(d.k)) { window.semInc && semInc('pet'); window.msInc && msInc('lo'); }
       if (window.msInc) { if (d.k === 'play') { msInc('lojog'); if (/golfe/i.test(x)) msInc('golfe'); } if (d.k === 'bath') msInc('lobanho'); if (d.k === 'claim') msInc('loViagem'); }
+      if ((d.k === 'rec' || d.k === 'recS') && window.pingEv) pingEv('recorde', who + ' passou teu recorde ' + (d.k === 'rec' ? '' : 'da semana ') + 'no ' + x + ': ' + String(d.v || '').slice(0, 20), 'Bora dar o troco? 😏', 0);
       if (T && window.pingEv) { pingEv('lontra', who + ' ' + T, 'Vem cuidar dela também 🦦', 0); } }
     else if (d.t === 'loSave' && d.s && typeof d.s === 'object') {
       S.lontra = d.s; const dc = Math.round(Number(d.dc) || 0); if (dc) S.coins = Math.max(0, (S.coins || 0) + dc);

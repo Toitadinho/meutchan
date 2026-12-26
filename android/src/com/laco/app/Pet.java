@@ -7,13 +7,14 @@ import org.json.JSONObject;
 public class Pet {
     static double cl(double v) { return Math.max(0, Math.min(100, v)); }
     static double g(JSONObject s, String k) { return s.optDouble(k, "saude".equals(k) ? 100 : 80); }
+    static double zr(JSONObject s, String k, double r, double h) { return r > 0 ? Math.max(0, h - g(s, k) / r) : 0; }
     static void dec(JSONObject s, double fome, double energia, double higiene, double feliz, double h) throws Exception {
+        double zh = zr(s, "fome", fome, h) + zr(s, "higiene", higiene, h) + zr(s, "energia", energia, h);
         s.put("fome", cl(g(s, "fome") - fome * h)); s.put("energia", cl(g(s, "energia") - energia * h)); s.put("higiene", cl(g(s, "higiene") - higiene * h)); s.put("feliz", cl(g(s, "feliz") - feliz * h));
-        int z = (g(s, "fome") <= 0 ? 1 : 0) + (g(s, "higiene") <= 0 ? 1 : 0) + (g(s, "energia") <= 0 ? 1 : 0);
-        if (z > 0) s.put("saude", cl(g(s, "saude") - 5 * z * h)); else if (g(s, "fome") >= 40 && g(s, "higiene") >= 40 && g(s, "energia") >= 30) s.put("saude", cl(g(s, "saude") + 3 * h)); }
+        if (zh > 0) s.put("saude", cl(g(s, "saude") - 5 * zh)); else if (g(s, "fome") >= 40 && g(s, "higiene") >= 40 && g(s, "energia") >= 30) s.put("saude", cl(g(s, "saude") + 3 * h)); }
     static JSONObject now(JSONObject l0, long now) { try { JSONObject l = new JSONObject(l0.toString()); JSONObject s = l.optJSONObject("st"); if (s == null) return l; if (l.optJSONObject("trip") != null) { l.put("lt", now); return l; }
-            long t = l.optLong("lt", now); JSONObject z = l.optJSONObject("sleep"); if (z != null) { long u = z.optLong("until"), e = Math.min(now, u); if (e > t) { dec(s, 1.5, -12.5, 1, 0, (e - t) / 3600000.0); t = e; } if (now >= u) { if (!z.optBoolean("night") && z.optInt("night") == 0) s.put("energia", 100); l.put("sleep", JSONObject.NULL); z = null; } }
-            if (z == null && now > t) dec(s, 5, 3.5, 3, 4, (now - t) / 3600000.0); l.put("lt", now); return l; } catch (Exception e) { return l0; } }
+            long t = l.optLong("lt", now); JSONObject z = l.optJSONObject("sleep"); if (z != null) { long u = z.optLong("until"), e = Math.min(now, u); if (e > t) { dec(s, 2.5, -12.5, 1.5, 0, (e - t) / 3600000.0); t = e; } if (now >= u) { if (!z.optBoolean("night") && z.optInt("night") == 0) s.put("energia", 100); l.put("sleep", JSONObject.NULL); z = null; } }
+            if (z == null && now > t) dec(s, 10, 6.5, 6, 8, (now - t) / 3600000.0); l.put("lt", now); return l; } catch (Exception e) { return l0; } }
     static double min(JSONObject s) { return Math.min(Math.min(g(s, "fome"), g(s, "higiene")), Math.min(g(s, "feliz"), g(s, "energia"))); }
     static String mood(JSONObject l) { JSONObject t = l.optJSONObject("trip"); if (t != null) return System.currentTimeMillis() >= t.optLong("end") ? "Voltou! Vem buscar" : "Viajando pra " + t.optString("p", "longe"); if (l.optJSONObject("sleep") != null) return "Dormindo"; JSONObject s = l.optJSONObject("st"); if (s == null) return ""; if (g(s, "saude") < 40) return "Tá doentinha"; if (g(s, "fome") < 35) return "Tá com fome"; if (g(s, "higiene") < 30) return "Precisa de banho"; if (g(s, "energia") < 20) return "Tá cansadinha"; if (g(s, "feliz") < 35) return "Quer brincar"; return min(s) < 55 ? "Tá de boa" : "Feliz da vida"; }
     /* petisco grátis e carinho direto do widget */

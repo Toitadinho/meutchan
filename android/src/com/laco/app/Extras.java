@@ -13,6 +13,8 @@ import org.json.JSONObject;
 /* Resumo dos avisos, recado de voz pra ouvir ao acordar e pistas do encontro surpresa */
 public class Extras {
     /* o que avisa na hora: carinho, chat, chegada/saída, convite pra dormir junto e bateria baixa. O resto espera o resumo */
+    /* nível escolhido no app: 0 na hora, 1 resumo, 2 só na aba Avisos. Convite de dormir junto, bateria, foto do dia, recado de voz e pista não esperam */
+    static int nivel(Context a, int id, String group) { if (id == 15 || id == 19 || id == 25 || id == 26 || id == 27) return 0; String v = a.getSharedPreferences("cloud", 0).getString("nv_" + group, ""); return v.length() == 1 && v.charAt(0) >= '0' && v.charAt(0) <= '2' ? v.charAt(0) - '0' : calm(a, id, group) ? 1 : 0; }
     static boolean calm(Context a, int id, String group) { SharedPreferences p = a.getSharedPreferences("cloud", 0); return p.getBoolean("calmo", false) && !"carinho".equals(group) && !"chat".equals(group) && !"lugares".equals(group) && id != 15 && id != 19 && id != 25 && id != 26 && id != 27; }
     static synchronized void queue(Context a, String t, String b) { try { SharedPreferences p = a.getSharedPreferences("cloud", 0); JSONArray q = new JSONArray(p.getString("fila", "[]")); q.put(new JSONObject().put("t", t).put("b", b).put("at", System.currentTimeMillis())); while (q.length() > 40) q.remove(0); p.edit().putString("fila", q.toString()).apply(); } catch (Exception e) { } }
     static int min(long now) { java.util.Calendar k = java.util.Calendar.getInstance(); k.setTimeInMillis(now); return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE); }
