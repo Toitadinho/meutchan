@@ -240,7 +240,7 @@ function renderSono() {
 }
 
 /* ================= HUMOR: calendário ================= */
-const hc = `<div class="card col"><div class="row" style="justify-content:space-between"><h2>Calendário do humor</h2><div class="row" style="gap:4px"><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(-1)" aria-label="Mês anterior">‹</button><span id="hmMonL" style="font-size:12px;font-weight:900;min-width:96px;text-align:center"></span><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(1)" aria-label="Próximo mês">›</button></div></div>
+const hc = `<div class="card col"><div class="row hm-ct" style="justify-content:space-between"><h2>Calendário do humor</h2><div class="row" style="gap:4px"><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(-1)" aria-label="Mês anterior">‹</button><span id="hmMonL" style="font-size:12px;font-weight:900;min-width:96px;text-align:center"></span><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(1)" aria-label="Próximo mês">›</button></div></div>
   <div class="calg" id="hmCal" style="color:var(--fg)"></div><div id="hmDay" class="col" style="gap:8px"></div><div class="mut" style="font-size:11px" id="hmCalL"></div></div>`;
 document.getElementById('humor').insertAdjacentHTML('beforeend', hc);
 (function () { const g = document.getElementById('moodGrid'); if (g && !document.getElementById('hmNote')) g.insertAdjacentHTML('afterend', `<div class="col" style="gap:8px;margin-top:12px"><label class="lb">Quer contar o porquê? (opcional)<textarea class="field" id="hmNote" maxlength="200" placeholder="Ex.: dia corrido, mas pensando em você" style="height:70px;padding:10px 12px"></textarea></label><button class="btn sec" style="height:auto;min-height:44px" onclick="hmSaveNote()">Mandar recado pro(a) parceiro(a)</button></div>`); })();
@@ -260,7 +260,7 @@ const origSetMood = window.setMood;
 window.setMood = i => { const k = todayKey(); S.moodLog = S.moodLog || {}; S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].me = i; origSetMood(i); };
 function renderHmCal() {
   const M = window.MOODS, n = new Date(), m = hmMonth || new Date(n.getFullYear(), n.getMonth(), 1), sel = hmSel || todayKey();
-  $('hmMonL').textContent = MESES[m.getMonth()] + ' ' + m.getFullYear();
+  $('hmMonL').textContent = MESES[m.getMonth()].slice(0, 3) + ' ' + m.getFullYear();
   let c = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<div class="h">${x}</div>`).join('') + '<div></div>'.repeat(m.getDay());
   const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   for (let i = 1; i <= dim; i++) { const k = keyOf(new Date(m.getFullYear(), m.getMonth(), i)), a = moodOf(k, 'me'), b = moodOf(k, 'them');
@@ -416,7 +416,7 @@ function renderTemas() {
     ...(typeof bdays === 'function' ? bdays() : []).map(([nm, b]) => { const x = new Date(b + 'T12:00'); let d0 = new Date(y, x.getMonth(), x.getDate()); if (d0 < new Date(y, n.getMonth(), n.getDate())) d0 = new Date(y + 1, x.getMonth(), x.getDate()); return ['party', 'Aniversário de ' + nm, 'Balões subindo o dia todo', d0, d0, 'niver']; })
   ].sort((a, b) => a[3] - b[3]);
   const act = (typeof autoTheme === 'function') ? autoTheme() : '';
-  $('tdList').innerHTML = rows.map(r => `<div class="card row">${icTile(r[0], 'var(--pri2)', 'var(--soft)')}<div style="flex:1"><div style="font-size:16px;font-weight:900">${r[1]} ${act === r[5] ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44;margin-left:4px">Ativo agora</span>' : ''}</div><div style="font-size:14px;font-weight:900;color:var(--pri2)">${r[3].getTime() === r[4].getTime() ? f(r[3]) : f(r[3]) + ' até ' + f(r[4])}</div><div class="mut" style="font-size:12px">${r[2]}</div></div></div>`).join('') +
+  $('tdList').innerHTML = rows.map(r => `<div class="card row">${icTile(r[0], 'var(--pri2)', 'var(--soft)')}<div style="flex:1"><div style="font-size:16px;font-weight:900">${r[1]} ${act === r[5] ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44;margin-left:4px">Ativo agora</span>' : ''}</div><div class="tdt" style="font-size:14px;font-weight:900;color:var(--pri2)">${r[3].getTime() === r[4].getTime() ? f(r[3]) : f(r[3]).slice(0, 5) + ' até ' + f(r[4])}</div><div class="mut" style="font-size:12px">${r[2]}</div></div></div>`).join('') +
     `<div class="mut" style="font-size:12px">Fora dessas datas o app fica no visual normal. Dá pra forçar um tema no Menu.</div>`;
 }
 (function addMenuRow() { const sel = $('themeSel'); if (sel && !$('tdRow')) sel.closest('.li').insertAdjacentHTML('afterend', '<button class="li" id="tdRow" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="go(\'temasDatas\')"><span style="flex:1">Ver datas dos temas</span><span class="mut">›</span></button>'); })();

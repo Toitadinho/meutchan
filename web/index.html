@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="98">
+<meta name="mt-web" content="99">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -103,11 +103,33 @@ label.btn{display:flex;align-items:center;justify-content:center;gap:9px;text-al
   window.mtLetra = z => { R.style.setProperty('--lz', Math.min(1, 1 / z)); R.classList.toggle('letra-g', z > 1.12); };
   /* ajustes do app principal, só com letra grande */
   const CSS = () => { if (document.getElementById('moodGrid') && !document.getElementById('lzCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'lzCss', textContent: `
+  /* títulos e rótulos que têm lugar certo: não crescem com a letra do celular (senão quebram linha ou passam do desenho) */
+  html .top h1{font-size:calc(clamp(21px,6.6vw,26px)*var(--lz))}
+  html .cd-big b{font-size:calc(24px*var(--lz))}html .cd-big.sm b{font-size:calc(19px*var(--lz))}html .cd-big small{font-size:calc(11px*var(--lz))}html .n2-cdn b{font-size:calc(21px*var(--lz))}html .n2-cdn small{font-size:calc(10.5px*var(--lz))}
+  html .n3-big b{font-size:calc(clamp(36px,11.6vw,46px)*var(--lz))}html .n3-big span{font-size:calc(17px*var(--lz))}
+  html .n3-ymd{font-size:calc(clamp(12px,3.4vw,14px)*var(--lz))}html .n3-since{font-size:calc(clamp(11px,3.1vw,12.5px)*var(--lz))}html .n3-side small{font-size:calc(11.5px*var(--lz))}
+  html #moodGrid button[onclick^="setMood"]{font-size:calc(clamp(8.2px,2.35vw,10px)*var(--lz))!important;justify-content:flex-start}
+  html .pt-wg button{font-size:calc(12.5px*var(--lz));padding:4px 3px}
+  html .lvb{font-size:calc(12.5px*var(--lz));padding:5px 6px}
+  html .sn-lg{font-size:calc(11.5px*var(--lz));gap:9px;white-space:nowrap}html .sn-h{font-size:calc(11.5px*var(--lz))}
+  html .sn-b{font-size:calc(clamp(12.5px,3.6vw,14px)*var(--lz));white-space:nowrap}
+  html .mn-h span{text-align:left}
+  html .jg3-18t small{font-size:calc(10.5px*var(--lz));letter-spacing:.06em}
+  html .top h1.h1l{font-size:calc(clamp(18px,5.6vw,24px)*var(--lz))}
+  html .sn-wk .sn-row{flex-wrap:wrap;gap:4px 10px}html .sn-h span{white-space:nowrap}
+  html #tdList .card>:first-child{flex:none}html .tdt{font-size:calc(clamp(11.5px,3.4vw,13.5px)*var(--lz))!important;white-space:nowrap}
+  html.letra-g .tdt{white-space:normal}@media(max-width:359px){html .tdt{white-space:normal}}html.letra-g #tdList .card,html.letra-g .hm-ct{gap:4px}
+  html .hm-ct{gap:4px}html .hm-ct h2{font-size:calc(clamp(11.5px,3.7vw,15.5px)*var(--lz));white-space:nowrap}html .hm-ct .back{width:30px!important;height:30px!important;flex:none}html .hm-ct #hmMonL{font-size:calc(clamp(10.5px,3.1vw,12.5px)*var(--lz))!important;white-space:nowrap;min-width:0!important}
+  html #perfil .li>span:first-of-type{min-width:0}html #perfil #startIn{width:132px!important;font-size:calc(13px*var(--lz));padding-left:8px;padding-right:8px;flex:none}
+  html .row>.btn{font-size:calc(clamp(13.5px,3.9vw,15px)*var(--lz))}
   html.letra-g #moodGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   html.letra-g .mt-pill{font-size:calc(12.5px*var(--lz));min-width:0;overflow:hidden}html.letra-g #mtTop .mt-sq{flex:none}html.letra-g .mt-her>*{min-width:0;overflow-wrap:break-word}html.letra-g .mt-her{grid-template-columns:repeat(2,minmax(0,1fr))}html.letra-g .mt-her small{white-space:normal}
   html.letra-g .dr-sg button{font-size:calc(15px*var(--lz));white-space:nowrap}html.letra-g .jg3-bt{font-size:calc(13px*var(--lz)*1.08)}
   html.letra-g .wg-o{grid-template-columns:minmax(0,1fr)}html.letra-g .wg-o>div{justify-self:stretch}html.letra-g .wg-o>div button{flex:1}
   html.letra-g #perfil .li{flex-wrap:wrap}#gThemes{grid-template-columns:repeat(4,minmax(0,1fr))}html.letra-g #gThemes{grid-template-columns:repeat(3,minmax(0,1fr))}#gThemes .tile{overflow-wrap:anywhere}html.letra-g #desenho .row{flex-wrap:wrap}html.letra-g #desenho .row>.btn{width:auto;flex:1 1 40%}html.letra-g .btn{min-height:52px;height:auto;padding-top:8px;padding-bottom:8px;line-height:1.2}` })); };
+  /* título comprido ganha letra um pouco menor pra caber numa linha */
+  const tit = () => document.querySelectorAll('.top h1').forEach(h => h.classList.toggle('h1l', h.textContent.trim().length + (h.nextElementSibling && h.nextElementSibling.classList.contains('chip') ? 6 : 0) > 16));
+  document.addEventListener('DOMContentLoaded', () => { tit(); const g = window.go; if (g && document.getElementById('moodGrid')) window.go = function () { const r = g.apply(this, arguments); tit(); return r; }; });
   const mede = () => { CSS(); const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1;width:10px;height:auto;padding:0;border:0'; d.textContent = 'M'; document.body.appendChild(d); const z = d.offsetHeight / 100; d.remove(); mtLetra(z > .5 && z < 4 ? z : 1); };
   document.body ? mede() : document.addEventListener('DOMContentLoaded', mede); document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body && !window.LZ) mede(); });
 })();
@@ -2400,7 +2422,7 @@ function renderSono() {
 }
 
 /* ================= HUMOR: calendário ================= */
-const hc = `<div class="card col"><div class="row" style="justify-content:space-between"><h2>Calendário do humor</h2><div class="row" style="gap:4px"><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(-1)" aria-label="Mês anterior">‹</button><span id="hmMonL" style="font-size:12px;font-weight:900;min-width:96px;text-align:center"></span><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(1)" aria-label="Próximo mês">›</button></div></div>
+const hc = `<div class="card col"><div class="row hm-ct" style="justify-content:space-between"><h2>Calendário do humor</h2><div class="row" style="gap:4px"><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(-1)" aria-label="Mês anterior">‹</button><span id="hmMonL" style="font-size:12px;font-weight:900;min-width:96px;text-align:center"></span><button class="back" style="width:34px;height:34px;box-shadow:none;background:var(--soft);color:var(--pri2)" onclick="hmMon(1)" aria-label="Próximo mês">›</button></div></div>
   <div class="calg" id="hmCal" style="color:var(--fg)"></div><div id="hmDay" class="col" style="gap:8px"></div><div class="mut" style="font-size:11px" id="hmCalL"></div></div>`;
 document.getElementById('humor').insertAdjacentHTML('beforeend', hc);
 (function () { const g = document.getElementById('moodGrid'); if (g && !document.getElementById('hmNote')) g.insertAdjacentHTML('afterend', `<div class="col" style="gap:8px;margin-top:12px"><label class="lb">Quer contar o porquê? (opcional)<textarea class="field" id="hmNote" maxlength="200" placeholder="Ex.: dia corrido, mas pensando em você" style="height:70px;padding:10px 12px"></textarea></label><button class="btn sec" style="height:auto;min-height:44px" onclick="hmSaveNote()">Mandar recado pro(a) parceiro(a)</button></div>`); })();
@@ -2420,7 +2442,7 @@ const origSetMood = window.setMood;
 window.setMood = i => { const k = todayKey(); S.moodLog = S.moodLog || {}; S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].me = i; origSetMood(i); };
 function renderHmCal() {
   const M = window.MOODS, n = new Date(), m = hmMonth || new Date(n.getFullYear(), n.getMonth(), 1), sel = hmSel || todayKey();
-  $('hmMonL').textContent = MESES[m.getMonth()] + ' ' + m.getFullYear();
+  $('hmMonL').textContent = MESES[m.getMonth()].slice(0, 3) + ' ' + m.getFullYear();
   let c = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<div class="h">${x}</div>`).join('') + '<div></div>'.repeat(m.getDay());
   const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   for (let i = 1; i <= dim; i++) { const k = keyOf(new Date(m.getFullYear(), m.getMonth(), i)), a = moodOf(k, 'me'), b = moodOf(k, 'them');
@@ -2576,7 +2598,7 @@ function renderTemas() {
     ...(typeof bdays === 'function' ? bdays() : []).map(([nm, b]) => { const x = new Date(b + 'T12:00'); let d0 = new Date(y, x.getMonth(), x.getDate()); if (d0 < new Date(y, n.getMonth(), n.getDate())) d0 = new Date(y + 1, x.getMonth(), x.getDate()); return ['party', 'Aniversário de ' + nm, 'Balões subindo o dia todo', d0, d0, 'niver']; })
   ].sort((a, b) => a[3] - b[3]);
   const act = (typeof autoTheme === 'function') ? autoTheme() : '';
-  $('tdList').innerHTML = rows.map(r => `<div class="card row">${icTile(r[0], 'var(--pri2)', 'var(--soft)')}<div style="flex:1"><div style="font-size:16px;font-weight:900">${r[1]} ${act === r[5] ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44;margin-left:4px">Ativo agora</span>' : ''}</div><div style="font-size:14px;font-weight:900;color:var(--pri2)">${r[3].getTime() === r[4].getTime() ? f(r[3]) : f(r[3]) + ' até ' + f(r[4])}</div><div class="mut" style="font-size:12px">${r[2]}</div></div></div>`).join('') +
+  $('tdList').innerHTML = rows.map(r => `<div class="card row">${icTile(r[0], 'var(--pri2)', 'var(--soft)')}<div style="flex:1"><div style="font-size:16px;font-weight:900">${r[1]} ${act === r[5] ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44;margin-left:4px">Ativo agora</span>' : ''}</div><div class="tdt" style="font-size:14px;font-weight:900;color:var(--pri2)">${r[3].getTime() === r[4].getTime() ? f(r[3]) : f(r[3]).slice(0, 5) + ' até ' + f(r[4])}</div><div class="mut" style="font-size:12px">${r[2]}</div></div></div>`).join('') +
     `<div class="mut" style="font-size:12px">Fora dessas datas o app fica no visual normal. Dá pra forçar um tema no Menu.</div>`;
 }
 (function addMenuRow() { const sel = $('themeSel'); if (sel && !$('tdRow')) sel.closest('.li').insertAdjacentHTML('afterend', '<button class="li" id="tdRow" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="go(\'temasDatas\')"><span style="flex:1">Ver datas dos temas</span><span class="mut">›</span></button>'); })();
@@ -2980,7 +3002,7 @@ if (S.logged && S.paired) render();
     const L = posts().slice().sort((x, y) => y.at - x.at), cut = (() => { const d = new Date(); d.setDate(d.getDate() - 2); return kOf(d); })();
     const recent = L.filter(p => p.k >= cut), old = L.filter(p => p.k < cut), vis = more ? L : recent;
     const groups = []; vis.forEach(p => { const g = groups[groups.length - 1]; if (g && g.k === p.k) g.L.push(p); else groups.push({ k: p.k, L: [p] }); });
-    const side = (who, ph, n, st, cls, crown) => `<div class="gy-sd"><div class="gy-avw">${av(who, ph, cls)}${crown ? `<span class="gy-cr">${SVG(IC.crown, 18, 2)}</span>` : ''}</div><b class="gy-nm">${esc(who)}</b><div class="gy-pt"><b>${n}</b><small>${n === 1 ? 'ponto' : 'pontos'}</small></div><span class="gy-st">${SVG(IC.fire, 13, 2)}${st} ${st === 1 ? 'dia' : 'dias'} seguidos</span></div>`;
+    const side = (who, ph, n, st, cls, crown) => `<div class="gy-sd"><div class="gy-avw">${av(who, ph, cls)}${crown ? `<span class="gy-cr">${SVG(IC.crown, 18, 2)}</span>` : ''}</div><b class="gy-nm">${esc(who)}</b><div class="gy-pt"><b>${n}</b><small>${n === 1 ? 'ponto' : 'pontos'}</small></div><span class="gy-st">${SVG(IC.fire, 13, 2)}${st} ${st === 1 ? 'dia seguido' : 'dias seguidos'}</span></div>`;
     box.innerHTML = `<div class="gy-score"><div class="gy-sh"><span>${SVG(IC.gym, 16, 2.4)} PLACAR DO CASAL</span><small>1 foto de treino por dia = 1 ponto</small></div>
         <div class="gy-sides">${side(me, S.photoMe, a, streak(me), 'me', lead === 'me')}<span class="gy-vs">×</span>${side(th, S.photoThem, b, streak(th), 'th', lead === 'th')}</div>
         <div class="gy-lead">${lead ? (lead === 'me' ? 'Você tá' : esc(th) + ' tá') + ' na frente por ' + Math.abs(a - b) + (Math.abs(a - b) === 1 ? ' ponto' : ' pontos') : 'Empatados! Bora desempatar 💪'}</div></div>
@@ -11406,7 +11428,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
       ${L.length ? `<h2 class="pt-t">Abre quando...</h2><div class="pt-lc">${L.map(x => `<button onclick="ptLacre('${x.id}')"><svg viewBox="0 0 120 78" aria-hidden="true"><rect x="2" y="2" width="116" height="74" rx="9" fill="${COR[Math.abs(x.at | 0) % 6]}" stroke="rgba(90,30,60,.2)" stroke-width="2"/><path d="M4 7l56 38 56-38" fill="none" stroke="rgba(90,30,60,.25)" stroke-width="2.500"/><circle cx="60" cy="45" r="14" fill="#D92B5C"/><path d="M60 52c-5-4-8-6-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-3 5-8 9z" fill="#FFD9E5"/></svg><b>${esc(x.oc)}</b></button>`).join('')}</div>` : ''}
       <div class="pt-dd"><b>Bilhete do dia<small>${dd ? 'Ligado: um novo por dia, num horário surpresa' : 'Um por dia, num horário surpresa, em vez de abrir tudo'}</small></b><button role="switch" aria-checked="${!!dd}" aria-label="Bilhete do dia" class="${dd ? 'on' : ''}" onclick="ptDia()"><i></i></button></div>
       ${livros()}
-      ${O.length ? `<h2 class="pt-t">Já abertos · ${O.length}</h2><div class="pt-wg"><b>No widget aparece</b><div>${[['ult', 'O último'], ['fix', 'O que eu escolher'], ['gira', 'Vai trocando']].map(([k, t]) => `<button class="${md === k ? 'on' : ''}" onclick="ptMode('${k}')">${t}</button>`).join('')}</div><small>${{ ult: 'Sempre o último bilhete que você abriu', fix: 'Fica fixo até você escolher outro', gira: nF ? 'Cada toque no widget mostra outro favorito' : 'Cada toque no widget mostra outro. Marca favoritos pra rodar só eles' }[md]}</small></div>
+      ${O.length ? `<h2 class="pt-t">Já abertos · ${O.length}</h2><div class="pt-wg"><b>No widget aparece</b><div>${[['ult', 'O último'], ['fix', 'Eu escolho'], ['gira', 'Vai trocando']].map(([k, t]) => `<button class="${md === k ? 'on' : ''}" onclick="ptMode('${k}')">${t}</button>`).join('')}</div><small>${{ ult: 'Sempre o último bilhete que você abriu', fix: 'Fica fixo até você escolher outro', gira: nF ? 'Cada toque no widget mostra outro favorito' : 'Cada toque no widget mostra outro. Marca favoritos pra rodar só eles' }[md]}</small></div>
       ${nF ? `<div class="pm-ch pt-fl"><button class="${soFav ? '' : 'on'}" onclick="ptFavs(false)">Todos</button><button class="${soFav ? 'on' : ''}" onclick="ptFavs(true)">Favoritos · ${nF}</button></div>` : ''}
       <div class="pm-c">${(todos ? Of : Of.slice(0, 8)).map(x => `<div class="pt-r"><button class="pt-o" onclick="ptShow('${x.id}')"><i style="background:${pap(x)[1].replace(/"/g, '&quot;')}"></i><span>${esc(resumo(x))}<small>${dia(x.at, 'short')}${x.oc ? ' · quando ' + esc(x.oc) : ''}${chip(x)}${x.rx ? ' · ' + esc(x.rx) : ''}</small></span>${x.id === W1 ? '<em>No widget</em>' : ''}</button><button aria-label="${x.fv ? 'Tirar dos favoritos' : 'Favoritar'}" aria-pressed="${!!x.fv}" onclick="ptFav('${x.id}')">${EST(x.fv)}</button></div>`).join('')}</div>${!todos && Of.length > 8 ? `<button class="pm-l" onclick="ptAll()">Ver todos os ${Of.length}</button>` : ''}` : ''}
       ${M.length ? `<h2 class="pt-t">No potinho de ${esc(th())} · ${M.length}</h2><div class="pm-c">${(tMeus ? M : M.slice(0, 8)).map(x => `<div class="pt-r"><button class="pt-o" onclick="ptMeu('${x.id}')"><i style="background:${pap(x)[1].replace(/"/g, '&quot;')}"></i><span>${esc(resumo(x))}<small>${x.oc ? 'Abre quando ' + esc(x.oc) + ' · ' : ''}${x.op ? 'Já leu' + (x.op > 1 ? ' em ' + dia(x.op, 'short') : '') : 'Ainda não abriu'}${chip(x)}</small>${x.rx || x.re ? `<u>${esc(x.rx || '')} ${esc(x.re || '')}</u>` : ''}</span></button></div>`).join('')}</div>${!tMeus && M.length > 8 ? `<button class="pm-l" onclick="ptAll(1)">Ver todos os ${M.length}</button>` : ''}` : ''}`; }

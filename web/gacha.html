@@ -4,6 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mini perfil + Gacha</title>
+<script>/* ===== Letra grande do celular =====
+   O Android aumenta toda letra do app quando a pessoa usa fonte grande no sistema. Aqui a gente mede quanto:
+   --lz = quanto encolher uma letra que NÃO pode crescer (rótulo miudinho dentro de desenho) · classe letra-g no html = a tela precisa de mais espaço */
+(function () {
+  const R = document.documentElement;
+  window.mtLetra = z => { R.style.setProperty('--lz', Math.min(1, 1 / z)); R.classList.toggle('letra-g', z > 1.12); };
+  /* ajustes do app principal, só com letra grande */
+  const CSS = () => { if (document.getElementById('moodGrid') && !document.getElementById('lzCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'lzCss', textContent: `
+  /* títulos e rótulos que têm lugar certo: não crescem com a letra do celular (senão quebram linha ou passam do desenho) */
+  html .top h1{font-size:calc(clamp(21px,6.6vw,26px)*var(--lz))}
+  html .cd-big b{font-size:calc(24px*var(--lz))}html .cd-big.sm b{font-size:calc(19px*var(--lz))}html .cd-big small{font-size:calc(11px*var(--lz))}html .n2-cdn b{font-size:calc(21px*var(--lz))}html .n2-cdn small{font-size:calc(10.5px*var(--lz))}
+  html .n3-big b{font-size:calc(clamp(36px,11.6vw,46px)*var(--lz))}html .n3-big span{font-size:calc(17px*var(--lz))}
+  html .n3-ymd{font-size:calc(clamp(12px,3.4vw,14px)*var(--lz))}html .n3-since{font-size:calc(clamp(11px,3.1vw,12.5px)*var(--lz))}html .n3-side small{font-size:calc(11.5px*var(--lz))}
+  html #moodGrid button[onclick^="setMood"]{font-size:calc(clamp(8.2px,2.35vw,10px)*var(--lz))!important;justify-content:flex-start}
+  html .pt-wg button{font-size:calc(12.5px*var(--lz));padding:4px 3px}
+  html .lvb{font-size:calc(12.5px*var(--lz));padding:5px 6px}
+  html .sn-lg{font-size:calc(11.5px*var(--lz));gap:9px;white-space:nowrap}html .sn-h{font-size:calc(11.5px*var(--lz))}
+  html .sn-b{font-size:calc(clamp(12.5px,3.6vw,14px)*var(--lz));white-space:nowrap}
+  html .mn-h span{text-align:left}
+  html .jg3-18t small{font-size:calc(10.5px*var(--lz));letter-spacing:.06em}
+  html .top h1.h1l{font-size:calc(clamp(18px,5.6vw,24px)*var(--lz))}
+  html .sn-wk .sn-row{flex-wrap:wrap;gap:4px 10px}html .sn-h span{white-space:nowrap}
+  html #tdList .card>:first-child{flex:none}html .tdt{font-size:calc(clamp(11.5px,3.4vw,13.5px)*var(--lz))!important;white-space:nowrap}
+  html.letra-g .tdt{white-space:normal}@media(max-width:359px){html .tdt{white-space:normal}}html.letra-g #tdList .card,html.letra-g .hm-ct{gap:4px}
+  html .hm-ct{gap:4px}html .hm-ct h2{font-size:calc(clamp(11.5px,3.7vw,15.5px)*var(--lz));white-space:nowrap}html .hm-ct .back{width:30px!important;height:30px!important;flex:none}html .hm-ct #hmMonL{font-size:calc(clamp(10.5px,3.1vw,12.5px)*var(--lz))!important;white-space:nowrap;min-width:0!important}
+  html #perfil .li>span:first-of-type{min-width:0}html #perfil #startIn{width:132px!important;font-size:calc(13px*var(--lz));padding-left:8px;padding-right:8px;flex:none}
+  html .row>.btn{font-size:calc(clamp(13.5px,3.9vw,15px)*var(--lz))}
+  html.letra-g #moodGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html.letra-g .mt-pill{font-size:calc(12.5px*var(--lz));min-width:0;overflow:hidden}html.letra-g #mtTop .mt-sq{flex:none}html.letra-g .mt-her>*{min-width:0;overflow-wrap:break-word}html.letra-g .mt-her{grid-template-columns:repeat(2,minmax(0,1fr))}html.letra-g .mt-her small{white-space:normal}
+  html.letra-g .dr-sg button{font-size:calc(15px*var(--lz));white-space:nowrap}html.letra-g .jg3-bt{font-size:calc(13px*var(--lz)*1.08)}
+  html.letra-g .wg-o{grid-template-columns:minmax(0,1fr)}html.letra-g .wg-o>div{justify-self:stretch}html.letra-g .wg-o>div button{flex:1}
+  html.letra-g #perfil .li{flex-wrap:wrap}#gThemes{grid-template-columns:repeat(4,minmax(0,1fr))}html.letra-g #gThemes{grid-template-columns:repeat(3,minmax(0,1fr))}#gThemes .tile{overflow-wrap:anywhere}html.letra-g #desenho .row{flex-wrap:wrap}html.letra-g #desenho .row>.btn{width:auto;flex:1 1 40%}html.letra-g .btn{min-height:52px;height:auto;padding-top:8px;padding-bottom:8px;line-height:1.2}` })); };
+  /* título comprido ganha letra um pouco menor pra caber numa linha */
+  const tit = () => document.querySelectorAll('.top h1').forEach(h => h.classList.toggle('h1l', h.textContent.trim().length + (h.nextElementSibling && h.nextElementSibling.classList.contains('chip') ? 6 : 0) > 16));
+  document.addEventListener('DOMContentLoaded', () => { tit(); const g = window.go; if (g && document.getElementById('moodGrid')) window.go = function () { const r = g.apply(this, arguments); tit(); return r; }; });
+  const mede = () => { CSS(); const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1;width:10px;height:auto;padding:0;border:0'; d.textContent = 'M'; document.body.appendChild(d); const z = d.offsetHeight / 100; d.remove(); mtLetra(z > .5 && z < 4 ? z : 1); };
+  document.body ? mede() : document.addEventListener('DOMContentLoaded', mede); document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body && !window.LZ) mede(); });
+})();
+</script>
 <style>
 @font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
@@ -247,7 +286,7 @@ label.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--m
 @keyframes eqb{0%,100%{height:5px}50%{height:18px}}
 
 /* ---------- máquina ---------- */
-.tbanner{background:linear-gradient(90deg,var(--pri),var(--m2));border-radius:16px;padding:10px 14px;font-weight:900;text-align:center;font-size:13px}
+.tbanner{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(90deg,var(--pri),color-mix(in srgb,var(--pri) 55%,var(--m2)));border-radius:16px;padding:10px 14px;font-weight:900;text-align:center;font-size:13px}
 .stage{position:relative;width:270px;height:400px;margin:16px auto 0}
 .dome{position:absolute;left:22px;right:22px;top:0;height:220px;border-radius:116px 116px 22px 22px;background:linear-gradient(180deg,#ffffff10,#ffffff04);border:6px solid #3A2F4F;overflow:hidden}
 .dome:after{content:'';position:absolute;left:12%;top:8%;width:30%;height:40%;border-radius:50%;background:radial-gradient(ellipse,#ffffff38,transparent 70%);transform:rotate(-25deg);pointer-events:none}
@@ -255,14 +294,15 @@ label.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--m
 .dome .cap{position:absolute}
 .neck{position:absolute;left:107px;width:56px;top:216px;height:16px;background:#3A2F4F;border-radius:0 0 6px 6px}
 .mbody{position:absolute;left:0;right:0;top:228px;height:158px;border-radius:26px;background:linear-gradient(180deg,var(--m1),var(--m2));box-shadow:inset 0 -9px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.2);transition:background .4s}
-.mbody .lab{position:absolute;left:18px;right:18px;top:12px;background:var(--lab);color:#3A2400;border-radius:10px;text-align:center;font-weight:900;font-size:13px;letter-spacing:1px;padding:4px}
+.mbody .lab{position:absolute;left:18px;right:18px;top:12px;background:var(--lab);color:#3A2400;border-radius:10px;text-align:center;font-weight:900;font-size:calc(13px*var(--lz,1));line-height:20px;letter-spacing:1px;padding:4px 6px;white-space:nowrap;overflow:hidden}
 .knob{position:absolute;left:26px;top:56px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#E4DEEC);border:0;box-shadow:inset -4px -5px 0 #0002,0 3px 6px #0004;display:flex;align-items:center;justify-content:center}
 .knob .hd{width:52px;height:14px;border-radius:7px;background:linear-gradient(180deg,#FFD84D,#F2A81D);box-shadow:inset 0 -3px 0 #0002}
 .outlet{position:absolute;right:26px;top:56px;width:88px;height:76px;border-radius:18px;background:#120D1A;box-shadow:inset 0 6px 10px #000a;overflow:hidden}
 .outlet .flap{position:absolute;left:0;right:0;top:0;height:14px;background:#2A2138;transform-origin:top;transition:transform .25s}
 .outlet .cap{position:absolute;left:22px;top:16px;opacity:0}
-.spins{display:flex;gap:8px;justify-content:center;margin-top:4px;flex-wrap:wrap}
-.spins .btn{height:44px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.spins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:400px;margin:4px auto 0}
+.spins .btn{height:auto;min-height:54px;padding:7px 4px;font-size:calc(14.5px*var(--lz,1));line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}.spins .btn b{display:inline-flex;align-items:center;gap:4px;font-size:.92em;opacity:.92}
+@media(max-height:760px){.stage{zoom:.86}}@media(max-height:680px){.stage{zoom:.8}}@media(max-height:600px){.stage{zoom:.7}}
 .pity{text-align:center;font-size:12px;margin-top:10px}
 
 /* revelação */
@@ -411,9 +451,9 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
       </div>
     </div>
     <div class="spins">
-      <button class="btn" onclick="spin(1)">Girar 1 · <span class="tok"></span>1</button>
-      <button class="btn sec2" onclick="spin(10)">Girar 10 · <span class="tok"></span>10</button>
-      <button class="btn sec2" onclick="spin(100)">Girar 100 · <span class="tok"></span>100</button>
+      <button class="btn" onclick="spin(1)">Girar 1<b><span class="tok"></span>1</b></button>
+      <button class="btn sec2" onclick="spin(10)">Girar 10<b><span class="tok"></span>10</b></button>
+      <button class="btn sec2" onclick="spin(100)">Girar 100<b><span class="tok"></span>100</b></button>
     </div>
     <div class="pity mut" id="pity"></div>
     <div class="card" style="margin-top:16px;font-size:13px" id="odds"></div>
@@ -1026,7 +1066,7 @@ function renderCole() {
 /* ---------- temas ---------- */
 function applyTheme() { const t = THEMES[theme()], r = document.documentElement.style;
   r.setProperty('--pri', t.pri); r.setProperty('--pri2', t.pri2); r.setProperty('--m1', t.m1); r.setProperty('--m2', t.m2); r.setProperty('--lab', t.lab); document.body.style.background = t.bg;
-  $('mlab').textContent = theme() === 'none' ? 'TCHAN-GACHA' : 'TCHAN-GACHA · ' + t.n.toUpperCase();
+  $('mlab').textContent = theme() === 'none' ? 'TCHAN-GACHA' : 'TCHAN-GACHA · ' + t.n.toUpperCase(); { const L = $('mlab'), n = L.textContent.length; L.style.letterSpacing = n > 24 ? '0' : n > 20 ? '.5px' : ''; L.style.fontSize = n > 26 ? 'calc(' + (13 * 26 / n).toFixed(1) + 'px*var(--lz,1))' : ''; }
   const fx = $('pfx'); if (fx._t === theme()) return; fx._t = theme(); fx.innerHTML = ''; fx.style.height = innerHeight + 'px';
   const F = { neve: () => snow(fx, 34), fogos: () => fireworks(fx, 6), confete: () => confetti(fx, 30), ovos: () => parts(fx, 12, (k, w, h) => ({ c: 'fall2', d: rnd(7, 13), sw: rnd(-20, 20), rt: rnd(-40, 40), st: `width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:${pick(['#F8C8DC', '#C9E4FF', '#FFE8A3', '#CFF0D6'])};opacity:.8` })),
     beijos: () => parts(fx, 12, () => ({ c: 'fall2', d: rnd(7, 12), sw: rnd(-20, 20), rt: rnd(-40, 40), html: '💋', st: 'font-size:18px;opacity:.85' })), coracoes: () => parts(fx, 16, () => ({ c: 'fall2', d: rnd(7, 12), sw: rnd(-24, 24), rt: rnd(-30, 30), html: SVGH(pick(['#FF4D6D', '#FF8FA3', '#FFC2D6'])), st: 'width:16px;height:16px;opacity:.85' })),
@@ -1407,14 +1447,15 @@ if (EMB) {
   body.ap-l header,body.ap-d header{background:var(--bg)!important;backdrop-filter:none;border-bottom:0!important;padding:16px 16px 4px!important}
   body.ap-l h1,body.ap-d h1{font-size:26px}
   .ap-l .pill,.ap-d .pill{background:var(--card);box-shadow:0 4px 14px rgba(120,40,80,.15);color:var(--fg);height:36px}
-  .ap-l .tabs,.ap-d .tabs{gap:8px;margin-top:14px;padding-bottom:10px}
-  .ap-l .tabs button,.ap-d .tabs button{border:0!important;border-radius:999px;background:var(--card);color:var(--mut);padding:9px 15px;box-shadow:0 2px 8px rgba(120,40,80,.08);position:relative}
+  .ap-l .tabs,.ap-d .tabs{gap:6px;margin-top:14px;padding-bottom:10px}
+  .ap-l .tabs button,.ap-d .tabs button{border:0!important;border-radius:999px;background:var(--card);color:var(--mut);flex:1 1 auto;font-size:calc(clamp(12px,3.45vw,14px)*var(--lz,1));padding:9px clamp(6px,2.4vw,13px);box-shadow:0 2px 8px rgba(120,40,80,.08);position:relative}
   .ap-l .tabs button.on,.ap-d .tabs button.on{background:var(--pri);color:#fff;box-shadow:0 4px 0 #C2185B}
   .ap-l .btn,.ap-d .btn{border-radius:18px;box-shadow:0 5px 0 #C2185B;margin-bottom:5px}
   .ap-l .btn:active,.ap-d .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C2185B}
   .ap-l .btn.sec2,.ap-d .btn.sec2{background:var(--soft);color:var(--pri2);box-shadow:none}
   .ap-l .card,.ap-d .card{background:var(--card);border-radius:22px;box-shadow:var(--sh)}
   .ap-l .field,.ap-d .field{border-radius:16px;background:var(--field);border:1.5px solid var(--line);color:var(--fg)}
+  .ap-l #pity b{color:#1C8A4A!important}
   .ap-l .chip,.ap-d .chip{background:var(--soft);color:var(--pri2)}
   .ap-l .tbanner,.ap-d .tbanner{border-radius:20px}
   /* cartão do perfil (meu perfil e mini perfil) */

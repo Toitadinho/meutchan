@@ -15,14 +15,15 @@
   body.ap-l header,body.ap-d header{background:var(--bg)!important;backdrop-filter:none;border-bottom:0!important;padding:16px 16px 4px!important}
   body.ap-l h1,body.ap-d h1{font-size:26px}
   .ap-l .pill,.ap-d .pill{background:var(--card);box-shadow:0 4px 14px rgba(120,40,80,.15);color:var(--fg);height:36px}
-  .ap-l .tabs,.ap-d .tabs{gap:8px;margin-top:14px;padding-bottom:10px}
-  .ap-l .tabs button,.ap-d .tabs button{border:0!important;border-radius:999px;background:var(--card);color:var(--mut);padding:9px 15px;box-shadow:0 2px 8px rgba(120,40,80,.08);position:relative}
+  .ap-l .tabs,.ap-d .tabs{gap:6px;margin-top:14px;padding-bottom:10px}
+  .ap-l .tabs button,.ap-d .tabs button{border:0!important;border-radius:999px;background:var(--card);color:var(--mut);flex:1 1 auto;font-size:calc(clamp(12px,3.45vw,14px)*var(--lz,1));padding:9px clamp(6px,2.4vw,13px);box-shadow:0 2px 8px rgba(120,40,80,.08);position:relative}
   .ap-l .tabs button.on,.ap-d .tabs button.on{background:var(--pri);color:#fff;box-shadow:0 4px 0 #C2185B}
   .ap-l .btn,.ap-d .btn{border-radius:18px;box-shadow:0 5px 0 #C2185B;margin-bottom:5px}
   .ap-l .btn:active,.ap-d .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C2185B}
   .ap-l .btn.sec2,.ap-d .btn.sec2{background:var(--soft);color:var(--pri2);box-shadow:none}
   .ap-l .card,.ap-d .card{background:var(--card);border-radius:22px;box-shadow:var(--sh)}
   .ap-l .field,.ap-d .field{border-radius:16px;background:var(--field);border:1.5px solid var(--line);color:var(--fg)}
+  .ap-l #pity b{color:#1C8A4A!important}
   .ap-l .chip,.ap-d .chip{background:var(--soft);color:var(--pri2)}
   .ap-l .tbanner,.ap-d .tbanner{border-radius:20px}
   /* cartão do perfil (meu perfil e mini perfil) */

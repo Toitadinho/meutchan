@@ -177,3 +177,18 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Peixes: 100, folha `peixes3` (cela de 58). O livro virou `S.livro`; `S.recorde` é apagado e a meta do livro volta pro zero (`completa`). As chaves antigas continuam, então o que tava na mochila vale igual.
 - Árvores floridas: folha `arvn`, lista no `mundo.js`, não dão madeira. A ordem das de madeira não mudou.
 - Créditos: `TELA.creditos` (A dois > Créditos da arte). O texto do Penzilla é obrigatório; se mudar mais algum desenho dele, tem que entrar na lista.
+
+## Web 99: mapa novo e quintal
+- `mundo.js`: mapa em pé, 62 × 78 blocos, casa no meio. Continuam na mesma ordem (é o que fica salvo): `LOTES`, árvores de madeira, frutas, pedras da mina e canteiro de flores. `pl` numa casinha = plaquinha `[nome, meio da porta, altura]`, desenhada por `plaquinha`.
+- `quintal.js`: área `QA` que o casal arruma. `S.qt = { it, t, f, b }` (enfeites, chão, cercas, comprados). `quintal0()` é o que vem de graça; `QGRATIS` conta isso como já comprado. As colunas `QA.pa` e `QA.pb` são a passagem e nunca bloqueiam. `qBl` é o que bloqueia o caminho (usado em `livre`). Modo de arrumar: `QE`, classe `quin` no `#hud`.
+- `fzPos.v` virou 3: celular com o mapa antigo não mostra o par no lugar errado, só não mostra.
+- Mudou posição de alguma coisa? Rodar `t7/tudo99.py` (toca em tudo e confere se dá pra chegar) e `t7/sit99.py` (dois celulares).
+- `historia.js` (carrega depois de `jogo.js`): capítulos (`CAP`, `S.hi`), museu (`S.mu`), estufa (`S.est`, 12 vasos), ilha (`S.il`, `navega`, `cruzaMar`), peixão da semana (`S.gg`), presentes e aniversário dos vizinhos (`VZD`, `S.vz`) e evento de fim de semana (`S.ev`). As contagens são guardadas por pessoa e somadas, pra não perder nada quando os dois mexem juntos. `forca()` é a barrinha de tocar rápido. `aberto('museu'|'estufa'|'ilha'|'fogos')` diz se o capítulo já liberou.
+- Pra testar: `?evento=pesca|colher|estrela`, `?niver=Tião`, e `t7/hist99.py`, `t7/sit99h.py` (dois celulares).
+- Arte nova: `t7/novos/arte99.py`. O mapa e as mudanças em `jogo.js`, `casa.js`, `ponte.js`, `epoca.js` e `som.js` saem de `t7/novos/patch99.py` em cima de `t7/novos/base98`.
+- `ponte.js` guarda o que o app manda até `historia.js` chamar `carregou()` (senão os dados podiam chegar antes de o arquivo carregar).
+
+### Telas no celular da Grid (384 de largura, letra 1,1)
+- `js/base/letra.js` agora também roda no `gacha.html`. Rótulo com lugar certo (título, número em quadradinho, abas, botões lado a lado) usa `calc(Npx*var(--lz))`; as regras do app principal ficam no `lzCss`. Título comprido ganha a classe `h1l`.
+- Gatchan: 3 botões de girar em grade, abas dividem a largura, máquina encolhe (`zoom` em `.stage`) em tela baixa.
+- Conferir: `t7/letra2.py 384 1.1` (telas do app), `t7/grid2.py 1.1` (as que faltam e as abas do Gatchan), `t7/letra_jogos.py 1.3` (sítio, lontra, pet).
