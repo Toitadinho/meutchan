@@ -159,7 +159,7 @@
   window.rtMonth = (y, m) => { rtP = { y, m }; rtI = 0; const n = new Date(); if (y !== n.getFullYear() || m !== n.getMonth()) { S.rmSeen = y + '-' + pad(m + 1); save(); } go('retro'); setTimeout(drawRetro, 30); };
   window.rtClose = () => { clearTimeout(rtT); rtP = null; try { back(); } catch (e) { go('nos'); } };
   window.rvNav = d => { rtI = Math.max(0, Math.min(rtSlides.length - 1, rtI + d)); drawRetro(); };
-  const defPeriod = () => ({ y: new Date().getFullYear(), m: null }); const isDec = () => new Date().getMonth() === 11;
+  /* fica aberta em dezembro e até 15 de janeiro (aí ainda é a do ano que acabou) */ const anoR = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() ? 0 : 1); }, isDec = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); }; const defPeriod = () => ({ y: anoR(), m: null });
   const inP = (k, p) => { if (!k) return false; const [y, m] = k.split('-').map(Number); return y === p.y && (p.m == null || m - 1 === p.m); };
   let rtSlides = [];
   function stats(p) { const s = {}, keyOfTs = t => kOf(new Date(t));
@@ -197,7 +197,7 @@
     B.innerHTML = `<div class="rt" style="background:${sl.bg}"><div class="rt-bars">${rtSlides.map((x, i) => `<i class="${i < rtI ? 'done' : i === rtI ? 'now' : ''}"></i>`).join('')}</div><button class="rt-close" onclick="rtClose()" aria-label="Fechar">✕</button>
       <div class="rt-tap l" onclick="rvNav(-1)"></div><div class="rt-tap r" onclick="rvNav(1)"></div><div class="rt-c">${sl.h}</div></div>`;
     clearTimeout(rtT); if (rtI < rtSlides.length - 1) rtT = setTimeout(() => { if (typeof cur !== 'undefined' && cur === 'retro') rvNav(1); }, 6000); }
-  function retroCard() { if (!isDec()) return ''; const k = String(new Date().getFullYear()); if ((S.rtSeen || '') === k) return '';
+  function retroCard() { if (!isDec()) return ''; const k = String(anoR()); if ((S.rtSeen || '') === k) return '';
     return `<div class="hx-card retro" onclick="S.rtSeen='${k}';save();rvOpen()">${ICON.star}<div style="flex:1"><b>A retrospectiva de ${k} tá pronta</b><small>toca pra ver o ano de vocês</small></div></div>`; }
 
   /* ================= atalhos no "Nós" ================= */

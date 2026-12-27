@@ -369,7 +369,7 @@ const LINES = [
 const ESQ = ['chama', 'pingito', 'coralin', 'grifinho', 'leviata', 'fera_mutante', 'quimera', 'mecafera', 'cometinha', 'floco', 'dentinho', 'raptorzinho', 'saurion', 'megassauro'];
 const AGE = [0, 0, 168, 480, 720];
 const IMGK = LINES.flatMap(L => L[2].map(e => e[1]));
-const IMG = {}; IMGK.forEach(k => { const i = new Image(); let tr = 0; i.onerror = () => { if (++tr > 4) return; setTimeout(() => { i.src = (tr > 1 ? 'https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/' : '') + 'sp2/' + k + '.png?r=' + tr; }, 700 * tr); }; i.src = 'sp2/' + k + '.png'; i.onload = () => { if (window.renderGuideImgs) renderGuideImgs(); }; IMG[k] = i; }); /* as carinhas são feitas só na hora de usar (cara), pra não encher a memória */
+const IMG = {}; IMGK.forEach(k => { const i = new Image(); let tr = 0; i.onerror = () => { if (++tr > 4) return; setTimeout(() => { i.src = (tr > 1 ? 'https://raw.githubusercontent.com/Toitadinho/meutchan/main/web/' : '') + 'sp2/' + k + '.png?r=' + tr; }, 700 * tr); }; i.src = 'sp2/' + k + '.png'; i.onload = () => { if (window.renderGuideImgs) renderGuideImgs(k); }; IMG[k] = i; }); /* as carinhas são feitas só na hora de usar (cara), pra não encher a memória */
 const cache = {}; const spr = k => cache[k] || (cache[k] = IMG[k] ? { img: IMG[k], fx: 15.5, fy: 16, noface: true, g: { g: new Uint8Array(N * N) } } : SP[k]());
 const SIZE = [17, 14, 18, 21, 23];
 /* rosto de cada bicho, em pixels da imagem: olhos (e), boca pra apagar (m), ou só o centro da boca (c). p/mp = tamanho do quadradinho */
@@ -819,7 +819,9 @@ function clickMartelo(cx, cy) { const g = game; if (g.over) { mode = 'games'; re
 /* ============ RENDER ============ */
 let pintaErr = 0;
 let fundoT = 0, fundoN = 1, pintouT = 0;
-function paint(now) { requestAnimationFrame(paint); if (now - pintouT < 24) return; pintouT = now; try { pinta(now); } catch (e) { if (!pintaErr++) { console.warn('pet', e); try { refaz(); } catch (x) {} } } }
+/* tela fechada: o quadro continua vivo pra guardar o estado, mas só trabalha 1 vez por segundo (economiza bateria) */
+let escT = 0, escV = false; const escondido = n => { if (n - escT > 300) { escT = n; try { escV = !!window.frameElement && window.frameElement.offsetParent === null; } catch (e) { escV = false; } } return escV; };
+function paint(now) { requestAnimationFrame(paint); if (now - pintouT < (escondido(now) ? 1000 : 24)) return; pintouT = now; try { pinta(now); } catch (e) { if (!pintaErr++) { console.warn('pet', e); try { refaz(); } catch (x) {} } } }
 function pinta(now) { if (mode !== 'pet' || now - fundoT > 110) { fundo = new Map(); fundoN = 1; fundoT = now; } else fundoN = 0; frente = new Map(); bal = new Map(); giro = 0; on = new Uint8Array(W * H); txt = []; imgs = []; extraPx = []; topPx = [];
   if (mode === 'pet') scenePet(now); else if (mode === 'rip') sceneRip(now); else if (mode === 'visit') sceneVisit(now); else if (mode === 'stats') sceneStats(); else if (mode === 'games') sceneGames(); else if (mode === 'velha') sceneVelha(); else if (mode === 'velha2') sceneVelha2(now); else if (mode === 'jokenpo2') sceneJokenpo2(now); else if (mode === 'jokenpo') sceneJokenpo(now); else if (mode === 'pegar') scenePegar(now); else if (mode === 'martelo') sceneMartelo(now); else if (mode === 'memoria') sceneMemoria(now); else if (mode === 'corrida') sceneCorrida(now); else if (mode === 'cabo') sceneCabo(now);
   const x = cv.getContext('2d'), dark = S.sleep && mode === 'pet', inv = flash % 2 === 1;
@@ -1009,7 +1011,10 @@ function sprCanvas(k, cs) { if (IMG[k]) { const c = document.createElement('canv
   const x = c.getContext('2d'); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = on[j * W + i]; x.fillStyle = v === 1 ? '#1E2A1C' : v === 2 ? '#7E8C70' : 'rgba(30,42,28,.06)'; x.fillRect(i * cs, j * cs, cs - (cs > 3 ? 1 : 0), cs - (cs > 3 ? 1 : 0)); } on = sv; return c; }
 function drawImgCanvas(c, k) { const x = c.getContext('2d'), n = c.width / N; x.clearRect(0, 0, c.width, c.height); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = 'rgba(30,42,28,.06)'; x.fillRect(i * n, j * n, n - (n > 3 ? 1 : 0), n - (n > 3 ? 1 : 0)); }
   const im = IMG[k]; if (!im.naturalWidth) return; const sc = Math.min(c.height * .92 / im.naturalHeight, c.width * .96 / im.naturalWidth), w = im.naturalWidth * sc, h = im.naturalHeight * sc; x.drawImage(im, (c.width - w) / 2, c.height - h - c.height * .03, w, h); }
-window.renderGuideImgs = () => document.querySelectorAll('canvas[data-img]').forEach(c => drawImgCanvas(c, c.dataset.img));
+/* quando a imagem k chega, redesenha só os quadros dela. Os do guia (data-lz) esperam aparecer na tela: desenhar todos a cada imagem travava a abertura do app */
+window.renderGuideImgs = k => document.querySelectorAll('canvas[data-img]:not([data-lz])').forEach(c => { if (!k || c.dataset.img === k) drawImgCanvas(c, c.dataset.img); });
+const guiaIO = window.IntersectionObserver && new IntersectionObserver(L => L.forEach(v => { if (!v.isIntersecting) return; const c = v.target; guiaIO.unobserve(c); delete c.dataset.lz; drawImgCanvas(c, c.dataset.img); }), { rootMargin: '200px' });
+const guiaCanvas = k => { if (!IMG[k] || !guiaIO) return sprCanvas(k, 3); const c = document.createElement('canvas'); c.width = c.height = N * 3; c.dataset.img = k; c.dataset.lz = 1; guiaIO.observe(c); return c; };
 window.__t = { ovos: ovosXY, toca: tocaOvo, geo: () => [OX, OYB, cell], set mode(v) { mode = v; }, get mode() { return mode; }, get V() { return V; }, forca: k => forca(k), get posX() { return posX; }, get A() { return A; }, fala: t => diz(t), dupla: () => dupla(), ctx: c => recebeCtx(c), jeito: () => jeito(), topRows };
 window.sprCanvas = sprCanvas; window.__VAR = VAR; window.__IMG = IMG; window.__g = () => game; window.__L = LINES; window.SPKEYS = Object.keys(SP);
 $('howto').innerHTML = [['comer', 'Comer', 'Fome sobe (7 comidas diferentes)'], ['banho', 'Dar banho', 'Higiene +35 e limpa o cocô'], ['estudar', 'Estudar', 'Inteligência +20'], ['remedio', 'Remédio', 'Saúde +30 (injeção dói!)'], ['dormir', 'Apagar a luz', 'Energia sobe enquanto dorme'], ['brincar', 'Minigames', 'Felicidade e moedas (gasta energia)']]
@@ -1017,7 +1022,7 @@ $('howto').innerHTML = [['comer', 'Comer', 'Fome sobe (7 comidas diferentes)'], 
 document.querySelectorAll('#howto canvas').forEach(c => drawIcon(c, IC[c.dataset.i], 3));
 let gh = '<div></div>' + LINES.map(L => `<div class="gl" style="text-align:center;font-size:12px;color:var(--ink)">LINHA<br>${L[0].toUpperCase()}</div>`).join('');
 STAGES.forEach((st, k) => { gh += `<div class="gl">${st.toUpperCase()}${AGE[k] ? `<br><small>${AGE[k] / 24} dia${AGE[k] > 24 ? 's' : ''}</small>` : ''}</div>` + LINES.map(L => `<div class="gc" data-k="${L[2][k][1]}"><span>${L[2][k][0]}</span></div>`).join(''); });
-$('guide').innerHTML = gh; document.querySelectorAll('.gc').forEach(e => e.prepend(sprCanvas(e.dataset.k, 3)));
+$('guide').innerHTML = gh; document.querySelectorAll('.gc').forEach(e => e.prepend(guiaCanvas(e.dataset.k)));
 size(); window.addEventListener('resize', size); if (EMBED && window.ResizeObserver) new ResizeObserver(size).observe(cv); renderUI(); requestAnimationFrame(paint);
 /* ===== Sons ===== */
 (function () { const P = (n, a) => window.SFX && SFX.play(n, a);

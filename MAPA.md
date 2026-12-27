@@ -160,3 +160,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 95
 - **Encontro surpresa** saiu de `potinho-encontro-metas.js` e mora em `js/recursos/encontro.js` (formato do `S.enc` no topo do arquivo). Novo: ideias prontas, contagem, pista na hora (`ex`), pista vista (`vs`), palpites (`pa`), rolou ou não (`fim`), avaliação dos dois (`av`), placar, histórico com detalhe e levar pra Nossa História (`hs`). `enVigia` também pergunta se rolou 2 h depois. Teste: `t7/enc95.py`.
+
+## Web 96
+- **Abertura mais rápida**: o guia do Tchamagotchi (dentro do `pet.html`, que carrega junto com o app) só desenha quando aparece (`guiaCanvas`, `data-lz`) e cada imagem redesenha só os quadros dela. Medir: `t7/abre96.py [pasta] [lentidão]` (pacote, com a internet de fora bloqueada).
+- Retrospectiva do ano fica até 15 de janeiro (`anoR`).
+- **Bateria**: pet e Lontrinha trabalham 1 vez por segundo quando a tela deles tá fechada (`escondido`). Medir: `t7/fundo96.py`. Toques aleatórios e virada do ano: `t7/caos96.py`. Lentidão por tela: `t7/lag96.py`.
+- **Regras do Firebase** (27/12/2026): cópia em `android/firestore.rules`. Código de pareamento só abre com `get` (sem listar), quem usa o código só marca `partner` e `coupleId`, e os membros do casal não mudam. Teste: `t7/regras96.py` no emulador.

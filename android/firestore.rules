@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function casal(cid) { return get(/databases/$(database)/documents/couples/$(cid)).data; }
+    function isMember(cid) { return signed() && request.auth.uid in casal(cid).members; }
+    match /users/{uid} {
+      allow read, write: if signed() && request.auth.uid == uid;
+    }
+    // código de pareamento: só abre quem sabe o código (get), ninguém consegue listar todos (list)
+    match /codes/{code} {
+      allow get: if signed();
+      allow create: if signed() && code.size() == 6
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'at']);
+      // quem digita o código só marca a si mesmo e o casal dos dois, uma única vez
+      allow update: if signed() && resource.data.uid != request.auth.uid
+        && !('partner' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partner', 'coupleId'])
+        && request.resource.data.partner == request.auth.uid
+        && casal(request.resource.data.coupleId).members.hasOnly([resource.data.uid, request.auth.uid]);
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    match /couples/{cid} {
+      allow read: if signed() && request.auth.uid in resource.data.members;
+      // as duas pessoas do casal nunca mudam
+      allow update: if signed() && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members;
+      allow create: if signed() && request.auth.uid in request.resource.data.members && request.resource.data.members.size() == 2;
+      // só as pastas de dentro do casal (com /{rest=**} sozinho, valia também pro documento do casal e furava a regra de cima)
+      match /{pasta}/{rest=**} {
+        allow read, write: if isMember(cid);
+      }
+    }
+  }
+}

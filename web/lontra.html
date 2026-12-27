@@ -392,7 +392,10 @@ function drawRoad(g, t, w, h, k, wear) { g.imageSmoothingEnabled = false; const 
 /* ---------- animação ---------- */
 const anim = { extra: null };
 let raf = 0;
-function loop() { raf = requestAnimationFrame(loop); const t = performance.now(), s = cur(); if (!s) return; const v = tick(s);
+/* tela fechada: o quadro continua vivo pra guardar o estado, mas só trabalha 1 vez por segundo (economiza bateria) */
+let escT = 0, escV = false; const escondido = n => { if (n - escT > 300) { escT = n; try { escV = !!window.frameElement && window.frameElement.offsetParent === null; } catch (e) { escV = false; } } return escV; };
+let loopT = 0;
+function loop() { raf = requestAnimationFrame(loop); const t = performance.now(); if (escondido(t) && t - loopT < 1000) return; loopT = t; const s = cur(); if (!s) return; const v = tick(s);
   const mc = $('mainC'); if (mc) { const g = nitido(mc, RW, RH); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
   if (anim.extra) try { anim.extra(t); } catch (e) {} }
 
