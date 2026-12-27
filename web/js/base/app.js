@@ -24,7 +24,7 @@ const Native=window.Android?{notify:()=>{const d=nfData();if(Android.showPartner
 const DEF={logged:false,paired:false,me:'',them:'',code:'',start:'2024-09-20',dark:false,theme:'auto',loc:true,notif:{fixa:true,pet:true,humor:true,lugares:true},
 pts:{me:680,them:560},mood:0,rx:[],msgs:[{me:false,t:'Bom dia, amor! Dormiu bem?'},{me:true,t:'Dormi sim! Sonhei com aquela viagem'}],wall:'#FFE9F0',wallImg:'',bub:'#E6336E',
 reqs:[{id:1,txt:'Lavar a louça do jantar',pts:30,from:'me',st:'feito'},{id:2,txt:'Escolher o filme de sexta',pts:20,from:'them',st:'pendente'},{id:3,txt:'Mandar uma foto sua agora',pts:10,from:'them',st:'pendente'}],
-lists:[{name:'Viagem',items:[{t:'Comprar passagens',d:true},{t:'Reservar pousada',d:true},{t:'Juntar R$ 3.000',d:false},{t:'Protetor solar',d:false}]},{name:'Mercado',items:[{t:'Chocolate',d:false},{t:'Pão de queijo',d:false}]},{name:'Filmes',items:[{t:'Um romance bem meloso',d:false}]}],curList:0,
+lists:[{name:'Viagem',items:[{t:'Comprar passagens',d:true},{t:'Reservar pousada',d:true},{t:'Separar os documentos',d:false},{t:'Protetor solar',d:false}]},{name:'Mercado',items:[{t:'Chocolate',d:false},{t:'Pão de queijo',d:false}]},{name:'Filmes',items:[{t:'Um romance bem meloso',d:false}]}],curList:0,
 dates:[{n:'Natal juntos',d:'2026-12-24',r:true},{n:'Nosso primeiro beijo',d:'2025-01-05',r:true}],bed:'23:30',wake:'07:00',photoMe:'',deck:0};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('laco')||'{}'))}catch(e){S=Object.assign({},DEF)}
 function save(){try{localStorage.setItem('laco',JSON.stringify(S))}catch(e){toast('Sem espaço pra salvar (foto muito grande?)')}}

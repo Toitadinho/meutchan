@@ -166,3 +166,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Retrospectiva do ano fica até 15 de janeiro (`anoR`).
 - **Bateria**: pet e Lontrinha trabalham 1 vez por segundo quando a tela deles tá fechada (`escondido`). Medir: `t7/fundo96.py`. Toques aleatórios e virada do ano: `t7/caos96.py`. Lentidão por tela: `t7/lag96.py`.
 - **Regras do Firebase** (27/12/2026): cópia em `android/firestore.rules`. Código de pareamento só abre com `get` (sem listar), quem usa o código só marca `partner` e `coupleId`, e os membros do casal não mudam. Teste: `t7/regras96.py` no emulador.
+
+## Web 97
+- **Metas a dois** sem dinheiro: saíram "Economia" e "Viagem" (R$). Só ficam metas de contar (`k: 'outra'`). As antigas em R$ continuam no `S.metas`, escondidas (`LM()` filtra), e também não vão mais pro widget.

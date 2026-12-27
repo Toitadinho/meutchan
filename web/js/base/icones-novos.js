@@ -12,7 +12,6 @@
  "pausa": "<path d=\"M8.5 5.5v13M15.5 5.5v13\" stroke-width=\"3.6\"/>",
  "lixo": "<path d=\"M5 7h14M9.5 7V4.5h5V7M6.5 7l.8 11.5a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7\" fill=\"currentColor\" fill-opacity=\".18\"/>",
  "aviao": "<path d=\"M10.5 13.5 3.5 10.8c-.7-.3-.6-1.2.1-1.4L20 4.2c.7-.2 1.3.5 1 1.1l-6.3 15.2c-.3.7-1.2.7-1.5 0z\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M10.5 13.5 15 9\"/>",
- "cofre": "<path d=\"M4.5 12.5c0-3.6 3.3-6 7.3-6 1 0 2 .1 2.9.5L17.5 5v3.5c.8.7 1.4 1.5 1.7 2.5h1.8v4h-2c-.5.9-1.2 1.6-2 2.2V20h-3v-1.5h-4V20H7v-2.6c-1.6-1.1-2.5-2.9-2.5-4.9z\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M9.5 9.5h3M16 11.5h.01\"/>",
  "relo": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"currentColor\" fill-opacity=\".14\"/><path d=\"M12 7v5l3.5 2\"/>"
 });
   /* ícone de cada aviso novo */
