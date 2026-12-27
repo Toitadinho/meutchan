@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="97">
+<meta name="mt-web" content="98">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -8989,7 +8989,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
 
   /* ---------- aviso de internet / sincronização ---------- */
   document.body.insertAdjacentHTML('beforeend', '<div id="syncPill" role="status" aria-live="polite"></div>');
-  const css = document.createElement('style'); css.textContent = '#syncPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:9500;background:#2B2233;color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap}#syncPill.on{transform:translate(-50%,0)}#syncPill i{width:8px;height:8px;border-radius:50%;background:#F5C26B}#syncPill.ok i{background:#5BD6A0}#syncPill.off i{background:#FF6B8A}'; document.head.appendChild(css);
+  const css = document.createElement('style'); css.textContent = '#syncPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:9500;background:#2B2233;color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap}#syncPill:empty{display:none}#syncPill.on{transform:translate(-50%,0)}#syncPill i{width:8px;height:8px;border-radius:50%;background:#F5C26B}#syncPill.ok i{background:#5BD6A0}#syncPill.off i{background:#FF6B8A}'; document.head.appendChild(css);
   let pT = null; const pill = (t, cls, ms) => { const p = $('syncPill'); p.className = 'on ' + (cls || ''); p.innerHTML = '<i></i>' + t; clearTimeout(pT); if (ms) pT = setTimeout(() => p.classList.remove('on'), ms); };
   window.addEventListener('offline', () => pill('Sem internet · o que você fizer sincroniza depois', 'off'));
   window.addEventListener('online', async () => { pill('Sincronizando…'); try { if (window.CDB && CDB.F.waitForPendingWrites) await Promise.race([CDB.F.waitForPendingWrites(CDB.db), new Promise(r => setTimeout(r, 15000))]); } catch (e) {} retry(); pill('Tudo sincronizado', 'ok', 2200); });

@@ -169,3 +169,11 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 97
 - **Metas a dois** sem dinheiro: saíram "Economia" e "Viagem" (R$). Só ficam metas de contar (`k: 'outra'`). As antigas em R$ continuam no `S.metas`, escondidas (`LM()` filtra), e também não vão mais pro widget.
+
+## Web 98: móveis retrô, peixes e árvores do sítio
+- `js/sitio/moveis-retro.js` (gerado): 128 entradas a mais no `MOV`, todas da folha `rt_mov`. `b` = móvel de origem (as posições de lado e de costas contam como o mesmo móvel), `g` = próxima posição do botão Girar, `fl` = espelhado, `r2` = desenho ligado ou aberto (`i.on` fica salvo; `ABRE` é só um instante), `alt` = altura do tampo. Tipo novo `topo`: enfeite que fica no chão ou em cima de um tampo; anda junto com a mesa (`salvaSel`).
+- `casa.js`: `usaRetro` diz o que cada um faz ao tocar. Pisos e paredes novos usam as folhas `rt_fl` e `rt_wl` (o último campo da linha é a folha).
+- Lojinha da vila (`TELA.loja`): partes Bichos e Móveis; `movelV` mostra e `compraM` compra (vai pro guardado, coloca em Decorar).
+- Peixes: 100, folha `peixes3` (cela de 58). O livro virou `S.livro`; `S.recorde` é apagado e a meta do livro volta pro zero (`completa`). As chaves antigas continuam, então o que tava na mochila vale igual.
+- Árvores floridas: folha `arvn`, lista no `mundo.js`, não dão madeira. A ordem das de madeira não mudou.
+- Créditos: `TELA.creditos` (A dois > Créditos da arte). O texto do Penzilla é obrigatório; se mudar mais algum desenho dele, tem que entrar na lista.
