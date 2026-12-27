@@ -192,3 +192,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/base/letra.js` agora também roda no `gacha.html`. Rótulo com lugar certo (título, número em quadradinho, abas, botões lado a lado) usa `calc(Npx*var(--lz))`; as regras do app principal ficam no `lzCss`. Título comprido ganha a classe `h1l`.
 - Gatchan: 3 botões de girar em grade, abas dividem a largura, máquina encolhe (`zoom` em `.stage`) em tela baixa.
 - Conferir: `t7/letra2.py 384 1.1` (telas do app), `t7/grid2.py 1.1` (as que faltam e as abas do Gatchan), `t7/letra_jogos.py 1.3` (sítio, lontra, pet).
+
+## Web 100
+- Tela do cercado (`TELA.cerc`): `maisH` vende bicho ali mesmo (`verRaca(raça, cercado)`, o Voltar volta pro cercado) e `ninhoT` explica o que falta pro filhote. Teste: `t7/cavalo100.py`.
