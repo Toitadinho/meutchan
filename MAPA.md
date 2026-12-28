@@ -220,3 +220,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 ## Web 106: memória de vídeo da fazenda
 - No Android cabe pouca imagem por quadro na placa. Folha grande desenhada por causa de um quadrinho só fazia travar com o zoom afastado (31 a 36 MB por quadro; agora 7 a 10). `cozy/remendos/97_memoria.py`: chão em 64 pedaços (`assado/chao64`, medida múltipla de 16) e `recorta()`, que transforma cada quadro usado numa figurinha (só no canvas `cv`, `g._jogo`).
 - Medir MB por quadro e zoom, não só milissegundos: o computador tem memória sobrando e não acusa.
+
+## Visual da Cozy Farm (web 107)
+- `cozy/pessoas.py` gera as 24 folhas (12 personagens, com e sem chapéu), os rótulos de cor e os acessórios; `cozy/remendos/98_visual.py` liga no jogo.
+- `CZE`: 6 estilos em [masculino, feminino]. Chaves novas: `farmer_f`, `gardener_m`, `shopkeeper_m`, `traveler_f`, `baker_f`, `child_f`.
+- `S.looks[nome]`: `cz` quem é, `ct` roupa, `ch` chapéu, `cc` cabelo, `ac` na cabeça ('' = chapéu, 'nada' = sem), `oc` óculos, `oa` cor da armação. Cor antiga em número vira nova por `CTV`.
+- As 2 últimas linhas de `acess` são só a armação em branco, pintada por `armacao(cor)`.
