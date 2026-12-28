@@ -207,6 +207,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Estado novo: `looks[nome] = {cz: personagem, ct: cor, ac: acessório}`, `ac = {acessório comprado: 1}`, `pets = {gato|cao: {c, nm, by, at, h, pet, ach, fica}}` (o segundo só depois de 7 dias), `ptv` (convite já mostrado). A pose (sentar, dançar) vai em `fzPos.ps`.
 - Arquivos novos: `pets.js` (gato e cachorro) e `vida.js` (vizinhos na rua, sentar, dançar, acessórios, foto).
 - `fzFoto {img}`: a foto da fazenda entra como mensagem do chat e aparece no Álbum. Pra copiar a tela, nada pode vir de arquivo solto (o Android bloqueia): por isso o chão é embutido e a roupa da Lontrinha some na foto.
-- Se o celular não der conta: `TETO` (nitidez) desce sozinho e `LENTO` segura em 30 quadros.
+- Se o celular não der conta, `TETO` (nitidez) desce sozinho, até 1.25. **Não limitar os quadros** (tela de 120 Hz): foi isso que deixou a web 102/103 com cara de travada. Web 104 (`remendos/90_suave.py`): água só onde o chão tem buraco (`AGUAQ`), luz da noite por `carimbo('lume…')`, caminho do quintal recortado (`qCx`), peixes só na tela.
 - Widget: `G.java` `sitio()` usa `wi/fz_{dia,noite}[_neve].png` (gerados por `cozy/cena_widget.py`). Prévia no app: `media/widgets/cozy*.webp`.
 - Teste com dois celulares: `t7/cozy102.py`.
