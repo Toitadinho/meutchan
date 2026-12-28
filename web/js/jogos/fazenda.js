@@ -13,7 +13,9 @@
   let lastSig = '', lastN = 0; /* lastN: número do último fzSave que entrou; volta no fzState pra fazenda saber o que já foi salvo */
   function push(force) {
     if (window.CLOUD && window.__gxReady !== true) return; /* espera a nuvem carregar antes de mostrar a fazenda */
-    const msg = { t: 'fzState', n: lastN, s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })() };
+    const msg = { t: 'fzState', n: lastN, s: S.farm || null, coins: S.coins || 0, me: S.me || 'Eu', them: S.them || 'Amor', snd: snd(), pm: S.photoMe || '', pt: S.photoThem || '', pos: { [S.me || 'Eu']: S.fzPos || null, [S.them || 'Amor']: S.themFzPos || null }, wx: WX, lo: (() => { const l = S.lontra; if (!l || l.v !== 2) return null; const v = window.loNow ? loNow(l) : l; return { n: String(l.name || 'Lontrinha').slice(0, 16), ok: !v.trip && !v.sleep, w: v.wear || '' }; })(),
+      /* bicho do Tchamagotchi: passeia na fazenda nos horários da Lontrinha */
+      tc: (() => { const p = S.petSnap; return p && p.k ? { n: String(p.name || p.bicho || 'Tchama').slice(0, 14), k: p.k, c: p.c || '', ok: !p.sleep && !p.dead } : null; })() };
     const sig = JSON.stringify(msg); if (!force && sig === lastSig) return; lastSig = sig;
     try { fr.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
@@ -43,6 +45,7 @@
     else if (d.t === 'fzEv' && d.txt && window.pingEv) { pingEv('fazenda', (S.me || 'Teu amor') + ' ' + String(d.txt).slice(0, 80), 'Na Cozy Farm de vocês 🌾', 2); }
     else if (d.t === 'fzCnt') { const k = d.k === 'duo' ? 'duo' : 'farm'; const n = Math.max(1, Math.min(30, d.n | 0)); window.semInc && semInc(k, n); window.msInc && msInc(k === 'duo' ? 'cozinha' : 'colher', n); }
     else if (d.t === 'fzLo') { const l = S.lontra; if (l && l.v === 2 && l.st && !l.trip && !l.sleep) { const v = window.loNow ? loNow(l) : l; v.st.feliz = Math.min(100, (v.st.feliz || 0) + 8); v.lt = Date.now(); v.log = v.log || {}; v.log[Date.now().toString(36) + 'fz'] = { at: Date.now(), w: S.me || 'Eu', k: 'farm', x: '' }; S.lontra = v; save(); } }
+    else if (d.t === 'fzTc') { try { $('petFrame').contentWindow.postMessage({ t: 'petFz' }, '*'); } catch (x) {} window.msInc && msInc('tama'); }
     /* foto tirada na fazenda: vai pro chat, e de lá aparece no Álbum dos dois */
     else if (d.t === 'fzFoto' && typeof d.img === 'string' && /^data:image\/jpeg;base64,/.test(d.img) && d.img.length < 6e5) { S.msgs.push({ me: true, img: d.img, at: Date.now() }); save(); try { render(); } catch (x) {} toast('Foto guardada no álbum de vocês'); }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }

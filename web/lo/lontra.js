@@ -32,6 +32,7 @@ const SFX = {
   hit: () => { tn('triangle', 330, 220, .18, .16); tn('triangle', 262, 175, .22, .14, .16); },
   score: () => tn('sine', 880, 1320, .08, .12),
   flip: () => tn('triangle', 600, 900, .06, .1),
+  carinho: () => { tn('sine', 660, 780, .12, .13); tn('sine', 880, 1040, .2, .12, .1); },
   slice: () => nz(.12, .2, 0, 3500, 2, 1500)
 };
 const sfx = k => { if (!sndOn()) return; try { SFX[k] && SFX[k](); } catch (e) {} };
@@ -114,7 +115,7 @@ function commit(fn, o) { o = o || {}; let s = cur(); if (!s) { toast('Carregando
   if (EMBED) { parent.postMessage({ t: 'loSave', s, b: BASE, dc, gx: o.gx || 0 }, '*'); BASE = JSON.parse(JSON.stringify(s)); } else { try { localStorage.setItem(LS, JSON.stringify({ s, coins: COINS })); } catch (e) {} }
   if (o.log && EMBED) parent.postMessage({ t: 'loEv', k: o.log, x: o.x || '', name: s.name }, '*');
   if (lvlOf(s.xp) > lv0) { setTimeout(() => { sfx('level'); toast('Subiu pro nível ' + lvlOf(s.xp) + '! 🎉'); }, 400); }
-  render(); return true; }
+  if (o.quieto) { const b = document.querySelector('.bars'); if (b) b.outerHTML = bars(tick(s)); if (window.loVida) loVida.segura(); } else render(); return true; }
 function pay(p) { if (COINS < p) { toast('Moedas insuficientes 🪙'); sfx('hit'); return false; } return true; }
 
 /* ---------- ponte com o app ---------- */
@@ -122,7 +123,7 @@ window.addEventListener('message', e => { const d = e.data || {}; if (d.t !== 'l
   COINS = d.coins || 0; FARM = Array.isArray(d.farm) ? d.farm : []; ME = d.me || 'Eu'; THEM = d.them || 'Amor'; if (d.id) window.LOID = d.id; PM = d.pm || ''; PT = d.pt || ''; if (typeof d.snd === 'boolean') APPSND = d.snd; document.documentElement.classList.toggle('dark', !!d.dark);
   const first = !GOT; GOT = true; REM = d.s && d.s.v === 2 ? d.s : null; BASE = REM ? JSON.parse(JSON.stringify(REM)) : null;
   if (!REM && first) { REM = fresh(); parent.postMessage({ t: 'loSave', s: REM, dc: 0 }, '*'); }
-  render(); });
+  if (window.loVida && loVida.segura()) return; render(); });
 if (EMBED) { parent.postMessage({ t: 'loHello' }, '*'); setTimeout(() => { if (!GOT) parent.postMessage({ t: 'loHello' }, '*'); }, 1500); }
 else { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); REM = j && j.s && j.s.v === 2 ? j.s : fresh(); COINS = j ? j.coins : 6000; } catch (e) { REM = fresh(); COINS = 6000; } GOT = true; }
 
@@ -196,10 +197,10 @@ function drawRoom(g, room, t, pet, opt) { opt = opt || {}; g.imageSmoothingEnabl
   place(g, room.janela, 'centro', SL.janela[0], SL.janela[1]); porta(g, room.porta);
   const pd = pendurados(room, wd); if (pd.quadro) place(g, room.quadro, 'centro', ...pd.quadro); if (pd.deco) place(g, room.deco, 'centro', ...pd.deco);
   place(g, room.tapete, 'centro', SL.tapete[0], SL.tapete[1], 1, .62);
-  if (!wd) place(g, room.deco, 'chao', SL.deco[0], SL.deco[1]); place(g, room.sofa, 'chao', SL.sofa[0], SL.sofa[1]); place(g, room.mesa, 'chao', SL.mesa[0], SL.mesa[1]); if (room.topo) { const b = caixa(room.mesa); place(g, room.topo, 'chao', SL.mesa[0], SL.mesa[1] - (b[3] - b[1]) + 7); }
+  if (!wd) place(g, room.deco, 'chao', SL.deco[0], SL.deco[1]); place(g, room.sofa, 'chao', SL.sofa[0], SL.sofa[1]); const viva = pet && pet.o, tras = viva && pet.o.y < 147; if (tras) loVida.desenha(g, pet.mode, t, pet.wear, pet.o); place(g, room.mesa, 'chao', SL.mesa[0], SL.mesa[1]); if (room.topo) { const b = caixa(room.mesa); place(g, room.topo, 'chao', SL.mesa[0], SL.mesa[1] - (b[3] - b[1]) + 7); }
   if (room.canto) place(g, room.canto, 'chao', SL.canto[0], SL.canto[1]);
-  if (pet) { g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(96, 150, 18, 4, 0, 0, 7); g.fill(); drawPet(g, pet.mode, 96, 153 + (pet.mode === 'sad' ? 6 : 0), 1, t, pet.wear); }
-  place(g, room.brinq, 'chao', SL.brinq[0], SL.brinq[1], .5); place(g, room.lustre, 'teto', SL.lustre[0], SL.lustre[1]);
+  if (viva) { if (!tras) loVida.desenha(g, pet.mode, t, pet.wear, pet.o); } else if (pet) { g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(96, 150, 18, 4, 0, 0, 7); g.fill(); drawPet(g, pet.mode, 96, 153 + (pet.mode === 'sad' ? 6 : 0), 1, t, pet.wear); }
+  place(g, room.brinq, 'chao', SL.brinq[0], SL.brinq[1], .5); place(g, room.lustre, 'teto', SL.lustre[0], SL.lustre[1]); if (viva) loVida.frente(g);
   if (opt.night) { g.fillStyle = 'rgba(20,20,60,.35)'; g.fillRect(0, 0, RW, RH); } }
 
 /* quarto (sono) */
@@ -236,7 +237,7 @@ let raf = 0;
 let escT = 0, escV = false; const escondido = n => { if (n - escT > 300) { escT = n; try { escV = !!window.frameElement && window.frameElement.offsetParent === null; } catch (e) { escV = false; } } return escV; };
 let loopT = 0;
 function loop() { raf = requestAnimationFrame(loop); const t = performance.now(); if (escondido(t) && t - loopT < 1000) return; loopT = t; const s = cur(); if (!s) return; const v = tick(s);
-  const mc = $('mainC'); if (mc) { const g = nitido(mc, RW, RH); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else drawRoom(g, v.room, t, { mode: mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad', wear: v.wear }); }
+  const mc = $('mainC'); if (mc) { const g = nitido(mc, RW, RH); if (v.sleep) drawBedroom(g, t, RW, RH); else if (v.trip) drawRoad(g, t, RW, RH, v.trip.k, v.wear); else { const mode = mood(v) === 'feliz' || mood(v) === 'ok' ? 'idle' : 'sad'; drawRoom(g, v.room, t, { mode, wear: v.wear, o: window.loVida && loVida.passo(t, mode) }); } }
   if (anim.extra) try { anim.extra(t); } catch (e) {} }
 
 /* ---------- mensagens ---------- */
@@ -251,7 +252,7 @@ function bubble(v) { const st = v.st, h = new Date().getHours();
   if (st.higiene < 25) return 'Preciso de um banho 🛁';
   if (st.feliz < 30) return 'Tô entediada… bora jogar? 🎮';
   const L = Object.values(v.log || {}).filter(l => l.w !== ME).sort((a, b) => b.at - a.at)[0];
-  if (L && NOW() - L.at < 3 * 36e5) return THEM + ' ' + ({ feed: 'me deu comida', bath: 'me deu banho', sleep: 'me pôs pra dormir', wake: 'me acordou', play: 'brincou comigo', trip: 'me levou pra viajar', claim: 'me buscou da viagem', buy: 'comprou coisa nova', wear: 'trocou minha roupa', farm: 'brincou comigo no lago da Cozy Farm' }[L.k] || 'cuidou de mim') + ' 💗';
+  if (L && NOW() - L.at < 3 * 36e5) return THEM + ' ' + ({ feed: 'me deu comida', bath: 'me deu banho', sleep: 'me pôs pra dormir', wake: 'me acordou', play: 'brincou comigo', trip: 'me levou pra viajar', claim: 'me buscou da viagem', buy: 'comprou coisa nova', wear: 'trocou minha roupa', farm: 'brincou comigo no lago da Cozy Farm', afago: 'me fez carinho' }[L.k] || 'cuidou de mim') + ' 💗';
   return FOFAS[Math.floor(NOW() / 6e5) % FOFAS.length]; }
 
 /* ---------- tela principal ---------- */
@@ -279,8 +280,8 @@ window.rename = n => { n = String(n || '').trim().slice(0, 16); if (!n) return; 
 window.toggleSnd = () => { LOSND = !LOSND; try { localStorage.setItem('mt_lo_snd', LOSND ? '1' : '0'); } catch (e) {} if (LOSND) { ac(); sfx('pop'); } render(); if (!APPSND && LOSND) toast('Os sons do app tão desligados (Menu › Aparência e sons)'); };
 
 /* ---------- diário: o que cada um fez, contado por ela ---------- */
-const DTX = { feed: x => 'me deu ' + (x ? x.toLowerCase() : 'comida'), bath: () => 'me deu banho', sleep: () => 'me pôs pra dormir', wake: () => 'me acordou', play: x => 'jogou ' + (x || 'comigo') + (x ? ' comigo' : ''), trip: x => 'me levou pra viajar ' + (x || ''), claim: x => 'me buscou de ' + (x || 'viagem'), buy: x => 'comprou ' + (x || 'um presente') + ' pra mim', wear: () => 'trocou minha roupa', farm: () => 'brincou comigo no lago da Cozy Farm' };
-const DEM = { feed: '🍽️', bath: '🛁', sleep: '🌙', wake: '☀️', play: '🎮', trip: '🚗', claim: '✨', buy: '🛍️', wear: '👕', farm: '🌾' };
+const DTX = { feed: x => 'me deu ' + (x ? x.toLowerCase() : 'comida'), bath: () => 'me deu banho', sleep: () => 'me pôs pra dormir', wake: () => 'me acordou', play: x => 'jogou ' + (x || 'comigo') + (x ? ' comigo' : ''), trip: x => 'me levou pra viajar ' + (x || ''), claim: x => 'me buscou de ' + (x || 'viagem'), buy: x => 'comprou ' + (x || 'um presente') + ' pra mim', wear: () => 'trocou minha roupa', farm: () => 'brincou comigo no lago da Cozy Farm', afago: () => 'me fez carinho' };
+const DEM = { feed: '🍽️', bath: '🛁', sleep: '🌙', wake: '☀️', play: '🎮', trip: '🚗', claim: '✨', buy: '🛍️', wear: '👕', farm: '🌾', afago: '🤚' };
 const dLog = v => Object.values(v.log || {}).filter(l => l && DTX[l.k]).sort((a, b) => b.at - a.at);
 function diaryBtn(v) { const l = dLog(v)[0]; return `<button class="card diab" onclick="openDiary()"><span style="font-size:24px">📔</span><span class="sp"><b>Meu diário</b><small>${l ? esc(l.w + ' ' + DTX[l.k](l.x)) : 'Ainda tá em branco'}</small></span><span>›</span></button>`; }
 function dayMood(L) { const n = L.length, ws = new Set(L.map(l => l.w)); return ws.size > 1 ? 'Hoje os dois cuidaram de mim. Dia perfeito 💗' : n >= 4 ? 'Que dia cheio! Tô mimada.' : L.some(l => l.k === 'claim' || l.k === 'trip') ? 'Dia de aventura!' : 'Um dia gostosinho.'; }

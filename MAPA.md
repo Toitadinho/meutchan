@@ -210,3 +210,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Se o celular não der conta, `TETO` (nitidez) desce sozinho, até 1.25. **Não limitar os quadros** (tela de 120 Hz): foi isso que deixou a web 102/103 com cara de travada. Web 104 (`remendos/90_suave.py`): água só onde o chão tem buraco (`AGUAQ`), luz da noite por `carimbo('lume…')`, caminho do quintal recortado (`qCx`), peixes só na tela.
 - Widget: `G.java` `sitio()` usa `wi/fz_{dia,noite}[_neve].png` (gerados por `cozy/cena_widget.py`). Prévia no app: `media/widgets/cozy*.webp`.
 - Teste com dois celulares: `t7/cozy102.py`.
+
+## Web 105
+- **Lontrinha viva**: `lo/vida.js` (depois de `lo/lontra.js`). `loVida.passo(t, modo)` devolve a pose e o `drawRoom` desenha; ações em `escolhe()` (andar, pulo, tropeca, danca, gira, borboleta, boceja, espirra, suspiro). Carinhas pintadas por cima do olho (`OLHO` por quadro; `TAPA` = roupas que cobrem o olho). Carinho: +2 de felicidade a cada 5 passadas, até 5 vezes por meia hora (`S.lontra.car`), diário `afago`. `commit(..., {quieto:1})` salva sem refazer a tela.
+- **Bicho do Tchamagotchi na fazenda**: `cozy/tcha.js` → `js/sitio/tcha.js`; desenhos `faz/tch/*.webp` feitos por `cozy/tcha_tira.py` (bicho novo no `pet.html` = rodar de novo). O app manda `tc` no `fzState` (vem de `S.petSnap.k/c`); carinho volta por `fzTc` → `petFz` no `pet.html`. Horários iguais aos de `loAqui`.
+- **Raras douradas** (`rr_*`): folha `xtra` 12 a 19 pintada em `cozy/remendos/95_ouro.py` a partir de `cozy/ouro/xtra.png`. Mochila: classe `rr`.
+- **Sombra dos bichos**: `sombraBic` mede o pé no desenho. **Horta**: terra de cada canteiro numa figura só (`terraC`). Medidor de fluidez em Clima e som.

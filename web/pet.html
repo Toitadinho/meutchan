@@ -987,7 +987,7 @@ function petImg() { if (S.line < 0) return ''; const k = curKey(), id = k + S.co
 function postState() { const low = Object.entries(S.st).sort((a, b) => a[1] - b[1])[0];
   const msg = mode === 'rip' ? 'Descanse em paz' : S.line < 0 ? 'Escolham um ovo!' : S.stage === 0 ? 'Choca meu ovo!' : S.sleep ? 'Zzz...' : low[1] < 30 ? NEED[low[0]] : 'Tô feliz!';
   const st = {}; Object.keys(S.st).forEach(k => st[k] = Math.round(S.st[k]));
-  const o = { t: 'petState', name: S.name, bicho: S.line < 0 ? '' : curName(), fase: STAGES[S.stage], img: petImg(), msg, sleep: !!S.sleep, dead: mode === 'rip', st };
+  const o = { t: 'petState', name: S.name, bicho: S.line < 0 ? '' : curName(), k: S.line < 0 ? '' : curKey(), c: S.color, fase: STAGES[S.stage], img: petImg(), msg, sleep: !!S.sleep, dead: mode === 'rip', st };
   const j = JSON.stringify(o); if (j !== lastState) { lastState = j; parent.postMessage(o, '*'); }
   S.alerted = S.alerted || {}; if (S.stage > 0 && mode !== 'rip' && !S.sleep) Object.entries(S.st).forEach(([k, v]) => { if (v < 20 && !S.alerted[k]) { S.alerted[k] = 1; parent.postMessage({ t: 'petAlert', msg: S.name + ': ' + NEED[k] }, '*'); } if (v > 40) S.alerted[k] = 0; }); }
 let homeFm = '', pokeT = 0; const faceCache = {};
@@ -1002,7 +1002,7 @@ function postFace() { if (S.line < 0) return; const k = curKey(); const f = home
   homeFm = id; parent.postMessage({ t: 'petFace', url, sleep: !!S.sleep, dead: mode === 'rip' }, '*'); }
 if (EMBED) setInterval(postFace, 110);
 if (EMBED) { window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petPoke') { pokeT = Date.now(); homeFm = ''; } if (d.t === 'coins') { S.coins = d.n; coinSync = d.n; renderUI(); } if (d.t === 'petLoad' && d.s) { /* cosméticos comprados são do casal: junta o que cada um comprou */ const uni = [...new Set([...(S.owned || []), ...(d.s.owned || [])])], extra = uni.length > (d.s.owned || []).length; d.s.owned = uni; if (uni.length > (S.owned || []).length) { S.owned = uni; try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } if (extra) setTimeout(postFull, 300); }
-  if (d.t === 'petCtx') recebeCtx(d.c); if (d.t === 'duelo') recebeDuelo(d.c); if (d.t === 'petDupla') dupla(); if (d.t === 'petMao') maoDela = performance.now(); if (d.t === 'live') recebeLive(d.p);
+  if (d.t === 'petCtx') recebeCtx(d.c); if (d.t === 'duelo') recebeDuelo(d.c); if (d.t === 'petDupla') dupla(); if (d.t === 'petFz' && S.line >= 0 && !S.mDead) { S.st.feliz = clamp(S.st.feliz + 8); if (S.stage > 0) { anota('carinho'); diz('Passeei na fazenda e ganhei carinho!', 7000); } save(); renderUI(); } if (d.t === 'petMao') maoDela = performance.now(); if (d.t === 'live') recebeLive(d.p);
   if (d.t === 'petLoad' && d.s && (d.s.actT || 0) > (S.actT || 0)) { const c = S.coins, sp = S.speed, lineBefore = S.line; Object.assign(S, d.s, { coins: c, speed: sp }); if (S.line !== lineBefore) { mode = 'pet'; sub = null; A = null; }
       if (S.mDead) mode = 'rip'; let h = Math.min(96, (Date.now() - (d.s.lastT || Date.now())) / 36e5); while (h > 0 && mode !== 'rip') { const x = Math.min(.25, h); step(x); h -= x; } try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } });
   parent.postMessage({ t: 'petHello' }, '*');
