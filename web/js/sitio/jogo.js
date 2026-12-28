@@ -8,7 +8,7 @@ const moedas = (n, x, y) => { S.m += n; if (n > 0) { som('moeda'); if (x != null
 
 /* ================= tela e câmera ================= */
 const cv = $('cv'), g = cv.getContext('2d'); let LENTO = 0, qm0 = 0, qmJ = 0, TETO = 2, qmN = 0, qmT = 0, DPR = 1, VW = 0, VH = 0, Z = 2; const cam = { x: 26 * TS, y: 36 * TS, solta: 0 };
-const mede = () => { DPR = Math.min(TETO, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR; if (eu.casa) { Z = Math.min(VW / (CW * TS + 14), VH / (CH * TS + 130)); return; } Z = clamp(Z, Math.max(1.3, VW / (W * TS), VH / (H * TS)), 4); Z = Math.ceil(Z * DPR * 16 - .001) / 16 / DPR; }; addEventListener('resize', mede);
+const mede = forca => { const lw0 = cv.width, lh0 = cv.height; mede0(forca); if (comecou && (forca || cv.width !== lw0 || cv.height !== lh0)) desenha(); }, mede0 = forca => { DPR = Math.min(TETO, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; { const lw = Math.floor(VW * DPR), lh = Math.floor(VH * DPR); if (forca || cv.width !== lw || cv.height !== lh) { cv.width = lw; cv.height = lh; } } if (eu.casa) { Z = Math.min(VW / (CW * TS + 14), VH / (CH * TS + 130)); return; } Z = clamp(Z, Math.max(1.3, VW / (W * TS), VH / (H * TS)), 4); Z = Math.ceil(Z * DPR * 16 - .001) / 16 / DPR; }; addEventListener('resize', () => mede());
 const mundoDe = (sx, sy) => { const v = vista(); return [v.x + sx / Z, v.y + sy / Z]; };
 const vista = () => { const w = VW / Z, h = VH / Z; if (eu.casa) return { x: CW * 8 - w / 2, y: clamp(CH * 8 - h / 2 + (DEC.on ? 26 : 0), -90, 200), w, h }; return { x: clamp(cam.x - w / 2, 0, Math.max(0, W * TS - w)), y: clamp(cam.y - h / 2, 0, Math.max(0, H * TS - h)), w, h }; };
 

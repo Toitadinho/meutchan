@@ -144,7 +144,7 @@ const MAR = [];
 let BG = [], BGt = '';
 const VAZIO = document.createElement('canvas'); VAZIO.width = VAZIO.height = 2;
 /* o chão vem pronto (buraco onde tem água); por cima vão os matinhos e flores soltas */
-function montaChao() { const t = EPS[EP][1] || 'verao'; if (t === BGt) return; BGt = t; BG = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = new Image(); i.decoding = 'async'; i.src = CHAOF[t + '_' + k]; return [i, k % 2 * 496, (k >> 1) * 328]; }); }
+function montaChao() { const t = EPS[EP][1] || 'verao'; if (t === BGt) return; BGt = t; BG = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = new Image(); i.decoding = 'async'; i.src = CHAOF[t + '_' + k]; i.decode && i.decode().catch(() => 0); return [i, k % 2 * 496, (k >> 1) * 328]; }); }
 const desChao = (g, v) => BG.forEach(([i, x, y]) => { const w = i.naturalWidth / 2, h = i.naturalHeight / 2; if (i.complete && w && (!v || x < v.x + v.w && y < v.y + v.h && x + w > v.x && y + h > v.y)) g.drawImage(i, 0, 0, w * 2, h * 2, x, y, w, h); });
 /* água: um desenho que se repete, 8 quadros */
 const AGUA = []; const agua8 = (g, v, t) => { if (!AGUA.length) for (let k = 0; k < 8; k++) { const p = g.createPattern(IMG['agua@' + k], 'repeat'); p.setTransform(new DOMMatrix().scale(.5)); AGUA.push(p); } g.fillStyle = AGUA[Math.floor(t * 4.5) % 8]; g.fillRect(v.x - 1, v.y - 1, v.w + 2, v.h + 2); };
