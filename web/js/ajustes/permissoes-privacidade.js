@@ -9,7 +9,7 @@
   /* ---------- grupos de notificação ---------- */
   /* nível de cada grupo: 0 na hora, 1 no resumo, 2 só na aba Avisos. No Android fica em nv_<grupo> (PartnerNotif.java diz qual aviso é de qual grupo) */
   const GROUPS = [['carinho', 'Carinho', 'Miss U, reações, batimento, cápsulas e encontro surpresa', 0], ['chat', 'Chat', 'Mensagens novas', 0], ['lugares', 'Lugares e "a caminho"', 'Chegou, saiu e quanto falta pra chegar', 0], ['vez', 'Tua vez de jogar', 'Velha, jokenpô, forca, desenho pra adivinhar e recorde passado', 0],
-    ['jogos', 'Outros jogos', 'Resultados, Deep Talk, roleta, Tchantarola e foto do dia', 1], ['nos', 'Coisas do casal', 'Pedidos, listas, datas, metas, potinho e Nossa História', 1], ['pets', 'Pets e fazendinha', 'O que rolou com a Lontrinha, o Tchamagotchi e o Sítio', 1], ['leve', 'Ficou online', 'Quando teu amor abre o app', 2]];
+    ['jogos', 'Outros jogos', 'Resultados, Deep Talk, roleta, Tchantarola e foto do dia', 1], ['nos', 'Coisas do casal', 'Pedidos, listas, datas, metas, potinho e Nossa História', 1], ['pets', 'Pets e fazendinha', 'O que rolou com a Lontrinha, o Tchamagotchi e a Cozy Farm', 1], ['leve', 'Ficou online', 'Quando teu amor abre o app', 2]];
   const NOMES = ['Na hora', 'Resumo', 'Só em Avisos'];
   S.ng = S.ng || {}; if (S.dnd === undefined) S.dnd = true;
   /* quem já tinha desligado um grupo continua com ele quieto; quem não usava avisos calmos continua recebendo tudo na hora */

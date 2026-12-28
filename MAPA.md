@@ -101,7 +101,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Nosso Sítio novo (web 79)
 - `fazenda.html` + `js/sitio/`: `dados.js` (plantas, peixes, receitas), `mundo.js` (mapa 46×46), `moveis.js`, `ponte.js` (o que é salvo e a conversa com o app), `epoca.js` (estações e festas), `som.js` (tudo feito na hora, sem arquivo), `casa.js`, `jogo.js`.
-- `js/sitio/arte.js` são os desenhos embutidos (a troca de cor das estações lê os pixels, e com arquivo local o Android não deixa). Não editar à mão. Roupas dos bonecos em `faz/look`, roupas da Lontrinha em `lo/roupa`.
+- `js/sitio/arte.js` são os desenhos embutidos (a troca de cor das estações lê os pixels, e com arquivo local o Android não deixa). Não editar à mão. Roupas da Lontrinha em `lo/roupa`.
 - Estado `S.farm` (mesmo formato de antes): `plots[i]={c,g,t,wu,n,q,am,v,gig}`, `inv`, `home`, `looks`, `an[id]={p,h,pet:{nome:dia}}`, `ped`, `tr` (árvores), `fr` (frutas), `hive`, `moe`, `duo/duoH`, `bil/bilH`, `metas`, `q/qn` (missão). Tempo sempre em horário de verdade.
 - Minutos das plantas repetem em `dados.js`, `js/telas/hoje-semana-mes.js` e `Pet.java`.
 - `fzSave` leva `b` (base): o app junta em 3 partes com `mtJunta`; `n` volta no `fzState`. `somaFz` existe em `ponte.js` e `sincronizacao.js` e tem que ser igual. `fzVis` avisa que a tela saiu (para o som).
@@ -200,3 +200,13 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `js/sitio/lados.js` (depois de `moveis-retro.js`): lados de todos os móveis da casa (`_l1`, `_l2`, `_l3`; `b` = móvel de origem, `g` = próximo). Usar `baseM(k)` quando comparar chave de móvel.
 - Cama de lado: `cama_lado` no bloco `novos101` de `arte.js` (`t7/novos/arte101.py`).
 - Quintal: `viraQ` espelha o enfeite, salvo em `S.qt.it[id].v`. Teste: `t7/gira101.py`.
+
+## Cozy Farm (web 102 + APK 1.3.3, versionCode 41)
+- A Cozy Farm entrou no lugar do Nosso Sítio: mesmas regras e mesmo `S.farm`, arte nova. `fazenda.html` e `js/sitio/*` são **gerados** por `/home/claude/cozy` (`base/` = web 101 + `remendos/*.py`, `APP=1 python3 monta.py` escreve em `dist/`). Não editar à mão: mudar o remendo e gerar de novo.
+- `arte.js`: figuras em dobro. `n@p` = quadros aparados (tabela `PK` em `mundo.js`), `n@neve`, `n@outono`… = versão da estação, `agua@k` = água. `chao.js`: chão de cada estação em 8 pedaços. Tudo já pronto: **não desenhar na tela a partir de canvas** (no Android fica a 2 quadros por segundo); desenho feito por código passa por `fixa()`/`carimbo()`, que viram imagem.
+- Estado novo: `looks[nome] = {cz: personagem, ct: cor, ac: acessório}`, `ac = {acessório comprado: 1}`, `pets = {gato|cao: {c, nm, by, at, h, pet, ach, fica}}` (o segundo só depois de 7 dias), `ptv` (convite já mostrado). A pose (sentar, dançar) vai em `fzPos.ps`.
+- Arquivos novos: `pets.js` (gato e cachorro) e `vida.js` (vizinhos na rua, sentar, dançar, acessórios, foto).
+- `fzFoto {img}`: a foto da fazenda entra como mensagem do chat e aparece no Álbum. Pra copiar a tela, nada pode vir de arquivo solto (o Android bloqueia): por isso o chão é embutido e a roupa da Lontrinha some na foto.
+- Se o celular não der conta: `TETO` (nitidez) desce sozinho e `LENTO` segura em 30 quadros.
+- Widget: `G.java` `sitio()` usa `wi/fz_{dia,noite}[_neve].png` (gerados por `cozy/cena_widget.py`). Prévia no app: `media/widgets/cozy*.webp`.
+- Teste com dois celulares: `t7/cozy102.py`.

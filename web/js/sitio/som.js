@@ -1,4 +1,4 @@
-/* Nosso Sítio: todo o som é feito na hora (sem arquivo). Efeitos, bichos, ambiente e música, cada um no seu volume. */
+/* Cozy Farm: todo o som é feito na hora (sem arquivo). Efeitos, bichos, ambiente e música, cada um no seu volume. */
 'use strict';
 let AC = null, mudo = false, semMus = false, mFx, mAmb, mMus, RUI, LACO = {};
 const audio = () => { if (!AC) try { montaSom(new (window.AudioContext || webkitAudioContext)()); } catch (e) { return; } if (AC.state === 'suspended') AC.resume(); };

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.laco.app" android:versionCode="40" android:versionName="1.3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.laco.app" android:versionCode="41" android:versionName="1.3.3">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -73,7 +73,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_data"/>
         </receiver>
-        <receiver android:name=".WSitio" android:exported="false" android:label="Meu Tchan · Nosso Sítio">
+        <receiver android:name=".WSitio" android:exported="false" android:label="Meu Tchan · Cozy Farm">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_sitio"/>
         </receiver>

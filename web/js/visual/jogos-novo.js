@@ -29,7 +29,7 @@
   /* Lumi: bichinho de orelhas de folha e anteninha */
   const GAMES = [
     ['gartic', 'Desenhar juntos', 'soft', 'pri'], ['forca', 'Jogo da forca', 'blue', 'blue2'],
-    ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2'], ['fazenda', 'Nosso Sítio', 'green', 'green2'], ['tchan', 'Tchantarola', 'soft', 'pri']
+    ['roleta', 'Roleta', 'green', 'green2'], ['gacha', 'Gatchan', 'soft', 'pri'], ['pet', 'Tchamagotchi', 'green', 'green2'], ['lontra', 'Lontrinha', 'peach', 'orange2'], ['fazenda', 'Cozy Farm', 'green', 'green2'], ['tchan', 'Tchantarola', 'soft', 'pri']
   ];
   /* ordem escolhida pelo casal (botão Organizar) */
   const order = () => { const o = Array.isArray(S.jgOrder) ? S.jgOrder : []; return GAMES.slice().sort((a, b) => { const ia = o.indexOf(a[0]), ib = o.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); };

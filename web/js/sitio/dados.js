@@ -1,4 +1,4 @@
-/* Nosso Sítio: tabelas (plantas, peixes, itens, receitas). Os minutos de cada planta também estão em js/telas/hoje-semana-mes.js e no widget do Android (Pet.java): mudou aqui, muda lá. */
+/* Cozy Farm: tabelas (plantas, peixes, itens, receitas). Os minutos de cada planta também estão em js/telas/hoje-semana-mes.js e no widget do Android (Pet.java): mudou aqui, muda lá. */
 'use strict';
 const QS = new URLSearchParams(location.search), EMB = /embed/.test(location.search) && window.parent !== window, DEMO = !EMB; /* fora do app (teste no navegador) o par é simulado */
 const MIN = QS.get('rapido') === '1' ? 1000 : 60000, HORA = 60 * MIN, AG = () => Date.now(), MOLHA = 24 * HORA;
