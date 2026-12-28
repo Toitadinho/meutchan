@@ -195,3 +195,8 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Web 100
 - Tela do cercado (`TELA.cerc`): `maisH` vende bicho ali mesmo (`verRaca(raça, cercado)`, o Voltar volta pro cercado) e `ninhoT` explica o que falta pro filhote. Teste: `t7/cavalo100.py`.
+
+## Web 101
+- `js/sitio/lados.js` (depois de `moveis-retro.js`): lados de todos os móveis da casa (`_l1`, `_l2`, `_l3`; `b` = móvel de origem, `g` = próximo). Usar `baseM(k)` quando comparar chave de móvel.
+- Cama de lado: `cama_lado` no bloco `novos101` de `arte.js` (`t7/novos/arte101.py`).
+- Quintal: `viraQ` espelha o enfeite, salvo em `S.qt.it[id].v`. Teste: `t7/gira101.py`.
