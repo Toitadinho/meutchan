@@ -216,3 +216,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - **Bicho do Tchamagotchi na fazenda**: `cozy/tcha.js` → `js/sitio/tcha.js`; desenhos `faz/tch/*.webp` feitos por `cozy/tcha_tira.py` (bicho novo no `pet.html` = rodar de novo). O app manda `tc` no `fzState` (vem de `S.petSnap.k/c`); carinho volta por `fzTc` → `petFz` no `pet.html`. Horários iguais aos de `loAqui`.
 - **Raras douradas** (`rr_*`): folha `xtra` 12 a 19 pintada em `cozy/remendos/95_ouro.py` a partir de `cozy/ouro/xtra.png`. Mochila: classe `rr`.
 - **Sombra dos bichos**: `sombraBic` mede o pé no desenho. **Horta**: terra de cada canteiro numa figura só (`terraC`). Medidor de fluidez em Clima e som.
+
+## Web 106: memória de vídeo da fazenda
+- No Android cabe pouca imagem por quadro na placa. Folha grande desenhada por causa de um quadrinho só fazia travar com o zoom afastado (31 a 36 MB por quadro; agora 7 a 10). `cozy/remendos/97_memoria.py`: chão em 64 pedaços (`assado/chao64`, medida múltipla de 16) e `recorta()`, que transforma cada quadro usado numa figurinha (só no canvas `cv`, `g._jogo`).
+- Medir MB por quadro e zoom, não só milissegundos: o computador tem memória sobrando e não acusa.
