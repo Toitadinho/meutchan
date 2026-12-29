@@ -11,7 +11,7 @@ document.getElementById('tabbar').insertAdjacentHTML('beforebegin', `<section cl
   <div class="mut" style="font-size:14px">Marquem casa, trabalho, facul e o que quiserem. Quando alguém estiver num desses lugares, o mapa mostra o nome dele.</div>
   <button class="btn" onclick="plStart()" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic('plus', '#fff', 20)} Adicionar lugar no mapa</button>
   <div class="col" id="plList"></div>
-  <div class="mut" style="font-size:11px">No protótipo o mapa é ilustrativo. Na versão final cada lugar vira um ponto de GPS com raio, e o app avisa quando alguém chega ou sai.</div></section>`);
+  <div class="mut" style="font-size:11px">O outro recebe um aviso quando alguém chega ou sai de um desses lugares. Dá pra desligar em Menu, Notificações.</div></section>`);
 document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="mPlace" onclick="if(event.target===this)plCancel()"><div class="box col"><h2>Novo lugar</h2>
   <label class="lb">Nome<input class="field" id="plName" placeholder="Ex.: Casa da vó"></label>
   <div class="mut" style="font-size:12px;font-weight:800">Tipo</div><div class="grid4" id="plTypes"></div>

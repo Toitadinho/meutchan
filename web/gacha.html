@@ -518,6 +518,29 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
   document.addEventListener('focusout', () => setTimeout(flush, 900), true);
 })();
 </script>
+<script>window.mtGN = () => ({ me: S.me.name, par: THEM.name, gme: S.me.gen, gpar: THEM.gen });</script>
+<script>/* ===== Tratamento (web 112): cada um escolhe "ela", "ele" ou "tanto faz", e o app para de falar "pro(a)", "cansada(o)" =====
+   S.gen = o meu, S.themGen = o do par (vem na ficha dele). 'f', 'm' ou 'n' (deixa como tá escrito).
+   mtG(texto, {me, par}) troca as palavras. Na tela, um observador passa em tudo que aparece: não precisa mexer em cada texto novo. */
+(function () {
+  const RE = /([A-Za-zÀ-ÿ\u00AD]+)\((a|o)\)/g, TEM = /[A-Za-zÀ-ÿ]\((a|o)\)|Pai\/mãe/, PAR = /^((pr|d|n)?o|(d|n)?ele|parceiro|querido|teu)$/i;
+  const troca = (w, l, g) => { if (g !== 'f' && g !== 'm') return w + '(' + l + ')'; if (l === 'o') return g === 'f' ? w : w.replace(/a$/, 'o'); if (g === 'm') return w; return /[oe]$/i.test(w) ? w.slice(0, -1) + (/[OE]$/.test(w) ? 'A' : 'a') : w + 'a'; };
+  const nomes = () => { try { return window.mtGN ? mtGN() : { me: S.me, par: S.them, gme: S.gen, gpar: S.themGen }; } catch (e) { return {}; } }; /* a página ainda tá carregando */
+  /* de quem é o adjetivo: a última pessoa citada antes dele ("Grid tá cansada", "você tá cansado") */
+  const quem = (antes, N) => { const s = ' ' + antes.toLowerCase(), i = n => n ? s.lastIndexOf(String(n).toLowerCase()) : -1, m = Math.max(s.search(/[^a-zà-ÿ](você|voce|eu|teu|tua|minha|meu)(?![a-zà-ÿ])(?!.*[^a-zà-ÿ](você|voce|eu|teu|tua|minha|meu)(?![a-zà-ÿ]))/), i(N.me)), p = i(N.par); return m < 0 && p < 0 ? '' : p > m ? 'par' : 'me'; };
+  window.mtG = (t, o) => { if (typeof t !== 'string' || !TEM.test(t)) return t; const N = nomes(), g = { me: N.gme, par: N.gpar }; o = o || {};
+    return t.replace(RE, (x, w, l, p) => { if (PAR.test(w)) return troca(w, l, g[o.par || 'par']); return troca(w, l, g[o.me || quem((o.antes || '') + ' ' + t.slice(0, p), N) || 'me']); }).replace(/Pai\/mãe/g, x => { const y = g[o.me || quem(o.antes || '', N) || 'me']; return y === 'f' ? 'Mãe' : y === 'm' ? 'Pai' : x; }); };
+  const PULA = 'script,style,textarea,.msg,[data-cru],[contenteditable]', ELE = (typeof document !== 'undefined');
+  function no(n) { const v = n.nodeValue; if (!v || !TEM.test(v)) return; let e = n.parentElement; if (!e || e.closest(PULA)) return;
+    let antes = ''; const N = nomes(); for (let k = 0, x = n; k < 4 && e && e !== document.body && !quem(antes + ' ' + v, N); k++) { let s = ''; for (let y = x.previousSibling; y; y = y.previousSibling) s = (y.textContent || '') + ' ' + s; antes = s + ' ' + antes; x = e; e = e.parentElement; }
+    const r = mtG(v, { antes }); if (r !== v) n.nodeValue = r; }
+  function passa(raiz) { if (raiz.nodeType === 3) return no(raiz); if (raiz.nodeType !== 1 || !TEM.test(raiz.textContent || '') && !raiz.querySelector('[placeholder*="("]') && !raiz.placeholder) return; const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(no);
+    [raiz, ...raiz.querySelectorAll('[placeholder*="("]')].forEach(i => { if (i.placeholder && TEM.test(i.placeholder)) { const r = mtG(i.placeholder); if (r !== i.placeholder) i.placeholder = r; } }); }
+  const liga = () => { new MutationObserver(M => { const g = nomes(); if (!g.gme && !g.gpar) return; M.forEach(m => m.type === 'characterData' ? no(m.target) : m.addedNodes.forEach(passa)); }).observe(document.body, { childList: true, subtree: true, characterData: true }); passa(document.body); };
+  if (document.body) liga(); else addEventListener('DOMContentLoaded', liga);
+  window.mtGpassa = () => { try { passa(document.body); } catch (e) {} };
+})();
+</script>
 <script>/* ===== Sons do Meu Tchan: efeitos sintetizados na hora (sem arquivos) ===== */
 (function () {
   let ctx = null, master = null;
@@ -808,15 +831,15 @@ const BYID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const ODDS = { c: 58, r: 28, e: 11, l: 3 };
 const PITY = 40, DUPE = { c: 2, r: 5, e: 15, l: 40 }, PRICE = { c: 30, r: 90, e: 260, l: 700 };
 
-let S = { tok: 10, sh: 0, own: {}, eq: { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: 'tt-cafe', em: ['em-cafe'], bb: '', cf: '' }, pity: 0, free: '', theme: 'auto', start: '2025-11-07',
-  me: { name: 'Raphael', full: 'Raphael Toita', bday: '1993-08-14', bio: 'Gamer, cafeinado e apaixonado', tags: ['Gamer', 'Café', 'Séries', 'Pizza'], mood: '😍 Apaixonado', rx: 128, pet: 'Tchuco', song: 'Evidências · Chitãozinho & Xororó' } };
+let S = { tok: 10, sh: 0, own: {}, eq: { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: 'tt-cafe', em: ['em-cafe'], bb: '', cf: '' }, pity: 0, free: '', theme: 'auto', start: '',
+  me: { name: 'Eu', full: '', bday: '', bio: '', tags: [], mood: '😊 Feliz', rx: 0, pet: '', song: '' } };
 try { const s = JSON.parse(localStorage.getItem('mt_gacha2') || 'null'); if (s) S = Object.assign(S, s); } catch (e) {}
 ['bn-menta', 'fr-prata', 'tt-cafe', 'em-cafe'].forEach(i => S.own[i] = S.own[i] || 1);
 const EMB = /embed=1|card=1|menu=1/.test(location.search), CARD = /card=1/.test(location.search), MENU = /menu=1/.test(location.search);
 let gAck = 0;
 const pubSt = () => ({ tok: S.tok, sh: S.sh, own: S.own, eq: S.eq, pity: S.pity, free: S.free, theme: S.theme, fm: S.fm || null, me: { full: S.me.full || '', bday: S.me.bday || '', bio: S.me.bio || '', tags: S.me.tags || [] }, at: S.at });
 const save = () => { S.at = Date.now(); try { localStorage.setItem('mt_gacha2', JSON.stringify(S)); } catch (e) {} if (EMB) { try { parent.postMessage({ t: 'gSave', gx: pubSt(), ack: gAck }, '*'); } catch (e) {} gAck = 0; } };
-let THEM = { name: 'Grid', full: 'Yngrid Sobral', bday: '1997-03-02', bio: 'Rainha da playlist e do abraço', tags: ['Praia', 'Gatos', 'K-drama', 'Açaí'], mood: '🥰 Carente', rx: 214, pet: 'Tchuco', song: '',
+let THEM = { name: 'Amor', full: '', bday: '', bio: '', tags: [], mood: '😊 Feliz', rx: 0, pet: '', song: '',
   eq: { bn: 'bn-cerejeira', fr: 'fr-prisma', nc: 'nm-pastel', nf: 'ft-manuscrito', tt: 'tt-playlist', em: ['em-borboleta', 'em-diamante', 'em-estrela'] } };
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let tt; const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); };
@@ -1120,7 +1143,7 @@ if (EMB) {
   /* Menu do app: só a prévia do meu perfil, sem fundo; o app recorta/expande e mede a altura */
   if (MENU) { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important;overflow:hidden;min-height:0!important}.app,#pfx,#toast,.sheet,.ov{display:none!important}#menuCard{padding:2px 2px 6px}#menuCard .mp{box-shadow:0 6px 20px rgba(194,24,91,.10)!important}'; document.head.appendChild(st);
     document.body.insertAdjacentHTML('beforeend', '<div id="menuCard"></div>');
-    window.menuDraw = () => { const b = $('menuCard'); b.innerHTML = miniCard(S.me, S.eq, true, false); requestAnimationFrame(() => { decorate(b); const mp = b.querySelector('.mp'), tp = b.querySelector('.mp .top'); const r0 = b.getBoundingClientRect().top;
+    window.menuDraw = () => { const b = $('menuCard'); b.innerHTML = miniCard(S.me, S.eq, true, false); requestAnimationFrame(() => { decorate(b); /* figurinha animada (SVG) anima uns segundos e descansa: rodando sempre, o Menu redesenhava 60x por segundo */ setTimeout(() => b.querySelectorAll('svg').forEach(s => { try { s.pauseAnimations(); } catch (e) {} }), 3500); const mp = b.querySelector('.mp'), tp = b.querySelector('.mp .top'); const r0 = b.getBoundingClientRect().top;
       parent.postMessage({ t: 'gMH', h: Math.ceil(b.scrollHeight), top: tp ? Math.ceil(tp.getBoundingClientRect().bottom - r0 + 16) : 260 }, '*'); }); };
     new ResizeObserver(() => { try { const b = $('menuCard'), tp = b.querySelector('.mp .top'); parent.postMessage({ t: 'gMH', h: Math.ceil(b.scrollHeight), top: tp ? Math.ceil(tp.getBoundingClientRect().bottom - b.getBoundingClientRect().top + 16) : 260 }, '*'); } catch (e) {} }).observe(document.body); }
   if (CARD) { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important}header,main,.sec,#toast{display:none!important}.sheet{background:rgba(10,6,16,.55)}'; document.head.appendChild(st); }
@@ -1129,10 +1152,9 @@ if (EMB) {
   window.addEventListener('message', e => { const d = e.data || {};
     if (d.t === 'gData') {
       const g = d.gx; if (g) { ['tok', 'sh', 'own', 'eq', 'pity', 'free', 'theme', 'fm'].forEach(k => { if (g[k] !== undefined) S[k] = g[k]; }); if (g.me) Object.assign(S.me, g.me); S.at = g.at; }
-      const m = d.me || {}; Object.assign(S.me, { name: m.name || S.me.name, photo: m.photo || '', mood: m.mood || '—', pet: m.pet || '', rx: m.rx || 0, song: m.song || '', dev: m.dev || null, mus: m.mus || null, slp: m.slp || null });
-      if (!g) { if (S.me.full === 'Raphael Toita') Object.assign(S.me, { full: '', bday: '', bio: '', tags: [] }); }
+      const m = d.me || {}; Object.assign(S.me, { gen: m.gen || '', name: m.name || S.me.name, photo: m.photo || '', mood: m.mood || '—', pet: m.pet || '', rx: m.rx || 0, song: m.song || '', dev: m.dev || null, mus: m.mus || null, slp: m.slp || null });
       const t = d.them || {}, tg = t.gx || {};
-      THEM = Object.assign({ full: '', bday: '', bio: '', tags: [] }, tg.me || {}, { name: t.name || 'Teu amor', photo: t.photo || '', mood: t.mood || '—', pet: t.pet || '', rx: t.rx || 0, song: t.song || '', dev: t.dev || null, mus: t.mus || null, slp: t.slp || null, eq: tg.eq || { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: '', em: [] } });
+      THEM = Object.assign({ full: '', bday: '', bio: '', tags: [] }, tg.me || {}, { gen: t.gen || '', name: t.name || 'Teu amor', photo: t.photo || '', mood: t.mood || '—', pet: t.pet || '', rx: t.rx || 0, song: t.song || '', dev: t.dev || null, mus: t.mus || null, slp: t.slp || null, eq: tg.eq || { bn: 'bn-menta', fr: 'fr-prata', nc: '', nf: '', tt: '', em: [] } });
       if (d.start) S.start = d.start; if (d.theme) S.theme = d.theme;
       if (d.add > 0) { S.tok += d.add; gAck = d.add; toast('+' + d.add + (d.add === 1 ? ' ficha' : ' fichas') + ' ganhas no app'); }
       applyTheme(); render(); if (gAck || !g) save();

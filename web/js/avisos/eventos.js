@@ -3,7 +3,7 @@
   const me = () => S.me || 'Teu amor';
   /* guarda os últimos eventos; vão no campo "ping" do teu perfil na nuvem */
   const last = {};
-  window.pingEv = (k, t, b, gapMin) => { const now = Date.now(); if (gapMin && last[k] && now - last[k] < gapMin * 6e4) return; last[k] = now;
+  window.pingEv = (k, t, b, gapMin) => { const now = Date.now(); if (gapMin && last[k] && now - last[k] < gapMin * 6e4) return; last[k] = now; if (window.mtG) { t = mtG(t, { par: 'me' }); b = mtG(String(b), { par: 'me' }); } /* quem lê é o par: "dele(a)" sou eu */
     S.pingEv = (S.pingEv || []).concat([{ at: now, k, t, b: String(b).slice(0, 140) }]).slice(-20); save(); };
   const wrap = (name, f) => { const o = window[name]; if (typeof o === 'function') window[name] = f(o); };
   const cnt = a => (a || []).length;
@@ -11,7 +11,7 @@
   /* pedidos */
   wrap('addReq', o => function () { const n = cnt(S.reqs); const r = o.apply(this, arguments); if (cnt(S.reqs) > n) { const q = S.reqs[S.reqs.length - 1]; pingEv('req', 'Pedido novo', me() + ' pediu: ' + q.txt); } return r; });
   wrap('doneReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'feito' && q.st === 'feito') pingEv('reqDone', 'Pedido feito', me() + ' fez: ' + q.txt + '. Confirma?'); return r; });
-  wrap('confirmReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'ok' && q.st === 'ok') pingEv('reqOk', 'Pedido confirmado', me() + ' confirmou: ' + q.txt + ' (+' + q.pts + ' pts)'); return r; });
+  wrap('confirmReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'ok' && q.st === 'ok') pingEv('reqOk', 'Pedido confirmado', me() + ' confirmou: ' + q.txt + ' (+' + Math.min(100, q.pts || 0) + ' moedas)'); return r; });
   /* datas e listas */
   wrap('addDate', o => function () { const n = cnt(S.dates); const r = o.apply(this, arguments); if (cnt(S.dates) > n) { const d = S.dates[S.dates.length - 1], [y, m, dd] = d.d.split('-'); pingEv('date', 'Data nova', me() + ' adicionou "' + d.n + '" em ' + dd + '/' + m); } return r; });
   wrap('addItem', o => function () { const L = S.lists && S.lists[S.curList], n = L ? cnt(L.items) : 0; const r = o.apply(this, arguments); if (L && cnt(L.items) > n) pingEv('list' + S.curList, 'Lista ' + L.name, me() + ' adicionou ' + L.items[L.items.length - 1].t, 3); return r; });

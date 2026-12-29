@@ -15,7 +15,7 @@
 
   /* ---------- estado limpo na primeira vez (sai o modo demonstração) ---------- */
   function cleanState(keepLogin) {
-    const prefs = { dark: S.dark, theme: S.theme, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
+    const prefs = { dark: S.dark, theme: S.theme, gen: S.gen, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
     S = Object.assign(JSON.parse(JSON.stringify(DEF)), prefs, {
       cloud: 1, logged: !!keepLogin, paired: false, me: '', them: '', pts: { me: 0, them: 0 }, mood: 1, rx: [], msgs: [], reqs: [], dates: [], stories: [], places: [],
       lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, nlog: [], photoThem: ''
@@ -119,7 +119,7 @@
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -134,7 +134,7 @@
     reqs: v => S.reqs = (v || []).map(r => Object.assign({}, r, { from: r.from === me ? 'me' : 'them' })),
     pts: v => S.pts = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 },
     pet: v => { if (v && JSON.stringify(v) !== JSON.stringify(S.petFull || null)) { const loc = (S.petFull || {}).owned || [], ow = [...new Set([...(v.owned || []), ...loc])], more = ow.length > (v.owned || []).length; S.petFull = Object.assign({}, v, { owned: ow }); petLoad(S.petFull); if (more) setTimeout(() => { try { lastC.pet = '__'; save(); } catch (e) {} }, 500); } },
-    missions: v => { v = v || {}; const m = v[me], t = v[pu]; if (m && S.mission && S.mission.k === m.k && S.mission.st === 'aguardando' && m.st === 'ok') setTimeout(() => toast(S.them + ' confirmou tua missão! +' + 10 * m.lv + ' pts'), 300);
+    missions: v => { v = v || {}; const m = v[me], t = v[pu]; if (m && S.mission && S.mission.k === m.k && S.mission.st === 'aguardando' && m.st === 'ok') setTimeout(() => toast(S.them + ' confirmou tua missão! +' + 10 * m.lv + ' moedas'), 300);
       if (t && t.st === 'aguardando' && (!S.themMission || S.themMission.st !== 'aguardando')) setTimeout(() => toast(S.them + ' cumpriu a missão secreta. Confirma lá!'), 300); S.mission = m || null; S.themMission = t || null; },
     gscore: v => { S.gartic = S.gartic || { sent: [], inbox: [], score: { me: 0, them: 0 }, seeded: true }; S.gartic.score = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 }; },
     sleepTg: v => { const old = S.sleepTg; S.sleepTg = v || null; setTimeout(() => sleepSync(old), 0); },
@@ -149,7 +149,7 @@
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {
@@ -179,7 +179,7 @@
     Object.entries(S.missu || {}).forEach(([k, v]) => { if (k >= cut && v && v.me) mu[k] = v.me; });
     Object.entries(S.sleepLog || {}).forEach(([k, v]) => { if (k >= cut && v && v.me && !v.me.demo) sl[k] = v.me; });
     const tg = S.sleepTg, ms = S.mission;
-    return { name: S.me, photo: S.photoMe || '', mood: S.mood == null ? null : S.mood, moodLog: JSON.stringify(ml), missu: JSON.stringify(mu), sleep: JSON.stringify(sl), nights: JSON.stringify(window.myNights ? myNights() : {}),
+    return { ...(S.gen ? { gen: S.gen } : {}), name: S.me, photo: S.photoMe || '', mood: S.mood == null ? null : S.mood, moodLog: JSON.stringify(ml), missu: JSON.stringify(mu), sleep: JSON.stringify(sl), nights: JSON.stringify(window.myNights ? myNights() : {}),
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
@@ -208,6 +208,9 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rele(2500); });
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
+  /* pro guardião (guardiao.js): tem coisa que ainda não subiu? quando foi a última confirmação da nuvem? */
+  let okAt = 0, sujoAt = 0; window.mtSync = () => { if (!cid || lastCoins === null) return null; const f = !!voo || !!semSubir() || SHARED.some(k => lastC[k] !== undefined && lastC[k] !== '__' && ser(k) !== lastC[k]); if (!f) sujoAt = 0; else if (!sujoAt) sujoAt = Date.now(); return { falta: f, desde: sujoAt, ok: okAt }; };
+  const histOk = () => !window.mtHist || mtHist.ok(); /* celular novo só manda a ficha dele depois de ler o que já tinha na nuvem (historico.js) */
   async function push() {
     if (!cid || !pu) return;
     const up = {};
@@ -224,7 +227,7 @@
         const n = rs > v.n ? rs + 1 : v.n, ja = cam.find(t => t.n === rs), dr = v.dc0 - (ja ? ja.d : 0); v.dr = dr; if (n !== v.n) { v.n = n; rvN = Math.max(rvN, n); meusN.add(n); }
         mf.forEach(([f, b0, j]) => { const b = ja && ja.js[f] !== undefined ? ja.js[f] : b0, srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
         if (dr) w.coins = F.increment(dr); w['rv.' + me] = n; tx.update(D('couples', cid), w); return { res, d: dr, n }; }))
-      .then(r => { falhas = 0; acaba(); v.d = r.d; rvOk = Math.max(rvOk, r.n); tent = []; let ch = false; applyNow(() => r.res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .then(r => { falhas = 0; okAt = Date.now(); acaba(); v.d = r.d; rvOk = Math.max(rvOk, r.n); tent = []; let ch = false; applyNow(() => r.res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
       .catch(e => { acaba(); console.warn('merge', e); if (v.visto) { falhas = 0; tent = []; pulou = true; return segue(); } /* a nuvem já mostrou que entrou */
         falhas++; vC = vC.filter(x => x !== v); if (lastCoins !== null) lastCoins -= v.d; mf.forEach(([f]) => { lastC[f] = v.b[f]; }); tent = tent.filter(t => !t.ok).concat({ n: v.n, js: v.js, d: v.d }).slice(-12); /* tenta de novo juntando, a partir da base de antes */
         guardaFalta(); clearTimeout(pushT); pushT = setTimeout(push, Math.min(20000, 1500 * falhas)); if (pulou) rele(1000); }); }
@@ -232,7 +235,7 @@
     if (segura && semSubir()) { if (voo) deNovo = true; } else if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
     if (Object.keys(up).length) F.updateDoc(D('couples', cid), up).catch(e => console.warn('sync', e));
-    const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
+    const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine && histOk()) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
     (S.msgs || []).forEach(x => { if (x._id || !x.me) return; x._id = 'm' + Date.now() + rnd(4); const at = x.at || Date.now();
       F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at, ...(x.aud ? { aud: x.aud, dur: x.dur || 0, t: '🎤 Áudio (atualiza o app pra ouvir)' } : {}) }).catch(() => {});
       F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.aud ? '🎤 Mensagem de voz' : x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
@@ -240,7 +243,7 @@
     /* só sobe desenho feito agora (id = hora em que foi feito). Reenviar os antigos ao abrir apagava o "acertou" que já tava na nuvem */
     (G.sent || []).forEach(g => { const id = String(g.id); if (lastG[id] || +g.id < T0) return; lastG[id] = 1; S.gNewAt = g.ts;
       F.setDoc(D('couples', cid, 'gartic', id), { from: me, word: g.word, theme: g.theme, img: g.img, limit: g.limit, ts: g.ts, st: 'aberta', tries: 0 }).catch(() => {});
-      F.setDoc(D('couples', cid, 'people', me), mine(), { merge: true }).catch(() => {}); });
+      if (histOk()) F.setDoc(D('couples', cid, 'people', me), mine(), { merge: true }).catch(() => {}); });
     (G.inbox || []).forEach(g => { const id = String(g.id), st = g.st === 'acertei' ? 'acertou' : g.st, j = st + '|' + (g.tries || 0); if (lastGi[id] === undefined || lastGi[id] === j) return; lastGi[id] = j;
       F.setDoc(D('couples', cid, 'gartic', id), { st, tries: g.tries || 0 }, { merge: true }).catch(() => {}); });
     const ids = new Set();
@@ -252,7 +255,7 @@
 
   function startCouple(id) {
     cid = id; S.cid = cid; let first = true;
-    unsub.push(F.onSnapshot(D('couples', cid), s => { const c = s.data(); if (!c) return;
+    unsub.push(F.onSnapshot(D('couples', cid), s => { const c = s.data(); if (!c) return; if (!s.metadata.fromCache && !s.metadata.hasPendingWrites) okAt = Date.now();
       pu = c.members.find(x => x !== me); S.puid = pu;
       applyNow(() => {
         S.me = (c.names || {})[me] || S.me; lastName = S.me; S.them = (c.names || {})[pu] || 'Amor';
@@ -269,6 +272,10 @@
         if (!c.zeraPedidos1 && !window.__zp1) { window.__zp1 = 1; const zp = JSON.stringify({ [me]: 0, [pu]: 0 });
           F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).zeraPedidos1) return false; tx.update(D('couples', cid), { 'd.reqs': '[]', 'd.pts': zp, zeraPedidos1: Date.now() }); return true; })
             .then(ok => { if (ok) setTimeout(() => toast('Pedidos e pontos zerados. Começando do zero 💕'), 1400); }).catch(() => { window.__zp1 = 0; }); }
+        /* web 112: ponto do casal virou moeda, 1 por 1. Roda sempre que sobrar ponto (o par pode estar numa versão antiga) */
+        { const soma = v => Object.values(parse(v) || {}).reduce((a, x) => a + (+x || 0), 0); if (c.zeraPedidos1 && soma(d.pts) > 0 && !window.__pm) { window.__pm = 1; let n = 0;
+          F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)), x = sn.data() || {}; n = Math.round(soma((x.d || {}).pts)); if (n <= 0) return false; tx.update(D('couples', cid), { coins: F.increment(n), 'd.pts': JSON.stringify({ [me]: 0, [pu]: 0 }) }); return true; })
+            .then(ok => { window.__pm = 0; if (ok) setTimeout(() => toast('Os pontos de vocês viraram moedas: +' + n.toLocaleString('pt-BR')), 1600); }).catch(() => { setTimeout(() => { window.__pm = 0; }, 20000); }); } }
         S.paired = true;
       });
       if (window.syncPet) syncPet();
@@ -283,11 +290,11 @@
   function startPartner() {
     unsub.push(F.onSnapshot(D('couples', cid, 'people', pu), s => { const p = s.data() || {};
       applyNow(() => {
-        if (p.name) S.them = p.name; S.photoThem = p.photo || ''; S.themMood = p.mood == null ? null : p.mood;
+        if (p.name) S.them = p.name; if (p.gen && p.gen !== S.themGen) { S.themGen = p.gen; setTimeout(() => window.mtGpassa && mtGpassa(), 300); } S.photoThem = p.photo || ''; S.themMood = p.mood == null ? null : p.mood;
         const ml = p.moodLog ? JSON.parse(p.moodLog) : {}; S.moodLog = S.moodLog || {}; Object.entries(ml).forEach(([k, v]) => { S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].them = v.m; S.moodLog[k].themNote = v.n; });
         const mu = p.missu ? JSON.parse(p.missu) : {}; S.missu = S.missu || {}; Object.entries(mu).forEach(([k, v]) => { S.missu[k] = S.missu[k] || { me: 0, them: 0 }; S.missu[k].them = v; });
         const sl = p.sleep ? JSON.parse(p.sleep) : {}; S.sleepLog = S.sleepLog || {}; Object.entries(sl).forEach(([k, v]) => { S.sleepLog[k] = S.sleepLog[k] || {}; S.sleepLog[k].them = v; });
-        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
+        try { S.themNights = mtHist.noites(S.themNights, p.nights ? JSON.parse(p.nights) : {}); } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = mtHist.junta(S.themDt, p.dt ? JSON.parse(p.dt) : {}); } catch (e) { S.themDt = S.themDt || {}; }
         const rx = p.rx ? JSON.parse(p.rx) : null; if (rx && rx.at > (S.rxSeen || 0)) { if (S.rxSeen != null) { S.rx = S.rx || []; S.rx.push({ t: rx.t + ' de ' + S.them, h: new Date(rx.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), in: 1 }); S.rx = S.rx.slice(-20); setTimeout(() => toast(S.them + ' te mandou ' + rx.t), 200); } S.rxSeen = rx.at; } else if (S.rxSeen == null) S.rxSeen = 0;
         if (p.mood != null && S.themMoodSeen !== undefined && S.themMoodSeen !== null && p.mood !== S.themMoodSeen) { const M = (window.MOODS || [])[p.mood]; if (M) setTimeout(() => toast(S.them + ' tá ' + M[1].toLowerCase() + ' ' + M[0]), 200); } S.themMoodSeen = p.mood == null ? null : p.mood;
         const pe = p.placeEv ? JSON.parse(p.placeEv) : []; const peMax = pe.reduce((m, e) => Math.max(m, e.at || 0), 0);

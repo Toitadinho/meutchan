@@ -45,7 +45,7 @@
     const thr = (s.rx || {})[themKey()];
     $('hsBox').innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--pri2)">${dLong(s.d)}</div><h2 style="margin:0">${esc(s.t)}</h2>
       ${s.ph && s.ph.length ? `<div style="display:grid;grid-template-columns:${s.ph.length === 1 ? '1fr' : '1fr 1fr'};gap:8px">${s.ph.map((u, i) => `<span class="hs-f"${s.ph.length === 3 && i === 0 ? ' style="grid-column:1/3"' : ''}><img src="${u}" alt="Foto ${i + 1}" onclick="phOpen(${i})" style="width:100%;${s.ph.length === 3 && i === 0 ? 'aspect-ratio:16/10' : 'aspect-ratio:1'};object-fit:cover;border-radius:16px;cursor:zoom-in"></span>`).join('')}</div>` : ''}
-      <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>
+      <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>${window.mmTag ? mmTag(s) : ''}
       <div class="mut" style="font-size:12px;font-weight:800">${thr ? esc(S.them) + ' reagiu ' + thr : 'Reage a esse momento'}</div>
       <div class="row" style="justify-content:space-between">${RX.map(e => `<button class="rxBtn ${mine === e ? 'on' : ''}" onclick="hsReact('${e}')" aria-label="Reagir ${e}">${mtEmo(e, 28)}</button>`).join('')}</div>
       <div class="row"><button class="btn sec" onclick="hsEdit(${s.id})">Editar</button><button class="btn sec" style="color:#C62828" onclick="closeModal();hsDel(${s.id})">Apagar</button></div>`;
@@ -56,12 +56,12 @@
   window.phNav = d => { if (!phList.length) return; phI = (phI + d + phList.length) % phList.length; $('phImg').src = phList[phI]; };
   window.phClose = () => $('phView').classList.remove('on');
   let hsEditId = null;
-  const oNew = window.hsNew; window.hsNew = function () { hsEditId = null; oNew.apply(this, arguments); };
-  window.hsEdit = id => { const s = (S.stories || []).find(x => x.id === id); if (!s) return; closeModal(); oNew(); hsEditId = id; $('hsT').value = s.t; $('hsX').value = s.x; $('hsD').value = s.d || ''; window.__hsSet((s.ph || []).slice()); };
+  const oNew = window.hsNew; window.hsNew = function () { hsEditId = null; window.mmPoe && mmPoe(null); oNew.apply(this, arguments); };
+  window.hsEdit = id => { const s = (S.stories || []).find(x => x.id === id); if (!s) return; closeModal(); window.mmPoe && mmPoe(null); oNew(); hsEditId = id; $('hsT').value = s.t; $('hsX').value = s.x; $('hsD').value = s.d || ''; window.__hsSet((s.ph || []).slice()); window.mmPoe && mmPoe(s.lu); };
   window.hsSave = () => { const t = $('hsT').value.trim(), x = $('hsX').value.trim(); if (!t || !x) { toast('Coloca título e o que aconteceu'); return; }
     const ph = window.__hsGet(); S.stories = S.stories || [];
-    if (hsEditId) { const s = S.stories.find(z => z.id === hsEditId); if (s) Object.assign(s, { t, x, d: $('hsD').value, ph }); toast('Momento atualizado'); }
-    else { S.stories.push({ id: Date.now(), t, d: $('hsD').value, x, ph }); toast('Guardado na nossa história'); if (window.earn) earn('historia'); }
+    if (hsEditId) { const s = S.stories.find(z => z.id === hsEditId); if (s) Object.assign(s, { t, x, d: $('hsD').value, ph, lu: window.mmLug0 ? mmLug0() : s.lu }); toast('Momento atualizado'); }
+    else { S.stories.push(Object.assign({ id: Date.now(), t, d: $('hsD').value, x, ph }, window.mmLug0 && mmLug0() ? { lu: mmLug0() } : {})); toast('Guardado na nossa história'); if (window.earn) earn('historia'); }
     hsEditId = null; save(); back(); render(); };
 
   /* ---------- editar meu nome ---------- */

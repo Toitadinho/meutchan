@@ -36,7 +36,6 @@ const DATE_IDEAS = ['Noite de pizza e filme','Piquenique no parque','Jantar à l
 const scr = (id, inner, extra) => `<section class="screen" id="${id}" style="gap:14px;${extra || ''}">${inner}</section>`;
 const top = t => `<div class="top" style="margin:0">${BACKB}<h1>${t}</h1></div>`;
 const html = [
-scr('perguntas', `${top('Perguntas do dia')}<div class="mut" style="font-size:13px">Todo dia: a pergunta diária + 1 extra. Volta amanhã pra mais. Cada resposta vale +10 pts.</div><div class="col" id="qCards"></div><div class="mut" style="font-size:12px;text-align:center" id="qLeft"></div>`),
 scr('adulto', `${top('Área Hot')}<div id="adGate"></div><div id="adHub" class="col" style="display:none"></div>`, 'background:#1C1420;color:#fff'),
 scr('dados', `${top('Dados eróticos')}<div class="mut" style="color:#E7C9D6">Joga os dois dados: um mostra onde, o outro o que fazer.</div>
   <div class="row" style="justify-content:center;gap:18px;margin:20px 0"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
@@ -48,7 +47,7 @@ scr('vd', `${top('Verdade ou desafio')}<div class="row" style="gap:8px" id="vdLv
   <div class="card col" style="background:#2B1B2E;color:#fff;min-height:220px;justify-content:center;text-align:center"><div style="font-size:13px;font-weight:900;color:#FF8FB3" id="vdWho"></div><div style="font-size:21px;font-weight:900;line-height:1.3" id="vdTxt">Escolhe: verdade ou desafio?</div></div>
   <div class="row"><button class="btn sec" style="background:#3A2840;color:#FFB3CB" onclick="vdPlay('v')">Verdade</button><button class="btn" onclick="vdPlay('d')">Desafio</button></div>
   <div style="font-size:12px;text-align:center;color:#E7C9D6">Tudo com consentimento: qualquer um pode pular a qualquer momento.</div>`, 'background:#1C1420;color:#fff'),
-scr('missoes', `${top('Missões secretas')}<div style="font-size:14px;color:#E7C9D6;font-weight:700">Cada um recebe uma missão secreta pro dia e tem que cumprir sem o outro perceber. Quando cumprir, revela e o outro confirma. Vale pontos!</div>
+scr('missoes', `${top('Missões secretas')}<div style="font-size:14px;color:#E7C9D6;font-weight:700">Cada um recebe uma missão secreta pro dia e tem que cumprir sem o outro perceber. Quando cumprir, revela e o outro confirma. Vale moedas!</div>
   <div class="row" style="gap:8px" id="msLv"></div><div id="msBody" class="col"></div>`, 'background:#1C1420;color:#fff'),
 scr('posicoes', `${top('Posição da noite')}<div class="card col" id="posCard" style="background:#2B1B2E;color:#fff;min-height:260px;justify-content:center;align-items:center;text-align:center"></div>
   <button class="btn" onclick="drawPos()">Sortear posição</button><div style="font-size:12px;text-align:center;color:#E7C9D6" id="posHist"></div>
@@ -87,7 +86,7 @@ window.toggleMd = () => { mdOpen = !mdOpen; render(); };
 window.toggleRx = () => { rxOpen = !rxOpen; render(); };
 function renderHumor() {
   const M = window.MOODS;
-  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1;display:grid">${mtEmo(e, 34)}</span>${l.replace('carregada(o)', 'carre&shy;gada(o)').replace('(o)', '<wbr>(o)')}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
+  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1;display:grid">${mtEmo(e, 34)}</span>${mtG(l, { me: 'me' }).replace(/carregad/, 'carre&shy;gad').replace('(o)', '<wbr>(o)')}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
   const list = rxOpen ? RX : RX.slice(0, 6);
   $('rxGrid').innerHTML = list.map(([e, r]) => `<button onclick="sendRx('${e} ${r}')" style="min-height:56px;border-radius:14px;border:0;background:var(--soft);color:var(--pri2);font-size:12px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:22px;display:grid">${mtEmo(e, 28)}</span>${r}</button>`).join('') +
     `<button class="rxmore" onclick="toggleRx()">${rxOpen ? 'Mostrar menos' : 'Mostrar mais reações (' + (RX.length - 6) + ')'}</button>`;
@@ -98,9 +97,7 @@ function renderHumor() {
 }
 
 /* ---------- perguntas diárias ---------- */
-/* Perguntas do dia: as MESMAS 2 perguntas pros dois (escolhidas pela data, sem sortear em cada celular)
-   e as respostas ficam em S.qd (sincronizado): { 'AAAA-MM-DD': { me: {0:'..',1:'..'}, them: {...} } }.
-   A resposta do parceiro aparece depois que você responde a sua. */
+/* ordem fixa das perguntas antigas do dia: o Deep Talk ainda usa pra não repetir por perto. A tela saiu na web 112 (as respostas continuam em S.qd) */
 function qOrder() {
   if (window.__qOrd && window.__qOrd.n === P.length) return window.__qOrd.o;
   const o = P.map((_, i) => i); let x = 20261217;
@@ -109,37 +106,6 @@ function qOrder() {
   window.__qOrd = { n: P.length, o }; return o;
 }
 window.mtDayOrder = () => qOrder(); /* o Deep Talk usa pra não repetir uma pergunta do dia por perto */
-function dayQs() {
-  const k = todayKey(), o = qOrder(), d = Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5);
-  const ids = [o[(2 * d) % o.length], o[(2 * d + 1) % o.length]];
-  S.qd = S.qd || {}; const day = S.qd[k] || {};
-  return { k, ids, ans: day.me || {}, them: day.them || {} };
-}
-window.ansDay = i => {
-  const q = dayQs(), v = ($('qa' + i).value || '').trim();
-  if (!v) { toast('Escreve tua resposta'); return; }
-  S.qd = S.qd || {}; const day = S.qd[q.k] = Object.assign({}, S.qd[q.k] || {}); day.me = Object.assign({}, day.me || {}, { [i]: v });
-  /* guarda só as últimas 30 datas */
-  Object.keys(S.qd).sort().slice(0, -30).forEach(x => delete S.qd[x]);
-  S.pts.me += 10; save(); render(); toast('Resposta enviada! +10 pts');
-};
-function renderPerg() {
-  const q = dayQs();
-  if ($('qDay')) $('qDay').textContent = P[q.ids[0]] ? P[q.ids[0]].t : '';
-  const nm = esc(S.them || 'teu amor');
-  $('qCards').innerHTML = q.ids.slice(0, 2).map((id, i) => {
-    const p = P[id] || { t: '', c: '' }; const a = q.ans[i], t = q.them[i];
-    const theirs = !window.CLOUD ? '' : t ? (a ? `<div style="background:var(--lilsoft,#EEE6FF);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--lil2,#6A3FD0)">${nm}:</b> ${esc(t)}</div>${window.mtMatchTxt ? (m => mtMatchPill(m.p, m.c.length ? 'em comum: ' + esc(m.c.join(', ')) : ''))(mtMatchTxt(a, t)) : ''}`
-        : `<div class="mut" style="font-size:12px">${nm} já respondeu. Responde a tua pra ver a resposta!</div>`)
-      : (a ? `<div class="mut" style="font-size:12px">Esperando ${nm} responder…</div>` : '');
-    return `<div class="card col"><div class="row" style="justify-content:space-between"><span style="font-size:12px;font-weight:900;color:var(--pri2)">${i === 0 ? 'PERGUNTA DO DIA' : 'PERGUNTA EXTRA'} · ${esc(p.c)}</span>${a ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44">Respondida</span>' : ''}</div>
-      <div style="font-size:18px;font-weight:900;line-height:1.3">${esc(p.t)}</div>
-      ${a ? `<div style="background:var(--soft,#FFE6EE);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--pri2)">Você:</b> ${esc(a)}</div>` :
-      `<textarea class="field" id="qa${i}" placeholder="Tua resposta..." style="height:80px;padding:12px"></textarea><button class="btn" style="height:44px" onclick="ansDay(${i})">Responder (+10 pts)</button>`}${theirs}</div>`;
-  }).join('');
-  const dn = Object.keys(q.ans).filter(k => k < 2).length; $('qLeft').textContent = dn >= 2 ? 'Acabaram as perguntas de hoje. Amanhã tem mais!' : (2 - dn) + ' pergunta(s) ainda hoje';
-}
-
 /* ---------- +18 ---------- */
 window.adUnlock = () => {
   const v = $('adPin').value;
@@ -175,7 +141,7 @@ window.rollDice = () => {
 window.vdSetLv = l => { S.vdLv = l; save(); render(); };
 window.vdPlay = k => { const L = VD[S.vdLv || 1]; const [p1, p2] = who(); turn++;
   $('vdWho').textContent = (k === 'v' ? 'VERDADE' : 'DESAFIO') + ' · ' + L.nome.toUpperCase() + ' · vez de ' + p1;
-  $('vdTxt').textContent = fill(vdNext(L[k], (S.vdLv || 1) + k), p1, p2); };
+  const eu = p1 === S.me; $('vdTxt').textContent = mtG(fill(vdNext(L[k], (S.vdLv || 1) + k), p1, p2), { me: eu ? 'me' : 'par', par: eu ? 'par' : 'me' }); };
 /* não repete carta até acabar o monte */
 function vdNext(A, key) { S.vdU = S.vdU || {}; let u = S.vdU[key] || []; if (u.length >= A.length) u = u.slice(-3); const L = A.map((_, i) => i).filter(i => !u.includes(i)), i = pick(L); S.vdU[key] = u.concat(i); save(); return A[i]; }
 window.msSetLv = l => { S.msLv = l; save(); render(); };
@@ -186,8 +152,8 @@ const MISS = {
 };
 const DEMO_THEM = ['Te fazer rir 3 vezes antes de dormir','Te dar um beijo num cômodo diferente','Te mandar uma mensagem ousada no meio do dia'];
 window.msDraw = () => { S.mission = { k: todayKey(), lv: S.msLv || 1, t: fill(pick(MISS[S.msLv || 1]), S.me, S.them), st: 'ativa' }; save(); render(); };
-window.msDone = () => { S.mission.st = 'aguardando'; S.mission.doneAt = Date.now(); save(); render(); toast(S.them + ' vai confirmar se você cumpriu'); if (!window.CLOUD) setTimeout(() => { if (S.mission && S.mission.st === 'aguardando') { S.mission.st = 'ok'; S.pts.me += 10 * S.mission.lv; save(); render(); toast(S.them + ' confirmou! +' + (10 * S.mission.lv) + ' pts (demo)'); } }, 5000); };
-window.msConfirm = () => { const tm = S.themMission; if (!tm || tm.st !== 'aguardando') return; tm.st = 'ok'; S.pts.them += 10 * tm.lv; save(); render(); toast('Missão de ' + S.them + ' confirmada!'); };
+window.msDone = () => { S.mission.st = 'aguardando'; S.mission.doneAt = Date.now(); save(); render(); toast(S.them + ' vai confirmar se você cumpriu'); if (!window.CLOUD) setTimeout(() => { if (S.mission && S.mission.st === 'aguardando') { S.mission.st = 'ok'; S.coins += 10 * S.mission.lv; save(); render(); toast(S.them + ' confirmou! +' + (10 * S.mission.lv) + ' moedas (demo)'); } }, 5000); };
+window.msConfirm = () => { const tm = S.themMission; if (!tm || tm.st !== 'aguardando') return; tm.st = 'ok'; S.coins = (S.coins || 0) + 10 * tm.lv; save(); render(); toast('Missão de ' + S.them + ' confirmada! +' + 10 * tm.lv + ' moedas'); };
 window.msReveal = () => { S.themRevealed = todayKey(); save(); render(); };
 function renderMissao() {
   const m = S.mission && S.mission.k === todayKey() ? S.mission : null;
@@ -200,7 +166,7 @@ function renderMissao() {
     h += `<div style="${card}" class="col"><div style="font-size:12px;font-weight:900;color:#B79CFF">MISSÃO DE ${esc(S.them).toUpperCase()}${tm ? ' · NÍVEL ' + tm.lv : ''}</div>` +
       (!tm ? `<div style="font-size:16px;font-weight:800;opacity:.85">${esc(S.them)} ainda não abriu a missão de hoje</div>` :
        tm.st === 'ativa' ? `<div style="font-size:18px;font-weight:900">${ic('lock','#B79CFF',18,'vertical-align:-3px;margin-right:4px')}Secreta. Fica de olho em tudo que ${esc(S.them)} fizer hoje</div>` :
-       `<div style="font-size:19px;font-weight:900;line-height:1.3">${esc(tm.t)}</div>` + (tm.st === 'aguardando' ? `<div style="color:#FFB3CB;font-weight:800">${esc(S.them)} disse que cumpriu. Cumpriu mesmo?</div><button class="btn" onclick="msConfirm()">Cumpriu! Confirmar</button>` : `<div style="color:#8BE0A9;font-weight:900">Confirmada! +${10 * tm.lv} pts pra ${esc(S.them)}</div>`)) + '</div>';
+       `<div style="font-size:19px;font-weight:900;line-height:1.3">${esc(tm.t)}</div>` + (tm.st === 'aguardando' ? `<div style="color:#FFB3CB;font-weight:800">${esc(S.them)} disse que cumpriu. Cumpriu mesmo?</div><button class="btn" onclick="msConfirm()">Cumpriu! Confirmar</button>` : `<div style="color:#8BE0A9;font-weight:900">Confirmada! +${10 * tm.lv} moedas pra vocês</div>`)) + '</div>';
     $('msBody').innerHTML = h; return; }
   const rev = S.themRevealed === todayKey();
   h += `<div style="${card}" class="col"><div style="font-size:12px;font-weight:900;color:#B79CFF">MISSÃO DE ${esc(S.them).toUpperCase()}</div>
@@ -316,7 +282,7 @@ function renderWidgets() {
 /* ---------- render ---------- */
 window.renderExtra = function () {
   if (!S.dateIdeas) S.dateIdeas = DATE_IDEAS.slice();
-  renderHumor(); renderPerg(); renderDiceEdit(); renderAdulto(); renderPos(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
+  renderHumor(); renderDiceEdit(); renderAdulto(); renderPos(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
   $('vdLv').innerHTML = lvBtns(S.vdLv || 1, 'vdSetLv'); $('msLv').innerHTML = lvBtns(S.msLv || 1, 'msSetLv', [0, 'Fofa', 'Ousada', 'Picante']);
   renderMissao();
   if (!$('fsIdea').textContent) fsNew();

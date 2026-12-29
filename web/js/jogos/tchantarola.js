@@ -44,6 +44,7 @@ function soma(meu,de){const t=ler(),m=myId();let s=0;const ok=k=>(k===m)===meu;
   for(const d in t.d)if(+d>=de)for(const k in t.d[d])if(ok(k))s+=pts(t.d[d][k]);
   for(const c of t.c)if((c.by!==m)===meu&&c.d>=de)s+=pts(c);
   if(de<0)for(const k in t.a)if(ok(k))s+=t.a[k]||0;return s}
+window.tcTotal=()=>({me:soma(true,-1),them:soma(false,-1)}); /* placar geral, pra retrospectiva */
 /* depois de 8 dias cada celular guarda só a soma dos próprios pontos, pra não pesar a nuvem */
 function enxuga(){const t=ler(),m=myId(),lm=dia()-GUARDA;let s=0,mex=false;if(!S.tch||(window.CLOUD&&!S.puid))return;
   for(const d of Object.keys(t.d)){if(+d>=lm)continue;if(t.d[d][m]){s+=pts(t.d[d][m]);delete t.d[d][m];mex=true}if(!Object.keys(t.d[d]).length){delete t.d[d];mex=true}}

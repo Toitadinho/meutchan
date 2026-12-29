@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="111">
+<meta name="mt-web" content="112">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -383,7 +383,7 @@ const FILL = {
   heartf: '<path d="M12 20s-7.5-4.6-9.5-9.3C1 7 3.3 4 7 4c2.2 0 3.8 1.2 5 3 1.2-1.8 2.8-3 5-3 3.7 0 6 3 4.5 6.7C19.5 15.4 12 20 12 20z"/>'
 };
 /* nomes antigos -> desenho novo (js/base/icones-tchan.js) */
-const NOVO = { heart: 'heart2', hearts: 'hearts', pencil: 'pen', wheel: 'roleta', book: 'book', flame: 'flame', mail: 'mail', bed: 'bed', camera: 'cam', lock: 'lock', coin: 'coin', music: 'music', pin: 'pin', tree: 'tree', pumpkin: 'pumpkin', egg: 'egg', pizza: 'pizza', key: 'key', briefcase: 'brief', bolt: 'bolt', ring: 'ring', trophy: 'trophy', home: 'home', school: 'school', gym: 'gym', cart: 'cart', family: 'family', star: 'star', party: 'party', paw: 'paw', dice: 'dice', gear: 'gear', chat: 'chat', moon: 'moon', mask: 'mask' };
+const NOVO = { flower: 'flower', heart: 'heart2', hearts: 'hearts', pencil: 'pen', wheel: 'roleta', book: 'book', flame: 'flame', mail: 'mail', bed: 'bed', camera: 'cam', lock: 'lock', coin: 'coin', music: 'music', pin: 'pin', tree: 'tree', pumpkin: 'pumpkin', egg: 'egg', pizza: 'pizza', key: 'key', briefcase: 'brief', bolt: 'bolt', ring: 'ring', trophy: 'trophy', home: 'home', school: 'school', gym: 'gym', cart: 'cart', family: 'family', star: 'star', party: 'party', paw: 'paw', dice: 'dice', gear: 'gear', chat: 'chat', moon: 'moon', mask: 'mask' };
 window.ic = function (name, color, size, extra) {
   if (window.MTI && NOVO[name]) return `<svg aria-hidden="true" width="${size || 24}" height="${size || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${color || 'currentColor'};${extra || ''}">${MTI[NOVO[name]]}</svg>`;
   size = size || 24; color = color || 'currentColor';
@@ -542,7 +542,7 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
     <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px"></div>
     <div class="row" style="align-items:stretch">
       <div style="flex:1;background:var(--pri);color:#fff;border-radius:18px;padding:12px 14px" onclick="go('humor')"><div style="font-size:11px;font-weight:700;opacity:.9" id="hmLbl">Humor</div><div style="font-size:16px;font-weight:900" id="hmVal">—</div></div>
-      <div class="card" style="flex:1;border-radius:18px;padding:12px 14px" onclick="go('pedidos')"><div class="mut" style="font-size:11px">Pontos do casal</div><div style="font-size:16px;font-weight:900;color:var(--lil2)" id="ptsHome">0 pts</div></div>
+      <div class="card" style="flex:1;border-radius:18px;padding:12px 14px" onclick="go('pedidos')"><div class="mut" style="font-size:11px">Moedas do casal</div><div style="font-size:16px;font-weight:900;color:var(--lil2)" id="ptsHome">0 moedas</div></div>
     </div>
     <div class="grid4" style="margin-top:12px">
       <button class="tile" style="background:#FFE3EC" onclick="go('pedidos')">ICO_REQ Pedidos</button>
@@ -556,11 +556,10 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
 
 <!-- JOGOS -->
 <section class="screen" id="jogos" style="gap:16px">
-  <div><h1>Jogos</h1><p class="mut" style="margin:4px 0 0">Bora brincar juntos e ganhar pontos de casal 🎮</p></div>
+  <div><h1>Jogos</h1><p class="mut" style="margin:4px 0 0">Bora brincar juntos e ganhar moedas 🎮</p></div>
   <div class="grid2">
     <button class="tile" style="background:#FFE3EC;border:2px dashed var(--pri);min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('pet')">PAW_BIG<span style="text-align:left"><b style="font-size:16px">Pet virtual</b><br><span style="color:#C2185B">Em breve</span></span></button>
     <button class="tile" style="background:#EDE4FF;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('desenho')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6A3FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span style="text-align:left"><b style="font-size:16px">Desenho do casal</b><br><span style="color:#6A3FD0">Desenhem juntos</span></span></button>
-    <button class="tile" style="background:#FFF0D9;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('perguntas')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B4610E" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg><span style="text-align:left"><b style="font-size:16px">Perguntas</b><br><span style="color:#B4610E">3 por dia</span></span></button>
     <button class="tile" style="background:#FFE3EC;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('roleta')">ICO_WHEEL<span style="text-align:left"><b style="font-size:16px">Roleta do date</b><br><span style="color:#C2185B">A roleta decide</span></span></button>
     <button class="tile" style="background:#E0F0FF;min-height:140px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('historia')">ICO_BOOK<span style="text-align:left"><b style="font-size:16px">Nossa História</b><br><span style="color:#1F6FB5">Momentos com fotos</span></span></button>
     <button class="tile" style="grid-column:1/-1;background:#2B1B2E;color:#fff;min-height:110px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="go('adulto')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6B9A" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="text-align:left"><b style="font-size:16px">Área Hot</b><br><span style="color:#FF9DBB">Protegida por PIN</span></span></button>
@@ -633,10 +632,10 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
 <!-- SUBPÁGINAS -->
 <section class="screen" id="pedidos" style="gap:12px">
   <div class="top">BACK<h1>Pedidos</h1></div>
-  <div style="background:var(--lil2);color:#fff;border-radius:24px;padding:16px 18px" class="row"><div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.9">Pontos do casal</div><div style="font-size:28px;font-weight:900" id="ptsBig">0 pts</div></div><div style="text-align:right;font-size:12px;font-weight:800;opacity:.9" id="ptsSplit"></div></div>
+  <div style="background:var(--lil2);color:#fff;border-radius:24px;padding:16px 18px" class="row"><div style="flex:1"><div style="font-size:12px;font-weight:700;opacity:.9">Moedas do casal</div><div style="font-size:28px;font-weight:900" id="ptsBig">0</div></div><div style="text-align:right;font-size:12px;font-weight:800;opacity:.9" id="ptsSplit"></div></div>
   <div class="card col">
     <label class="lb"><span id="reqLbl">Pedir</span><input class="field" id="reqTxt" placeholder="Ex.: Fazer aquele brigadeiro"></label>
-    <div class="row"><span class="mut" style="flex:1;font-size:12px">Vale quantos pontos?</span><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(-10)">-</button><b id="reqPts" style="width:40px;text-align:center;font-size:18px">50</b><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(10)">+</button></div>
+    <div class="row"><span class="mut" style="flex:1;font-size:12px">Vale quantas moedas?</span><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(-10)">-</button><b id="reqPts" style="width:40px;text-align:center;font-size:18px">50</b><button class="back" style="width:38px;height:38px;border-radius:10px;box-shadow:none;background:var(--soft);color:var(--pri2);font-size:20px;font-weight:900" onclick="stepPts(10)">+</button></div>
     <button class="btn" onclick="addReq()">Enviar pedido</button>
   </div>
   <div id="reqList" class="col"></div>
@@ -806,7 +805,7 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
   $('togDays').textContent=d+' dias';$('labMe').textContent=(S.me||'Você')+' · Em casa · há 1h 23min';$('labThem').textContent=S.themLoc!==false?(S.them+' · Trabalho · há 2h 10min'):(S.them+' · pausou');
   setPin($('pinMe'),S.me,S.photoMe);setPin($('pinThem'),S.them,S.photoThem||'');$('dist').style.display=S.themLoc!==false?'':'none';$('avThem').style.opacity=S.themLoc!==false?1:.45;$('avMe').style.opacity=S.loc?1:.5;
   $('pauseBtn').innerHTML=S.loc?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2140" stroke-width="2.4" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="#C2185B"><path d="M7 5l12 7-12 7z"/></svg>';
-  $('hmLbl').textContent='Humor de '+S.them;$('hmVal').textContent='Com saudade';const tp=S.pts.me+S.pts.them;$('ptsHome').textContent=tp.toLocaleString('pt-BR')+' pts';
+  $('hmLbl').textContent='Humor de '+S.them;$('hmVal').textContent='Com saudade';const tp=S.coins||0;$('ptsHome').textContent=tp.toLocaleString('pt-BR')+' moedas';
   $('sleepLine').textContent=S.them+' dormiu 7h10 · acordou 6:42';drawMap();
   // jogos
   // chat
@@ -823,12 +822,12 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
   const ds=S.dates.map((x,i)=>{let dt=new Date(x.d+'T00:00');if(x.r){dt.setFullYear(today.getFullYear());if(dt<today)dt.setFullYear(today.getFullYear()+1)}return {...x,i,dt,left:Math.round((dt-today)/864e5)}}).sort((a,b)=>a.dt-b.dt);
   $('datesList').innerHTML=ds.map(x=>`<div class="card row" style="padding:12px 14px"><div style="width:48px;height:52px;border-radius:14px;background:var(--soft);color:var(--pri2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1"><span style="font-size:18px">${String(x.dt.getDate()).padStart(2,'0')}</span><span style="font-size:10px">${x.dt.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase()}</span></div><div style="flex:1"><div style="font-size:14px;font-weight:900">${esc(x.n)}</div><div class="mut" style="font-size:12px">${x.left<0?'já passou':x.left===0?'é hoje!':'em '+x.left+' dias'}${x.r?' · todo ano':''}</div></div><button class="back" style="width:36px;height:36px;box-shadow:none;background:none;color:var(--mut2)" onclick="delDate(${x.i})" aria-label="Apagar">✕</button></div>`).join('')||'<div class="mut">Nenhuma data ainda</div>';
   // perfil
-  setPin($('pfMe'),S.me,S.photoMe);setPin($('pfThem'),S.them,S.photoThem||'');$('pfNames').textContent=S.me+' & '+S.them;$('pfDays').textContent=d+' dias';$('pfPts').textContent=tp.toLocaleString('pt-BR')+' pts';$('pfCode').textContent=S.code;
+  setPin($('pfMe'),S.me,S.photoMe);setPin($('pfThem'),S.them,S.photoThem||'');$('pfNames').textContent=S.me+' & '+S.them;$('pfDays').textContent=d+' dias';$('pfPts').textContent=tp.toLocaleString('pt-BR')+' moedas';$('pfCode').textContent=S.code;
   $('startIn').value=S.start;$('swDark').classList.toggle('on',S.dark);$('themeSel').value=S.theme;$('swLoc').classList.toggle('on',S.loc);
   $('swN1').classList.toggle('on',S.notif.fixa);$('swN2').classList.toggle('on',S.notif.pet);$('swN3').classList.toggle('on',S.notif.humor);
   // pedidos
-  $('ptsBig').textContent=tp.toLocaleString('pt-BR')+' pts';$('ptsSplit').innerHTML=esc(S.me)+' '+S.pts.me+'<br>'+esc(S.them)+' '+S.pts.them;$('reqLbl').textContent='Pedir pro(a) '+S.them;$('reqPts').textContent=reqPts;
-  const sec=(t,arr)=>arr.length?`<h2 style="margin-top:6px">${t}</h2>`+arr.map(r=>`<div class="card row" style="padding:12px 14px"><div style="flex:1"><div style="font-size:14px;font-weight:800">${esc(r.txt)}</div><div class="mut" style="font-size:11px">${r.st==='feito'?(r.from==='me'?S.them+' concluiu':'esperando '+S.them+' confirmar'):r.st==='ok'?'confirmado':'pendente'}</div></div><span class="chip" style="background:var(--lilsoft);color:var(--lil2)">+${r.pts}</span>${r.from==='me'&&r.st==='feito'?`<button class="chip" style="border:0;background:#25A35A;color:#fff;padding:9px 10px" onclick="confirmReq(${r.id})">Confirmar</button>`:''}${r.from==='them'&&r.st==='pendente'?`<button class="chip" style="border:0;background:var(--pri);color:#fff;padding:9px 10px" onclick="doneReq(${r.id})">Concluí</button>`:''}</div>`).join(''):'';
+  $('ptsBig').textContent=tp.toLocaleString('pt-BR');{const n=S.reqs.filter(r=>r.st==='ok').length;$('ptsSplit').innerHTML=n?'<b style="font-size:20px">'+n+'</b><br>'+(n===1?'pedido feito':'pedidos feitos'):''}$('reqLbl').textContent='Pedir pro(a) '+S.them;$('reqPts').textContent=reqPts;
+  const sec=(t,arr)=>arr.length?`<h2 style="margin-top:6px">${t}</h2>`+arr.map(r=>`<div class="card row" style="padding:12px 14px"><div style="flex:1"><div style="font-size:14px;font-weight:800">${esc(r.txt)}</div><div class="mut" style="font-size:11px">${r.st==='feito'?(r.from==='me'?S.them+' concluiu':'esperando '+S.them+' confirmar'):r.st==='ok'?'confirmado':'pendente'}</div></div><span class="chip" style="background:var(--lilsoft);color:var(--lil2)">+${reqM(r)}</span>${r.from==='me'&&r.st==='feito'?`<button class="chip" style="border:0;background:#25A35A;color:#fff;padding:9px 10px" onclick="confirmReq(${r.id})">Confirmar</button>`:''}${r.from==='them'&&r.st==='pendente'?`<button class="chip" style="border:0;background:var(--pri);color:#fff;padding:9px 10px" onclick="doneReq(${r.id})">Concluí</button>`:''}</div>`).join(''):'';
   $('reqList').innerHTML=sec('Pra você confirmar',S.reqs.filter(r=>r.from==='me'&&r.st==='feito'))+sec('Pra você fazer',S.reqs.filter(r=>r.from==='them'&&r.st!=='ok'))+sec('Você pediu',S.reqs.filter(r=>r.from==='me'&&r.st==='pendente'))+sec('Concluídos',S.reqs.filter(r=>r.st==='ok').slice(-5));
   // humor
   setPin($('hmAv'),S.them,S.photoThem||'');$('hmThemLbl').textContent=S.them+' está se sentindo';$('rxTitle').textContent='Mandar reação pro(a) '+S.them;
@@ -848,13 +847,15 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
 /* ações */
 function setMood(i){S.mood=i;save();render();if(S.notif.humor)toast(S.them+' vai saber que você tá '+window.MOODS[i][1].toLowerCase())}
 function sendRx(r){const h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});S.rx.push({t:r+' enviado pro(a) '+S.them,h});S.rx=S.rx.slice(-20);save();render();toast(r+' enviado')}
-let reqPts=50;function stepPts(v){reqPts=Math.max(10,Math.min(500,reqPts+v));render()}
+let reqPts=50;function stepPts(v){reqPts=Math.max(10,Math.min(100,reqPts+v));render()}
 function addReq(){const t=$('reqTxt').value.trim();if(!t){toast('Escreve o pedido');return}const id=Date.now();S.reqs.push({id,txt:t,pts:reqPts,from:'me',st:'pendente'});$('reqTxt').value='';save();render();toast('Pedido enviado pro(a) '+S.them);
   /* só no modo demo: simula o parceiro concluindo */
   if(!window.CLOUD)setTimeout(()=>{const r=S.reqs.find(x=>x.id===id);if(r&&r.st==='pendente'){r.st='feito';save();render();toast(S.them+' concluiu: '+t+' (demo)')}},6000)}
-function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';S.pts.them+=r.pts;save();render();toast('+'+r.pts+' pontos pro(a) '+S.them)}
+function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';const m=reqM(r);S.coins=(S.coins||0)+m;save();render();toast('Pedido confirmado! +'+m+' moedas pra vocês')}
+/* quanto o pedido vale em moedas (os antigos podiam passar de 100) */
+function reqM(r){return Math.max(0,Math.min(100,+r.pts||0))}
 function doneReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='feito';save();render();toast('Avisamos '+S.them+' pra confirmar');
-  if(!window.CLOUD)setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.pts.me+=r.pts;save();render();toast(S.them+' confirmou! +'+r.pts+' pts (demo)')}},5000)}
+  if(!window.CLOUD)setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.coins+=reqM(r);save();render();toast(S.them+' confirmou! +'+reqM(r)+' moedas (demo)')}},5000)}
 function sendMsg(){const t=$('msgIn').value.trim();if(!t)return;S.msgs.push({me:true,t,at:Date.now()});$('msgIn').value='';S.msgs=S.msgs.slice(-80);save();render();$('msgs').scrollTop=1e6}
 function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
 function sendImg(inp){const f=inp.files[0];if(!f)return;shrink(f,600,u=>{S.msgs.push({me:true,img:u,at:Date.now()});save();render();$('msgs').scrollTop=1e6});inp.value=''}
@@ -868,8 +869,7 @@ function addItem(){const v=$('newItem').value.trim();if(!v)return;S.lists[S.curL
 function togItem(i){const it=S.lists[S.curList].items[i];it.d=!it.d;save();render()}
 function delItem(i){S.lists[S.curList].items.splice(i,1);save();render()}
 function toggleN(k){S.notif[k]=!S.notif[k];save();render();if(k==='fixa'){S.notif.fixa?Native.notify():Native.clear()}}
-function nextQ(){qi++;$('qAns').value='';render()}
-function ansQ(){if(!$('qAns').value.trim()){toast('Escreve tua resposta');return}S.pts.me+=10;save();toast('Resposta enviada! +10 pts');nextQ()}
+
 /* desenho */
 let ctx,pen='#E6336E',drawing=false;
 function setupCv(){const c=$('cv'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(c._ok&&c.width===Math.round(r.width*dpr))return;c.width=r.width*dpr;c.height=r.height*dpr;ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;c._ok=true;
@@ -883,6 +883,28 @@ function clearCv(){const c=$('cv');ctx&&ctx.clearRect(0,0,c.width,c.height)}
 $('myCode').textContent=S.code||'------';
 if(!S.logged)show('login');else if(!S.paired){$('myCode').textContent=S.code;show('pair')}else{show('home');if(S.notif.fixa)setTimeout(()=>window.Android&&Native.notify(),800)}
 document.addEventListener('click',e=>{if(e.target.closest('#login .btn'))setTimeout(()=>$('myCode').textContent=S.code,50)});
+</script>
+<script>/* ===== Tratamento (web 112): cada um escolhe "ela", "ele" ou "tanto faz", e o app para de falar "pro(a)", "cansada(o)" =====
+   S.gen = o meu, S.themGen = o do par (vem na ficha dele). 'f', 'm' ou 'n' (deixa como tá escrito).
+   mtG(texto, {me, par}) troca as palavras. Na tela, um observador passa em tudo que aparece: não precisa mexer em cada texto novo. */
+(function () {
+  const RE = /([A-Za-zÀ-ÿ\u00AD]+)\((a|o)\)/g, TEM = /[A-Za-zÀ-ÿ]\((a|o)\)|Pai\/mãe/, PAR = /^((pr|d|n)?o|(d|n)?ele|parceiro|querido|teu)$/i;
+  const troca = (w, l, g) => { if (g !== 'f' && g !== 'm') return w + '(' + l + ')'; if (l === 'o') return g === 'f' ? w : w.replace(/a$/, 'o'); if (g === 'm') return w; return /[oe]$/i.test(w) ? w.slice(0, -1) + (/[OE]$/.test(w) ? 'A' : 'a') : w + 'a'; };
+  const nomes = () => { try { return window.mtGN ? mtGN() : { me: S.me, par: S.them, gme: S.gen, gpar: S.themGen }; } catch (e) { return {}; } }; /* a página ainda tá carregando */
+  /* de quem é o adjetivo: a última pessoa citada antes dele ("Grid tá cansada", "você tá cansado") */
+  const quem = (antes, N) => { const s = ' ' + antes.toLowerCase(), i = n => n ? s.lastIndexOf(String(n).toLowerCase()) : -1, m = Math.max(s.search(/[^a-zà-ÿ](você|voce|eu|teu|tua|minha|meu)(?![a-zà-ÿ])(?!.*[^a-zà-ÿ](você|voce|eu|teu|tua|minha|meu)(?![a-zà-ÿ]))/), i(N.me)), p = i(N.par); return m < 0 && p < 0 ? '' : p > m ? 'par' : 'me'; };
+  window.mtG = (t, o) => { if (typeof t !== 'string' || !TEM.test(t)) return t; const N = nomes(), g = { me: N.gme, par: N.gpar }; o = o || {};
+    return t.replace(RE, (x, w, l, p) => { if (PAR.test(w)) return troca(w, l, g[o.par || 'par']); return troca(w, l, g[o.me || quem((o.antes || '') + ' ' + t.slice(0, p), N) || 'me']); }).replace(/Pai\/mãe/g, x => { const y = g[o.me || quem(o.antes || '', N) || 'me']; return y === 'f' ? 'Mãe' : y === 'm' ? 'Pai' : x; }); };
+  const PULA = 'script,style,textarea,.msg,[data-cru],[contenteditable]', ELE = (typeof document !== 'undefined');
+  function no(n) { const v = n.nodeValue; if (!v || !TEM.test(v)) return; let e = n.parentElement; if (!e || e.closest(PULA)) return;
+    let antes = ''; const N = nomes(); for (let k = 0, x = n; k < 4 && e && e !== document.body && !quem(antes + ' ' + v, N); k++) { let s = ''; for (let y = x.previousSibling; y; y = y.previousSibling) s = (y.textContent || '') + ' ' + s; antes = s + ' ' + antes; x = e; e = e.parentElement; }
+    const r = mtG(v, { antes }); if (r !== v) n.nodeValue = r; }
+  function passa(raiz) { if (raiz.nodeType === 3) return no(raiz); if (raiz.nodeType !== 1 || !TEM.test(raiz.textContent || '') && !raiz.querySelector('[placeholder*="("]') && !raiz.placeholder) return; const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(no);
+    [raiz, ...raiz.querySelectorAll('[placeholder*="("]')].forEach(i => { if (i.placeholder && TEM.test(i.placeholder)) { const r = mtG(i.placeholder); if (r !== i.placeholder) i.placeholder = r; } }); }
+  const liga = () => { new MutationObserver(M => { const g = nomes(); if (!g.gme && !g.gpar) return; M.forEach(m => m.type === 'characterData' ? no(m.target) : m.addedNodes.forEach(passa)); }).observe(document.body, { childList: true, subtree: true, characterData: true }); passa(document.body); };
+  if (document.body) liga(); else addEventListener('DOMContentLoaded', liga);
+  window.mtGpassa = () => { try { passa(document.body); } catch (e) {} };
+})();
 </script>
 <script>window.PERGUNTAS = (function () {
 const leve = `Qual comida eu faço que você mais gosta?
@@ -1853,7 +1875,6 @@ const DATE_IDEAS = ['Noite de pizza e filme','Piquenique no parque','Jantar à l
 const scr = (id, inner, extra) => `<section class="screen" id="${id}" style="gap:14px;${extra || ''}">${inner}</section>`;
 const top = t => `<div class="top" style="margin:0">${BACKB}<h1>${t}</h1></div>`;
 const html = [
-scr('perguntas', `${top('Perguntas do dia')}<div class="mut" style="font-size:13px">Todo dia: a pergunta diária + 1 extra. Volta amanhã pra mais. Cada resposta vale +10 pts.</div><div class="col" id="qCards"></div><div class="mut" style="font-size:12px;text-align:center" id="qLeft"></div>`),
 scr('adulto', `${top('Área Hot')}<div id="adGate"></div><div id="adHub" class="col" style="display:none"></div>`, 'background:#1C1420;color:#fff'),
 scr('dados', `${top('Dados eróticos')}<div class="mut" style="color:#E7C9D6">Joga os dois dados: um mostra onde, o outro o que fazer.</div>
   <div class="row" style="justify-content:center;gap:18px;margin:20px 0"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
@@ -1865,7 +1886,7 @@ scr('vd', `${top('Verdade ou desafio')}<div class="row" style="gap:8px" id="vdLv
   <div class="card col" style="background:#2B1B2E;color:#fff;min-height:220px;justify-content:center;text-align:center"><div style="font-size:13px;font-weight:900;color:#FF8FB3" id="vdWho"></div><div style="font-size:21px;font-weight:900;line-height:1.3" id="vdTxt">Escolhe: verdade ou desafio?</div></div>
   <div class="row"><button class="btn sec" style="background:#3A2840;color:#FFB3CB" onclick="vdPlay('v')">Verdade</button><button class="btn" onclick="vdPlay('d')">Desafio</button></div>
   <div style="font-size:12px;text-align:center;color:#E7C9D6">Tudo com consentimento: qualquer um pode pular a qualquer momento.</div>`, 'background:#1C1420;color:#fff'),
-scr('missoes', `${top('Missões secretas')}<div style="font-size:14px;color:#E7C9D6;font-weight:700">Cada um recebe uma missão secreta pro dia e tem que cumprir sem o outro perceber. Quando cumprir, revela e o outro confirma. Vale pontos!</div>
+scr('missoes', `${top('Missões secretas')}<div style="font-size:14px;color:#E7C9D6;font-weight:700">Cada um recebe uma missão secreta pro dia e tem que cumprir sem o outro perceber. Quando cumprir, revela e o outro confirma. Vale moedas!</div>
   <div class="row" style="gap:8px" id="msLv"></div><div id="msBody" class="col"></div>`, 'background:#1C1420;color:#fff'),
 scr('posicoes', `${top('Posição da noite')}<div class="card col" id="posCard" style="background:#2B1B2E;color:#fff;min-height:260px;justify-content:center;align-items:center;text-align:center"></div>
   <button class="btn" onclick="drawPos()">Sortear posição</button><div style="font-size:12px;text-align:center;color:#E7C9D6" id="posHist"></div>
@@ -1904,7 +1925,7 @@ window.toggleMd = () => { mdOpen = !mdOpen; render(); };
 window.toggleRx = () => { rxOpen = !rxOpen; render(); };
 function renderHumor() {
   const M = window.MOODS;
-  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1;display:grid">${mtEmo(e, 34)}</span>${l.replace('carregada(o)', 'carre&shy;gada(o)').replace('(o)', '<wbr>(o)')}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
+  $('moodGrid').innerHTML = (mdOpen ? M : M.slice(0, 8)).map(([e, l], i) => `<button onclick="setMood(${i})" style="border:2px solid ${S.mood === i ? '#fff' : 'transparent'};background:${S.mood === i ? 'var(--pri)' : 'var(--field)'};border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:${S.mood === i ? '#fff' : 'var(--fg)'};${S.mood === i ? 'box-shadow:0 6px 16px rgba(230,51,110,.35)' : ''}"><span style="font-size:26px;line-height:1;display:grid">${mtEmo(e, 34)}</span>${mtG(l, { me: 'me' }).replace(/carregad/, 'carre&shy;gad').replace('(o)', '<wbr>(o)')}</button>`).join('') + `<button class="rxmore" onclick="toggleMd()">${mdOpen ? 'Mostrar menos' : 'Mostrar mais humores (' + (M.length - 8) + ')'}</button>`;
   const list = rxOpen ? RX : RX.slice(0, 6);
   $('rxGrid').innerHTML = list.map(([e, r]) => `<button onclick="sendRx('${e} ${r}')" style="min-height:56px;border-radius:14px;border:0;background:var(--soft);color:var(--pri2);font-size:12px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:22px;display:grid">${mtEmo(e, 28)}</span>${r}</button>`).join('') +
     `<button class="rxmore" onclick="toggleRx()">${rxOpen ? 'Mostrar menos' : 'Mostrar mais reações (' + (RX.length - 6) + ')'}</button>`;
@@ -1915,9 +1936,7 @@ function renderHumor() {
 }
 
 /* ---------- perguntas diárias ---------- */
-/* Perguntas do dia: as MESMAS 2 perguntas pros dois (escolhidas pela data, sem sortear em cada celular)
-   e as respostas ficam em S.qd (sincronizado): { 'AAAA-MM-DD': { me: {0:'..',1:'..'}, them: {...} } }.
-   A resposta do parceiro aparece depois que você responde a sua. */
+/* ordem fixa das perguntas antigas do dia: o Deep Talk ainda usa pra não repetir por perto. A tela saiu na web 112 (as respostas continuam em S.qd) */
 function qOrder() {
   if (window.__qOrd && window.__qOrd.n === P.length) return window.__qOrd.o;
   const o = P.map((_, i) => i); let x = 20261217;
@@ -1926,37 +1945,6 @@ function qOrder() {
   window.__qOrd = { n: P.length, o }; return o;
 }
 window.mtDayOrder = () => qOrder(); /* o Deep Talk usa pra não repetir uma pergunta do dia por perto */
-function dayQs() {
-  const k = todayKey(), o = qOrder(), d = Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5);
-  const ids = [o[(2 * d) % o.length], o[(2 * d + 1) % o.length]];
-  S.qd = S.qd || {}; const day = S.qd[k] || {};
-  return { k, ids, ans: day.me || {}, them: day.them || {} };
-}
-window.ansDay = i => {
-  const q = dayQs(), v = ($('qa' + i).value || '').trim();
-  if (!v) { toast('Escreve tua resposta'); return; }
-  S.qd = S.qd || {}; const day = S.qd[q.k] = Object.assign({}, S.qd[q.k] || {}); day.me = Object.assign({}, day.me || {}, { [i]: v });
-  /* guarda só as últimas 30 datas */
-  Object.keys(S.qd).sort().slice(0, -30).forEach(x => delete S.qd[x]);
-  S.pts.me += 10; save(); render(); toast('Resposta enviada! +10 pts');
-};
-function renderPerg() {
-  const q = dayQs();
-  if ($('qDay')) $('qDay').textContent = P[q.ids[0]] ? P[q.ids[0]].t : '';
-  const nm = esc(S.them || 'teu amor');
-  $('qCards').innerHTML = q.ids.slice(0, 2).map((id, i) => {
-    const p = P[id] || { t: '', c: '' }; const a = q.ans[i], t = q.them[i];
-    const theirs = !window.CLOUD ? '' : t ? (a ? `<div style="background:var(--lilsoft,#EEE6FF);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--lil2,#6A3FD0)">${nm}:</b> ${esc(t)}</div>${window.mtMatchTxt ? (m => mtMatchPill(m.p, m.c.length ? 'em comum: ' + esc(m.c.join(', ')) : ''))(mtMatchTxt(a, t)) : ''}`
-        : `<div class="mut" style="font-size:12px">${nm} já respondeu. Responde a tua pra ver a resposta!</div>`)
-      : (a ? `<div class="mut" style="font-size:12px">Esperando ${nm} responder…</div>` : '');
-    return `<div class="card col"><div class="row" style="justify-content:space-between"><span style="font-size:12px;font-weight:900;color:var(--pri2)">${i === 0 ? 'PERGUNTA DO DIA' : 'PERGUNTA EXTRA'} · ${esc(p.c)}</span>${a ? '<span class="chip" style="background:#E3F5EA;color:#1C7A44">Respondida</span>' : ''}</div>
-      <div style="font-size:18px;font-weight:900;line-height:1.3">${esc(p.t)}</div>
-      ${a ? `<div style="background:var(--soft,#FFE6EE);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:var(--pri2)">Você:</b> ${esc(a)}</div>` :
-      `<textarea class="field" id="qa${i}" placeholder="Tua resposta..." style="height:80px;padding:12px"></textarea><button class="btn" style="height:44px" onclick="ansDay(${i})">Responder (+10 pts)</button>`}${theirs}</div>`;
-  }).join('');
-  const dn = Object.keys(q.ans).filter(k => k < 2).length; $('qLeft').textContent = dn >= 2 ? 'Acabaram as perguntas de hoje. Amanhã tem mais!' : (2 - dn) + ' pergunta(s) ainda hoje';
-}
-
 /* ---------- +18 ---------- */
 window.adUnlock = () => {
   const v = $('adPin').value;
@@ -1992,7 +1980,7 @@ window.rollDice = () => {
 window.vdSetLv = l => { S.vdLv = l; save(); render(); };
 window.vdPlay = k => { const L = VD[S.vdLv || 1]; const [p1, p2] = who(); turn++;
   $('vdWho').textContent = (k === 'v' ? 'VERDADE' : 'DESAFIO') + ' · ' + L.nome.toUpperCase() + ' · vez de ' + p1;
-  $('vdTxt').textContent = fill(vdNext(L[k], (S.vdLv || 1) + k), p1, p2); };
+  const eu = p1 === S.me; $('vdTxt').textContent = mtG(fill(vdNext(L[k], (S.vdLv || 1) + k), p1, p2), { me: eu ? 'me' : 'par', par: eu ? 'par' : 'me' }); };
 /* não repete carta até acabar o monte */
 function vdNext(A, key) { S.vdU = S.vdU || {}; let u = S.vdU[key] || []; if (u.length >= A.length) u = u.slice(-3); const L = A.map((_, i) => i).filter(i => !u.includes(i)), i = pick(L); S.vdU[key] = u.concat(i); save(); return A[i]; }
 window.msSetLv = l => { S.msLv = l; save(); render(); };
@@ -2003,8 +1991,8 @@ const MISS = {
 };
 const DEMO_THEM = ['Te fazer rir 3 vezes antes de dormir','Te dar um beijo num cômodo diferente','Te mandar uma mensagem ousada no meio do dia'];
 window.msDraw = () => { S.mission = { k: todayKey(), lv: S.msLv || 1, t: fill(pick(MISS[S.msLv || 1]), S.me, S.them), st: 'ativa' }; save(); render(); };
-window.msDone = () => { S.mission.st = 'aguardando'; S.mission.doneAt = Date.now(); save(); render(); toast(S.them + ' vai confirmar se você cumpriu'); if (!window.CLOUD) setTimeout(() => { if (S.mission && S.mission.st === 'aguardando') { S.mission.st = 'ok'; S.pts.me += 10 * S.mission.lv; save(); render(); toast(S.them + ' confirmou! +' + (10 * S.mission.lv) + ' pts (demo)'); } }, 5000); };
-window.msConfirm = () => { const tm = S.themMission; if (!tm || tm.st !== 'aguardando') return; tm.st = 'ok'; S.pts.them += 10 * tm.lv; save(); render(); toast('Missão de ' + S.them + ' confirmada!'); };
+window.msDone = () => { S.mission.st = 'aguardando'; S.mission.doneAt = Date.now(); save(); render(); toast(S.them + ' vai confirmar se você cumpriu'); if (!window.CLOUD) setTimeout(() => { if (S.mission && S.mission.st === 'aguardando') { S.mission.st = 'ok'; S.coins += 10 * S.mission.lv; save(); render(); toast(S.them + ' confirmou! +' + (10 * S.mission.lv) + ' moedas (demo)'); } }, 5000); };
+window.msConfirm = () => { const tm = S.themMission; if (!tm || tm.st !== 'aguardando') return; tm.st = 'ok'; S.coins = (S.coins || 0) + 10 * tm.lv; save(); render(); toast('Missão de ' + S.them + ' confirmada! +' + 10 * tm.lv + ' moedas'); };
 window.msReveal = () => { S.themRevealed = todayKey(); save(); render(); };
 function renderMissao() {
   const m = S.mission && S.mission.k === todayKey() ? S.mission : null;
@@ -2017,7 +2005,7 @@ function renderMissao() {
     h += `<div style="${card}" class="col"><div style="font-size:12px;font-weight:900;color:#B79CFF">MISSÃO DE ${esc(S.them).toUpperCase()}${tm ? ' · NÍVEL ' + tm.lv : ''}</div>` +
       (!tm ? `<div style="font-size:16px;font-weight:800;opacity:.85">${esc(S.them)} ainda não abriu a missão de hoje</div>` :
        tm.st === 'ativa' ? `<div style="font-size:18px;font-weight:900">${ic('lock','#B79CFF',18,'vertical-align:-3px;margin-right:4px')}Secreta. Fica de olho em tudo que ${esc(S.them)} fizer hoje</div>` :
-       `<div style="font-size:19px;font-weight:900;line-height:1.3">${esc(tm.t)}</div>` + (tm.st === 'aguardando' ? `<div style="color:#FFB3CB;font-weight:800">${esc(S.them)} disse que cumpriu. Cumpriu mesmo?</div><button class="btn" onclick="msConfirm()">Cumpriu! Confirmar</button>` : `<div style="color:#8BE0A9;font-weight:900">Confirmada! +${10 * tm.lv} pts pra ${esc(S.them)}</div>`)) + '</div>';
+       `<div style="font-size:19px;font-weight:900;line-height:1.3">${esc(tm.t)}</div>` + (tm.st === 'aguardando' ? `<div style="color:#FFB3CB;font-weight:800">${esc(S.them)} disse que cumpriu. Cumpriu mesmo?</div><button class="btn" onclick="msConfirm()">Cumpriu! Confirmar</button>` : `<div style="color:#8BE0A9;font-weight:900">Confirmada! +${10 * tm.lv} moedas pra vocês</div>`)) + '</div>';
     $('msBody').innerHTML = h; return; }
   const rev = S.themRevealed === todayKey();
   h += `<div style="${card}" class="col"><div style="font-size:12px;font-weight:900;color:#B79CFF">MISSÃO DE ${esc(S.them).toUpperCase()}</div>
@@ -2133,7 +2121,7 @@ function renderWidgets() {
 /* ---------- render ---------- */
 window.renderExtra = function () {
   if (!S.dateIdeas) S.dateIdeas = DATE_IDEAS.slice();
-  renderHumor(); renderPerg(); renderDiceEdit(); renderAdulto(); renderPos(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
+  renderHumor(); renderDiceEdit(); renderAdulto(); renderPos(); renderHist(); renderRoleta(); renderWidgets(); syncWidget();
   $('vdLv').innerHTML = lvBtns(S.vdLv || 1, 'vdSetLv'); $('msLv').innerHTML = lvBtns(S.msLv || 1, 'msSetLv', [0, 'Fofa', 'Ousada', 'Picante']);
   renderMissao();
   if (!$('fsIdea').textContent) fsNew();
@@ -2434,7 +2422,7 @@ window.hmSaveNote = () => { const k = todayKey(), v = $('hmNote').value.trim(); 
 window.hmMon = d => { const m = hmMonth || new Date(); hmMonth = new Date(m.getFullYear(), m.getMonth() + d, 1); render(); };
 function moodOf(k, who) {
   const L = S.moodLog || {}; if (L[k] && L[k][who] != null) return L[k][who];
-  if (k === todayKey()) return who === 'me' ? S.mood : (S.themMood == null ? 3 : S.themMood);
+  if (k === todayKey() && !window.CLOUD) return who === 'me' ? S.mood : (S.themMood == null ? 3 : S.themMood);
   if (k > todayKey() || window.CLOUD) return null;
   return [0, 1, 1, 2, 3, 4, 5, 6, 7, 0, 1, 15, 12, 5][Math.floor(hash(k + who) * 14)];
 }
@@ -2452,7 +2440,7 @@ function renderHmCal() {
   const blk = (nm, mi, note, col) => !M[mi] ? `<div style="background:var(--field);border-radius:14px;padding:10px 12px;font-size:13px;opacity:.7"><b>${esc(nm)}</b> não marcou o humor nesse dia</div>` : `<div style="display:flex;gap:10px;align-items:flex-start;background:var(--field);border-radius:14px;padding:10px 12px"><span style="font-size:26px;line-height:1">${mtEmo(M[mi][0], 32)}</span><div style="flex:1"><div style="font-size:13px;font-weight:900;color:${col}">${esc(nm)} · ${M[mi][1]}</div><div style="font-size:13px;${note ? '' : 'opacity:.6'}">${note ? '"' + esc(note) + '"' : 'Sem recado'}</div></div></div>`;
   $('hmDay').innerHTML = a == null ? '' : `<div style="font-size:12px;font-weight:900;color:var(--pri2);margin-top:6px">${sel === todayKey() ? 'HOJE' : dd + '/' + mm + '/' + yy}</div>` + blk(S.me, a, noteOf(sel, 'me'), 'var(--pri2)') + blk(S.them, b, noteOf(sel, 'them'), 'var(--lil2)');
   const tn = noteOf(todayKey(), 'them'), tl = document.querySelector('#humor [style*="font-size:20px;font-weight:900"]'); if (tl) { let x = $('hmThemNote'); if (!x) { tl.insertAdjacentHTML('afterend', '<div id="hmThemNote" style="font-size:13px;opacity:.9;margin-top:2px"></div>'); x = $('hmThemNote'); } x.textContent = tn ? '"' + tn + '"' : ''; }
-  const ne = $('hmNote'); if (ne && document.activeElement !== ne && !(window.mtDraft && mtDraft(ne))) ne.value = noteOf(todayKey(), 'me'); $('hmCalL').textContent = 'Em cima: ' + S.me + ' · embaixo: ' + S.them + '. Dias antes de começar a usar são exemplo.';
+  const ne = $('hmNote'); if (ne && document.activeElement !== ne && !(window.mtDraft && mtDraft(ne))) ne.value = noteOf(todayKey(), 'me'); $('hmCalL').textContent = 'Em cima: ' + S.me + ' · embaixo: ' + S.them + '.' + (window.CLOUD ? '' : ' Dias antes de começar a usar são exemplo.');
 }
 
 /* ================= MISS U: ações ================= */
@@ -2594,7 +2582,7 @@ function renderTemas() {
     ['heart', 'Dia do Beijo', 'Beijinhos subindo', ...nextYear(new Date(y, 3, 13), new Date(y, 3, 13)), 'beijo'],
     ['heartf', 'Dia dos Namorados', 'Corações vermelhos', ...nextYear(new Date(y, 5, 8), new Date(y, 5, 12)), 'namorados'],
     ['flame', 'Festa Junina', 'Bandeirinhas coloridas', ...nextYear(new Date(y, 5, 13), new Date(y, 6, 10)), 'junina'],
-    ['tree', 'Primavera', 'Pétalas caindo', ...nextYear(new Date(y, 8, 22), new Date(y, 8, 28)), 'primavera'],
+    ['flower', 'Primavera', 'Pétalas caindo', ...nextYear(new Date(y, 8, 22), new Date(y, 8, 28)), 'primavera'],
     ...(typeof bdays === 'function' ? bdays() : []).map(([nm, b]) => { const x = new Date(b + 'T12:00'); let d0 = new Date(y, x.getMonth(), x.getDate()); if (d0 < new Date(y, n.getMonth(), n.getDate())) d0 = new Date(y + 1, x.getMonth(), x.getDate()); return ['party', 'Aniversário de ' + nm, 'Balões subindo o dia todo', d0, d0, 'niver']; })
   ].sort((a, b) => a[3] - b[3]);
   const act = (typeof autoTheme === 'function') ? autoTheme() : '';
@@ -2632,7 +2620,7 @@ document.getElementById('tabbar').insertAdjacentHTML('beforebegin', `<section cl
   <div class="mut" style="font-size:14px">Marquem casa, trabalho, facul e o que quiserem. Quando alguém estiver num desses lugares, o mapa mostra o nome dele.</div>
   <button class="btn" onclick="plStart()" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic('plus', '#fff', 20)} Adicionar lugar no mapa</button>
   <div class="col" id="plList"></div>
-  <div class="mut" style="font-size:11px">No protótipo o mapa é ilustrativo. Na versão final cada lugar vira um ponto de GPS com raio, e o app avisa quando alguém chega ou sai.</div></section>`);
+  <div class="mut" style="font-size:11px">O outro recebe um aviso quando alguém chega ou sai de um desses lugares. Dá pra desligar em Menu, Notificações.</div></section>`);
 document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="mPlace" onclick="if(event.target===this)plCancel()"><div class="box col"><h2>Novo lugar</h2>
   <label class="lb">Nome<input class="field" id="plName" placeholder="Ex.: Casa da vó"></label>
   <div class="mut" style="font-size:12px;font-weight:800">Tipo</div><div class="grid4" id="plTypes"></div>
@@ -2719,8 +2707,6 @@ if (S.logged && S.paired) render();
   const wrap = (name, k, test, delay) => { const f = window[name]; if (typeof f !== 'function') return;
     window[name] = function () { const before = test ? test() : null; const r = f.apply(this, arguments);
       const chk = () => { if (!test || test() !== before) earn(k); }; delay ? setTimeout(chk, delay) : chk(); return r; }; };
-  const pts = () => S.pts && S.pts.me;
-  wrap('ansDay', 'pergunta', pts); wrap('ansQ', 'pergunta', pts);
   wrap('setMood', 'humor');
   wrap('hmSaveNote', 'recado', () => { const m = S.moodLog && S.moodLog[today()]; return !!(m && m.meNote); });
   wrap('missU', 'missu');
@@ -5627,7 +5613,7 @@ re2js/build/index.js:
 
   /* ---------- estado limpo na primeira vez (sai o modo demonstração) ---------- */
   function cleanState(keepLogin) {
-    const prefs = { dark: S.dark, theme: S.theme, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
+    const prefs = { dark: S.dark, theme: S.theme, gen: S.gen, notif: S.notif, bed: S.bed, wake: S.wake, wall: S.wall, bub: S.bub, wallImg: S.wallImg };
     S = Object.assign(JSON.parse(JSON.stringify(DEF)), prefs, {
       cloud: 1, logged: !!keepLogin, paired: false, me: '', them: '', pts: { me: 0, them: 0 }, mood: 1, rx: [], msgs: [], reqs: [], dates: [], stories: [], places: [],
       lists: [{ name: 'Mercado', items: [] }, { name: 'Filmes', items: [] }], moodLog: {}, missu: {}, sleepLog: {}, together: {}, coins: 30, nlog: [], photoThem: ''
@@ -5731,7 +5717,7 @@ re2js/build/index.js:
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -5746,7 +5732,7 @@ re2js/build/index.js:
     reqs: v => S.reqs = (v || []).map(r => Object.assign({}, r, { from: r.from === me ? 'me' : 'them' })),
     pts: v => S.pts = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 },
     pet: v => { if (v && JSON.stringify(v) !== JSON.stringify(S.petFull || null)) { const loc = (S.petFull || {}).owned || [], ow = [...new Set([...(v.owned || []), ...loc])], more = ow.length > (v.owned || []).length; S.petFull = Object.assign({}, v, { owned: ow }); petLoad(S.petFull); if (more) setTimeout(() => { try { lastC.pet = '__'; save(); } catch (e) {} }, 500); } },
-    missions: v => { v = v || {}; const m = v[me], t = v[pu]; if (m && S.mission && S.mission.k === m.k && S.mission.st === 'aguardando' && m.st === 'ok') setTimeout(() => toast(S.them + ' confirmou tua missão! +' + 10 * m.lv + ' pts'), 300);
+    missions: v => { v = v || {}; const m = v[me], t = v[pu]; if (m && S.mission && S.mission.k === m.k && S.mission.st === 'aguardando' && m.st === 'ok') setTimeout(() => toast(S.them + ' confirmou tua missão! +' + 10 * m.lv + ' moedas'), 300);
       if (t && t.st === 'aguardando' && (!S.themMission || S.themMission.st !== 'aguardando')) setTimeout(() => toast(S.them + ' cumpriu a missão secreta. Confirma lá!'), 300); S.mission = m || null; S.themMission = t || null; },
     gscore: v => { S.gartic = S.gartic || { sent: [], inbox: [], score: { me: 0, them: 0 }, seeded: true }; S.gartic.score = { me: (v || {})[me] || 0, them: (v || {})[pu] || 0 }; },
     sleepTg: v => { const old = S.sleepTg; S.sleepTg = v || null; setTimeout(() => sleepSync(old), 0); },
@@ -5761,7 +5747,7 @@ re2js/build/index.js:
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {
@@ -5791,7 +5777,7 @@ re2js/build/index.js:
     Object.entries(S.missu || {}).forEach(([k, v]) => { if (k >= cut && v && v.me) mu[k] = v.me; });
     Object.entries(S.sleepLog || {}).forEach(([k, v]) => { if (k >= cut && v && v.me && !v.me.demo) sl[k] = v.me; });
     const tg = S.sleepTg, ms = S.mission;
-    return { name: S.me, photo: S.photoMe || '', mood: S.mood == null ? null : S.mood, moodLog: JSON.stringify(ml), missu: JSON.stringify(mu), sleep: JSON.stringify(sl), nights: JSON.stringify(window.myNights ? myNights() : {}),
+    return { ...(S.gen ? { gen: S.gen } : {}), name: S.me, photo: S.photoMe || '', mood: S.mood == null ? null : S.mood, moodLog: JSON.stringify(ml), missu: JSON.stringify(mu), sleep: JSON.stringify(sl), nights: JSON.stringify(window.myNights ? myNights() : {}),
       fzpos: JSON.stringify(S.fzPos || null), rx: JSON.stringify(S.myRx || null), ...(S.gx ? { gacha: JSON.stringify(S.gx) } : {}), dt: JSON.stringify(Object.fromEntries(Object.entries(S.dtMine || {}).filter(([k]) => k >= cut))),
       ping: JSON.stringify({ sleepInv: tg && tg.st === 'convite' && tg.by === me ? tg.at : 0, msDone: ms && ms.st === 'aguardando' ? ms.doneAt || 0 : 0, gNew: S.gNewAt || 0, ev: S.pingEv || [] }) }; };
 
@@ -5820,6 +5806,9 @@ re2js/build/index.js:
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rele(2500); });
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
+  /* pro guardião (guardiao.js): tem coisa que ainda não subiu? quando foi a última confirmação da nuvem? */
+  let okAt = 0, sujoAt = 0; window.mtSync = () => { if (!cid || lastCoins === null) return null; const f = !!voo || !!semSubir() || SHARED.some(k => lastC[k] !== undefined && lastC[k] !== '__' && ser(k) !== lastC[k]); if (!f) sujoAt = 0; else if (!sujoAt) sujoAt = Date.now(); return { falta: f, desde: sujoAt, ok: okAt }; };
+  const histOk = () => !window.mtHist || mtHist.ok(); /* celular novo só manda a ficha dele depois de ler o que já tinha na nuvem (historico.js) */
   async function push() {
     if (!cid || !pu) return;
     const up = {};
@@ -5836,7 +5825,7 @@ re2js/build/index.js:
         const n = rs > v.n ? rs + 1 : v.n, ja = cam.find(t => t.n === rs), dr = v.dc0 - (ja ? ja.d : 0); v.dr = dr; if (n !== v.n) { v.n = n; rvN = Math.max(rvN, n); meusN.add(n); }
         mf.forEach(([f, b0, j]) => { const b = ja && ja.js[f] !== undefined ? ja.js[f] : b0, srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
         if (dr) w.coins = F.increment(dr); w['rv.' + me] = n; tx.update(D('couples', cid), w); return { res, d: dr, n }; }))
-      .then(r => { falhas = 0; acaba(); v.d = r.d; rvOk = Math.max(rvOk, r.n); tent = []; let ch = false; applyNow(() => r.res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
+      .then(r => { falhas = 0; okAt = Date.now(); acaba(); v.d = r.d; rvOk = Math.max(rvOk, r.n); tent = []; let ch = false; applyNow(() => r.res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
       .catch(e => { acaba(); console.warn('merge', e); if (v.visto) { falhas = 0; tent = []; pulou = true; return segue(); } /* a nuvem já mostrou que entrou */
         falhas++; vC = vC.filter(x => x !== v); if (lastCoins !== null) lastCoins -= v.d; mf.forEach(([f]) => { lastC[f] = v.b[f]; }); tent = tent.filter(t => !t.ok).concat({ n: v.n, js: v.js, d: v.d }).slice(-12); /* tenta de novo juntando, a partir da base de antes */
         guardaFalta(); clearTimeout(pushT); pushT = setTimeout(push, Math.min(20000, 1500 * falhas)); if (pulou) rele(1000); }); }
@@ -5844,7 +5833,7 @@ re2js/build/index.js:
     if (segura && semSubir()) { if (voo) deNovo = true; } else if (lastCoins !== null && S.coins !== lastCoins) { up.coins = F.increment(S.coins - lastCoins); lastCoins = S.coins; }
     if (S.me && S.me !== lastName) { up['names.' + me] = S.me; lastName = S.me; }
     if (Object.keys(up).length) F.updateDoc(D('couples', cid), up).catch(e => console.warn('sync', e));
-    const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
+    const m = mine(), mj = JSON.stringify(m); if (mj !== lastMine && histOk()) { lastMine = mj; F.setDoc(D('couples', cid, 'people', me), m, { merge: true }).catch(() => {}); }
     (S.msgs || []).forEach(x => { if (x._id || !x.me) return; x._id = 'm' + Date.now() + rnd(4); const at = x.at || Date.now();
       F.setDoc(D('couples', cid, 'msgs', x._id), { from: me, t: x.t || '', img: x.img || '', surprise: !!x.surprise, at, ...(x.aud ? { aud: x.aud, dur: x.dur || 0, t: '🎤 Áudio (atualiza o app pra ouvir)' } : {}) }).catch(() => {});
       F.setDoc(D('couples', cid, 'people', me), { lastMsg: JSON.stringify({ t: x.aud ? '🎤 Mensagem de voz' : x.img ? (x.surprise ? 'Foto surpresa' : 'Foto') : x.t, at }) }, { merge: true }).catch(() => {}); });
@@ -5852,7 +5841,7 @@ re2js/build/index.js:
     /* só sobe desenho feito agora (id = hora em que foi feito). Reenviar os antigos ao abrir apagava o "acertou" que já tava na nuvem */
     (G.sent || []).forEach(g => { const id = String(g.id); if (lastG[id] || +g.id < T0) return; lastG[id] = 1; S.gNewAt = g.ts;
       F.setDoc(D('couples', cid, 'gartic', id), { from: me, word: g.word, theme: g.theme, img: g.img, limit: g.limit, ts: g.ts, st: 'aberta', tries: 0 }).catch(() => {});
-      F.setDoc(D('couples', cid, 'people', me), mine(), { merge: true }).catch(() => {}); });
+      if (histOk()) F.setDoc(D('couples', cid, 'people', me), mine(), { merge: true }).catch(() => {}); });
     (G.inbox || []).forEach(g => { const id = String(g.id), st = g.st === 'acertei' ? 'acertou' : g.st, j = st + '|' + (g.tries || 0); if (lastGi[id] === undefined || lastGi[id] === j) return; lastGi[id] = j;
       F.setDoc(D('couples', cid, 'gartic', id), { st, tries: g.tries || 0 }, { merge: true }).catch(() => {}); });
     const ids = new Set();
@@ -5864,7 +5853,7 @@ re2js/build/index.js:
 
   function startCouple(id) {
     cid = id; S.cid = cid; let first = true;
-    unsub.push(F.onSnapshot(D('couples', cid), s => { const c = s.data(); if (!c) return;
+    unsub.push(F.onSnapshot(D('couples', cid), s => { const c = s.data(); if (!c) return; if (!s.metadata.fromCache && !s.metadata.hasPendingWrites) okAt = Date.now();
       pu = c.members.find(x => x !== me); S.puid = pu;
       applyNow(() => {
         S.me = (c.names || {})[me] || S.me; lastName = S.me; S.them = (c.names || {})[pu] || 'Amor';
@@ -5881,6 +5870,10 @@ re2js/build/index.js:
         if (!c.zeraPedidos1 && !window.__zp1) { window.__zp1 = 1; const zp = JSON.stringify({ [me]: 0, [pu]: 0 });
           F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); if ((sn.data() || {}).zeraPedidos1) return false; tx.update(D('couples', cid), { 'd.reqs': '[]', 'd.pts': zp, zeraPedidos1: Date.now() }); return true; })
             .then(ok => { if (ok) setTimeout(() => toast('Pedidos e pontos zerados. Começando do zero 💕'), 1400); }).catch(() => { window.__zp1 = 0; }); }
+        /* web 112: ponto do casal virou moeda, 1 por 1. Roda sempre que sobrar ponto (o par pode estar numa versão antiga) */
+        { const soma = v => Object.values(parse(v) || {}).reduce((a, x) => a + (+x || 0), 0); if (c.zeraPedidos1 && soma(d.pts) > 0 && !window.__pm) { window.__pm = 1; let n = 0;
+          F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)), x = sn.data() || {}; n = Math.round(soma((x.d || {}).pts)); if (n <= 0) return false; tx.update(D('couples', cid), { coins: F.increment(n), 'd.pts': JSON.stringify({ [me]: 0, [pu]: 0 }) }); return true; })
+            .then(ok => { window.__pm = 0; if (ok) setTimeout(() => toast('Os pontos de vocês viraram moedas: +' + n.toLocaleString('pt-BR')), 1600); }).catch(() => { setTimeout(() => { window.__pm = 0; }, 20000); }); } }
         S.paired = true;
       });
       if (window.syncPet) syncPet();
@@ -5895,11 +5888,11 @@ re2js/build/index.js:
   function startPartner() {
     unsub.push(F.onSnapshot(D('couples', cid, 'people', pu), s => { const p = s.data() || {};
       applyNow(() => {
-        if (p.name) S.them = p.name; S.photoThem = p.photo || ''; S.themMood = p.mood == null ? null : p.mood;
+        if (p.name) S.them = p.name; if (p.gen && p.gen !== S.themGen) { S.themGen = p.gen; setTimeout(() => window.mtGpassa && mtGpassa(), 300); } S.photoThem = p.photo || ''; S.themMood = p.mood == null ? null : p.mood;
         const ml = p.moodLog ? JSON.parse(p.moodLog) : {}; S.moodLog = S.moodLog || {}; Object.entries(ml).forEach(([k, v]) => { S.moodLog[k] = S.moodLog[k] || {}; S.moodLog[k].them = v.m; S.moodLog[k].themNote = v.n; });
         const mu = p.missu ? JSON.parse(p.missu) : {}; S.missu = S.missu || {}; Object.entries(mu).forEach(([k, v]) => { S.missu[k] = S.missu[k] || { me: 0, them: 0 }; S.missu[k].them = v; });
         const sl = p.sleep ? JSON.parse(p.sleep) : {}; S.sleepLog = S.sleepLog || {}; Object.entries(sl).forEach(([k, v]) => { S.sleepLog[k] = S.sleepLog[k] || {}; S.sleepLog[k].them = v; });
-        try { S.themNights = p.nights ? JSON.parse(p.nights) : {}; } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = p.dt ? JSON.parse(p.dt) : {}; } catch (e) { S.themDt = {}; }
+        try { S.themNights = mtHist.noites(S.themNights, p.nights ? JSON.parse(p.nights) : {}); } catch (e) { S.themNights = {}; } try { S.themEta = p.eta ? JSON.parse(p.eta) : null; } catch (e) { S.themEta = null; } try { S.themAppV = p.appv ? JSON.parse(p.appv) : null; } catch (e) { S.themAppV = null; } try { S.themFoto = p.foto ? JSON.parse(p.foto) : null; } catch (e) { S.themFoto = null; } try { S.themFzPos = p.fzpos ? JSON.parse(p.fzpos) : null; } catch (e) { S.themFzPos = null; } try { const pg = p.ping ? JSON.parse(p.ping) : null; S.themEv = (pg && pg.ev || []).map(e => e.rk ? Object.assign({}, e, { k: e.rk }) : e); } catch (e) { S.themEv = []; } try { S.themMus = p.music ? JSON.parse(p.music) : null; } catch (e) { S.themMus = null; } try { S.themSlp = p.slp ? JSON.parse(p.slp) : null; } catch (e) { S.themSlp = null; } const L = p.loc ? JSON.parse(p.loc) : null; S.themPos = L; S.themLoc = !(L && L.paused); S.themLiveAt = +p.liveAt || 0; try { S.themGx = p.gacha ? JSON.parse(p.gacha) : null; } catch (e) { S.themGx = null; } try { S.themDt = mtHist.junta(S.themDt, p.dt ? JSON.parse(p.dt) : {}); } catch (e) { S.themDt = S.themDt || {}; }
         const rx = p.rx ? JSON.parse(p.rx) : null; if (rx && rx.at > (S.rxSeen || 0)) { if (S.rxSeen != null) { S.rx = S.rx || []; S.rx.push({ t: rx.t + ' de ' + S.them, h: new Date(rx.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), in: 1 }); S.rx = S.rx.slice(-20); setTimeout(() => toast(S.them + ' te mandou ' + rx.t), 200); } S.rxSeen = rx.at; } else if (S.rxSeen == null) S.rxSeen = 0;
         if (p.mood != null && S.themMoodSeen !== undefined && S.themMoodSeen !== null && p.mood !== S.themMoodSeen) { const M = (window.MOODS || [])[p.mood]; if (M) setTimeout(() => toast(S.them + ' tá ' + M[1].toLowerCase() + ' ' + M[0]), 200); } S.themMoodSeen = p.mood == null ? null : p.mood;
         const pe = p.placeEv ? JSON.parse(p.placeEv) : []; const peMax = pe.reduce((m, e) => Math.max(m, e.at || 0), 0);
@@ -6065,6 +6058,66 @@ re2js/build/index.js:
     return { where: !on ? (L.paused ? 'localização pausada' : 'sem localização ainda') : (pl ? 'em ' + pl.n : 'fora dos lugares marcados') + (ago ? ' há ' + agoT : ''), addr: on ? (L.addr || 'Endereço indisponível') : 'Endereço oculto', bat: L.bat || '—', net: L.net || '—', wt: L.wt || '—', photo: S.photoThem || '' }; };
 })();
 </script>
+<script>/* ===== Histórico que não se perde (web 112) =====
+   Antes: respostas do Deep Talk, humor, Miss U, sono e foto do dia só iam pra nuvem com os últimos 60 dias, e celular novo (ou reinstalado) subia vazio por cima.
+   Agora:
+   - couples/<casal>/hist/<uid>_<ano-mês> = { u, m, d: { dia: { dt, mo, mu, sl, fo, n } } }: guarda pra sempre, dia a dia, só somando (merge).
+   - Ao entrar, lê a nuvem ANTES de mandar qualquer coisa minha (mtHist.ok) e completa o que falta neste celular, meu e do par.
+   - Dia do par que falta na nuvem dele e eu ainda tenho aqui: eu devolvo. */
+(function () {
+  if (!window.CLOUD) { window.mtHist = { ok: () => true }; return; }
+  const DIA = /^\d{4}-\d\d-\d\d$/, chave = () => (CDB.cid() || '') + '|' + (CDB.me() || ''), J = JSON.stringify, P = s => { try { return s == null ? null : JSON.parse(s); } catch (e) { return null; } };
+  let pronto = '', lendo = '', nuvem = {}, t = 0;
+  const jaLeu = () => { try { return localStorage.getItem('mt_hist') === chave(); } catch (e) { return false; } };
+  const ok = () => !!CDB.cid() && (pronto === chave() || jaLeu());
+  const junta = (a, b) => Object.assign({}, a || {}, b || {});
+
+  /* o que este celular sabe de cada dia: w = 'me' ou 'them' */
+  function dias(w) { const D = {}, poe = (k, c, v) => { if (DIA.test(k) && v != null && v !== '') (D[k] = D[k] || {})[c] = v; };
+    Object.entries((w === 'me' ? S.dtMine : S.themDt) || {}).forEach(([k, v]) => { if (v && Object.keys(v).length) poe(k, 'dt', J(v)); });
+    Object.entries(S.moodLog || {}).forEach(([k, v]) => { if (v && v[w] != null) poe(k, 'mo', J({ m: v[w], n: v[w + 'Note'] || '' })); });
+    Object.entries(S.missu || {}).forEach(([k, v]) => { if (v && v[w]) poe(k, 'mu', v[w]); });
+    Object.entries(S.sleepLog || {}).forEach(([k, v]) => { if (v && v[w] && !v[w].demo) poe(k, 'sl', J(v[w])); });
+    Object.entries(S.fotoDia || {}).forEach(([k, v]) => { if (v && typeof v[w] === 'string' && v[w].startsWith('mt:')) poe(k, 'fo', v[w]); });
+    if (w === 'me' && window.myNights) try { Object.entries(myNights()).forEach(([k, v]) => { if (v && v.h) poe(k, 'n', J(v)); }); } catch (e) {}
+    return D; }
+
+  /* completa só o que falta aqui */
+  function completa(w, D) { let n = 0; const DT = w === 'me' ? 'dtMine' : 'themDt';
+    Object.entries(D).forEach(([k, v]) => { if (!DIA.test(k) || !v) return;
+      const dt = P(v.dt); if (dt) { S[DT] = S[DT] || {}; const a = S[DT][k], b = junta(dt, a); if (J(a) !== J(b)) { S[DT][k] = b; n++; } }
+      const mo = P(v.mo); if (mo) { S.moodLog = S.moodLog || {}; const x = S.moodLog[k] = S.moodLog[k] || {}; if (x[w] == null) { x[w] = mo.m; x[w + 'Note'] = mo.n || ''; n++; } }
+      if (v.mu) { S.missu = S.missu || {}; const x = S.missu[k] = S.missu[k] || { me: 0, them: 0 }; if ((x[w] || 0) < v.mu) { x[w] = v.mu; n++; } }
+      const sl = P(v.sl) || (w === 'me' && P(v.n) && (q => ({ h: q.h, from: q.f || 0, to: q.t || 0, ct: q.ct || 0 }))(P(v.n))); if (sl) { S.sleepLog = S.sleepLog || {}; const x = S.sleepLog[k] = S.sleepLog[k] || {}; if (!x[w] || x[w].demo) { x[w] = sl; n++; } }
+      if (v.fo) { S.fotoDia = S.fotoDia || {}; const x = S.fotoDia[k] = S.fotoDia[k] || {}; if (!x[w]) { x[w] = v.fo; n++; } } });
+    return n; }
+  /* a ficha antiga (60 dias) no mesmo formato */
+  function daFicha(p) { const D = {}, poe = (k, c, v) => { if (v != null) (D[k] = D[k] || {})[c] = v; }, cada = (j, f) => Object.entries(P(j) || {}).forEach(([k, v]) => DIA.test(k) && f(k, v));
+    cada(p.dt, (k, v) => poe(k, 'dt', J(v))); cada(p.moodLog, (k, v) => poe(k, 'mo', J(v))); cada(p.missu, (k, v) => poe(k, 'mu', v)); cada(p.sleep, (k, v) => poe(k, 'sl', J(v))); cada(p.nights, (k, v) => poe(k, 'n', J(v)));
+    const f = P(p.foto); if (f && f.k && f.ph) poe(f.k, 'fo', f.ph); return D; }
+
+  async function le() { const q = chave(); if (!CDB.cid() || !CDB.pu() || lendo === q || pronto === q) return; lendo = q; const { F, db, D } = CDB, cid = CDB.cid(), eu = CDB.me(), par = CDB.pu();
+    try { const [ps, hs] = await Promise.all([F.runTransaction(db, tx => tx.get(D('couples', cid, 'people', eu))), F.getDocs(F.collection(db, 'couples', cid, 'hist'))]);
+      if (chave() !== q) return; /* a ficha vem por transação: é o único jeito de garantir que é a do servidor, e não só o pedacinho que este celular acabou de escrever */ if (hs.metadata.fromCache) throw new Error('sem servidor');
+      const M = {}, T = {}; hs.docs.forEach(d => { const x = d.data() || {}, A = x.u === eu ? M : x.u === par ? T : null; if (A) Object.entries(x.d || {}).forEach(([k, v]) => { A[k] = v; }); });
+      nuvem = { [eu]: M, [par]: T }; const p = ps.data() || {}, novo = !jaLeu();
+      let n = completa('me', M) + completa('them', T) + completa('me', daFicha(p));
+      if (novo) { if (p.mood != null) S.mood = p.mood; if (!S.photoMe && p.photo) S.photoMe = p.photo; if (!S.gen && p.gen) S.gen = p.gen; const tn = P(p.nights); if (tn) { if (tn.bed) S.bed = S.bed || tn.bed; if (tn.wake) S.wake = S.wake || tn.wake; } }
+      pronto = q; try { localStorage.setItem('mt_hist', q); } catch (e) {} save(); if (n || novo) try { render(); } catch (e) {} setTimeout(sobe, 1500);
+    } catch (e) { console.warn('hist', e && e.message); setTimeout(le, 8000); } finally { lendo = ''; } }
+
+  /* manda os dias que mudaram, meus e os que faltam do par */
+  async function sobe() { const q = chave(); if (pronto !== q || !navigator.onLine) return; const eu = CDB.me(), par = CDB.pu(), antes = (() => { const d = new Date(); d.setDate(d.getDate() - 2); return d.toISOString().slice(0, 10); })();
+    for (const [w, u] of [['me', eu], ['them', par]]) { const D = dias(w), N = nuvem[u] = nuvem[u] || {}, W = {};
+      Object.entries(D).forEach(([k, v]) => Object.entries(v).forEach(([c, x]) => { const y = (N[k] || {})[c]; if (w === 'them' ? k > antes || y != null : y === x) return; ((W[k.slice(0, 7)] = W[k.slice(0, 7)] || {})[k] = W[k.slice(0, 7)][k] || {})[c] = x; }));
+      for (const [m, d] of Object.entries(W)) try { await CDB.F.setDoc(CDB.D('couples', CDB.cid(), 'hist', u + '_' + m), { u, m, d }, { merge: true }); if (chave() !== q) return; Object.entries(d).forEach(([k, v]) => { N[k] = junta(N[k], v); }); } catch (e) { console.warn('hist sobe', e && e.message); return; } } }
+  const o = window.save; window.save = save = function () { const r = o.apply(this, arguments); if (!t) t = setTimeout(() => { t = 0; sobe(); }, 4000); return r; };
+  const vai = () => { if (CDB.cid() && CDB.pu() && pronto !== chave()) le(); }; setInterval(vai, 1500); addEventListener('online', vai); document.addEventListener('visibilitychange', () => { if (document.hidden) sobe(); });
+  window.mtHist = { ok, sobe, le, junta: (a, b) => { const r = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { r[k] = junta(r[k], v); }); return r; },
+    /* noites do par: guarda as antigas, mas se ele desligou o sono na privacidade some tudo na hora */
+    noites: (a, b) => { b = b || {}; const K = Object.keys(b).filter(k => DIA.test(k)); if (!K.length) return b; const r = Object.assign({}, a || {}, b); if (!K.some(k => b[k] && b[k].ct != null)) Object.keys(r).forEach(k => { if (DIA.test(k) && r[k] && r[k].ct != null) { r[k] = Object.assign({}, r[k]); delete r[k].ct; } }); return r; } };
+})();
+</script>
 <script>/* ===== Ajustes: história, desenho ao vivo, Miss U segurando, nome, pet na home, mapa juntinhos ===== */
 (function () {
   const st = document.createElement('style');
@@ -6112,7 +6165,7 @@ re2js/build/index.js:
     const thr = (s.rx || {})[themKey()];
     $('hsBox').innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--pri2)">${dLong(s.d)}</div><h2 style="margin:0">${esc(s.t)}</h2>
       ${s.ph && s.ph.length ? `<div style="display:grid;grid-template-columns:${s.ph.length === 1 ? '1fr' : '1fr 1fr'};gap:8px">${s.ph.map((u, i) => `<span class="hs-f"${s.ph.length === 3 && i === 0 ? ' style="grid-column:1/3"' : ''}><img src="${u}" alt="Foto ${i + 1}" onclick="phOpen(${i})" style="width:100%;${s.ph.length === 3 && i === 0 ? 'aspect-ratio:16/10' : 'aspect-ratio:1'};object-fit:cover;border-radius:16px;cursor:zoom-in"></span>`).join('')}</div>` : ''}
-      <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>
+      <div style="font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(s.x)}</div>${window.mmTag ? mmTag(s) : ''}
       <div class="mut" style="font-size:12px;font-weight:800">${thr ? esc(S.them) + ' reagiu ' + thr : 'Reage a esse momento'}</div>
       <div class="row" style="justify-content:space-between">${RX.map(e => `<button class="rxBtn ${mine === e ? 'on' : ''}" onclick="hsReact('${e}')" aria-label="Reagir ${e}">${mtEmo(e, 28)}</button>`).join('')}</div>
       <div class="row"><button class="btn sec" onclick="hsEdit(${s.id})">Editar</button><button class="btn sec" style="color:#C62828" onclick="closeModal();hsDel(${s.id})">Apagar</button></div>`;
@@ -6123,12 +6176,12 @@ re2js/build/index.js:
   window.phNav = d => { if (!phList.length) return; phI = (phI + d + phList.length) % phList.length; $('phImg').src = phList[phI]; };
   window.phClose = () => $('phView').classList.remove('on');
   let hsEditId = null;
-  const oNew = window.hsNew; window.hsNew = function () { hsEditId = null; oNew.apply(this, arguments); };
-  window.hsEdit = id => { const s = (S.stories || []).find(x => x.id === id); if (!s) return; closeModal(); oNew(); hsEditId = id; $('hsT').value = s.t; $('hsX').value = s.x; $('hsD').value = s.d || ''; window.__hsSet((s.ph || []).slice()); };
+  const oNew = window.hsNew; window.hsNew = function () { hsEditId = null; window.mmPoe && mmPoe(null); oNew.apply(this, arguments); };
+  window.hsEdit = id => { const s = (S.stories || []).find(x => x.id === id); if (!s) return; closeModal(); window.mmPoe && mmPoe(null); oNew(); hsEditId = id; $('hsT').value = s.t; $('hsX').value = s.x; $('hsD').value = s.d || ''; window.__hsSet((s.ph || []).slice()); window.mmPoe && mmPoe(s.lu); };
   window.hsSave = () => { const t = $('hsT').value.trim(), x = $('hsX').value.trim(); if (!t || !x) { toast('Coloca título e o que aconteceu'); return; }
     const ph = window.__hsGet(); S.stories = S.stories || [];
-    if (hsEditId) { const s = S.stories.find(z => z.id === hsEditId); if (s) Object.assign(s, { t, x, d: $('hsD').value, ph }); toast('Momento atualizado'); }
-    else { S.stories.push({ id: Date.now(), t, d: $('hsD').value, x, ph }); toast('Guardado na nossa história'); if (window.earn) earn('historia'); }
+    if (hsEditId) { const s = S.stories.find(z => z.id === hsEditId); if (s) Object.assign(s, { t, x, d: $('hsD').value, ph, lu: window.mmLug0 ? mmLug0() : s.lu }); toast('Momento atualizado'); }
+    else { S.stories.push(Object.assign({ id: Date.now(), t, d: $('hsD').value, x, ph }, window.mmLug0 && mmLug0() ? { lu: mmLug0() } : {})); toast('Guardado na nossa história'); if (window.earn) earn('historia'); }
     hsEditId = null; save(); back(); render(); };
 
   /* ---------- editar meu nome ---------- */
@@ -6199,6 +6252,16 @@ re2js/build/index.js:
   const prev = window.renderExtra2;
   window.renderExtra2 = function () { try { prev && prev(); } catch (e) { window.logErr && logErr('base', e); } if ($('swN4')) $('swN4').classList.toggle('on', S.notif.lugares !== false); if (cur === 'historia') renderHistX(); if (cur === 'desenho') { setTimeout(() => { if ($('cv')) setupCv(); }, 30); } };
   const oPh = window.renderPetBits; if (oPh) window.renderPetBits = function () { oPh.apply(this, arguments); if (S.petSnap && !S.petSnap.dead) applyFace(); };
+})();
+</script>
+<script>/* Escolha do tratamento: linha no Menu e cartão que aparece uma vez na aba Nós (js/base/tratamento.js faz a troca) */
+(function () {
+  const OP = [['f', 'No feminino'], ['m', 'No masculino'], ['n', 'Tanto faz']];
+  window.genSet = v => { S.gen = v; save(); render(); mtGpassa(); toast(v === 'n' ? 'Beleza, fica como tá' : 'Combinado! O app já fala certo com você'); };
+  const nome = document.getElementById('pfNameIn'), li = nome && nome.closest('.li');
+  if (li) li.insertAdjacentHTML('afterend', `<div class="li" id="gnLi"><span style="flex:1">Me trate</span><select class="field" id="gnSel" aria-label="Como o app te trata" style="width:auto;height:40px;padding:0 10px" onchange="genSet(this.value)"><option value="" disabled>Escolher</option>${OP.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`);
+  window.gnCard = () => S.gen || !S.paired ? '' : `<div class="card col" style="gap:10px"><b>Como o app fala com você?</b><div class="row" style="gap:8px;flex-wrap:wrap">${OP.map(o => `<button class="chip" style="border:0;background:var(--soft);color:var(--pri2);padding:11px 14px;min-height:44px" onclick="genSet('${o[0]}')">${o[1]}</button>`).join('')}</div><div class="mut" style="font-size:12px">Dá pra mudar depois no Menu.</div></div>`;
+  const o = window.renderExtra2; window.renderExtra2 = function () { const r = o && o.apply(this, arguments); const s = document.getElementById('gnSel'); if (s && document.activeElement !== s) s.value = S.gen || ''; return r; };
 })();
 </script>
 <script>/* ===== Sons do Meu Tchan: efeitos sintetizados na hora (sem arquivos) ===== */
@@ -6491,6 +6554,7 @@ function soma(meu,de){const t=ler(),m=myId();let s=0;const ok=k=>(k===m)===meu;
   for(const d in t.d)if(+d>=de)for(const k in t.d[d])if(ok(k))s+=pts(t.d[d][k]);
   for(const c of t.c)if((c.by!==m)===meu&&c.d>=de)s+=pts(c);
   if(de<0)for(const k in t.a)if(ok(k))s+=t.a[k]||0;return s}
+window.tcTotal=()=>({me:soma(true,-1),them:soma(false,-1)}); /* placar geral, pra retrospectiva */
 /* depois de 8 dias cada celular guarda só a soma dos próprios pontos, pra não pesar a nuvem */
 function enxuga(){const t=ler(),m=myId(),lm=dia()-GUARDA;let s=0,mex=false;if(!S.tch||(window.CLOUD&&!S.puid))return;
   for(const d of Object.keys(t.d)){if(+d>=lm)continue;if(t.d[d][m]){s+=pts(t.d[d][m]);delete t.d[d][m];mex=true}if(!Object.keys(t.d[d]).length){delete t.d[d];mex=true}}
@@ -6794,7 +6858,7 @@ window.tcTeste={part,dia,musica,faixa,au,ler,chuta,soma,lista,enxuga};
   /* efeitos de nome do gacha, usados no mapa */
   { const st = document.createElement('style'); st.textContent = ".nm-vermelho{color:#FF5A5A}.nm-laranja{color:#FF9A3D}.nm-amarelo{color:#FFD84D}.nm-verde{color:#5BE38A}.nm-azul{color:#5BB0FF}.nm-roxo{color:#B88BFF}.nm-rosa{color:#FF7AB8}.nm-branco{color:#fff}.gt{-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}.nm-g-por{background-image:linear-gradient(90deg,#FFB84D,#FF4D8A)}.nm-g-oceano{background-image:linear-gradient(90deg,#4DE3FF,#4D6BFF)}.nm-g-toxico{background-image:linear-gradient(90deg,#B8FF4D,#22D17A)}.nm-pastel{background-image:linear-gradient(90deg,#FFC2E2,#C2E2FF,#C2FFD9)}.nm-gelo{background-image:linear-gradient(180deg,#fff,#7FD9FF);filter:drop-shadow(0 0 4px #7FD9FF88)}.nm-sombra{color:#fff;text-shadow:3px 3px 0 #E6336E,6px 6px 0 #8E63E8}.nm-contorno{color:transparent;-webkit-text-stroke:1.5px #fff}.nm-brilho{background-image:linear-gradient(100deg,#fff 30%,#FFE9A8 45%,#fff 60%);background-size:250% 100%;animation:shine 3.2s var(--ease) infinite}.nm-ouro{background-image:linear-gradient(100deg,#C98A0A,#FFE58A 40%,#E0A21B 60%,#FFF1B8);background-size:250% 100%;animation:shine 4s var(--ease) infinite}.nm-fogo{background-image:linear-gradient(0deg,#FF3D00,#FFB13B 60%,#FFF3B0);background-size:100% 200%;animation:fireT 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #FF6A1A88)}.nm-neonp{color:#fff;animation:neonT 2.6s ease-in-out infinite}.nm-aurora{background-image:linear-gradient(90deg,#1FD1A0,#6B4DFF,#4DE3FF,#1FD1A0);background-size:300% 100%;animation:shine 6s ease-in-out infinite alternate}.nm-arco{background-image:linear-gradient(90deg,#FF6B6B,#FFD36B,#6BFF95,#6BC8FF,#B56BFF,#FF6B6B);background-size:200% 100%;animation:shine 4s linear infinite}.nm-holo{background-image:linear-gradient(120deg,#FFD6F5,#C9F2FF,#E0FFD6,#FFF3C9,#E6D6FF,#FFD6F5);background-size:300% 100%;animation:shine 5s ease-in-out infinite alternate}.nm-glitch{animation:nglitch 2.4s infinite}.nm-danca span{display:inline-block;animation:dance 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.12s)}.nm-natal{background-image:repeating-linear-gradient(115deg,#E53935 0 6px,#fff 6px 12px)}.nm-reveillon{background-image:linear-gradient(100deg,#B8860B,#FFF6C9 40%,#D9A520 55%,#FFF);background-size:250% 100%;animation:shine 2.4s var(--ease) infinite;filter:drop-shadow(0 0 5px #FFD54A88)}.nm-carnaval{background-image:linear-gradient(90deg,#E91E63,#FFC107,#00BCD4,#7B1FA2,#E91E63);background-size:300% 100%;animation:shine 2.6s linear infinite}.nm-pascoa{background-image:linear-gradient(90deg,#F8BBD0,#B3E5FC,#FFF9C4,#C8E6C9)}.nm-namorados{background-image:linear-gradient(100deg,#FF4D6D,#FFC2D6 45%,#FF4D6D 60%);background-size:250% 100%;animation:shine 3s var(--ease) infinite}.nm-junina{background-image:linear-gradient(90deg,#FF8F00,#E53935)}.nm-halloween{color:#9CFF4D;text-shadow:0 0 8px #9CFF4D,0 3px 0 #2E7D32}.nm-primavera{background-image:linear-gradient(90deg,#F06292,#FFD54F,#81C784)}.nm-beijo{color:#FF3D7F;text-shadow:0 0 10px #FF3D7Faa}.nm-aniver{background-image:linear-gradient(90deg,#FFD54A,#FF7A9A,#8E63E8,#4DD2FF)}.ft-maquina{font-family:'Courier New',Courier,monospace!important;font-weight:700!important;letter-spacing:1px}.ft-gibi{font-family:'Comic Sans MS','Comic Neue','Chalkboard SE',cursive!important}.ft-classica{font-family:Georgia,'Times New Roman',serif!important;font-style:italic}.ft-impacto{font-family:Impact,'Arial Black',sans-serif!important;text-transform:uppercase;letter-spacing:1px;font-weight:900}.ft-elegante{font-family:Georgia,serif!important;font-variant:small-caps;letter-spacing:2px;font-weight:400!important}.ft-pixel{font-family:Silkscreen,monospace!important;font-weight:700!important}.ft-manuscrito{font-family:'Segoe Script','Bradley Hand','Brush Script MT','Dancing Script',cursive!important;font-weight:400!important}.ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:900!important;letter-spacing:.5px}.ft-mono{font-family:ui-monospace,Menlo,Consolas,monospace!important;font-weight:600!important}.ft-fina{font-family:'Helvetica Neue',Arial,sans-serif!important;font-weight:300!important;letter-spacing:1px}.ft-retro{font-family:Georgia,serif!important;font-weight:900!important;font-style:italic;text-shadow:2px 2px 0 #0006}.ft-carimbo{font-family:'Courier New',monospace!important;font-weight:900!important;text-transform:uppercase;letter-spacing:3px}.ft-tubo{font-family:'Helvetica Neue',Arial,sans-serif!important;font-weight:200!important;letter-spacing:2px;text-shadow:0 0 6px currentColor}.ft-bolha{font-family:Nunito,sans-serif!important;font-weight:900!important;-webkit-text-stroke:1px #0005;letter-spacing:1px}@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}@keyframes fireT{to{background-position:0 100%}}@keyframes neonT{0%,100%{text-shadow:0 0 4px #fff,0 0 10px #FF3DD2,0 0 20px #FF3DD2}50%{text-shadow:0 0 6px #fff,0 0 16px #FF3DD2,0 0 32px #B06CFF}}@keyframes nglitch{0%,64%,100%{text-shadow:2px 0 #FF2E88,-2px 0 #2EE6E6}66%{text-shadow:-4px 1px #FF2E88,4px -1px #2EE6E6;transform:translateX(1px)}69%{text-shadow:1px -2px #FF2E88,-1px 2px #2EE6E6;transform:translateX(-1px)}72%{text-shadow:0 0 transparent;transform:none}}@keyframes dance{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}" + '.lab.fxn{background:#1E1426!important;color:#fff!important}.lab .nmx{font-weight:900}'; document.head.appendChild(st); }
   const petName = () => (S.petFull && S.petFull.name) || (S.petSnap && S.petSnap.name) || '';
-  const moodTxt = i => { const M = window.MOODS || []; return i != null && M[i] ? M[i][0] + ' ' + M[i][1] : '—'; };
+  const moodTxt = i => { const M = window.MOODS || []; return i != null && M[i] ? M[i][0] + ' ' + M[i][1] : '—'; }, gen = (i, w) => window.mtG ? mtG(moodTxt(i), { me: w }) : moodTxt(i);
   /* balão e fonte do chat vindos do gacha */
   { const st = document.createElement('style'); st.textContent = "#msgs .msg.bb-padrao{background:var(--pri);color:#fff}#msgs .msg.bb-menta{background:#2BB57E;color:#fff}#msgs .msg.bb-uva{background:#6B3FD1;color:#fff}#msgs .msg.bb-chiclete{background:#FF8FC7;color:#5A0B33}#msgs .msg.bb-limao{background:#C6F26B;color:#2A3A05}#msgs .msg.bb-ceu{background:#7FC4FF;color:#0B2A4D}#msgs .msg.bb-grafite{background:#3A3A44;color:#fff}#msgs .msg.bb-caderno{background:#FFFDF3 repeating-linear-gradient(180deg,transparent 0 15px,#9EC9FF 15px 16px);color:#2B2B6B;border-left:3px solid #FF7A7A}#msgs .msg.bb-postit{background:#FFF59D;color:#5A4A05;border-radius:2px;box-shadow:2px 3px 0 #0003;transform:rotate(-1.5deg)}#msgs .msg.bb-vidro{background:#ffffff22;backdrop-filter:blur(6px);border:1px solid #ffffff55;color:#fff}#msgs .msg.bb-aquarela{background:radial-gradient(circle at 20% 30%,#FFB3C7cc,transparent 50%),radial-gradient(circle at 80% 70%,#B3D4FFcc,transparent 50%),#FFF3E8;color:#5A3A5A}#msgs .msg.bb-ouro{background:linear-gradient(135deg,#FFE58A,#E0A21B);color:#5A3A00}#msgs .msg.bb-neon{background:#140B22;color:#fff;border:2px solid #FF3DD2;animation:neonB 2.6s ease-in-out infinite}#msgs .msg.bb-nuvem{background:#fff;color:#3A5A8A;border-radius:22px}#msgs .msg.bb-pixel{background:#E9F5D9;color:#1E2A1C;border-radius:0;box-shadow:0 -4px 0 0 #1E2A1C,0 4px 0 0 #1E2A1C,-4px 0 0 0 #1E2A1C,4px 0 0 0 #1E2A1C;font-family:Silkscreen,monospace;font-size:12px;overflow:visible;margin:4px}#msgs .msg.bb-carta{background:#FFF0E6;color:#8A2B3A;border:2px dashed #E6336E;border-radius:10px}#msgs .msg.bb-coracao{background:linear-gradient(135deg,#FF7AA8,#E6336E);color:#fff;box-shadow:0 0 12px #E6336E88}#msgs .msg.bb-quadrinho{background:radial-gradient(circle,#0002 1px,transparent 1.5px) 0 0/5px 5px,#FFF;color:#111;border:3px solid #111;border-radius:16px 16px 4px 16px;font-family:'Comic Sans MS','Comic Neue',cursive}#msgs .msg.bb-terminal{background:#06140A;color:#3DFF8A;border:1px solid #3DFF8A66;font-family:ui-monospace,monospace;border-radius:6px}#msgs .msg.bb-brilho{background:linear-gradient(135deg,#8E63E8,#E6336E);color:#fff}#msgs .msg.bb-brilho:after,#msgs .msg.bb-holo:after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,#ffffff88 50%,transparent 60%);animation:sheen 3s var(--ease) infinite}#msgs .msg.bb-holo{background:linear-gradient(120deg,#FFD6F5,#C9F2FF,#E0FFD6,#FFF3C9,#E6D6FF);background-size:400% 400%;animation:flow 6s var(--ease) infinite;color:#4A2B6B}#msgs .msg.bb-galaxia{background:radial-gradient(ellipse at 30% 60%,#5B2BB0,#140A30);color:#fff;border:1px solid #8A6BFF}#msgs .msg.bb-fogo{background:linear-gradient(0deg,#FF3D00,#FF9A1A);color:#fff;background-size:100% 200%;animation:fireT 1.1s ease-in-out infinite alternate;box-shadow:0 0 12px #FF6A1A88}#msgs .msg.bb-aurora{background:linear-gradient(120deg,#0B2440,#1FD1A0,#6B4DFF,#0B2440);background-size:300% 300%;animation:flow 8s var(--ease) infinite;color:#fff}#msgs .msg.bb-natal{background:repeating-linear-gradient(45deg,#C62828 0 10px,#E53935 10px 20px);color:#fff;border:2px solid #fff}#msgs .msg.bb-neve{background:linear-gradient(180deg,#E3F2FD,#fff);color:#1E3A5F;border:2px solid #BBDEFB}#msgs .msg.bb-reveillon{background:linear-gradient(135deg,#1A1A1A,#3A2A05);color:#FFE58A;border:1px solid #D9A520}#msgs .msg.bb-carnaval{background:linear-gradient(135deg,#7B1FA2,#E91E63);color:#fff;border:2px dashed #FFC107}#msgs .msg.bb-pascoa{background:linear-gradient(135deg,#F8BBD0,#B3E5FC);color:#4A2B4A}#msgs .msg.bb-namorados{background:linear-gradient(135deg,#FF4D6D,#C9184A);color:#fff;box-shadow:0 0 12px #FF4D6D88}#msgs .msg.bb-junina{background:repeating-conic-gradient(#E53935 0 25%,#fff 0 50%) 0 0/14px 14px;color:#4A0A0A;text-shadow:0 0 4px #fff,0 0 2px #fff}#msgs .msg.bb-halloween{background:#1B0B2E;color:#FFB13B;border:2px solid #FF8F00}#msgs .msg.bb-primavera{background:linear-gradient(135deg,#FFF9C4,#F8BBD0);color:#6A1B4D}#msgs .msg.bb-aniver{background:linear-gradient(135deg,#FFD54A,#FF7A9A);color:#4A1A0A}#msgs .msg.bb-beijo{background:#FFE0EC;color:#B0003A;border:2px solid #FF3D7F}@keyframes sheen{0%{transform:translateX(-70%)}60%,100%{transform:translateX(70%)}}@keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}@keyframes fireT{to{background-position:0 100%}}@keyframes neonB{0%,100%{box-shadow:0 0 8px #FF3DD2,inset 0 0 6px #FF3DD266}50%{box-shadow:0 0 16px #FF3DD2,inset 0 0 10px #FF3DD299}}"; document.head.appendChild(st); }
   function chatSkin() { const ms = $('msgs'); if (!ms) return; const me = ((S.gx || {}).eq) || {}, th = ((S.themGx || {}).eq) || {};
@@ -6811,8 +6875,8 @@ window.tcTeste={part,dia,musica,faixa,au,ler,chuta,soma,lista,enxuga};
 
   const devOf = L => L && L.bat && !L.paused ? { bat: L.bat, chg: !!L.chg, net: L.net || '', wifi: !!L.wifi, ts: L.ts || 0 } : null;
   const data = extra => Object.assign({ t: 'gData', gx: S.gx || null, add: S.gxPend || 0, start: S.start, theme: S.theme || 'auto', ms: window.msData ? msData() : null,
-    me: { name: S.me, photo: S.photoMe || '', mood: moodTxt(S.mood), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), mus: window.musDados ? musDados('me') : null, slp: window.slpData ? slpData('me') : null },
-    them: { name: S.them, photo: S.photoThem || '', mood: moodTxt(S.themMood), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), mus: window.musDados ? musDados('them') : null, slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
+    me: { name: S.me, photo: S.photoMe || '', gen: S.gen || '', mood: gen(S.mood, 'me'), pet: petName(), rx: S.rxN || 0, dev: devOf(S.myPos), mus: window.musDados ? musDados('me') : null, slp: window.slpData ? slpData('me') : null },
+    them: { name: S.them, photo: S.photoThem || '', gen: S.themGen || '', mood: gen(S.themMood, 'par'), pet: petName(), rx: (S.themGx && S.themGx.rxN) || 0, dev: devOf(S.themPos), mus: window.musDados ? musDados('them') : null, slp: window.slpData ? slpData('them') : null, gx: S.themGx || null } }, extra || {});
 
   /* cartão por cima de tudo */
   document.body.insertAdjacentHTML('beforeend', '<div id="mpOv" style="position:fixed;inset:0;z-index:9000;display:none"><iframe id="mpFrame" title="Perfil" style="width:100%;height:100%;border:0;background:transparent;color-scheme:normal" allowtransparency="true"></iframe></div>');
@@ -8440,7 +8504,7 @@ window.DT4 = {
   const faltaVoto = (qs, k) => { const m = mine(k), h = theirs(k), ok = v => v != null && !v.skip; return qs.filter(q => q.g && ok(m[q.id]) && ok(h[q.id]) && voto(m, 'n', q.id) == null).length; };
   window.dtVoto = (t, id, v, k) => { mine(k)[t + ':' + id] = { skip: 1, v, at: Date.now() }; save(); P(v ? 'pop' : 'tap'); drawFlow(); };
   window.dtAns = (id, v) => { const k = curK || dKey(dtNow()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
-    m[id] = v; if (!v.skip) { S.pts = S.pts || { me: 0, them: 0 }; S.pts.me += 10; if (window.earn) earn('pergunta', true); }
+    m[id] = v; if (!v.skip && window.earn) earn('pergunta', true);
     save(); P(v.skip ? 'tap' : 'pop');
     if (!window.CLOUD && !v.skip) setTimeout(() => { S.themDt = S.themDt || {}; S.themDt[k] = S.themDt[k] || {}; if (S.themDt[k][id] != null) return; let r; if (q.k === 'esc') r = { t: 'Resposta de teste do outro lado 💬' }; else if (isDraw(q)) r = { d: fakeDraw(q) }; else { const n = optsOf(q, 'them').length; r = { o: Math.floor(Math.random() * n) }; } S.themDt[k][id] = r; save(); render(); }, 3000); };
   /* só no teste sem nuvem: um rabisco pra simular o desenho do outro */
@@ -8615,7 +8679,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
   const me = () => S.me || 'Teu amor';
   /* guarda os últimos eventos; vão no campo "ping" do teu perfil na nuvem */
   const last = {};
-  window.pingEv = (k, t, b, gapMin) => { const now = Date.now(); if (gapMin && last[k] && now - last[k] < gapMin * 6e4) return; last[k] = now;
+  window.pingEv = (k, t, b, gapMin) => { const now = Date.now(); if (gapMin && last[k] && now - last[k] < gapMin * 6e4) return; last[k] = now; if (window.mtG) { t = mtG(t, { par: 'me' }); b = mtG(String(b), { par: 'me' }); } /* quem lê é o par: "dele(a)" sou eu */
     S.pingEv = (S.pingEv || []).concat([{ at: now, k, t, b: String(b).slice(0, 140) }]).slice(-20); save(); };
   const wrap = (name, f) => { const o = window[name]; if (typeof o === 'function') window[name] = f(o); };
   const cnt = a => (a || []).length;
@@ -8623,7 +8687,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>.dtv{background:var(--fiel
   /* pedidos */
   wrap('addReq', o => function () { const n = cnt(S.reqs); const r = o.apply(this, arguments); if (cnt(S.reqs) > n) { const q = S.reqs[S.reqs.length - 1]; pingEv('req', 'Pedido novo', me() + ' pediu: ' + q.txt); } return r; });
   wrap('doneReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'feito' && q.st === 'feito') pingEv('reqDone', 'Pedido feito', me() + ' fez: ' + q.txt + '. Confirma?'); return r; });
-  wrap('confirmReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'ok' && q.st === 'ok') pingEv('reqOk', 'Pedido confirmado', me() + ' confirmou: ' + q.txt + ' (+' + q.pts + ' pts)'); return r; });
+  wrap('confirmReq', o => function (id) { const q = (S.reqs || []).find(x => x.id === id), was = q && q.st; const r = o.apply(this, arguments); if (q && was !== 'ok' && q.st === 'ok') pingEv('reqOk', 'Pedido confirmado', me() + ' confirmou: ' + q.txt + ' (+' + Math.min(100, q.pts || 0) + ' moedas)'); return r; });
   /* datas e listas */
   wrap('addDate', o => function () { const n = cnt(S.dates); const r = o.apply(this, arguments); if (cnt(S.dates) > n) { const d = S.dates[S.dates.length - 1], [y, m, dd] = d.d.split('-'); pingEv('date', 'Data nova', me() + ' adicionou "' + d.n + '" em ' + dd + '/' + m); } return r; });
   wrap('addItem', o => function () { const L = S.lists && S.lists[S.curList], n = L ? cnt(L.items) : 0; const r = o.apply(this, arguments); if (L && cnt(L.items) > n) pingEv('list' + S.curList, 'Lista ' + L.name, me() + ' adicionou ' + L.items[L.items.length - 1].t, 3); return r; });
@@ -9061,6 +9125,38 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   if (!navigator.onLine) setTimeout(() => pill('Sem internet · o que você fizer sincroniza depois', 'off'), 1500);
 })();
 </script>
+<script>/* ===== Guardião dos dados (web 112) =====
+   - Cópia do dia: couples/<casal>/copias/<AAAA-MM-DD> = { at, by, d, coins, g: fichas dos dois }. Uma por dia (quem abrir primeiro faz),
+     ficam as últimas 14 e a do dia 1º de cada mês. Dá pra voltar em Menu > Memórias e ajuda > "Voltar pra um dia anterior" (antes ele guarda como tava).
+   - Situação no Menu: tudo salvo, faltando subir ou sem internet (mtSync em sincronizacao.js). Travou 5 minutos com internet: avisa.
+   - Espaço: a ficha do casal cabe 1 MB. Passou de 70%, avisa no Menu e no diagnóstico. */
+(function () {
+  if (!window.CLOUD) return;
+  const $ = id => document.getElementById(id), kOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), volta = n => { const d = new Date(); d.setDate(d.getDate() - n); return kOf(d); }, dm = k => k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4), pronto = () => window.CDB && CDB.cid() && CDB.pu() && S.paired && window.mtHist && mtHist.ok();
+  const ref = id => CDB.D('couples', CDB.cid(), 'copias', id); let fez = '', fazendo = false;
+  const kb = c => Math.round(new Blob([JSON.stringify(c || {})]).size / 1024);
+  async function foto(id) { const { F, db, D } = CDB, cid = CDB.cid(), [a, b] = [CDB.me(), CDB.pu()]; return F.runTransaction(db, async tx => { const [ja, c, p, q] = [await tx.get(ref(id)), await tx.get(D('couples', cid)), await tx.get(D('couples', cid, 'people', a)), await tx.get(D('couples', cid, 'people', b))]; const x = c.data() || {}; if (!x.d) return 0; const n = kb(x); if (ja.exists()) return n; const g = {}; [[a, p], [b, q]].forEach(([u, z]) => { const y = (z.data() || {}).gacha; if (y) g[u] = y; }); const doc = { at: Date.now(), by: a, d: x.d, coins: x.coins || 0, g }; if (kb(doc) > 960) delete doc.g; tx.set(ref(id), doc); return n; }); }
+  async function diaria() { const k = kOf(new Date()), q = CDB.cid() + k; if (fez === q || fazendo || !navigator.onLine) return; fazendo = true; try { const n = await foto(k); fez = q; if (n) { S.gdKB = n; if (n > 700 && S.gdAv !== k) { S.gdAv = k; window.logErr && logErr('espaco', 'ficha do casal com ' + n + ' KB de 1024'); } } const F = CDB.F; for (let i = 15; i < 22; i++) { const v = volta(i); if (!v.endsWith('-01')) F.deleteDoc(ref(v)).catch(() => {}); } } catch (e) { console.warn('copia', e && e.message); } finally { fazendo = false; } }
+
+  /* ---------- situação ---------- */
+  const faz = t => { const m = Math.floor((Date.now() - t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + 'h'; };
+  function estado() { const s = mtSync && mtSync(); if (!s) return null; if (!navigator.onLine) return ['of', 'Sem internet', s.falta ? 'As mudanças tão guardadas no celular e sobem quando voltar' : 'O que tá aqui já foi salvo']; if (s.falta && Date.now() - s.desde > 12e4) return ['ru', 'Ainda não subiu tudo', 'Deixa o app aberto com internet. Falta desde ' + faz(s.desde).replace('há ', '') + ' atrás']; if ((S.gdKB || 0) > 700) return ['of', 'Salvo, mas o espaço tá acabando', 'Copia o diagnóstico e me manda']; return ['ok', s.falta ? 'Salvando…' : 'Tudo salvo', s.falta ? 'Um instante' : 'Conferido na nuvem ' + (s.ok ? faz(s.ok) : 'agora') + ' · cópia todo dia']; }
+  function pinta() { if (cur !== 'perfil') return; let b = $('gdS'); if (!b) { const h = $('bgMn') || document.querySelector('#perfil h1'); if (!h) return; h.insertAdjacentHTML('afterend', '<div id="gdS" role="status"></div>'); b = $('gdS'); } const e = estado(); const h = e ? `<i class="${e[0]}"></i><span><b>${e[1]}</b><small>${e[2]}</small></span>` : ''; if (b._h !== h) { b._h = h; b.innerHTML = h; b.hidden = !h; } }
+  let avisou = 0; setInterval(() => { if (!window.CDB || !CDB.cid() || !S.paired) return; pinta(); if (pronto()) diaria(); const s = mtSync(); if (s && s.falta && navigator.onLine && !document.hidden && Date.now() - s.desde > 3e5 && Date.now() - avisou > 18e5) { avisou = Date.now(); toast('Tem coisa sem salvar na nuvem. Deixa o app aberto com internet'); window.logErr && logErr('salvar', 'parado há ' + Math.round((Date.now() - s.desde) / 6e4) + ' min'); } }, 15000);
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = oR && oR.apply(this, arguments); try { pinta(); } catch (e) {} return r; };
+
+  /* ---------- voltar pra um dia ---------- */
+  const PARTES = [['tudo', 'Tudo'], ['farm', 'Só a Cozy Farm'], ['lontra', 'Só a Lontrinha'], ['pet', 'Só o Tchamagotchi'], ['pote', 'Só o Potinho'], ['lists', 'Só as listas'], ['dates', 'Só as datas']]; let L = [], dia = null;
+  document.body.insertAdjacentHTML('beforeend', '<div class="modal" id="mGd" onclick="if(event.target===this)closeModal()"><div class="box col" id="gdB" style="max-height:82vh;overflow:auto"></div></div>');
+  window.gdAbre = async () => { $('gdB').innerHTML = '<h2>Voltar pra um dia</h2><p class="mut" style="margin:0">Procurando as cópias…</p>'; openModal('mGd'); try { const q = await CDB.F.getDocs(CDB.F.collection(CDB.db, 'couples', CDB.cid(), 'copias')); L = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.at - a.at); lista(); } catch (e) { $('gdB').innerHTML = '<h2>Voltar pra um dia</h2><p class="mut" style="margin:0">Precisa de internet pra ver as cópias.</p>'; } };
+  const nomeC = c => /^\d{4}-\d\d-\d\d$/.test(c.id) ? dm(c.id) : 'Antes de voltar, ' + new Date(c.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  function lista() { $('gdB').innerHTML = `<h2>Voltar pra um dia</h2><p class="mut" style="margin:0;font-size:14px;line-height:1.45">Uma cópia por dia, feita quando um de vocês abre o app. Escolhe uma pra ver o que dá pra trazer de volta.</p>${L.length ? L.map((c, i) => `<button class="mm-l" onclick="gdDia(${i})"><b>${nomeC(c)}</b><small>feita às ${new Date(c.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></button>`).join('') : '<p class="mut">A primeira cópia é feita hoje.</p>'}`; }
+  window.gdDia = i => { dia = L[i]; $('gdB').innerHTML = `<h2>${nomeC(dia)}</h2><p class="mut" style="margin:0;font-size:14px;line-height:1.45">Vale pros dois celulares. O que mudou depois desse dia sai, mas eu guardo como tá agora antes de trocar.</p>${PARTES.filter(p => p[0] === 'tudo' || dia.d[p[0]]).map(p => `<button class="mm-l" onclick="gdVolta('${p[0]}')"><b>${p[1]}</b></button>`).join('')}`; };
+  window.gdVolta = k => { const c = dia; closeModal(); ask('Voltar ' + PARTES.find(p => p[0] === k)[1].toLowerCase() + ' pra ' + nomeC(c) + '?', false, async () => { try { await foto('antes-' + Date.now()); const { F, db, D } = CDB; await F.runTransaction(db, async tx => { const s = await tx.get(D('couples', CDB.cid())), x = s.data() || {}, w = {}; Object.keys(c.d).forEach(f => { if (k === 'tudo' ? !['pts', 'sleepTg', 'adLast', 'start'].includes(f) : f === k) w['d.' + f] = c.d[f]; }); /* moeda nunca aumenta voltando só um pedaço, senão dava pra vender duas vezes */ if (k === 'tudo') w.coins = c.coins; else if (['farm', 'lontra', 'pet'].includes(k)) w.coins = Math.min(x.coins || 0, c.coins); tx.update(D('couples', CDB.cid()), w); }); toast('Pronto, voltou pro dia ' + nomeC(c)); } catch (e) { window.logErr && logErr('voltar', e); toast('Não consegui voltar. Nada mudou'); } }); };
+  const bk = $('mnBak'); if (bk) bk.insertAdjacentHTML('afterend', `<button class="li" id="mnGd" style="width:100%;border:0;background:none;color:var(--fg);padding:0;text-align:left" onclick="gdAbre()"><span style="flex:1">Voltar pra um dia anterior<br><span class="mut" style="font-size:12px">Cópias automáticas dos últimos 14 dias</span></span><span class="mut">›</span></button>`);
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#gdS{display:flex;align-items:center;gap:10px;padding:0 4px}#gdS[hidden]{display:none}#gdS i{flex:none;width:11px;height:11px;border-radius:50%;background:#25A35A}#gdS i.of{background:#F2A100}#gdS i.ru{background:#D63A3A}#gdS span{display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline;min-width:0}#gdS b{font-size:14px}#gdS small{font-size:12.5px;font-weight:700;color:var(--mut)}' }));
+})();
+</script>
 <script>/* ===== Ajustes: grupos de notificação + não perturbe, tela de permissões e central de privacidade ===== */
 (function () {
   const $ = id => document.getElementById(id);
@@ -9230,18 +9326,17 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
 
   /* ================= contagem regressiva ================= */
   const EMO = ['✈️', '💞', '🎂', '🏖️', '🎉', '🎄', '🍿', '💍'];
-  scr('contagem', 'Contagem regressiva', `<div class="card col" style="gap:10px"><b>Nova contagem</b><input class="field" id="cdT" maxlength="40" placeholder="Ex.: Viagem pra Floripa"><input class="field" type="date" id="cdD"><div class="row" id="cdE" style="gap:6px;flex-wrap:wrap"></div><button class="btn" onclick="cdAdd()">Começar contagem</button></div><div class="col" id="cdList" style="gap:10px"></div>`);
+  /* a contagem mora dentro de "Nossas datas" (js/telas/aba-nos.js, datasCd) */
+  window.cdForm = v => { const f = $('cdFm'); if (!f) return; f.hidden = v === true ? false : v === false ? true : !f.hidden; drawCd(); if (!f.hidden) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } };
   let cdEmo = EMO[0];
   window.cdPick = e => { cdEmo = e; drawCd(); };
   window.cdAdd = () => { const t = $('cdT').value.trim(), d = $('cdD').value; if (!t || !d) { toast('Coloca o nome e a data'); return; } if (daysTo(d) < 0) { toast('Escolhe uma data que ainda vai chegar'); return; }
-    S.cds = (S.cds || []).concat([{ id: Date.now(), t, d, e: cdEmo }]); $('cdT').value = ''; $('cdD').value = ''; save(); ev('date', (S.me || '') + ' criou uma contagem regressiva', t + ' · ' + dmy(d)); drawCd(); render(); toast('Contagem criada'); };
-  window.cdDel = id => ask('Apagar essa contagem?', false, () => { S.cds = (S.cds || []).filter(c => c.id !== id); save(); drawCd(); render(); });
+    S.cds = (S.cds || []).concat([{ id: Date.now(), t, d, e: cdEmo }]); $('cdT').value = ''; $('cdD').value = ''; save(); ev('date', (S.me || '') + ' criou uma contagem regressiva', t + ' · ' + dmy(d)); cdForm(false); render(); toast('Contagem criada'); };
+  window.cdDel = id => ask('Apagar essa contagem?', false, () => { S.cds = (S.cds || []).filter(c => c.id !== id); save(); render(); });
   const nextCd = () => (S.cds || []).filter(c => daysTo(c.d) >= 0).sort((a, b) => a.d.localeCompare(b.d))[0];
-  function drawCd() { const e = $('cdE'); if (e) e.innerHTML = EMO.map(x => `<button class="cd-e${x === cdEmo ? ' on' : ''}" onclick="cdPick('${x}')">${x}</button>`).join('');
-    const L = $('cdList'); if (!L) return; const all = (S.cds || []).slice().sort((a, b) => a.d.localeCompare(b.d));
-    L.innerHTML = all.length ? all.map(c => { const n = daysTo(c.d); return `<div class="card row cd-it${n < 0 ? ' past' : ''}"><div class="cd-big"><b>${n < 0 ? '✓' : n === 0 ? 'Hoje' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${c.e || ''} ${esc(c.t)}</b><div class="mut" style="font-size:13px">${dmy(c.d)}${n < 0 ? ' · já passou' : ''}</div></div><button class="hx-x" onclick="cdDel(${c.id})" aria-label="Apagar">✕</button></div>`; }).join('') : '<div class="mut" style="text-align:center;padding:20px">Nenhuma contagem ainda. Cria uma pro próximo encontro!</div>'; }
+  function drawCd() { const e = $('cdE'); if (e) e.innerHTML = EMO.map(x => `<button class="cd-e${x === cdEmo ? ' on' : ''}" onclick="cdPick('${x}')">${x}</button>`).join(''); }
   function cdCard() { const c = nextCd(); if (!c) return ''; const n = daysTo(c.d);
-    return `<div class="hx-card cd" onclick="go('contagem')"><div class="cd-big sm"><b>${n === 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${n === 0 ? 'É hoje!' : 'Faltam ' + n + (n === 1 ? ' dia' : ' dias')}</b><small>${c.e || ''} ${esc(c.t)} · ${dmy(c.d)}</small></div></div>`; }
+    return `<div class="hx-card cd" onclick="go('datas')"><div class="cd-big sm"><b>${n === 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${n === 0 ? 'É hoje!' : 'Faltam ' + n + (n === 1 ? ' dia' : ' dias')}</b><small>${c.e || ''} ${esc(c.t)} · ${dmy(c.d)}</small></div></div>`; }
 
   /* ================= cápsula do tempo ================= */
   scr('capsulas', 'Cápsula do tempo', `<div class="card col" style="gap:10px"><b>Nova cápsula</b><div class="mut" style="font-size:13px">Escreve uma carta (e se quiser uma foto). Só abre na data que você escolher.</div>
@@ -9305,7 +9400,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   window.rtMonth = (y, m) => { rtP = { y, m }; rtI = 0; const n = new Date(); if (y !== n.getFullYear() || m !== n.getMonth()) { S.rmSeen = y + '-' + pad(m + 1); save(); } go('retro'); setTimeout(drawRetro, 30); };
   window.rtClose = () => { clearTimeout(rtT); rtP = null; try { back(); } catch (e) { go('nos'); } };
   window.rvNav = d => { rtI = Math.max(0, Math.min(rtSlides.length - 1, rtI + d)); drawRetro(); };
-  /* fica aberta em dezembro e até 15 de janeiro (aí ainda é a do ano que acabou) */ const anoR = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() ? 0 : 1); }, isDec = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); }; const defPeriod = () => ({ y: anoR(), m: null });
+  /* fica aberta em dezembro e em janeiro inteiro (aí ainda é a do ano que acabou) */ const anoR = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() ? 0 : 1); }, isDec = () => { const d = new Date(); return d.getMonth() === 11 || d.getMonth() === 0; }; window.rvAno = () => isDec() ? anoR() : 0; const defPeriod = () => ({ y: anoR(), m: null });
   const inP = (k, p) => { if (!k) return false; const [y, m] = k.split('-').map(Number); return y === p.y && (p.m == null || m - 1 === p.m); };
   let rtSlides = [];
   function stats(p) { const s = {}, keyOfTs = t => kOf(new Date(t));
@@ -9321,6 +9416,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     s.fotos = Object.entries(S.fotoDia || {}).filter(([k, v]) => inP(k, p) && v.me && v.them).length;
     const G = S.gartic || {}; s.draws = (G.sent || []).filter(g => g.ts && inP(keyOfTs(g.ts), p)).length + (G.inbox || []).filter(g => g.ts && inP(keyOfTs(g.ts), p)).length;
     s.caps = (S.caps || []).filter(c => inP(keyOfTs(c.at), p)).length;
+    { const g = ((S.gym || {}).posts || []).filter(x => inP(x.k, p)); s.gyMe = g.filter(x => x.by === S.me).length; s.gyTh = g.length - s.gyMe; const pt = (S.pote || []).filter(x => x.at > 1 && inP(keyOfTs(x.at), p)), u = S.uid || 'me'; s.ptMe = pt.filter(x => x.by === u).length; s.ptTh = pt.length - s.ptMe; s.enc = (S.enc || []).filter(x => x.at && x.at < Date.now() && inP(keyOfTs(x.at), p)).length; s.metas = (S.metas || []).filter(x => x.k === 'outra' && (x.L || []).reduce((a, l) => a + (+l.v || 0), 0) >= x.g && x.g > 0).length; s.tc = p.m == null && window.tcTotal ? tcTotal() : null; s.mc = p.m == null && window.mcInfo ? mcInfo() : null; }
     s.cds = (S.cds || []).filter(c => inP(c.d, p)).map(c => c.e + ' ' + c.t).slice(0, 3);
     return s; }
   const hm = h => h == null ? '—' : Math.floor(h) + 'h' + pad(Math.round((h % 1) * 60));
@@ -9332,10 +9428,15 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     if (s.muMe || s.muThem) L.push({ bg: 'linear-gradient(160deg,#FF5A8A,#FF9A3D)', h: `<small>corações de saudade no Miss U</small><div class="rt-big">${(s.muMe + s.muThem).toLocaleString('pt-BR')}</div><small>${s.muMe >= s.muThem ? me : th} sentiu mais saudade: ${Math.max(s.muMe, s.muThem)} corações</small>` });
     if (s.moodMe || s.moodThem) L.push({ bg: 'linear-gradient(160deg,#22A35A,#2BB5A4)', h: `<small>o humor que mais apareceu</small><div class="rt-duo mood"><div><span>${s.moodMe ? s.moodMe.m[0] : '—'}</span><b>${s.moodMe ? s.moodMe.m[1] : ''}</b><small>${me}${s.moodMe ? ' · ' + s.moodMe.n + 'x' : ''}</small></div><div><span>${s.moodThem ? s.moodThem.m[0] : '—'}</span><b>${s.moodThem ? s.moodThem.m[1] : ''}</b><small>${th}${s.moodThem ? ' · ' + s.moodThem.n + 'x' : ''}</small></div></div>` });
     if (s.stories.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#2D6BFF)', h: `<small>momentos guardados na Nossa História</small><div class="rt-big">${s.stories.length}</div>${s.photos.length ? `<div class="rt-ph">${s.photos.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}<small>${esc(s.stories[0].t)}${s.stories.length > 1 ? ' e mais ' + (s.stories.length - 1) : ''}</small>` });
+    const duo = (a, b) => `<div class="rt-duo"><div><b>${a}</b><small>${me}</small></div><div><b>${b}</b><small>${th}</small></div></div>`, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+    if (s.mc) L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#7B5BFF)', h: `<small>o match de vocês no Deep Talk</small><div class="rt-big">${s.mc.p}%</div><h2>${esc(s.mc.w)}</h2><small>onde mais combinam: ${esc(s.mc.top)}</small>` });
+    if (s.gyMe || s.gyTh) L.push({ bg: 'linear-gradient(160deg,#FF7A3D,#D42E7E)', h: `<small>no Gym Tchan foram</small><div class="rt-big">${s.gyMe + s.gyTh}</div><h2>treinos</h2>${duo(s.gyMe, s.gyTh)}` });
+    if (s.tc && (s.tc.me || s.tc.them)) L.push({ bg: 'linear-gradient(160deg,#3B1C62,#E6336E)', h: `<small>placar do Tchantarola</small>${duo(s.tc.me, s.tc.them)}<small>${s.tc.me === s.tc.them ? 'Empate técnico' : (s.tc.me > s.tc.them ? me : th) + ' tem o ouvido mais afiado'}</small>` });
+    if (s.ptMe || s.ptTh) L.push({ bg: 'linear-gradient(160deg,#F28AAE,#B98AE0)', h: `<small>elogios no Potinho</small><div class="rt-big">${s.ptMe + s.ptTh}</div>${duo(s.ptMe, s.ptTh)}` });
     const ex = window.mesExtra ? mesExtra(p) : {}; if (ex.farm || ex.pet || ex.duo) L.push({ bg: 'linear-gradient(160deg,#5BB85B,#1F8F84)', h: `<small>na Cozy Farm e com os pets</small><div class="rt-list">${[ex.farm ? '🌾 ' + ex.farm + (ex.farm === 1 ? ' planta colhida' : ' plantas colhidas') : '', ex.pet ? '🦦 ' + ex.pet + (ex.pet === 1 ? ' cuidado com os pets' : ' cuidados com os pets') : '', ex.duo ? '🎂 ' + ex.duo + (ex.duo === 1 ? ' prato feito a dois' : ' pratos feitos a dois') : ''].filter(Boolean).map(x => `<div>${x}</div>`).join('')}</div>` });
     if (p.m != null) { const F = []; Object.entries(S.fotoDia || {}).filter(([k]) => inP(k, p)).sort((a, z) => z[0].localeCompare(a[0])).forEach(([, v]) => [v.me, v.them].forEach(u => { const q = typeof u === 'string' ? u : u && (u.img || u.u || u.src); if (q && F.length < 4) F.push(window.mtSrc ? mtSrc(q) : q); })); if (F.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#7B5BFF)', h: `<small>as fotos do dia de vocês</small><div class="rt-ph">${F.map(u => `<img src="${u}" alt="">`).join('')}</div>` }); }
     if (L.length === 1) L.push({ bg: 'linear-gradient(160deg,#7B2FF7,#FF4D7A)', h: '<h2>Esse mês tá só começando</h2><small>volta mais pro fim pra ver o que vocês viveram</small>' });
-    const extra = [s.fotos ? s.fotos + (s.fotos === 1 ? ' foto do dia juntos' : ' fotos do dia juntos') : '', s.draws ? s.draws + ' desenhos no Desenha e Adivinha' : '', s.caps ? s.caps + (s.caps === 1 ? ' cápsula lacrada' : ' cápsulas lacradas') : ''].filter(Boolean);
+    const extra = [s.fotos ? s.fotos + (s.fotos === 1 ? ' foto do dia juntos' : ' fotos do dia juntos') : '', s.draws ? s.draws + ' desenhos no Desenha e Adivinha' : '', s.caps ? s.caps + (s.caps === 1 ? ' cápsula lacrada' : ' cápsulas lacradas') : '', s.enc ? pl(s.enc, 'encontro surpresa', 'encontros surpresa') : '', s.metas ? pl(s.metas, 'meta batida', 'metas batidas') : ''].filter(Boolean);
     if (extra.length) L.push({ bg: 'linear-gradient(160deg,#B48CFF,#FF8FC7)', h: `<small>e ainda teve</small><div class="rt-list">${extra.map(x => `<div>${x}</div>`).join('')}</div>` });
     L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#FFB547)', h: `<div class="rt-big" style="font-size:64px">💞</div><h2>${p.m == null ? 'Que venha mais um ano' : 'Mês que vem tem mais'}</h2>${s.cds.length ? `<small>vem aí: ${s.cds.map(esc).join(' · ')}</small>` : '<small>obrigado por mais um capítulo</small>'}<div class="rt-btns"><button onclick="event.stopPropagation();${p.m == null ? 'rvOpen()' : 'rtMonth(' + p.y + ',' + p.m + ')'}">Ver de novo</button></div>` });
     return L; }
@@ -9351,7 +9452,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     const T = (id, bg, ic, t, s, fn) => `<button class="tile" id="${id}" style="background:${bg};min-height:110px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="${fn}">${ic}<span style="text-align:left"><b style="font-size:15px;display:block">${t}</b><span style="font-weight:700;opacity:.7">${s}</span></span></button>`;
     const O = (col, d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const oc = O('#7A52D6', '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><path d="M11 10h2v4h-2z"/>'), od = O('#C2502B', MTI.cal), of = O('#1F8F84', '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>'), orr = O('#B07A00', MTI.star);
-    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('contagem')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rvOpen()')); }
+    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('datas')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rvOpen()')); }
 
   /* distância numa pílula fixa embaixo do "Juntos há", em vez de no meio dos pins */
   function distChip() { const map = document.querySelector('#home .map, #home #map, #map'); const a = S.myPos, b = S.themPos; let c = $('mapDist');
@@ -9401,7 +9502,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
       const n = c.children.length; $('hxWrap').style.display = n ? '' : 'none'; const dots = $('hxDots'); if (dots.children.length !== n) dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('') : ''; }
     { const b = $('hxEta'); if (b) b.classList.toggle('on', !!(S.etaMe && S.etaMe.on)); }
     distChip();
-    if (typeof cur !== 'undefined') { if (cur === 'contagem') drawCd(); if (cur === 'capsulas') drawCaps(); if (cur === 'fotodia') drawFoto(); } }
+    if (typeof cur !== 'undefined') { if (cur === 'capsulas') drawCaps(); if (cur === 'fotodia') drawFoto(); } }
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { renderAll(); } catch (e) { window.logErr && logErr('novos', e); } return r; };
   const oGo = window.go; window.go = function (id) { const r = oGo.apply(this, arguments); try { if (id === 'retro' && !rtP && isDec()) { rtP = defPeriod(); rtI = 0; setTimeout(drawRetro, 30); } } catch (e) {} return r; };
   setInterval(() => { try { syncThemFoto(); beatWatch(); etaWatch(); publishEta(false); capsNotify(); if (typeof cur !== 'undefined' && cur === 'home') renderAll(); } catch (e) { window.logErr && logErr('novos', e); } }, 8000);
@@ -9445,11 +9546,11 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
       tx.appendChild(bb); tx.appendChild(sub); t.appendChild(box); t.appendChild(tx); t.classList.add('nu'); t.dataset.nu = 1; }); }
   const css = document.createElement('style'); css.textContent = '#nos .grid2{grid-auto-rows:1fr}#nos .grid2 .tile.nu{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:14px;min-height:78px;text-align:left}#nos .nu-ic{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:rgba(255,255,255,.72);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}#nos .nu-tx{display:flex;flex-direction:column;gap:2px;min-width:0}#nos .nu-tx b{font-size:15px;color:#3A2140}#nos .nu-sub{font-size:12px;font-weight:800;opacity:.8;line-height:1.25;white-space:normal}body.dark #nos .nu-ic{background:rgba(255,255,255,.14)}body.dark #nos .nu-tx b{color:inherit}.mn-h{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:14px 6px 6px;font-family:inherit;color:var(--pri2);font-size:13px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}.mn-h svg{transition:transform .2s;transform:rotate(-90deg)}.mn-h.open svg{transform:none}.mn-box{display:flex;flex-direction:column;gap:10px}.mn-box .card{margin:0}.jg-mb{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:16px;border:2px dashed var(--line);background:transparent;color:var(--pri2);font-weight:900;font-size:15px;font-family:inherit;width:100%}'; document.head.appendChild(css);
   /* ===== Menu em seções (algumas recolhidas) ===== */
-  const SECS = [['casal', 'Você e o casal', ['Meu nome', 'Mudar minha foto', 'Data que começamos', 'Widgets e foto do casal'], true],
+  const SECS = [['casal', 'Você e o casal', ['Meu nome', 'Me trate', 'Mudar minha foto', 'Data que começamos', 'Widgets e foto do casal'], true],
     ['local', 'Localização e privacidade', ['Compartilhar localização', '#locDiag', 'Música que tá tocando', 'Privacidade: o que meu amor vê', 'Permissões e funcionamento'], true],
     ['notif', 'Notificações', ['@notif', '#ngBox'], false],
     ['visual', 'Aparência e sons', ['Tema escuro', 'Tema do ano', 'Ver datas dos temas', 'Sons do app'], false],
-    ['mem', 'Memórias e ajuda', ['#otaThem', 'Exportar nossas memórias', 'Restaurar de um backup', 'Copiar diagnóstico', 'Limpar erros'], false]];
+    ['mem', 'Memórias e ajuda', ['#otaThem', 'Exportar nossas memórias', 'Restaurar de um backup', 'Voltar pra um dia anterior', 'Copiar diagnóstico', 'Limpar erros'], false]];
   window.mnT = k => { S.mnOpen = S.mnOpen || {}; S.mnOpen[k] = !mnIsOpen(k); save(); menuSections(); };
   const mnIsOpen = k => { const d = SECS.find(x => x[0] === k); return S.mnOpen && k in S.mnOpen ? S.mnOpen[k] : d[3]; };
   function menuSections() { const sc = $('perfil'); if (!sc) return; const main = [...sc.querySelectorAll(':scope > .card')].find(c => /Meu nome/.test(c.textContent)); if (!main && !$('mnSec_casal')) return;
@@ -9585,7 +9686,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     r.push(memRow(IC.cam, '#DDF6F3', 'Foto do dia', fs, "go('fotodia')"));
     const caps = S.caps || [], lk = caps.filter(c => daysTo(c.d) > 0).sort((a, b) => a.d.localeCompare(b.d)), rd = caps.filter(c => daysTo(c.d) <= 0 && !(S.capsSeen || {})[c.id] && !(c.byN ? c.byN === S.me : c.by === 'me'));
     r.push(memRow(IC.caps, '#EFE6FF', 'Cápsula do tempo', rd.length ? 'Tem cápsula pra abrir hoje! 💌' : lk.length ? 'Próxima abre em ' + dmy(lk[0].d) + ' · ' + lk.length + (lk.length === 1 ? ' lacrada' : ' lacradas') : 'Escreva uma carta pro futuro', "go('capsulas')"));
-    if (new Date().getMonth() === 11) r.push(memRow(IC.star, '#FFF3D6', 'Retrospectiva de ' + new Date().getFullYear(), 'O ano de vocês em números', 'rvOpen()'));
+    if (window.rvAno && rvAno()) r.push(memRow(IC.star, '#FFF3D6', 'Retrospectiva de ' + rvAno(), 'O ano de vocês em números', 'rvOpen()'));
     return r.join(''); }
   function carinho() { const k = kOf(new Date()), m = (S.missu || {})[k] || {}, me = m.me || 0, th = m.them || 0;
     return `<div class="n2-mu"><button class="n2-mu-l" onclick="go('missu')"><span class="n2-th" style="background:rgba(255,255,255,.75)">${IC.heart}</span><span class="n2-tx"><b>Miss U</b><small>Hoje: você ${me} · ${esc(S.them || 'teu amor')} ${th} ${me + th === 1 ? 'coração' : 'corações'}</small></span></button>
@@ -9616,7 +9717,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     const today = kOf(new Date()), f = (S.fotoDia || {})[today] || {}, fdDot = !!(f.them && !f.me);
     const caps = S.caps || [], cpDot = caps.some(c => daysTo(c.d) <= 0 && !(S.capsSeen || {})[c.id] && !(c.byN ? c.byN === S.me : c.by === 'me'));
     const feedN = (Array.isArray(S.feed) ? S.feed : []).filter(x => x.who === 'them' && x.at > (S.feedSeenAt || 0)).length;
-    const k = kOf(new Date()), mu = (S.missu || {})[k] || {}, pts = (($('ptsHome') && $('ptsHome').textContent) || '').replace(/\s*pts/, '') || '0';
+    const k = kOf(new Date()), mu = (S.missu || {})[k] || {}, rq = (S.reqs || []).filter(r => r.from === 'them' && r.st === 'pendente' || r.from === 'me' && r.st === 'feito').length;
     const sl = (($('sleepLine') && $('sleepLine').textContent) || '').match(/(\d+h\s*\d*m?)/), slp = sl ? 'Teu sono: ' + sl[1] : 'Como vocês dormiram';
     /* card grande, colorido como os de Jogos: ícone, nome e uma informação curta. A última fila sempre fecha certinho */
     const C = { ros: ['--soft', '--pri2'], lil: ['--lilsoft', '--n3lil2'], lar: ['--n3peach', '--n3or2'], azu: ['--n3blue', '--n3blue2'], our: ['--n3gold', '--n3gold2'] };
@@ -9624,25 +9725,25 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     const grade = L => { L = L.filter(Boolean); return `<div class="nd-g r${L.length % 3}">${L.map(card).join('')}</div>`; };
     const quem = nd[0] ? (nd[0].n === 0 ? 'é hoje!' : nd[0].n === 1 ? 'falta 1 dia' : 'faltam ' + nd[0].n + ' dias') : 'marcar';
     const nosL = [['historia', 'ros', 'book', 'Nossa História'], ['datas', 'azu', 'cal', 'Datas', quem], ['fotodia', 'lil', 'cam', 'Foto do dia', '', fdDot], ['potinho', 'lar', 'pote', 'Potinho', window.ptN ? ptN() : '', window.ptDot && ptDot()], ['capsulas', 'azu', 'caps', 'Cápsula do tempo', '', cpDot], ['encontro', 'lil', 'pista', 'Encontro surpresa', '', window.enDot && enDot()], ['metas', 'lar', 'trophy', 'Metas a dois', window.mtSub ? mtSub() : ''], ['match', 'ros', 'hearts', 'Match', window.mcSub ? mcSub() : '']];
-    const diaL = [['pedidos', 'ros', 'check', 'Pedidos', pts + ' pts'], ['listas', 'lar', 'list', 'Listas', (S.lists || []).length + ((S.lists || []).length === 1 ? ' lista' : ' listas')], ['gym', 'azu', 'gym', 'Gym Tchan', '', window.gyDot && gyDot()], ['sono', 'lil', 'moon', 'Sono', sl ? sl[1] : 'ver'], ['ciclo', 'ros', 'drop', 'Ciclo', window.cyWho && cyWho() ? 'da ' + esc(cyWho()) : 'do mês'], ['humor', 'lar', 'smile', 'Humor', 'do dia'], window.mesOpen && ['mesOpen()', 'lil', 'bars', 'Resumo', 'do mês'], new Date().getMonth() === 11 && ['rvOpen()', 'our', 'star', 'Retrô', String(new Date().getFullYear())]];
+    const diaL = [['pedidos', 'ros', 'check', 'Pedidos', rq ? rq + (rq === 1 ? ' te espera' : ' te esperam') : '', rq > 0], ['listas', 'lar', 'list', 'Listas', (S.lists || []).length + ((S.lists || []).length === 1 ? ' lista' : ' listas')], ['gym', 'azu', 'gym', 'Gym Tchan', '', window.gyDot && gyDot()], ['sono', 'lil', 'moon', 'Sono', sl ? sl[1] : 'ver'], ['ciclo', 'ros', 'drop', 'Ciclo', window.cyWho && cyWho() ? 'da ' + esc(cyWho()) : 'do mês'], ['humor', 'lar', 'smile', 'Humor', 'do dia'], window.mesOpen && ['mesOpen()', 'lil', 'bars', 'Resumo', 'do mês'], window.rvAno && rvAno() && ['rvOpen()', 'our', 'star', 'Retrô', String(rvAno())]];
     const dia = $('dia'); if (dia) dia.innerHTML = `<div class="n3-hd"><div class="n3-hi"><h1>Dia a dia</h1><p>A rotina de vocês dois.</p></div></div>${window.hojeHtml ? hojeHtml() : ''}${grade(diaL)}`;
     box.innerHTML = `<div class="n3-hd"><div class="n3-hi"><h1>Oi, ${esc(S.me || 'você')}!</h1><p>Um espaço só de vocês dois.</p></div>
-        <button class="n3-bell" aria-label="Avisos" onclick="mtAvisos()">${SV(P.bell, 19)}${feedN ? '<i></i>' : ''}</button></div>
+        <div class="n3-hb"><button class="n3-bell" aria-label="Buscar no app" onclick="bgOpen()">${SV(MTI.busca, 20)}</button><button class="n3-bell" aria-label="Avisos" onclick="mtAvisos()">${SV(P.bell, 19)}${feedN ? '<i></i>' : ''}</button></div></div>
       <div class="n3-card"><svg aria-hidden="true" class="n3-orb" width="230" height="230" viewBox="0 0 230 230"><ellipse cx="115" cy="115" rx="105" ry="60" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(-20 115 115)"/><ellipse cx="115" cy="115" rx="80" ry="100" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 5"/></svg>
         <div class="n3-cl"><span class="n3-pill">${SV(P.heart, 12, { sw: 2.4 })}${esc((S.me || '').toUpperCase())} + ${esc((S.them || '').toUpperCase())}</span>
           <span class="n3-lab">JUNTOS HÁ</span><div class="n3-big"><b>${days.toLocaleString('pt-BR')}</b><span>${days === 1 ? 'dia' : 'dias'}</span></div>
           ${st && days >= 1 ? `<span class="n3-ymd">${ymd(st)}</span><span class="n3-since">Juntos desde ${st.toLocaleDateString('pt-BR')}</span>` : '<span class="n3-since">Marca a data de início no Menu</span>'}</div>
         <div class="n3-side"><div class="n3-phs">${ph(S.photoMe, 'me', S.me, '#B98AE0')}${ph(S.photoThem, 'th', S.them, '#F28AAE')}<span class="n3-hrt"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#E6336E" stroke="#E6336E" stroke-width="2" stroke-linejoin="round">${P.heart}</svg></span></div>
           <button class="n3-mu" aria-label="Miss U: segura pra mandar saudade, toca pra ver" onpointerdown="n3MuDown(event)" onpointerup="n3MuUp(event)" onpointerleave="n3MuUp()" onpointercancel="n3MuUp()" oncontextmenu="return false">${SV(MTI.hearts, 22, { sw: 2.2 })}<b>Miss U</b></button><small class="n3-mus">${mu.me || mu.them ? 'hoje ' + (mu.me || 0) + ' × ' + (mu.them || 0) : 'segura pra mandar'}</small></div></div>
-      ${window.vzCard ? vzCard() : ''}${window.enCard ? enCard() : ''}
+      ${window.gnCard ? gnCard() : ''}${window.vrCard ? vrCard() : ''}${window.vzCard ? vzCard() : ''}${window.enCard ? enCard() : ''}
       <div class="col" style="gap:12px"><h2 class="n3-h2">Um toque de carinho</h2>
         ${grade(nosL)}</div>${window.haHtml ? haHtml() : ''}</div>`; }
 
   /* contagens dentro da tela de datas (Contagem e Nossas datas viram uma coisa só) */
   function datasCd() { const sc = $('datas'); if (!sc) return; let b = $('dtCdBox');
-    if (!b) { sc.insertAdjacentHTML('beforeend', '<div class="row" style="justify-content:space-between;margin-top:8px"><h2>Contagens</h2><button class="chip" style="border:0;background:var(--card);color:var(--pri2);box-shadow:var(--shadow);padding:8px 12px" onclick="go(\'contagem\')">+ Nova contagem</button></div><div class="col" id="dtCdBox" style="gap:10px"></div>'); b = $('dtCdBox'); }
+    if (!b) { sc.insertAdjacentHTML('beforeend', '<div class="row" style="justify-content:space-between;margin-top:8px"><h2>Contagens</h2><button class="chip" style="border:0;background:var(--card);color:var(--pri2);box-shadow:var(--shadow);padding:8px 12px" onclick="cdForm()">+ Nova contagem</button></div><div class="card col" id="cdFm" hidden style="gap:10px"><input class="field" id="cdT" maxlength="40" placeholder="Ex.: Viagem pra Floripa" aria-label="Nome da contagem"><input class="field" type="date" id="cdD" aria-label="Data"><div class="row" id="cdE" style="gap:6px;flex-wrap:wrap"></div><button class="btn" onclick="cdAdd()">Começar contagem</button></div><div class="col" id="dtCdBox" style="gap:10px"></div>'); b = $('dtCdBox'); }
     const L = (S.cds || []).filter(c => daysTo(c.d) >= -1).sort((a, z) => a.d.localeCompare(z.d));
-    b.innerHTML = L.length ? L.map(c => { const n = daysTo(c.d); return `<div class="card row" style="gap:12px;align-items:center" onclick="go('contagem')"><div class="n2-cdn"><b>${n <= 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${c.e || ''} ${esc(c.t)}</b><div class="mut" style="font-size:13px">${dmy(c.d)}${n === 0 ? ' · é hoje!' : ''}</div></div></div>`; }).join('')
+    b.innerHTML = L.length ? L.map(c => { const n = daysTo(c.d); return `<div class="card row" style="gap:12px;align-items:center"><div class="n2-cdn"><b>${n <= 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${c.e || ''} ${esc(c.t)}</b><div class="mut" style="font-size:13px">${dmy(c.d)}${n === 0 ? ' · é hoje!' : ''}</div></div><button class="hx-x" onclick="cdDel(${c.id})" aria-label="Apagar ${esc(c.t)}">✕</button></div>`; }).join('')
       : '<div class="mut" style="font-size:13px;padding:4px 2px">Contagem pra viagem, próximo encontro ou qualquer evento. Aparece no topo da aba Nós e no widget.</div>'; }
 
   /* tela de widgets: o widget novo + botão de adicionar direto */
@@ -9763,7 +9864,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     try { pm = JSON.parse(Android.locStatus()); } catch (e) {}
     const fmt = L => (L || []).map(x => new Date(x.t).toLocaleString('pt-BR') + ' (x' + x.n + ') ' + x.m).join('\n') || '(nenhum)';
     const txt = ['DIAGNÓSTICO MEU TCHAN · ' + new Date().toLocaleString('pt-BR'),
-      'Eu (' + (S.me || '?') + '): app ' + (I ? I.apkName + ' · web ' + I.web : 'navegador') + ' · tela ' + ((document.querySelector('meta[name="mt-web"]') || {}).content || 'antiga') + (window.__mtLate ? ' (+' + window.__mtLate + ' tardio)' : '') + (window.jgTurn ? ' · cards ok' : ' · cards não') + ' · ' + navigator.userAgent.replace(/.*Android/, 'Android').slice(0, 60),
+      'Eu (' + (S.me || '?') + '): app ' + (I ? I.apkName + ' · web ' + I.web : 'navegador') + ' · tela ' + ((document.querySelector('meta[name="mt-web"]') || {}).content || 'antiga') + (S.gdKB ? ' · nuvem ' + S.gdKB + ' KB' : '') + ((window.mtSync && mtSync() || {}).falta ? ' · FALTA SUBIR' : '') + (window.jgTurn ? ' · cards ok' : ' · cards não') + ' · ' + navigator.userAgent.replace(/.*Android/, 'Android').slice(0, 60),
       'Permissões: ' + JSON.stringify({ loc: pm.fine, bg: pm.bg, gps: pm.gps, bat: !pm.battOpt, err: pm.err || '' }),
       'Música: ' + (window.musDiag ? musDiag() : '—'),
       'Meus erros:\n' + fmt(mine), '', 'Telas ao abrir: ' + ((() => { try { return JSON.parse(localStorage.getItem('mt_boot') || '[]').join(' | '); } catch (e) { return '—'; } })() || '—'),
@@ -9844,14 +9945,6 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* a lista antiga de exemplo some de vez */
   setTimeout(() => { try { draw(); } catch (e) {} }, 1200);
 })();
-
-/* ===== garante os scripts novos mesmo se o celular abrir um index.html antigo ===== */
-(function () {
-  const NOVOS = ['js/jogos/cards-dos-jogos.js'];
-  const go2 = () => NOVOS.forEach(src => { if (document.querySelector('script[src="' + src + '"]')) return; const s = document.createElement('script'); s.src = src; s.onerror = () => { window.logErr && logErr('carregar', src); }; document.body.appendChild(s); window.__mtLate = (window.__mtLate || 0) + 1; });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go2); else go2();
-})();
-
 </script>
 <script>/* ===== Mais avisos: o que ainda não virava aviso pro outro nem aparecia no "O que rolou" ===== */
 (function () {
@@ -9885,7 +9978,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const COR = { desenho: ['#EDE4FF', '#6A3FD0'], pet: ['#E4EBD6', '#4E7A2A'], gacha: ['#F3E6FF', '#8E3FD0'], roleta: ['#FFE3EC', '#D81B60'],
     forca: ['#E3EEFF', '#2D6BD8'], gartic: ['#DDF4E6', '#1E8A4C'], perguntas: ['#FFF0D9', '#B4610E'], adulto: ['#2B1B2E', '#FF6B9A'] };
   /* o que cada jogo rende */
-  const PREMIO = { desenho: '+pts', gartic: '+moedas', forca: '+moedas', roleta: '+pts', gacha: '', pet: '', perguntas: '+pts', adulto: '' };
+  const PREMIO = { desenho: '', gartic: '+moedas', forca: '+moedas', roleta: '', gacha: '', pet: '', adulto: '' };
 
   /* status ao vivo de cada jogo: { t: texto, vez: é a tua vez? } */
   const STATUS = {
@@ -10011,7 +10104,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>', key: MTI.key,
     pen: MTI.pen, out: MTI.out, trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/>', dot: '<circle cx="12" cy="12" r="3.5"/>'
   };
-  const MAP = [[/^música que/i, 'mus'], [/^meu nome/i, 'user'], [/meu perfil/i, 'user'], [/perfil de/i, 'heart'], [/widget/i, 'grid'], [/foto/i, 'cam'], [/data que/i, 'cal'], [/compartilhar loc/i, 'pin'], [/privacidade/i, 'eye'], [/diagn/i, 'clip'], [/limpar erros/i, 'trash'], [/permiss/i, 'shield'],
+  const MAP = [[/^música que/i, 'mus'], [/^meu nome/i, 'user'], [/^me trate/i, 'smile'], [/meu perfil/i, 'user'], [/perfil de/i, 'heart'], [/widget/i, 'grid'], [/foto/i, 'cam'], [/data que/i, 'cal'], [/compartilhar loc/i, 'pin'], [/privacidade/i, 'eye'], [/diagn/i, 'clip'], [/limpar erros/i, 'trash'], [/permiss/i, 'shield'],
     [/avisos calmos/i, 'bell'], [/fixa/i, 'bell'], [/pet/i, 'paw'], [/humor/i, 'smile'], [/chegada|lugares/i, 'flag'], [/bateria/i, 'bat'], [/sono|tema escuro|silêncio|não perturbe/i, 'moon'], [/carinho/i, 'heart'], [/^chat/i, 'chat'],
     [/jogos/i, 'game'], [/coisas do casal|casal/i, 'home'], [/tema/i, 'spark'], [/datas/i, 'cal'], [/som/i, 'sound'], [/exportar/i, 'down'], [/restaurar/i, 'up'], [/código/i, 'key']];
   const icFor = t => { const m = MAP.find(([r]) => r.test(t)); return P[m ? m[1] : 'dot']; };
@@ -11583,6 +11676,179 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const go1 = () => { guarda(); acha().catch(() => {}); }; setTimeout(go1, 9000); setInterval(go1, 6e5);
 })();
 </script>
+<script>/* ===== Virada do ano a dois (web 112) =====
+   - S.vir = { '2027': { <uid>: { t: desejo, at } } }  (nuvem, mesclado). O desejo do ano fica lacrado e abre em 31 de dezembro daquele ano.
+   - couples/<casal>/live/virada = { <uid>: { o: visto às, t: último fogo } }: cada toque na tela solta um fogo no celular do outro. Só ouve com a tela aberta.
+   - Cartão na aba Nós de 28/12 a 2/1; a tela abre sozinha um minuto antes da meia-noite, menos se a pessoa tiver jogando ou escrevendo.
+   Teste: window.__virAgora = () => hora falsa. */
+(function () {
+  const ag = () => (window.__virAgora ? __virAgora() : Date.now()), $ = id => document.getElementById(id), my = () => (window.CLOUD ? S.uid : 'me') || 'me', par = () => (window.CLOUD ? S.puid : 'par') || 'par', nm = s => String(s || '').trim().split(' ')[0];
+  /* ano que chega (ou que acabou de chegar) e quando vira */
+  const ano = () => { const d = new Date(ag()); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }, meia = a => +new Date(a, 0, 1), fase = () => { const d = new Date(ag()), m = d.getMonth(), k = d.getDate(); return m === 11 && k >= 28 ? 'antes' : m === 0 && k <= 2 ? 'depois' : ''; };
+  const V = a => ((S.vir || {})[a]) || {}, meu = a => V(a)[my()], dela = a => V(a)[par()] || Object.entries(V(a)).filter(([k]) => k !== my()).map(x => x[1])[0], abre = a => ag() >= +new Date(a, 11, 31);
+  const back = document.querySelector('#desenho .top'), BB = back && back.firstElementChild ? back.firstElementChild.outerHTML : '';
+  document.querySelector('#nos').insertAdjacentHTML('afterend', `<section class="screen" id="virada"><canvas id="vrC" aria-hidden="true"></canvas><div class="vr-t">${BB}<span id="vrP" hidden></span></div><div class="vr-m"><p id="vrK"></p><div id="vrN" role="timer"></div><p id="vrS"></p></div><div class="vr-b" id="vrB"></div></section>`);
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `body:has(#virada.on) #fx{visibility:hidden}#virada{padding:0;background:#0E0A26;color:#fff;overflow:hidden auto;touch-action:manipulation}#vrC{position:absolute;inset:0;width:100%;height:100%}
+  .vr-t{position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;min-height:44px}#vrP{background:rgba(255,255,255,.14);border-radius:99px;padding:9px 14px;font-weight:800;font-size:13.5px}#vrP[hidden]{display:none}
+  .vr-m{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 18px;pointer-events:none;min-height:190px}.vr-m p{margin:0;font-weight:800;font-size:16px;color:#FFD9E6;text-wrap:balance;max-width:30ch}#vrN{display:flex;gap:10px;margin:14px 0 16px;font-variant-numeric:tabular-nums}#vrN>span{display:flex;flex-direction:column;align-items:center;min-width:62px}#vrN b{font-size:clamp(40px,13.5vw,58px);font-weight:900;line-height:1;letter-spacing:-1.5px}#vrN small{font-size:12.5px;font-weight:800;color:#C9BFEA;margin-top:5px}#vrN.fim b{font-size:clamp(76px,27vw,120px);letter-spacing:-5px;color:#FFD76A;text-shadow:0 0 34px rgba(255,190,80,.5)}#vrN.dez b{font-size:clamp(110px,40vw,180px);letter-spacing:-6px}
+  .vr-b{position:relative;padding:0 16px calc(env(safe-area-inset-bottom) + 20px)}.vr-c{background:rgba(30,20,66,.86);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}.vr-c b{font-size:16.5px}.vr-c small{font-size:13px;font-weight:700;color:#CFC5EE;line-height:1.4}.vr-c textarea{width:100%;box-sizing:border-box;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font:700 16px/1.4 Nunito,sans-serif;padding:12px 14px;resize:none;min-height:82px}.vr-c textarea::placeholder{color:#B9AEDD}.vr-c button{border:0;border-radius:16px;min-height:48px;background:#FFD76A;color:#3A2140;font:900 16px Nunito,sans-serif}.vr-c .ed{background:rgba(255,255,255,.14);color:#fff}.vr-d{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-weight:700;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}.vr-d i{display:block;font-style:normal;font-size:12.5px;font-weight:900;color:#FFD76A;margin-bottom:3px}
+  .vr-card{border:0;width:100%;text-align:left;font-family:inherit;color:#fff;border-radius:26px;padding:16px 18px;background:radial-gradient(circle at 82% 22%,rgba(255,190,90,.55),transparent 34%),radial-gradient(circle at 64% 70%,rgba(240,70,130,.5),transparent 40%),#1B1240;display:flex;align-items:center;gap:14px}.vr-card span{flex:1;min-width:0}.vr-card b{display:block;font-size:17px;font-weight:900}.vr-card small{font-size:13.5px;font-weight:700;color:#E3DAF7}.vr-card em{font-style:normal;font-weight:900;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}` }));
+
+  /* ---------- fogos ---------- */
+  const TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a), COR = ['#FFD76A', '#FF6B9A', '#8FD3FF', '#C79BFF', '#7CF0B4', '#FFB26B']; let P = [], F = [], raf = 0, lt = 0, W = 0, H = 0, x = null, pred = null, auto = 0;
+  const leve = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function solta(px, py, c, cor) { if (F.length > 8) return; F.push({ x: px, y: H, ty: py, c: c || COR[Math.random() * COR.length | 0], h: cor, t: 0, d: R(.55, .8) }); }
+  function estoura(f) { const n = P.length > 700 ? 20 : f.h ? 54 : 46; for (let i = 0; i < n; i++) { const a = i / n * TAU; let vx, vy; if (f.h) { vx = 16 * Math.sin(a) ** 3 * 7; vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 7; } else { const v = R(60, 150); vx = Math.cos(a) * v; vy = Math.sin(a) * v; } P.push({ x: f.x, y: f.y, vx, vy, c: f.c, t: 0, d: f.h ? 1.7 : R(1, 1.7), r: R(1.4, 2.6) }); } }
+  function mede() { const c = $('vrC'); if (!c) return; const r = c.getBoundingClientRect(), z = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; c.width = W * z; c.height = H * z; x = c.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0); let s = 7; const rd = () => (s = s * 16807 % 2147483647) / 2147483647; pred = { e: Array.from({ length: 60 }, () => [rd() * W, rd() * H * .62, rd() * 1.3 + .4, rd() * 6]), p: [] }; for (let q = -6; q < W;) { const w = 24 + rd() * 34, h = 36 + rd() * 96; pred.p.push([q, w, h, Array.from({ length: 14 }, () => rd() > .62)]); q += w + 2; } }
+  function quadro(t) { raf = 0; if (typeof cur === 'undefined' || cur !== 'virada' || document.hidden) return; const dt = Math.min(.05, (t - lt) / 1000 || .016); lt = t; if (!x || !W) mede(); if (W) {
+      const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B0822'); g.addColorStop(.6, '#2A1450'); g.addColorStop(1, '#5E2262'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#fff'; pred.e.forEach(([a, b, r, f]) => { x.globalAlpha = .35 + .35 * Math.sin(t / 900 + f); x.fillRect(a, b, r, r); });
+      F = F.filter(f => { f.t += dt / f.d; const k = 1 - (1 - f.t) ** 2; f.y = H * .86 + (f.ty - H * .86) * Math.min(1, k); x.globalAlpha = .9; x.fillStyle = f.c; x.fillRect(f.x - 1, f.y, 2.4, 9); if (f.t >= 1) { estoura(f); return false; } return true; });
+      P = P.filter(p => { p.t += dt; const q = 1 - p.t / p.d; if (q <= 0) return false; p.vx *= 1 - 1.5 * dt; p.vy = p.vy * (1 - 1.5 * dt) + 42 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = q; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r * (.5 + q * .5), 0, TAU); x.fill(); return true; });
+      x.globalAlpha = 1; x.fillStyle = '#120B2C'; const bs = H; pred.p.forEach(([a, w, h]) => x.fillRect(a, bs - h - 60, w, h + 60)); x.fillStyle = '#FFCF7A'; x.globalAlpha = .5; pred.p.forEach(([a, w, h, L]) => L.forEach((o, i) => { if (o) x.fillRect(a + 6 + (i % 3) * (w - 14) / 3, bs - h - 50 + (i / 3 | 0) * 15, 3.5, 5); })); x.globalAlpha = 1;
+      if (!leve && t > auto && ag() >= meia(ano()) && fase() === 'depois') { auto = t + (ag() - meia(ano()) < 6e5 ? R(350, 900) : R(1800, 4200)); solta(R(W * .12, W * .88), R(H * .1, H * .42), '', Math.random() < .3); } }
+    raf = requestAnimationFrame(quadro); }
+  const anda = () => { if (!raf) { lt = performance.now(); raf = requestAnimationFrame(quadro); } };
+
+  /* ---------- ao vivo ---------- */
+  let un = null, vT = 0, live = {}, prim = true, tT = 0; const pode = () => window.CLOUD && window.CDB && CDB.cid() && CDB.pu(), ref = () => CDB.D('couples', CDB.cid(), 'live', 'virada'), grava = o => { if (pode()) CDB.F.setDoc(ref(), { [CDB.me()]: o }, { merge: true }).catch(() => {}); }, aqui = () => typeof cur !== 'undefined' && cur === 'virada' && !document.hidden;
+  function liga() { if (!aqui()) { if (un) { un(); un = null; live = {}; prim = true; vT = 0; grava({ o: 0 }); } return; } anda(); if (!pode()) return; if (Date.now() - vT > 40000) { vT = Date.now(); grava({ o: vT }); } if (un) return;
+    un = CDB.F.onSnapshot(ref(), s => { const p = ((s.data() || {})[CDB.pu()]) || {}, novo = !prim && p.t && p.t !== live.t; prim = false; live = p; if (novo && aqui()) { solta((p.x || .5) * W, (p.y || .3) * H, '#FF6B9A', true); som(); } pinta(); }, () => { un = null; }); }
+  const som = () => { try { window.SFX && SFX.play('pop'); } catch (e) {} };
+  $('virada').addEventListener('pointerdown', e => { if (e.target.closest('button,textarea,.vr-c')) return; const r = $('vrC').getBoundingClientRect(), a = (e.clientX - r.left) / r.width, b = Math.min(.62, (e.clientY - r.top) / r.height); solta(a * W, b * H, '', Math.random() < .35); som(); const n = Date.now(); if (n - tT > 450) { tT = n; vT = n; grava({ t: n, o: n, x: +a.toFixed(3), y: +b.toFixed(3) }); } });
+
+  /* ---------- tela ---------- */
+  const p2 = n => String(n).padStart(2, '0'); let sig = '', editando = false, antesF = null;
+  window.vrEd = () => { editando = true; sig = ''; pinta(); const t = $('vrT'); if (t) { t.value = (meu(ano()) || {}).t || ''; t.focus(); } };
+  window.vrLacra = () => { const t = ($('vrT').value || '').trim(), a = ano(), nova = !meu(a); if (!t) { toast('Escreve o teu desejo'); return; } S.vir = S.vir || {}; S.vir[a] = Object.assign({}, S.vir[a], { [my()]: { t: t.slice(0, 400), at: Date.now() } }); editando = false; sig = ''; save(); pinta(); render(); toast('Desejo lacrado até 31/12/' + a);
+    if (nova && window.pingEv) pingEv('caps', nm(S.me) + ' lacrou o desejo de ' + a, meu(a) && dela(a) ? 'Os dois lacrados! Abre em 31/12/' + a : 'Falta o teu. Abre só em 31/12/' + a); };
+  function desejo(a) { const m = meu(a), d = dela(a), th = esc(nm(S.them) || 'Teu amor');
+    if (abre(a)) return m || d ? `<div class="vr-c"><b>Os desejos que vocês fizeram pra ${a}</b>${m ? `<div class="vr-d"><i>O teu</i>${esc(m.t)}</div>` : ''}${d ? `<div class="vr-d"><i>De ${th}</i>${esc(d.t)}</div>` : ''}</div>` : '';
+    if (!m || editando) return `<div class="vr-c"><b>Teu desejo pra ${a}</b><textarea id="vrT" maxlength="400" aria-label="Teu desejo pra ${a}" placeholder="Pra gente, pra você, pro ano inteiro…"></textarea><small>${d ? th + ' já lacrou. ' : ''}Um só vê o do outro em 31/12/${a}.</small><button onclick="vrLacra()">Lacrar desejo</button></div>`;
+    return `<div class="vr-c"><b>${d ? 'Os dois desejos tão lacrados' : 'Teu desejo tá lacrado'}</b><small>${d ? 'Abrem juntos em 31/12/' + a + '.' : 'Falta ' + th + ' lacrar também.'}</small>${fase() ? '<button class="ed" onclick="vrEd()">Mudar o meu</button>' : ''}</div>`; }
+  function pinta() { if (typeof cur === 'undefined' || cur !== 'virada') return; const a = ano(), f = meia(a) - ag(), N = $('vrN'), dois = nm(S.me) + ' e ' + nm(S.them), on = !!(live.o && Date.now() - live.o < 75000), pz = $('vrP'); pz.hidden = !on; pz.textContent = '💞 ' + nm(S.them) + ' tá aqui';
+    if (f > 0) { const s = Math.ceil(f / 1000), d = s / 86400 | 0, h = s % 86400 / 3600 | 0, m = s % 3600 / 60 | 0, dez = s <= 10; N.className = dez ? 'dez' : ''; const L = dez ? [[s, '']] : d ? [[d, d === 1 ? 'dia' : 'dias'], [p2(h), 'horas'], [p2(m), 'min'], [p2(s % 60), 's']] : [[p2(h), 'horas'], [p2(m), 'min'], [p2(s % 60), 's']]; N.innerHTML = L.map(([v, t]) => `<span><b>${v}</b>${t ? `<small>${t}</small>` : ''}</span>`).join(''); $('vrK').textContent = 'Pra ' + a + ' faltam'; $('vrS').textContent = on ? 'Cada toque no céu solta um fogo no celular de ' + nm(S.them) : 'Toca no céu pra soltar fogos'; }
+    else { N.className = 'fim'; N.innerHTML = `<span><b>${a}</b></span>`; $('vrK').textContent = 'Feliz ano novo'; $('vrS').textContent = dois + ', que venha mais um ano juntos'; }
+    if (antesF != null && antesF > 0 && f <= 0) { for (let i = 0; i < 7; i++) setTimeout(() => solta(R(W * .1, W * .9), R(H * .08, H * .4), '', i % 2 === 0), i * 160); try { window.SFX && SFX.play('win'); } catch (e) {} if (window.Android && Android.vibrate) try { Android.vibrate(400); } catch (e) {} } antesF = f;
+    const g = JSON.stringify([a, meu(a), dela(a), editando, abre(a), fase()]), t = $('vrT'); if (g !== sig && !(t && document.activeElement === t && !editando)) { const v = t && t.value; sig = g; $('vrB').innerHTML = desejo(a); if (v && $('vrT')) $('vrT').value = v; } }
+
+  /* ---------- cartão na aba Nós, lista das cápsulas ---------- */
+  const falta = () => { const s = Math.max(0, Math.ceil((meia(ano()) - ag()) / 1000)), d = s / 86400 | 0, h = s % 86400 / 3600 | 0, m = s % 3600 / 60 | 0; return d ? d + 'd ' + h + 'h' : h ? h + 'h' + p2(m) : m + ' min'; };
+  window.vrCard = () => { const f = fase(), a = ano(); if (!f || !S.paired) return ''; const m = meu(a), d = dela(a), velho = abre(a - 1) && f === 'antes' && (meu(a - 1) || dela(a - 1));
+    return `<button class="vr-card" onclick="go('virada')"><span><b>${f === 'antes' ? 'Virada pra ' + a : 'Feliz ' + a + ', vocês dois'}</b><small>${velho ? 'Os desejos de ' + (a - 1) + ' abriram! Vem ver' : !m ? (d ? esc(nm(S.them)) + ' já lacrou o desejo. Falta o teu' : 'Lacra teu desejo pro ano novo') : d ? 'Os dois desejos tão lacrados' : 'Falta ' + esc(nm(S.them)) + ' lacrar o desejo'}</small></span>${f === 'antes' ? `<em>${falta()}</em>` : ''}</button>`; };
+  function naCapsula() { const L = $('cpList'); if (!L) return; let b = $('vrCp'); const A = Object.keys(S.vir || {}).filter(a => meu(a) || dela(a)).sort().reverse(); if (!A.length) { if (b) b.remove(); return; } if (!b) { L.insertAdjacentHTML('beforebegin', '<div id="vrCp" class="col" style="gap:10px"></div>'); b = $('vrCp'); }
+    const h = A.map(a => abre(a) ? `<div class="card col" style="gap:8px"><b>Desejos de ${a}</b>${[[meu(a), 'O teu'], [dela(a), 'De ' + esc(nm(S.them))]].filter(x => x[0]).map(([v, t]) => `<div><span class="mut" style="font-size:13px">${t}</span><div style="overflow-wrap:anywhere">${esc(v.t)}</div></div>`).join('')}</div>` : `<div class="card"><b>Desejos de ${a}</b><div class="mut" style="font-size:13px;margin-top:2px">${meu(a) && dela(a) ? 'Os dois lacrados' : meu(a) ? 'O teu tá lacrado' : 'O de ' + esc(nm(S.them)) + ' tá lacrado'}. Abre em 31/12/${a}</div></div>`).join(''); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = oR && oR.apply(this, arguments); try { if (cur === 'capsulas') naCapsula(); if (cur === 'virada') { const tb = $('tabbar'); if (tb) tb.style.display = 'none'; pinta(); } } catch (e) { window.logErr && logErr('virada', e); } return r; };
+  const oG = window.go; window.go = function (id) { const r = oG.apply(this, arguments); if (id === 'virada') { sig = ''; editando = false; antesF = null; x = null; setTimeout(() => { mede(); liga(); pinta(); const tb = $('tabbar'); if (tb) tb.style.display = 'none'; }, 60); } return r; };
+  addEventListener('resize', () => { if (aqui()) mede(); }); document.addEventListener('visibilitychange', liga);
+
+  /* ---------- relógio: contagem, abrir sozinha e lembrete ---------- */
+  const JOGO = ['fazenda', 'lontra', 'pet', 'gacha', 'forcaPlay', 'gdraw', 'gguess', 'tchanJogo', 'dormir', 'virada', 'login', 'pair', 'adulto', 'vd', 'dados', 'posicoes'];
+  setInterval(() => { if (!S || !S.paired) return; liga(); if (cur === 'virada') pinta(); if (!fase()) return; const a = ano(), f = meia(a) - ag(), at = document.activeElement;
+    if (f > 0 && f < 6e4 && S.virAb !== a && !document.hidden && !JOGO.includes(cur) && !(at && /INPUT|TEXTAREA/.test(at.tagName))) { S.virAb = a; save(); go('virada'); }
+    if (f > 0 && f < 3 * 36e5 && S.virNt !== a) { S.virNt = a; save(); try { window.Android && Android.notifySimple && Android.notifySimple('Quase ' + a, meu(a) ? 'Abre o app perto da meia-noite pra virar junto' : 'Dá tempo de lacrar teu desejo pro ano novo'); } catch (e) {} }
+    if (f <= 0 && ag() - meia(a) < 36e5 && S.virFz !== a) { S.virFz = a; save(); if (cur !== 'virada') toast('Feliz ' + a + '!'); try { window.Android && Android.notifySimple && document.hidden && Android.notifySimple('Feliz ' + a, 'Mais um ano de ' + nm(S.me) + ' e ' + nm(S.them)); } catch (e) {} } }, 1000);
+})();
+</script>
+<script>/* ===== Mapa das memórias (web 112): onde aconteceu cada momento da Nossa História =====
+   O momento ganha `lu` = { la, lo, n } (lugar é opcional). Marca em "Onde foi?" na hora de escrever ou editar.
+   Mapa novo só existe enquanto a tela tá aberta (solta a memória ao sair). */
+(function () {
+  const $ = id => document.getElementById(id), back = document.querySelector('#desenho .top'), BB = back && back.firstElementChild ? back.firstElementChild.outerHTML : '';
+  const SV = (d, w) => `<svg aria-hidden="true" width="${w || 20}" height="${w || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, PIN = '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/>';
+  const HS = () => S.stories || [], tem = s => s && s.lu && isFinite(s.lu.la) && isFinite(s.lu.lo), ano = d => (d || '').slice(0, 4), dt = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace('.', '') : '';
+  function mapa(div, c, z) { const m = L.map(div, { zoomControl: false, attributionControl: true, zoomSnap: .5 }).setView(c, z), osm = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    let gl = null; try { const t = document.createElement('canvas'); if (window.maplibregl && L.maplibreGL && window.mtMapStyle && (t.getContext('webgl2') || t.getContext('webgl'))) { const d = document.body.classList.contains('dark'); gl = L.maplibreGL({ style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': d ? '#2a2e47' : '#f3f4f1' } }] }, attribution: '© OpenFreeMap © OpenStreetMap' }).addTo(m); let ok = false; const g = gl.getMaplibreMap(); g.on('error', () => {}); g.on('idle', () => { ok = ok || g.isStyleLoaded(); }); mtMapStyle(d).then(st => { try { g.setStyle(st, { diff: false }); g.once('styledata', () => { ok = true; }); } catch (e) {} }).catch(() => {}); setTimeout(() => { if (!ok && m._mt) { try { m.removeLayer(gl); } catch (e) {} osm(); } }, 9000); } } catch (e) { gl = null; } if (!gl) osm(); m._mt = 1; setTimeout(() => { if (m._mt) m.invalidateSize(); }, 80); return m; }
+  const fecha = m => { if (m) { m._mt = 0; try { m.stop(); m.off(); m.remove(); } catch (e) {} } return null; };
+  const centro = () => { const p = S.myPos || S.themPos; return p && p.lat != null ? [p.lat, p.lng] : [-23.5614, -46.6559]; };
+
+  /* ---------- escolher o lugar ---------- */
+  let lug = null, pk = null, alvo = null, nome = '', nT = 0, busy = false;
+  document.body.insertAdjacentHTML('beforeend', `<div id="mmPk" hidden role="dialog" aria-label="Onde foi?"><div class="mm-top"><div class="mm-q">${SV(window.MTI && MTI.busca || '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 20)}<input id="mmQ" placeholder="Cidade, bairro ou nome do lugar" enterkeyhint="search" autocomplete="off"><button onclick="mmBusca()">Buscar</button></div><div id="mmR"></div><div id="mmC" class="mm-ch"></div></div><div id="mmM"></div><i class="mm-al">${SV(PIN, 46)}</i><div class="mm-pe"><b id="mmN">Arrasta o mapa até o lugar</b><div class="row"><button class="btn sec" onclick="mmFecha()">Cancelar</button><button class="btn" onclick="mmOk()">Foi aqui</button></div></div></div>`);
+  $('mmQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); mmBusca(); } });
+  const curto = a => { a = a || {}; const x = a.tourism || a.leisure || a.amenity || a.shop || a.beach || a.natural || a.suburb || a.neighbourhood || a.road || '', c = a.city || a.town || a.village || a.municipality || a.state || ''; return [x, c].filter((v, i, A) => v && A.indexOf(v) === i).join(', '); };
+  window.mmAbre = id => { alvo = id || null; const s = id && HS().find(x => x.id === id), l = id ? s && s.lu : lug; nome = l ? l.n || '' : ''; $('mmPk').hidden = false; $('mmQ').value = ''; $('mmR').innerHTML = ''; $('mmN').textContent = nome || 'Arrasta o mapa até o lugar';
+    const P = (S.places || []).filter(p => p.lat != null).slice(0, 8); $('mmC').innerHTML = (S.myPos && S.myPos.lat != null ? '<button onclick="mmVai(' + S.myPos.lat + ',' + S.myPos.lng + ',\'\')">Onde eu tô</button>' : '') + P.map((p, i) => `<button onclick="mmLug(${i})">${esc(p.n)}</button>`).join('');
+    pk = fecha(pk); pk = mapa($('mmM'), l ? [l.la, l.lo] : centro(), l ? 16 : 12); pk.on('dragstart', () => { nome = ''; $('mmN').textContent = '…'; }); pk.on('moveend', () => { if (nome) return; clearTimeout(nT); nT = setTimeout(acha, 700); }); };
+  async function acha() { if (!pk || nome) return; const c = pk.getCenter(); try { const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=pt-BR&lat=${c.lat}&lon=${c.lng}`)).json(); if (!pk || nome) return; $('mmN').textContent = curto(j.address) || 'Lugar marcado'; } catch (e) { $('mmN').textContent = 'Lugar marcado'; } }
+  window.mmVai = (la, lo, n) => { nome = n; if (pk) pk.setView([la, lo], 16); $('mmN').textContent = n || '…'; $('mmR').innerHTML = ''; if (!n) { clearTimeout(nT); nT = setTimeout(acha, 300); } };
+  window.mmLug = i => { const p = (S.places || []).filter(p => p.lat != null)[i]; if (p) mmVai(p.lat, p.lng, p.n); };
+  let RS = []; window.mmRes = i => { const r = RS[i]; if (r) mmVai(+r.lat, +r.lon, curto(Object.assign({}, r.address)) || String(r.display_name).split(',').slice(0, 2).join(',')); };
+  window.mmBusca = async () => { const q = $('mmQ').value.trim(); if (q.length < 3 || busy) return; busy = true; $('mmR').innerHTML = '<p>Procurando…</p>'; $('mmQ').blur(); try { RS = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=pt-BR&q=' + encodeURIComponent(q))).json(); $('mmR').innerHTML = RS.length ? RS.map((r, i) => `<button onclick="mmRes(${i})">${esc(String(r.display_name).split(',').slice(0, 3).join(','))}</button>`).join('') : '<p>Não achei. Tenta com a cidade junto</p>'; } catch (e) { $('mmR').innerHTML = '<p>Sem internet pra buscar. Dá pra arrastar o mapa</p>'; } busy = false; };
+  window.mmFecha = () => { $('mmPk').hidden = true; pk = fecha(pk); };
+  window.mmOk = () => { if (!pk) return; const c = pk.getCenter(), t = $('mmN').textContent, l = { la: +c.lat.toFixed(5), lo: +c.lng.toFixed(5), n: nome || (/^(…|Arrasta|Lugar marcado)/.test(t) ? '' : t) }; mmFecha();
+    if (alvo) { const s = HS().find(x => x.id === alvo); if (s) { s.lu = l; save(); render(); toast('Lugar marcado'); if (cur === 'memapa') pinta(true); } } else { lug = l; bot(); } };
+  /* no formulário do momento */
+  window.mmLug0 = () => lug; window.mmPoe = l => { lug = l || null; bot(); };
+  function bot() { let b = $('mmB'); const f = $('hsPh'); if (!b && f) { f.insertAdjacentHTML('beforebegin', '<div id="mmB" class="row" style="gap:8px"></div>'); b = $('mmB'); } if (b) b.innerHTML = `<button class="btn sec" style="display:flex;align-items:center;justify-content:center;gap:8px;min-width:0" onclick="mmAbre()">${SV(PIN)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lug ? esc(lug.n || 'Lugar marcado') : 'Onde foi? (opcional)'}</span></button>${lug ? '<button class="hx-x" style="flex:0 0 44px;height:44px" onclick="mmPoe(null)" aria-label="Tirar o lugar">✕</button>' : ''}`; }
+  window.mmTag = s => tem(s) ? `<button class="mm-tg" onclick="event.stopPropagation();closeModal();mmVer(${s.id})">${SV(PIN, 15)}${esc(s.lu.n || 'Ver no mapa')}</button>` : `<button class="mm-tg v" onclick="event.stopPropagation();closeModal();mmAbre(${s.id})">${SV(PIN, 15)}Marcar onde foi</button>`;
+
+  /* ---------- o mapa ---------- */
+  document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="memapa"><div id="mmG"></div><div class="mm-h">${BB}<h1>Mapa das memórias</h1></div><div id="mmS"></div></section>`);
+  let gm = null, mk = [], foco = null, sig = '';
+  const grupos = () => { const G = []; HS().filter(tem).sort((a, b) => (a.d || '').localeCompare(b.d || '')).forEach(s => { const g = G.find(g => Math.hypot(g.la - s.lu.la, (g.lo - s.lu.lo) * .9) < .0009); g ? g.L.push(s) : G.push({ la: s.lu.la, lo: s.lu.lo, L: [s] }); }); return G; };
+  function pinta(ajusta) { if (!gm) return; const G = grupos(), sem = HS().filter(s => !tem(s)), q = JSON.stringify([G.map(g => [g.la, g.lo, g.L.map(s => [s.id, s.t, (s.ph || [])[0]])]), sem.length]); if (q === sig && !ajusta) return; sig = q; mk.forEach(m => gm.removeLayer(m)); mk = G.map(g => { const f = g.L.map(s => (s.ph || [])[0]).filter(Boolean).pop(); return L.marker([g.la, g.lo], { title: g.L[0].t, icon: L.divIcon({ className: '', iconSize: [58, 66], iconAnchor: [29, 64], html: `<span class="mm-p">${f ? `<img src="${esc(f)}" alt="">` : SV('<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>', 26)}${g.L.length > 1 ? `<b>${g.L.length}</b>` : ''}</span>` }) }).addTo(gm).on('click', () => { foco = g.L[g.L.length - 1].id; faixa(); gm.panTo([g.la, g.lo]); }); });
+    if (G.length > 1) mk.push(L.polyline(G.map(g => [g.la, g.lo]), { color: '#E6336E', weight: 2.5, opacity: .45, dashArray: '2 8', interactive: false }).addTo(gm)); if (ajusta && G.length) { const s = foco && HS().find(x => x.id === foco && tem(x)); if (s) gm.setView([s.lu.la, s.lu.lo], 15); else gm.fitBounds(L.latLngBounds(G.map(g => [g.la, g.lo])), { paddingTopLeft: [40, 120], paddingBottomRight: [40, 230], maxZoom: 15 }); } faixa(); }
+  function faixa() { const C = HS().filter(tem).sort((a, b) => (a.d || '').localeCompare(b.d || '')), sem = HS().filter(s => !tem(s)), B = $('mmS'); B.innerHTML = C.length ? `<div class="mm-f">${C.map(s => `<button data-i="${s.id}" class="${s.id === foco ? 'on' : ''}" onclick="mmCard(${s.id})">${(s.ph || [])[0] ? `<img src="${esc(s.ph[0])}" alt="">` : `<i>${SV(PIN, 24)}</i>`}<span><small>${dt(s.d)}</small><b>${esc(s.t)}</b><small>${esc(s.lu.n || '')}</small></span></button>`).join('')}</div>${sem.length ? `<button class="mm-sm" onclick="mmSem()">${sem.length === 1 ? '1 momento ainda sem lugar' : sem.length + ' momentos ainda sem lugar'}</button>` : ''}` : `<div class="card col mm-v"><b>${HS().length ? 'Marquem onde os momentos aconteceram' : 'Escrevam o primeiro momento de vocês'}</b><span class="mut" style="font-size:14px">${HS().length ? 'Cada um vira um pino com a foto, na ordem em que vocês viveram.' : 'Depois é só marcar onde foi, e ele aparece aqui.'}</span><button class="btn" onclick="${HS().length ? 'mmSem()' : 'hsNew()'}">${HS().length ? 'Escolher um momento' : 'Escrever um momento'}</button></div>`;
+    const o = B.querySelector('.on'); if (o) o.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+  window.mmCard = id => { const s = HS().find(x => x.id === id); if (!s) return; if (foco === id) return hsOpen(id); foco = id; faixa(); if (gm) gm.setView([s.lu.la, s.lu.lo], Math.max(gm.getZoom(), 14)); };
+  window.mmVer = id => { foco = id || null; if (cur === 'memapa') pinta(true); else go('memapa'); };
+  document.body.insertAdjacentHTML('beforeend', '<div class="modal" id="mMm" onclick="if(event.target===this)closeModal()"><div class="box col" style="max-height:80vh;overflow:auto"></div></div>');
+  window.mmSem = () => { const L = HS().filter(s => !tem(s)).sort((a, b) => (b.d || '').localeCompare(a.d || '')); $('mMm').querySelector('.box').innerHTML = `<h2>Onde foi?</h2>${L.map(s => `<button class="mm-l" onclick="closeModal();mmAbre(${s.id})"><b>${esc(s.t)}</b><small>${dt(s.d)}</small></button>`).join('')}`; openModal('mMm'); };
+  const oG = window.go; window.go = function (id) { if (id === 'historiaNova') bot(); return oG.apply(this, arguments); };
+  function vigia() { const on = cur === 'memapa' && !document.hidden; if (cur === 'memapa' && !gm) { sig = ''; gm = mapa($('mmG'), centro(), 11); setTimeout(() => pinta(true), 120); } else if (cur !== 'memapa' && gm) { gm = fecha(gm); mk = []; foco = null; } if (on) pinta(); if (!$('mmPk').hidden && cur === 'login') mmFecha(); }
+  const oR = window.renderExtra2; window.renderExtra2 = function () { const r = oR && oR.apply(this, arguments); try { vigia(); if (cur === 'historia') { const L = $('hsList'); if (L && !$('mmIr')) L.insertAdjacentHTML('beforebegin', `<button class="btn sec" id="mmIr" style="display:flex;align-items:center;justify-content:center;gap:8px" onclick="mmVer()">${SV(PIN)}Ver no mapa</button>`); } } catch (e) { window.logErr && logErr('memapa', e); } return r; };
+  const oB = window.androidBack; window.androidBack = function () { if (!$('mmPk').hidden) { mmFecha(); return true; } return oB ? oB.apply(this, arguments) : false; };
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#mmPk{position:fixed;inset:0;z-index:320;background:var(--bg);display:flex;flex-direction:column}#mmPk[hidden]{display:none}#mmM{position:absolute;inset:0;z-index:0}.mm-top{position:relative;z-index:2;padding:calc(env(safe-area-inset-top) + 14px) 14px 0;display:flex;flex-direction:column;gap:8px}.mm-q{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--fg);border-radius:18px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px rgba(80,20,60,.18)}.mm-q input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:700 16px Nunito,sans-serif;height:40px}.mm-q button{border:0;border-radius:13px;background:var(--pri);color:#fff;font:900 14px Nunito,sans-serif;height:40px;padding:0 14px}
+  #mmR{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(80,20,60,.18)}#mmR:empty{display:none}#mmR button,.mm-l{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left;font:700 14.5px/1.35 Nunito,sans-serif;padding:12px 14px}#mmR p{margin:0;padding:12px 14px;font-weight:700;color:var(--mut)}.mm-l b{display:block;font-size:15.5px}.mm-l small{color:var(--mut)}.mm-ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.mm-ch button{flex:none;border:0;border-radius:99px;background:var(--card);color:var(--pri2);font:800 13.5px Nunito,sans-serif;padding:11px 14px;box-shadow:0 3px 10px rgba(80,20,60,.16)}
+  .mm-al{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-94%);color:#E6336E;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(60,10,40,.3))}.mm-al svg{display:block;fill:#fff}.mm-pe{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:2;background:var(--card);color:var(--fg);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 28px rgba(80,20,60,.22)}.mm-pe b{font-size:16px;text-align:center;overflow-wrap:anywhere}
+  #memapa{padding:0;overflow:hidden}#mmG .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 74px)}#mmG{position:absolute;inset:0;z-index:0}.mm-h{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 18px 0;pointer-events:none}.mm-h>*{pointer-events:auto}.mm-h h1{margin:0;font-size:17px;background:var(--card);border-radius:99px;padding:11px 16px;box-shadow:0 4px 14px rgba(80,20,60,.15)}#mmS{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:2;display:flex;flex-direction:column;gap:8px}.mm-f{display:flex;gap:10px;overflow-x:auto;padding:6px 18px;scrollbar-width:none;scroll-snap-type:x proximity}.mm-f button{flex:0 0 236px;scroll-snap-align:center;display:flex;gap:10px;align-items:center;text-align:left;border:2px solid transparent;background:var(--card);color:var(--fg);border-radius:20px;padding:9px;font-family:inherit;box-shadow:0 5px 16px rgba(80,20,60,.16)}.mm-f .on{border-color:var(--pri)}.mm-f img,.mm-f i{width:62px;height:62px;border-radius:14px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--soft);color:var(--pri2)}.mm-f span{min-width:0;display:flex;flex-direction:column;gap:1px}.mm-f b{font-size:15px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mm-f small{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mm-sm{align-self:center;border:0;border-radius:99px;background:var(--card);color:var(--pri2);font:800 13.5px Nunito,sans-serif;padding:11px 16px;box-shadow:0 4px 14px rgba(80,20,60,.16)}.mm-v{margin:0 18px;text-align:center}
+  .mm-p{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #fff;color:#E6336E;box-shadow:0 5px 14px rgba(80,20,60,.32);position:relative}.mm-p:after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px;z-index:-1}.mm-p img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mm-p b{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:#E6336E;color:#fff;font:900 12.5px/22px Nunito,sans-serif;text-align:center}.mm-tg{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:99px;background:var(--soft);color:var(--pri2);font:800 13px Nunito,sans-serif;padding:8px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm-tg.v{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}` }));
+})();
+</script>
+<script>/* ===== Busca geral (web 112): acha qualquer coisa do app =====
+   Telas, conversa, Nossa História, datas, listas, pedidos, bilhetes já abertos, Deep Talk, cápsulas, lugares, metas e surpresas.
+   Nada lacrado aparece: bilhete fechado, cápsula do par, surpresa planejada pelo par e resposta que eu ainda não respondi ficam de fora. */
+(function () {
+  const $ = id => document.getElementById(id), back = document.querySelector('#desenho .top'), BB = back && back.firstElementChild ? back.firstElementChild.outerHTML : '';
+  const SV = (d, w) => `<svg aria-hidden="true" width="${w || 20}" height="${w || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, I = k => (window.MTI || {})[k] || '<circle cx="12" cy="12" r="8"/>';
+  const nz = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), A = v => Array.isArray(v) ? v : [], dt = d => { const x = typeof d === 'number' ? new Date(d) : new Date(d + 'T12:00'); return isNaN(x) ? '' : x.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace('.', ''); };
+  const TEL = [['Mapa', 'localização onde tá', 'pin', "tabTo('home')"], ['Nós', 'dias juntos miss u', 'hearts', "tabTo('nos')"], ['Nossa História', 'momentos memórias', 'book', "go('historia')"], ['Mapa das memórias', 'lugares onde foi', 'pin', 'mmVer()'], ['Datas e contagens', 'aniversário contagem regressiva', 'cal', "go('datas')"], ['Foto do dia', '', 'cam', "go('fotodia')"], ['Álbum', 'fotos imagens', 'cam', "go('album')"], ['Potinho de elogios', 'bilhetes', 'pote', "go('potinho')"], ['Cápsula do tempo', 'carta futuro', 'caps', "go('capsulas')"], ['Encontro surpresa', 'date', 'pista', "go('encontro')"], ['Metas a dois', 'objetivo', 'trophy', "go('metas')"], ['Match', 'combina', 'hearts', "go('match')"], ['Miss U', 'saudade', 'hearts', "go('missu')"], ['Missões', 'fichas tarefas', 'check', "go('missoesdia')"], ['Pedidos', 'favor moedas', 'check', "go('pedidos')"], ['Listas', 'mercado filmes compras', 'list', "go('listas')"], ['Gym Tchan', 'academia treino', 'gym', "go('gym')"], ['Sono', 'dormir noite', 'moon', "go('sono')"], ['Ciclo', 'menstruação tpm calendário', 'drop', "go('ciclo')"], ['Humor', 'como tá sentindo', 'smile', "go('humor')"], ['Deep Talk', 'perguntas conversa papo', 'talk', "go('deep')"], ['Desenhar juntos', 'adivinha quadro gartic', 'gartic', "go('gartic')"], ['Jogo da forca', 'palavra', 'forca', "go('forca')"], ['Roleta do date', 'sortear programa', 'roleta', "go('roleta')"], ['Gatchan', 'fichas cosméticos bordas banner', 'gacha', "go('gacha')"], ['Tchamagotchi', 'pet bichinho', 'tama', "go('pet')"], ['Lontrinha', 'lontra pet', 'lontra', "go('lontra')"], ['Cozy Farm', 'fazenda plantar casa', 'sitio', "go('fazenda')"], ['Tchantarola', 'música adivinhar', 'tchan', "go('tchan')"], ['Chat', 'mensagem conversa', 'chat', "tabTo('chat')"], ['Avisos', 'notificação o que rolou', 'bell', 'mtAvisos()'], ['Widgets', 'tela inicial', 'bars', "go('widgets')"], ['Lugares no mapa', 'casa trabalho', 'pin', "go('lugares')"], ['Privacidade', 'esconder localização bateria', 'eye', "go('priv')"], ['Permissões', 'funcionamento', 'check', "go('perms')"], ['Menu', 'configurações nome foto tema som', 'user', "tabTo('perfil')"]];
+  const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  let R = [], tm = 0;
+  function acha(q) { const G = [], my = (window.CLOUD ? S.uid : 'me') || 'me', eu = S.me || 'Você', ela = S.them || 'Teu amor', bate = (...t) => { const s = nz(t.join(' ')); return q.split(/\s+/).every(p => s.includes(p)); }, poe = (n, L) => { if (L.length) G.push([n, L]); };
+    poe('Telas', TEL.filter(t => bate(t[0], t[1])).map(t => ({ i: t[2], t: t[0], f: t[3] })).slice(0, 6));
+    poe('Nossa História', A(S.stories).filter(s => bate(s.t, s.x, (s.lu || {}).n || '')).sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(s => ({ i: 'book', t: s.t, x: s.x, d: dt(s.d), f: () => { go('historia'); hsOpen(s.id); } })));
+    poe('Conversa', A(S.msgs).filter(m => m.t && !m.aud && bate(m.t)).slice(-40).reverse().map(m => ({ i: 'chat', t: m.t, d: (m.me ? eu : ela) + (m.at ? ' · ' + dt(m.at) : ''), f: () => { cbOpen(); $('cbQ').value = $('bgQ').value; cbGo(); } })));
+    poe('Datas e contagens', A(S.dates).filter(x => bate(x.n)).map(x => ({ i: 'cal', t: x.n, d: dt(x.d), f: "go('datas')" })).concat(A(S.cds).filter(x => bate(x.t)).map(x => ({ i: 'cal', t: x.t, d: dt(x.d), f: "go('datas')" }))));
+    poe('Listas', [].concat(...A(S.lists).map((l, i) => A(l.items).filter(x => bate(x.t)).map(x => ({ i: 'list', t: x.t, d: l.name + (x.d ? ' · feito' : ''), f: () => { S.curList = i; go('listas'); } })).concat(bate(l.name) ? [{ i: 'list', t: l.name, d: 'Lista', f: () => { S.curList = i; go('listas'); } }] : []))));
+    poe('Pedidos', A(S.reqs).filter(x => bate(x.txt)).reverse().map(x => ({ i: 'check', t: x.txt, d: (x.from === 'me' ? 'Você pediu' : ela + ' pediu') + (x.st === 'ok' ? ' · feito' : ''), f: "go('pedidos')" })));
+    poe('Potinho', A(S.pote).filter(x => x.t && (x.by === my || x.op || (S.poteV || {})[x.id]) && bate(x.t, x.re || '')).sort((a, b) => b.at - a.at).map(x => ({ i: 'pote', t: x.t, d: (x.by === my ? 'Teu' : 'De ' + ela) + (x.at > 1e6 ? ' · ' + dt(x.at) : ''), f: () => { go('potinho'); x.by === my ? ptMeu(x.id) : ptShow(x.id); } })));
+    { const L = []; Object.keys(S.dtMine || {}).sort().reverse().forEach(k => Object.entries(S.dtMine[k] || {}).forEach(([id, v]) => { if (!v || v.skip) return; const Q = (window.DEEP && DEEP.ALL || {})[id]; if (!Q) return; const op = (w, z) => !z || z.skip ? '' : z.t != null ? z.t : z.d ? '' : A(Q.o)[z.o] || '', a = op('me', v), h = (S.themDt || {})[k], b = h && h[id] ? op('them', h[id]) : ''; const p = String(Q.t || '').replace(/\{B\}/g, ela).replace(/\{A\}/g, eu); if (L.length < 60 && bate(p, Q.k === 've' || Q.k === 'quem' ? '' : a, Q.k === 've' || Q.k === 'quem' ? '' : b)) L.push({ i: 'talk', t: p, x: Q.k === 've' || Q.k === 'quem' ? '' : [a && eu + ': ' + a, b && ela + ': ' + b].filter(Boolean).join('\n'), d: dt(k), f: () => abreDt(k, id) }); })); poe('Deep Talk', L); }
+    poe('Cápsulas', A(S.caps).filter(c => ((c.byN ? c.byN === S.me : c.by === 'me') || c.d <= hoje()) && bate(c.t)).map(c => ({ i: 'caps', t: c.t, d: (c.byN || '') + ' · ' + dt(c.d), f: () => { go('capsulas'); cpOpen(c.id); } })));
+    poe('Humor e recados', Object.entries(S.moodLog || {}).sort((a, b) => b[0].localeCompare(a[0])).flatMap(([k, v]) => [['me', eu], ['them', ela]].filter(([w]) => v && v[w + 'Note'] && bate(v[w + 'Note'])).map(([w, n]) => ({ i: 'smile', t: v[w + 'Note'], d: n + ' · ' + dt(k), f: () => { go('humor'); window.hmPick && hmPick(k); } }))));
+    poe('Lugares', A(S.places).filter(p => bate(p.n)).map(p => ({ i: 'pin', t: p.n, f: "go('lugares')" })));
+    poe('Metas', A(S.metas).filter(m => m.k === 'outra' && bate(m.t)).map(m => ({ i: 'trophy', t: m.t, f: "go('metas')" })));
+    poe('Encontros', A(S.enc).filter(e => (e.by === my || e.at < Date.now()) && bate(e.t, e.o || '')).map(e => ({ i: 'pista', t: e.t, d: dt(e.d), f: "go('encontro')" })));
+    return G; }
+  function abreDt(k, id) { go('deep'); try { const h = DEEP.now(), d = new Date(k + 'T12:00'), off = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate(), 12) - d) / 864e5), i = DEEP.dayTalks(d).findIndex(t => t.qs.some(q => q.id === id)); if (i >= 0) dtOpen(i, off); } catch (e) {} }
+  const hi = (t, q) => { t = String(t || '').replace(/\s*\n\s*/g, '\n'); const p = q.split(/\s+/)[0], a = nz(t), i = a.length === t.length ? a.indexOf(p) : -1; if (i < 0) return esc(t.slice(0, 130)); const s = Math.max(0, i - 40); return (s ? '…' : '') + esc(t.slice(s, i)) + '<mark>' + esc(t.slice(i, i + p.length)) + '</mark>' + esc(t.slice(i + p.length, i + p.length + 90)); };
+  const linha = (r, q) => { R.push(r); return `<button onclick="bgVai(${R.length - 1})"><i>${SV(I(r.i), 21)}</i><span><b>${hi(r.t, q)}</b>${r.x ? `<em>${hi(r.x, q)}</em>` : ''}${r.d ? `<small>${esc(r.d)}</small>` : ''}</span></button>`; };
+  const abre = {}; window.bgMais = k => { abre[k] = 1; busca(); };
+  function busca() { const b = $('bgL'); if (!b) return; const v = $('bgQ').value.trim(), q = nz(v); R = []; if (q.length < 2) { b.innerHTML = '<div class="bg-z"><b>O que você quer achar?</b><span>Uma mensagem, um momento, um item da lista, um bilhete, uma tela do app…</span></div>'; return; }
+    const G = acha(q); b.innerHTML = G.length ? G.map(([n, L]) => { const m = abre[n] ? 40 : 4; return `<h2>${n}</h2><div class="bg-c">${L.slice(0, m).map(r => linha(r, q)).join('')}${L.length > m ? `<button class="bg-m" onclick="bgMais('${n}')">Ver mais ${Math.min(L.length, 40) - m}</button>` : ''}</div>`; }).join('') + `<button class="bg-ch" onclick="bgChat()">Procurar “${esc(v)}” em todas as mensagens antigas</button>` : `<div class="bg-z"><b>Nada com “${esc(v)}”</b><span>Tenta uma palavra só ou outro jeito de escrever.</span><button class="bg-ch" onclick="bgChat()">Procurar nas mensagens antigas</button></div>`; }
+  window.bgVai = i => { const f = R[i] && R[i].f; if (typeof f === 'function') f(); else if (f) (0, eval)(f); };
+  window.bgChat = () => { const v = $('bgQ').value; cbOpen(); $('cbQ').value = v; cbGo(); };
+  window.bgGo = () => { clearTimeout(tm); tm = setTimeout(() => { Object.keys(abre).forEach(k => delete abre[k]); busca(); }, 140); };
+  window.bgOpen = () => { go('busca'); $('bgQ').value = ''; busca(); setTimeout(() => $('bgQ').focus(), 80); };
+  document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="busca" style="gap:12px"><div class="top" style="margin:0">${BB}<h1>Buscar</h1></div><div class="cb-f">${SV(I('busca'), 22)}<input id="bgQ" placeholder="Busca em tudo" autocomplete="off" enterkeyhint="search" oninput="bgGo()"></div><div id="bgL"></div></section>`);
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `#bgL h2{font-size:15px;margin:16px 2px 8px}#bgL h2:first-child{margin-top:4px}.bg-c{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 4px 14px rgba(120,40,80,.08)}.bg-c>button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font-family:inherit;padding:12px 14px}.bg-c>button:last-child{border-bottom:0}.bg-c i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--pri2);display:grid;place-items:center}.bg-c span{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;justify-content:center;min-height:38px}.bg-c b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bg-c em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.4;color:var(--fg);opacity:.8;white-space:pre-line;overflow-wrap:anywhere}.bg-c small{font-size:12.5px;font-weight:700;color:var(--mut)}#bgL mark{background:#FFE08A;color:#3A2140;border-radius:4px;padding:0 1px}.bg-c .bg-m{justify-content:center;color:var(--pri2);font-weight:900;font-size:14px}.bg-ch{border:0;border-radius:18px;background:var(--soft);color:var(--pri2);font:800 14px/1.35 Nunito,sans-serif;padding:14px;width:100%;margin-top:16px}.bg-z{text-align:center;padding:44px 12px;display:flex;flex-direction:column;gap:6px;align-items:center}.bg-z b{font-size:18px}.bg-z span{color:var(--mut);font-weight:700;font-size:14.5px;line-height:1.45;max-width:32ch}.n3-hb{display:flex;gap:10px}` }));
+  /* telas que saíram na web 112: aviso antigo ainda pode apontar pra elas */
+  const oG = window.go; window.go = function (id) { return oG.call(this, { contagem: 'datas', perguntas: 'deep' }[id] || id); };
+  /* também no topo do Menu */
+  const h = document.querySelector('#perfil h1'); if (h && !$('bgMn')) { h.insertAdjacentHTML('afterend', `<button id="bgMn" class="cb-f" style="border:0;width:100%;text-align:left;color:var(--mut);font:700 16px Nunito,sans-serif;cursor:pointer" onclick="bgOpen()">${SV(I('busca'), 22)}<span>Buscar no app</span></button>`); }
+})();
+</script>
 <script>/* ===== Reações nas fotos: chat, Foto do dia, Nossa História, Gym Tchan, Álbum, Há 1 ano e cápsulas =====
    S.fotoRx[chave] = { uid: { e: emoji, at } }  (vai pra nuvem, mesclado; cada um só mexe na sua)
    A chave é a própria foto, então a reação aparece em todo lugar que ela aparece. Foto de perfil, pins e desenhos ficam de fora. */
@@ -11682,7 +11948,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     t(() => { const m = (S.missu || {})[k] || {}; return m.them >= 3 ? o + ' tá com saudade: ' + m.them + ' Miss U hoje' : m.me >= 3 ? 'Você tá com saudade, né?' : ''; });
     t(() => { const n = window.tcHoje && tcHoje(); return n && typeof n === 'string' ? '' : S.tch && S.tch.d ? 'Já ouviu a música do Tchantarola hoje?' : ''; });
     t(() => { const q = ((S.qd || {})[k] || {}), a = Object.keys(q.me || {}).length, b = Object.keys(q.them || {}).length; return b > a ? o + ' já respondeu a pergunta do dia' : ''; });
-    t(() => { const M = (window.MOODS || [])[S.themMood], ml = ((S.moodLog || {})[k] || {}); return M && ml.them != null ? o + ' tá ' + String(M[1]).toLowerCase() + ' hoje' : ''; });
+    t(() => { const M = (window.MOODS || [])[S.themMood], ml = ((S.moodLog || {})[k] || {}); return M && ml.them != null ? (window.mtG || (x => x))(o + ' tá ' + String(M[1]).toLowerCase() + ' hoje', { me: 'par' }) : ''; });
     t(() => { const now = new Date(); now.setHours(0, 0, 0, 0); let best = null; (S.dates || []).forEach(d => { const x = new Date(d.d + 'T00:00'); if (d.r) { x.setFullYear(now.getFullYear()); if (x < now) x.setFullYear(now.getFullYear() + 1); } const n = Math.round((x - now) / 864e5); if (n >= 0 && n <= 30 && (!best || n < best.n)) best = { n, t: d.n }; }); return best ? (best.n === 0 ? 'Hoje é ' + best.t + '!' : best.n === 1 ? 'Amanhã é ' + best.t + '!' : 'Faltam ' + best.n + ' dias pra ' + best.t) : ''; });
     t(() => { const n = Math.floor((new Date(k + 'T12:00') - new Date(S.start + 'T12:00')) / 864e5); return n > 0 ? [n + ' dias juntos. Eu amo vocês dois'] : ''; });
     t(() => WX && WX.temp != null ? (WX.rain ? 'Chovendo aí? Bora ver filme' : WX.temp >= 30 ? Math.round(WX.temp) + ' graus?! Quero sorvete' : WX.temp <= 15 ? 'Que frio! Me cobre' : '') : '');
@@ -11856,7 +12122,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   /* ---------- tela ---------- */
   const W = [['casal', 'Painel do casal', 'Fotos, dias juntos, match, status e atalhos', 4], ['lontra', 'Lontrinha', 'Ela se mexe. Petisco e carinho sem abrir o app', 4], ['status', 'Status do amor', 'Onde tá, bateria, humor e carinho num toque', 4], ['pote', 'Potinho de elogios', 'O último que você abriu ou o que você escolher no Potinho', 4], ['meta', 'Meta a dois', 'Quanto falta pra meta de vocês', 4], ['pet', 'Tchamagotchi', 'Teu bichinho e como ele tá', 2], ['match', 'Match', 'A média de vocês', 2], ['data', 'Próxima data', 'Quantos dias faltam', 2], ['sitio', 'Cozy Farm', 'Quantas plantas tão prontas', 2], ['days', 'Dias juntos', 'Com a foto do casal, se tiver', 2], ['miss', 'Miss U', 'Um toque manda saudade', 2], ['draw', 'Desenho do casal', 'O último desenho de vocês', 2]];
   function draw() { const sc = $('widgets'); if (!sc) return; let b = $('wgB'); if (!b) { [...sc.children].forEach((e, i) => { if (i) e.style.display = 'none'; }); const f = sc.querySelector('label input[type=file]'); sc.insertAdjacentHTML('beforeend', '<div id="wgB" class="col" style="gap:14px"></div>'); b = $('wgB'); const c = f && f.closest('label'); if (c) { c.style.display = 'flex'; sc.appendChild(c); } }
-    const dk = S.wgV !== 'claro'; b.innerHTML = `${A && !NEW ? '<div class="wg-av">Os widgets novos chegam no app 1.2. Instala o APK novo pra usar.</div>' : ''}<div class="wg-o"><b>Vidro</b><div><button class="${dk ? 'on' : ''}" onclick="wgSet('wgV','escuro')">Escuro</button><button class="${dk ? '' : 'on'}" onclick="wgSet('wgV','claro')">Claro</button></div><b>Transparência</b><div>${[[42, 'Mais'], [62, 'Média'], [82, 'Menos']].map(([v, t]) => `<button class="${(S.wgA || 62) === v ? 'on' : ''}" onclick="wgSet('wgA',${v})">${t}</button>`).join('')}</div></div>
+    const dk = S.wgV !== 'claro'; b.innerHTML = `${A && !NEW ? '<div class="wg-av">Os widgets novos chegam no app 1.2. Instala o APK novo pra usar.</div>' : ''}<div class="wg-o"><b>Vidro</b><div><button class="${dk ? 'on' : ''}" onclick="wgSet('wgV','escuro')">Escuro</button><button class="${dk ? '' : 'on'}" onclick="wgSet('wgV','claro')">Claro</button></div><b>Transparência</b><div>${[[42, 'Mais'], [62, 'Média'], [82, 'Menos']].map(([v, t]) => `<button class="${(S.wgA || 62) === v ? 'on' : ''}" onclick="wgSet('wgA',${v})">${t}</button>`).join('')}</div></div><div class="mut" style="font-size:13px;line-height:1.4;margin:-4px 4px 0">As imagens são exemplos. Na tela inicial, o widget mostra os dados de vocês.</div>
       <div class="wg-g">${W.map(([k, t, d, w]) => `<div class="wg-i w${w}"><div class="wg-p${dk ? '' : ' cl'}"><img loading="lazy" src="media/widgets/${k === 'sitio' ? 'cozy' : k}${dk ? '' : '-claro'}.webp" alt="Prévia do widget ${t}"></div><b>${t}</b><small>${d}</small><button onclick="wgPin('${k}')">Adicionar</button></div>`).join('')}</div>`; }
   const oPin = window.wgPin; window.wgPin = k => { if (A && !NEW && !['draw', 'days', 'status'].includes(k)) { toast('Esse chega no app 1.2. Instala o APK novo'); return; } oPin(k); };
   window.wgSet = (k, v) => { S[k] = v; save(); draw(); later(true); };

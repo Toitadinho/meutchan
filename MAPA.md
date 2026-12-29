@@ -247,3 +247,13 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 
 ## Altura dos enfeites de parede (web 111)
 - `cozy/remendos/99_parede.py`: em item `kind: 'wall'`, `y` = quantos blocos sobe (negativo) ou desce, em passos de 1/16. 0 = linha de sempre (casas antigas não mudam; versão antiga ignora). `paredeY`, `limP` (teto, viga e rodapé), `naMesmaParede` (dois na mesma coluna só se os desenhos não encostam), `imaP` (alinha com os vizinhos), `sobeP` (botões). Teste: `t7/parede111.py`.
+
+## Web 112: pente fino geral
+- **Histórico pra sempre**: `js/nuvem/historico.js`. `hist/<uid>_<ano-mês>` guarda Deep Talk, humor, Miss U, sono e foto do dia de cada um, só somando. Celular novo lê a nuvem antes de mandar a ficha dele (`mtHist.ok()`); o que falta do par é devolvido. Testes: `t7/troca` (em /tmp) e `t7/guardiao112.py`.
+- **Guardião**: `js/nuvem/guardiao.js`. Cópia por dia em `copias/<dia>` (14 dias + dia 1º), "Voltar pra um dia anterior", situação no Menu (`mtSync()`), aviso de espaço (`S.gdKB`, teto 1024).
+- **Virada**: `js/recursos/virada.js` (`S.vir`, `live/virada`). Relógio de teste: `window.__virAgora`. Teste `t7/virada112.py`.
+- **Tratamento**: `js/base/tratamento.js` (`mtG`, observador da tela) e `js/ajustes/tratamento-escolha.js` (`S.gen`/`S.themGen`). Texto novo pode ser escrito com "(a)" que o app acerta. `data-cru` no elemento desliga.
+- **Mapa das memórias**: `js/recursos/mapa-memorias.js` (`stories[].lu = {la, lo, n}`), tela `memapa`. **Busca geral**: `js/recursos/busca-geral.js`, tela `busca`; tela nova entra na lista `TEL`.
+- **Pontos acabaram**: pedido e missão secreta dão moeda (pedido até 100). Ponto que sobrar em `d.pts` vira moeda sozinho (sincronizacao.js).
+- **Saíram**: telas `perguntas` e `contagem` (a contagem mora em `datas`; `go()` redireciona as antigas). Retrospectiva aberta até 31/01 (`rvAno()`).
+- Nada de nome completo, data de nascimento ou outro dado real nos exemplos: o repositório é público.

@@ -102,7 +102,7 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
   $('togDays').textContent=d+' dias';$('labMe').textContent=(S.me||'Você')+' · Em casa · há 1h 23min';$('labThem').textContent=S.themLoc!==false?(S.them+' · Trabalho · há 2h 10min'):(S.them+' · pausou');
   setPin($('pinMe'),S.me,S.photoMe);setPin($('pinThem'),S.them,S.photoThem||'');$('dist').style.display=S.themLoc!==false?'':'none';$('avThem').style.opacity=S.themLoc!==false?1:.45;$('avMe').style.opacity=S.loc?1:.5;
   $('pauseBtn').innerHTML=S.loc?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2140" stroke-width="2.4" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="#C2185B"><path d="M7 5l12 7-12 7z"/></svg>';
-  $('hmLbl').textContent='Humor de '+S.them;$('hmVal').textContent='Com saudade';const tp=S.pts.me+S.pts.them;$('ptsHome').textContent=tp.toLocaleString('pt-BR')+' pts';
+  $('hmLbl').textContent='Humor de '+S.them;$('hmVal').textContent='Com saudade';const tp=S.coins||0;$('ptsHome').textContent=tp.toLocaleString('pt-BR')+' moedas';
   $('sleepLine').textContent=S.them+' dormiu 7h10 · acordou 6:42';drawMap();
   // jogos
   // chat
@@ -119,12 +119,12 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
   const ds=S.dates.map((x,i)=>{let dt=new Date(x.d+'T00:00');if(x.r){dt.setFullYear(today.getFullYear());if(dt<today)dt.setFullYear(today.getFullYear()+1)}return {...x,i,dt,left:Math.round((dt-today)/864e5)}}).sort((a,b)=>a.dt-b.dt);
   $('datesList').innerHTML=ds.map(x=>`<div class="card row" style="padding:12px 14px"><div style="width:48px;height:52px;border-radius:14px;background:var(--soft);color:var(--pri2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1"><span style="font-size:18px">${String(x.dt.getDate()).padStart(2,'0')}</span><span style="font-size:10px">${x.dt.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase()}</span></div><div style="flex:1"><div style="font-size:14px;font-weight:900">${esc(x.n)}</div><div class="mut" style="font-size:12px">${x.left<0?'já passou':x.left===0?'é hoje!':'em '+x.left+' dias'}${x.r?' · todo ano':''}</div></div><button class="back" style="width:36px;height:36px;box-shadow:none;background:none;color:var(--mut2)" onclick="delDate(${x.i})" aria-label="Apagar">✕</button></div>`).join('')||'<div class="mut">Nenhuma data ainda</div>';
   // perfil
-  setPin($('pfMe'),S.me,S.photoMe);setPin($('pfThem'),S.them,S.photoThem||'');$('pfNames').textContent=S.me+' & '+S.them;$('pfDays').textContent=d+' dias';$('pfPts').textContent=tp.toLocaleString('pt-BR')+' pts';$('pfCode').textContent=S.code;
+  setPin($('pfMe'),S.me,S.photoMe);setPin($('pfThem'),S.them,S.photoThem||'');$('pfNames').textContent=S.me+' & '+S.them;$('pfDays').textContent=d+' dias';$('pfPts').textContent=tp.toLocaleString('pt-BR')+' moedas';$('pfCode').textContent=S.code;
   $('startIn').value=S.start;$('swDark').classList.toggle('on',S.dark);$('themeSel').value=S.theme;$('swLoc').classList.toggle('on',S.loc);
   $('swN1').classList.toggle('on',S.notif.fixa);$('swN2').classList.toggle('on',S.notif.pet);$('swN3').classList.toggle('on',S.notif.humor);
   // pedidos
-  $('ptsBig').textContent=tp.toLocaleString('pt-BR')+' pts';$('ptsSplit').innerHTML=esc(S.me)+' '+S.pts.me+'<br>'+esc(S.them)+' '+S.pts.them;$('reqLbl').textContent='Pedir pro(a) '+S.them;$('reqPts').textContent=reqPts;
-  const sec=(t,arr)=>arr.length?`<h2 style="margin-top:6px">${t}</h2>`+arr.map(r=>`<div class="card row" style="padding:12px 14px"><div style="flex:1"><div style="font-size:14px;font-weight:800">${esc(r.txt)}</div><div class="mut" style="font-size:11px">${r.st==='feito'?(r.from==='me'?S.them+' concluiu':'esperando '+S.them+' confirmar'):r.st==='ok'?'confirmado':'pendente'}</div></div><span class="chip" style="background:var(--lilsoft);color:var(--lil2)">+${r.pts}</span>${r.from==='me'&&r.st==='feito'?`<button class="chip" style="border:0;background:#25A35A;color:#fff;padding:9px 10px" onclick="confirmReq(${r.id})">Confirmar</button>`:''}${r.from==='them'&&r.st==='pendente'?`<button class="chip" style="border:0;background:var(--pri);color:#fff;padding:9px 10px" onclick="doneReq(${r.id})">Concluí</button>`:''}</div>`).join(''):'';
+  $('ptsBig').textContent=tp.toLocaleString('pt-BR');{const n=S.reqs.filter(r=>r.st==='ok').length;$('ptsSplit').innerHTML=n?'<b style="font-size:20px">'+n+'</b><br>'+(n===1?'pedido feito':'pedidos feitos'):''}$('reqLbl').textContent='Pedir pro(a) '+S.them;$('reqPts').textContent=reqPts;
+  const sec=(t,arr)=>arr.length?`<h2 style="margin-top:6px">${t}</h2>`+arr.map(r=>`<div class="card row" style="padding:12px 14px"><div style="flex:1"><div style="font-size:14px;font-weight:800">${esc(r.txt)}</div><div class="mut" style="font-size:11px">${r.st==='feito'?(r.from==='me'?S.them+' concluiu':'esperando '+S.them+' confirmar'):r.st==='ok'?'confirmado':'pendente'}</div></div><span class="chip" style="background:var(--lilsoft);color:var(--lil2)">+${reqM(r)}</span>${r.from==='me'&&r.st==='feito'?`<button class="chip" style="border:0;background:#25A35A;color:#fff;padding:9px 10px" onclick="confirmReq(${r.id})">Confirmar</button>`:''}${r.from==='them'&&r.st==='pendente'?`<button class="chip" style="border:0;background:var(--pri);color:#fff;padding:9px 10px" onclick="doneReq(${r.id})">Concluí</button>`:''}</div>`).join(''):'';
   $('reqList').innerHTML=sec('Pra você confirmar',S.reqs.filter(r=>r.from==='me'&&r.st==='feito'))+sec('Pra você fazer',S.reqs.filter(r=>r.from==='them'&&r.st!=='ok'))+sec('Você pediu',S.reqs.filter(r=>r.from==='me'&&r.st==='pendente'))+sec('Concluídos',S.reqs.filter(r=>r.st==='ok').slice(-5));
   // humor
   setPin($('hmAv'),S.them,S.photoThem||'');$('hmThemLbl').textContent=S.them+' está se sentindo';$('rxTitle').textContent='Mandar reação pro(a) '+S.them;
@@ -144,13 +144,15 @@ function render0(){applyTheme();if(!S.logged||!S.paired)return;const d=days();
 /* ações */
 function setMood(i){S.mood=i;save();render();if(S.notif.humor)toast(S.them+' vai saber que você tá '+window.MOODS[i][1].toLowerCase())}
 function sendRx(r){const h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});S.rx.push({t:r+' enviado pro(a) '+S.them,h});S.rx=S.rx.slice(-20);save();render();toast(r+' enviado')}
-let reqPts=50;function stepPts(v){reqPts=Math.max(10,Math.min(500,reqPts+v));render()}
+let reqPts=50;function stepPts(v){reqPts=Math.max(10,Math.min(100,reqPts+v));render()}
 function addReq(){const t=$('reqTxt').value.trim();if(!t){toast('Escreve o pedido');return}const id=Date.now();S.reqs.push({id,txt:t,pts:reqPts,from:'me',st:'pendente'});$('reqTxt').value='';save();render();toast('Pedido enviado pro(a) '+S.them);
   /* só no modo demo: simula o parceiro concluindo */
   if(!window.CLOUD)setTimeout(()=>{const r=S.reqs.find(x=>x.id===id);if(r&&r.st==='pendente'){r.st='feito';save();render();toast(S.them+' concluiu: '+t+' (demo)')}},6000)}
-function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';S.pts.them+=r.pts;save();render();toast('+'+r.pts+' pontos pro(a) '+S.them)}
+function confirmReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='ok';const m=reqM(r);S.coins=(S.coins||0)+m;save();render();toast('Pedido confirmado! +'+m+' moedas pra vocês')}
+/* quanto o pedido vale em moedas (os antigos podiam passar de 100) */
+function reqM(r){return Math.max(0,Math.min(100,+r.pts||0))}
 function doneReq(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;r.st='feito';save();render();toast('Avisamos '+S.them+' pra confirmar');
-  if(!window.CLOUD)setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.pts.me+=r.pts;save();render();toast(S.them+' confirmou! +'+r.pts+' pts (demo)')}},5000)}
+  if(!window.CLOUD)setTimeout(()=>{if(r.st==='feito'){r.st='ok';S.coins+=reqM(r);save();render();toast(S.them+' confirmou! +'+reqM(r)+' moedas (demo)')}},5000)}
 function sendMsg(){const t=$('msgIn').value.trim();if(!t)return;S.msgs.push({me:true,t,at:Date.now()});$('msgIn').value='';S.msgs=S.msgs.slice(-80);save();render();$('msgs').scrollTop=1e6}
 function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
 function sendImg(inp){const f=inp.files[0];if(!f)return;shrink(f,600,u=>{S.msgs.push({me:true,img:u,at:Date.now()});save();render();$('msgs').scrollTop=1e6});inp.value=''}
@@ -164,8 +166,7 @@ function addItem(){const v=$('newItem').value.trim();if(!v)return;S.lists[S.curL
 function togItem(i){const it=S.lists[S.curList].items[i];it.d=!it.d;save();render()}
 function delItem(i){S.lists[S.curList].items.splice(i,1);save();render()}
 function toggleN(k){S.notif[k]=!S.notif[k];save();render();if(k==='fixa'){S.notif.fixa?Native.notify():Native.clear()}}
-function nextQ(){qi++;$('qAns').value='';render()}
-function ansQ(){if(!$('qAns').value.trim()){toast('Escreve tua resposta');return}S.pts.me+=10;save();toast('Resposta enviada! +10 pts');nextQ()}
+
 /* desenho */
 let ctx,pen='#E6336E',drawing=false;
 function setupCv(){const c=$('cv'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(c._ok&&c.width===Math.round(r.width*dpr))return;c.width=r.width*dpr;c.height=r.height*dpr;ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;c._ok=true;

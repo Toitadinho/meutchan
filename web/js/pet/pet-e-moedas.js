@@ -32,8 +32,6 @@
   const wrap = (name, k, test, delay) => { const f = window[name]; if (typeof f !== 'function') return;
     window[name] = function () { const before = test ? test() : null; const r = f.apply(this, arguments);
       const chk = () => { if (!test || test() !== before) earn(k); }; delay ? setTimeout(chk, delay) : chk(); return r; }; };
-  const pts = () => S.pts && S.pts.me;
-  wrap('ansDay', 'pergunta', pts); wrap('ansQ', 'pergunta', pts);
   wrap('setMood', 'humor');
   wrap('hmSaveNote', 'recado', () => { const m = S.moodLog && S.moodLog[today()]; return !!(m && m.meNote); });
   wrap('missU', 'missu');

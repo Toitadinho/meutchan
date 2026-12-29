@@ -39,7 +39,7 @@
   const faltaVoto = (qs, k) => { const m = mine(k), h = theirs(k), ok = v => v != null && !v.skip; return qs.filter(q => q.g && ok(m[q.id]) && ok(h[q.id]) && voto(m, 'n', q.id) == null).length; };
   window.dtVoto = (t, id, v, k) => { mine(k)[t + ':' + id] = { skip: 1, v, at: Date.now() }; save(); P(v ? 'pop' : 'tap'); drawFlow(); };
   window.dtAns = (id, v) => { const k = curK || dKey(dtNow()), m = mine(k), q = ALL[id]; if (!q || m[id] != null) return; if (v == null) return;
-    m[id] = v; if (!v.skip) { S.pts = S.pts || { me: 0, them: 0 }; S.pts.me += 10; if (window.earn) earn('pergunta', true); }
+    m[id] = v; if (!v.skip && window.earn) earn('pergunta', true);
     save(); P(v.skip ? 'tap' : 'pop');
     if (!window.CLOUD && !v.skip) setTimeout(() => { S.themDt = S.themDt || {}; S.themDt[k] = S.themDt[k] || {}; if (S.themDt[k][id] != null) return; let r; if (q.k === 'esc') r = { t: 'Resposta de teste do outro lado 💬' }; else if (isDraw(q)) r = { d: fakeDraw(q) }; else { const n = optsOf(q, 'them').length; r = { o: Math.floor(Math.random() * n) }; } S.themDt[k][id] = r; save(); render(); }, 3000); };
   /* só no teste sem nuvem: um rabisco pra simular o desenho do outro */

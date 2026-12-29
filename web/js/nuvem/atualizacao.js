@@ -56,7 +56,7 @@
     try { pm = JSON.parse(Android.locStatus()); } catch (e) {}
     const fmt = L => (L || []).map(x => new Date(x.t).toLocaleString('pt-BR') + ' (x' + x.n + ') ' + x.m).join('\n') || '(nenhum)';
     const txt = ['DIAGNÓSTICO MEU TCHAN · ' + new Date().toLocaleString('pt-BR'),
-      'Eu (' + (S.me || '?') + '): app ' + (I ? I.apkName + ' · web ' + I.web : 'navegador') + ' · tela ' + ((document.querySelector('meta[name="mt-web"]') || {}).content || 'antiga') + (window.__mtLate ? ' (+' + window.__mtLate + ' tardio)' : '') + (window.jgTurn ? ' · cards ok' : ' · cards não') + ' · ' + navigator.userAgent.replace(/.*Android/, 'Android').slice(0, 60),
+      'Eu (' + (S.me || '?') + '): app ' + (I ? I.apkName + ' · web ' + I.web : 'navegador') + ' · tela ' + ((document.querySelector('meta[name="mt-web"]') || {}).content || 'antiga') + (S.gdKB ? ' · nuvem ' + S.gdKB + ' KB' : '') + ((window.mtSync && mtSync() || {}).falta ? ' · FALTA SUBIR' : '') + (window.jgTurn ? ' · cards ok' : ' · cards não') + ' · ' + navigator.userAgent.replace(/.*Android/, 'Android').slice(0, 60),
       'Permissões: ' + JSON.stringify({ loc: pm.fine, bg: pm.bg, gps: pm.gps, bat: !pm.battOpt, err: pm.err || '' }),
       'Música: ' + (window.musDiag ? musDiag() : '—'),
       'Meus erros:\n' + fmt(mine), '', 'Telas ao abrir: ' + ((() => { try { return JSON.parse(localStorage.getItem('mt_boot') || '[]').join(' | '); } catch (e) { return '—'; } })() || '—'),

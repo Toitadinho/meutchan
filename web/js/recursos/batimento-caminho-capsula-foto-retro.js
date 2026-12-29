@@ -84,18 +84,17 @@
 
   /* ================= contagem regressiva ================= */
   const EMO = ['✈️', '💞', '🎂', '🏖️', '🎉', '🎄', '🍿', '💍'];
-  scr('contagem', 'Contagem regressiva', `<div class="card col" style="gap:10px"><b>Nova contagem</b><input class="field" id="cdT" maxlength="40" placeholder="Ex.: Viagem pra Floripa"><input class="field" type="date" id="cdD"><div class="row" id="cdE" style="gap:6px;flex-wrap:wrap"></div><button class="btn" onclick="cdAdd()">Começar contagem</button></div><div class="col" id="cdList" style="gap:10px"></div>`);
+  /* a contagem mora dentro de "Nossas datas" (js/telas/aba-nos.js, datasCd) */
+  window.cdForm = v => { const f = $('cdFm'); if (!f) return; f.hidden = v === true ? false : v === false ? true : !f.hidden; drawCd(); if (!f.hidden) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } };
   let cdEmo = EMO[0];
   window.cdPick = e => { cdEmo = e; drawCd(); };
   window.cdAdd = () => { const t = $('cdT').value.trim(), d = $('cdD').value; if (!t || !d) { toast('Coloca o nome e a data'); return; } if (daysTo(d) < 0) { toast('Escolhe uma data que ainda vai chegar'); return; }
-    S.cds = (S.cds || []).concat([{ id: Date.now(), t, d, e: cdEmo }]); $('cdT').value = ''; $('cdD').value = ''; save(); ev('date', (S.me || '') + ' criou uma contagem regressiva', t + ' · ' + dmy(d)); drawCd(); render(); toast('Contagem criada'); };
-  window.cdDel = id => ask('Apagar essa contagem?', false, () => { S.cds = (S.cds || []).filter(c => c.id !== id); save(); drawCd(); render(); });
+    S.cds = (S.cds || []).concat([{ id: Date.now(), t, d, e: cdEmo }]); $('cdT').value = ''; $('cdD').value = ''; save(); ev('date', (S.me || '') + ' criou uma contagem regressiva', t + ' · ' + dmy(d)); cdForm(false); render(); toast('Contagem criada'); };
+  window.cdDel = id => ask('Apagar essa contagem?', false, () => { S.cds = (S.cds || []).filter(c => c.id !== id); save(); render(); });
   const nextCd = () => (S.cds || []).filter(c => daysTo(c.d) >= 0).sort((a, b) => a.d.localeCompare(b.d))[0];
-  function drawCd() { const e = $('cdE'); if (e) e.innerHTML = EMO.map(x => `<button class="cd-e${x === cdEmo ? ' on' : ''}" onclick="cdPick('${x}')">${x}</button>`).join('');
-    const L = $('cdList'); if (!L) return; const all = (S.cds || []).slice().sort((a, b) => a.d.localeCompare(b.d));
-    L.innerHTML = all.length ? all.map(c => { const n = daysTo(c.d); return `<div class="card row cd-it${n < 0 ? ' past' : ''}"><div class="cd-big"><b>${n < 0 ? '✓' : n === 0 ? 'Hoje' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${c.e || ''} ${esc(c.t)}</b><div class="mut" style="font-size:13px">${dmy(c.d)}${n < 0 ? ' · já passou' : ''}</div></div><button class="hx-x" onclick="cdDel(${c.id})" aria-label="Apagar">✕</button></div>`; }).join('') : '<div class="mut" style="text-align:center;padding:20px">Nenhuma contagem ainda. Cria uma pro próximo encontro!</div>'; }
+  function drawCd() { const e = $('cdE'); if (e) e.innerHTML = EMO.map(x => `<button class="cd-e${x === cdEmo ? ' on' : ''}" onclick="cdPick('${x}')">${x}</button>`).join(''); }
   function cdCard() { const c = nextCd(); if (!c) return ''; const n = daysTo(c.d);
-    return `<div class="hx-card cd" onclick="go('contagem')"><div class="cd-big sm"><b>${n === 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${n === 0 ? 'É hoje!' : 'Faltam ' + n + (n === 1 ? ' dia' : ' dias')}</b><small>${c.e || ''} ${esc(c.t)} · ${dmy(c.d)}</small></div></div>`; }
+    return `<div class="hx-card cd" onclick="go('datas')"><div class="cd-big sm"><b>${n === 0 ? '🎉' : n}</b>${n > 0 ? `<small>${n === 1 ? 'dia' : 'dias'}</small>` : ''}</div><div style="flex:1;min-width:0"><b>${n === 0 ? 'É hoje!' : 'Faltam ' + n + (n === 1 ? ' dia' : ' dias')}</b><small>${c.e || ''} ${esc(c.t)} · ${dmy(c.d)}</small></div></div>`; }
 
   /* ================= cápsula do tempo ================= */
   scr('capsulas', 'Cápsula do tempo', `<div class="card col" style="gap:10px"><b>Nova cápsula</b><div class="mut" style="font-size:13px">Escreve uma carta (e se quiser uma foto). Só abre na data que você escolher.</div>
@@ -159,7 +158,7 @@
   window.rtMonth = (y, m) => { rtP = { y, m }; rtI = 0; const n = new Date(); if (y !== n.getFullYear() || m !== n.getMonth()) { S.rmSeen = y + '-' + pad(m + 1); save(); } go('retro'); setTimeout(drawRetro, 30); };
   window.rtClose = () => { clearTimeout(rtT); rtP = null; try { back(); } catch (e) { go('nos'); } };
   window.rvNav = d => { rtI = Math.max(0, Math.min(rtSlides.length - 1, rtI + d)); drawRetro(); };
-  /* fica aberta em dezembro e até 15 de janeiro (aí ainda é a do ano que acabou) */ const anoR = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() ? 0 : 1); }, isDec = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); }; const defPeriod = () => ({ y: anoR(), m: null });
+  /* fica aberta em dezembro e em janeiro inteiro (aí ainda é a do ano que acabou) */ const anoR = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() ? 0 : 1); }, isDec = () => { const d = new Date(); return d.getMonth() === 11 || d.getMonth() === 0; }; window.rvAno = () => isDec() ? anoR() : 0; const defPeriod = () => ({ y: anoR(), m: null });
   const inP = (k, p) => { if (!k) return false; const [y, m] = k.split('-').map(Number); return y === p.y && (p.m == null || m - 1 === p.m); };
   let rtSlides = [];
   function stats(p) { const s = {}, keyOfTs = t => kOf(new Date(t));
@@ -175,6 +174,7 @@
     s.fotos = Object.entries(S.fotoDia || {}).filter(([k, v]) => inP(k, p) && v.me && v.them).length;
     const G = S.gartic || {}; s.draws = (G.sent || []).filter(g => g.ts && inP(keyOfTs(g.ts), p)).length + (G.inbox || []).filter(g => g.ts && inP(keyOfTs(g.ts), p)).length;
     s.caps = (S.caps || []).filter(c => inP(keyOfTs(c.at), p)).length;
+    { const g = ((S.gym || {}).posts || []).filter(x => inP(x.k, p)); s.gyMe = g.filter(x => x.by === S.me).length; s.gyTh = g.length - s.gyMe; const pt = (S.pote || []).filter(x => x.at > 1 && inP(keyOfTs(x.at), p)), u = S.uid || 'me'; s.ptMe = pt.filter(x => x.by === u).length; s.ptTh = pt.length - s.ptMe; s.enc = (S.enc || []).filter(x => x.at && x.at < Date.now() && inP(keyOfTs(x.at), p)).length; s.metas = (S.metas || []).filter(x => x.k === 'outra' && (x.L || []).reduce((a, l) => a + (+l.v || 0), 0) >= x.g && x.g > 0).length; s.tc = p.m == null && window.tcTotal ? tcTotal() : null; s.mc = p.m == null && window.mcInfo ? mcInfo() : null; }
     s.cds = (S.cds || []).filter(c => inP(c.d, p)).map(c => c.e + ' ' + c.t).slice(0, 3);
     return s; }
   const hm = h => h == null ? '—' : Math.floor(h) + 'h' + pad(Math.round((h % 1) * 60));
@@ -186,10 +186,15 @@
     if (s.muMe || s.muThem) L.push({ bg: 'linear-gradient(160deg,#FF5A8A,#FF9A3D)', h: `<small>corações de saudade no Miss U</small><div class="rt-big">${(s.muMe + s.muThem).toLocaleString('pt-BR')}</div><small>${s.muMe >= s.muThem ? me : th} sentiu mais saudade: ${Math.max(s.muMe, s.muThem)} corações</small>` });
     if (s.moodMe || s.moodThem) L.push({ bg: 'linear-gradient(160deg,#22A35A,#2BB5A4)', h: `<small>o humor que mais apareceu</small><div class="rt-duo mood"><div><span>${s.moodMe ? s.moodMe.m[0] : '—'}</span><b>${s.moodMe ? s.moodMe.m[1] : ''}</b><small>${me}${s.moodMe ? ' · ' + s.moodMe.n + 'x' : ''}</small></div><div><span>${s.moodThem ? s.moodThem.m[0] : '—'}</span><b>${s.moodThem ? s.moodThem.m[1] : ''}</b><small>${th}${s.moodThem ? ' · ' + s.moodThem.n + 'x' : ''}</small></div></div>` });
     if (s.stories.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#2D6BFF)', h: `<small>momentos guardados na Nossa História</small><div class="rt-big">${s.stories.length}</div>${s.photos.length ? `<div class="rt-ph">${s.photos.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}<small>${esc(s.stories[0].t)}${s.stories.length > 1 ? ' e mais ' + (s.stories.length - 1) : ''}</small>` });
+    const duo = (a, b) => `<div class="rt-duo"><div><b>${a}</b><small>${me}</small></div><div><b>${b}</b><small>${th}</small></div></div>`, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+    if (s.mc) L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#7B5BFF)', h: `<small>o match de vocês no Deep Talk</small><div class="rt-big">${s.mc.p}%</div><h2>${esc(s.mc.w)}</h2><small>onde mais combinam: ${esc(s.mc.top)}</small>` });
+    if (s.gyMe || s.gyTh) L.push({ bg: 'linear-gradient(160deg,#FF7A3D,#D42E7E)', h: `<small>no Gym Tchan foram</small><div class="rt-big">${s.gyMe + s.gyTh}</div><h2>treinos</h2>${duo(s.gyMe, s.gyTh)}` });
+    if (s.tc && (s.tc.me || s.tc.them)) L.push({ bg: 'linear-gradient(160deg,#3B1C62,#E6336E)', h: `<small>placar do Tchantarola</small>${duo(s.tc.me, s.tc.them)}<small>${s.tc.me === s.tc.them ? 'Empate técnico' : (s.tc.me > s.tc.them ? me : th) + ' tem o ouvido mais afiado'}</small>` });
+    if (s.ptMe || s.ptTh) L.push({ bg: 'linear-gradient(160deg,#F28AAE,#B98AE0)', h: `<small>elogios no Potinho</small><div class="rt-big">${s.ptMe + s.ptTh}</div>${duo(s.ptMe, s.ptTh)}` });
     const ex = window.mesExtra ? mesExtra(p) : {}; if (ex.farm || ex.pet || ex.duo) L.push({ bg: 'linear-gradient(160deg,#5BB85B,#1F8F84)', h: `<small>na Cozy Farm e com os pets</small><div class="rt-list">${[ex.farm ? '🌾 ' + ex.farm + (ex.farm === 1 ? ' planta colhida' : ' plantas colhidas') : '', ex.pet ? '🦦 ' + ex.pet + (ex.pet === 1 ? ' cuidado com os pets' : ' cuidados com os pets') : '', ex.duo ? '🎂 ' + ex.duo + (ex.duo === 1 ? ' prato feito a dois' : ' pratos feitos a dois') : ''].filter(Boolean).map(x => `<div>${x}</div>`).join('')}</div>` });
     if (p.m != null) { const F = []; Object.entries(S.fotoDia || {}).filter(([k]) => inP(k, p)).sort((a, z) => z[0].localeCompare(a[0])).forEach(([, v]) => [v.me, v.them].forEach(u => { const q = typeof u === 'string' ? u : u && (u.img || u.u || u.src); if (q && F.length < 4) F.push(window.mtSrc ? mtSrc(q) : q); })); if (F.length) L.push({ bg: 'linear-gradient(160deg,#4DD2C6,#7B5BFF)', h: `<small>as fotos do dia de vocês</small><div class="rt-ph">${F.map(u => `<img src="${u}" alt="">`).join('')}</div>` }); }
     if (L.length === 1) L.push({ bg: 'linear-gradient(160deg,#7B2FF7,#FF4D7A)', h: '<h2>Esse mês tá só começando</h2><small>volta mais pro fim pra ver o que vocês viveram</small>' });
-    const extra = [s.fotos ? s.fotos + (s.fotos === 1 ? ' foto do dia juntos' : ' fotos do dia juntos') : '', s.draws ? s.draws + ' desenhos no Desenha e Adivinha' : '', s.caps ? s.caps + (s.caps === 1 ? ' cápsula lacrada' : ' cápsulas lacradas') : ''].filter(Boolean);
+    const extra = [s.fotos ? s.fotos + (s.fotos === 1 ? ' foto do dia juntos' : ' fotos do dia juntos') : '', s.draws ? s.draws + ' desenhos no Desenha e Adivinha' : '', s.caps ? s.caps + (s.caps === 1 ? ' cápsula lacrada' : ' cápsulas lacradas') : '', s.enc ? pl(s.enc, 'encontro surpresa', 'encontros surpresa') : '', s.metas ? pl(s.metas, 'meta batida', 'metas batidas') : ''].filter(Boolean);
     if (extra.length) L.push({ bg: 'linear-gradient(160deg,#B48CFF,#FF8FC7)', h: `<small>e ainda teve</small><div class="rt-list">${extra.map(x => `<div>${x}</div>`).join('')}</div>` });
     L.push({ bg: 'linear-gradient(160deg,#FF4D7A,#FFB547)', h: `<div class="rt-big" style="font-size:64px">💞</div><h2>${p.m == null ? 'Que venha mais um ano' : 'Mês que vem tem mais'}</h2>${s.cds.length ? `<small>vem aí: ${s.cds.map(esc).join(' · ')}</small>` : '<small>obrigado por mais um capítulo</small>'}<div class="rt-btns"><button onclick="event.stopPropagation();${p.m == null ? 'rvOpen()' : 'rtMonth(' + p.y + ',' + p.m + ')'}">Ver de novo</button></div>` });
     return L; }
@@ -205,7 +210,7 @@
     const T = (id, bg, ic, t, s, fn) => `<button class="tile" id="${id}" style="background:${bg};min-height:110px;align-items:flex-start;padding:16px;justify-content:space-between" onclick="${fn}">${ic}<span style="text-align:left"><b style="font-size:15px;display:block">${t}</b><span style="font-weight:700;opacity:.7">${s}</span></span></button>`;
     const O = (col, d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const oc = O('#7A52D6', '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><path d="M11 10h2v4h-2z"/>'), od = O('#C2502B', MTI.cal), of = O('#1F8F84', '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>'), orr = O('#B07A00', MTI.star);
-    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('contagem')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rvOpen()')); }
+    g.insertAdjacentHTML('beforeend', T('tlCaps', '#EFE6FF', oc, 'Cápsula do tempo', 'cartas pro futuro', "go('capsulas')") + T('tlCd', '#FFE8DD', od, 'Contagem', 'próximo encontro', "go('datas')") + T('tlFd', '#DDF6F3', of, 'Foto do dia', 'hora surpresa', "go('fotodia')") + T('tlRt', '#FFF3D6', orr, 'Retrospectiva', 'o ano de vocês', 'rvOpen()')); }
 
   /* distância numa pílula fixa embaixo do "Juntos há", em vez de no meio dos pins */
   function distChip() { const map = document.querySelector('#home .map, #home #map, #map'); const a = S.myPos, b = S.themPos; let c = $('mapDist');
@@ -255,7 +260,7 @@
       const n = c.children.length; $('hxWrap').style.display = n ? '' : 'none'; const dots = $('hxDots'); if (dots.children.length !== n) dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('') : ''; }
     { const b = $('hxEta'); if (b) b.classList.toggle('on', !!(S.etaMe && S.etaMe.on)); }
     distChip();
-    if (typeof cur !== 'undefined') { if (cur === 'contagem') drawCd(); if (cur === 'capsulas') drawCaps(); if (cur === 'fotodia') drawFoto(); } }
+    if (typeof cur !== 'undefined') { if (cur === 'capsulas') drawCaps(); if (cur === 'fotodia') drawFoto(); } }
   const oR = window.renderExtra2; window.renderExtra2 = function () { const r = typeof oR === 'function' ? oR.apply(this, arguments) : null; try { renderAll(); } catch (e) { window.logErr && logErr('novos', e); } return r; };
   const oGo = window.go; window.go = function (id) { const r = oGo.apply(this, arguments); try { if (id === 'retro' && !rtP && isDec()) { rtP = defPeriod(); rtI = 0; setTimeout(drawRetro, 30); } } catch (e) {} return r; };
   setInterval(() => { try { syncThemFoto(); beatWatch(); etaWatch(); publishEta(false); capsNotify(); if (typeof cur !== 'undefined' && cur === 'home') renderAll(); } catch (e) { window.logErr && logErr('novos', e); } }, 8000);

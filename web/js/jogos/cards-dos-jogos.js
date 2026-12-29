@@ -10,7 +10,7 @@
   const COR = { desenho: ['#EDE4FF', '#6A3FD0'], pet: ['#E4EBD6', '#4E7A2A'], gacha: ['#F3E6FF', '#8E3FD0'], roleta: ['#FFE3EC', '#D81B60'],
     forca: ['#E3EEFF', '#2D6BD8'], gartic: ['#DDF4E6', '#1E8A4C'], perguntas: ['#FFF0D9', '#B4610E'], adulto: ['#2B1B2E', '#FF6B9A'] };
   /* o que cada jogo rende */
-  const PREMIO = { desenho: '+pts', gartic: '+moedas', forca: '+moedas', roleta: '+pts', gacha: '', pet: '', perguntas: '+pts', adulto: '' };
+  const PREMIO = { desenho: '', gartic: '+moedas', forca: '+moedas', roleta: '', gacha: '', pet: '', adulto: '' };
 
   /* status ao vivo de cada jogo: { t: texto, vez: é a tua vez? } */
   const STATUS = {

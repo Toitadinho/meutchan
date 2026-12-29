@@ -252,7 +252,7 @@ window.hmSaveNote = () => { const k = todayKey(), v = $('hmNote').value.trim(); 
 window.hmMon = d => { const m = hmMonth || new Date(); hmMonth = new Date(m.getFullYear(), m.getMonth() + d, 1); render(); };
 function moodOf(k, who) {
   const L = S.moodLog || {}; if (L[k] && L[k][who] != null) return L[k][who];
-  if (k === todayKey()) return who === 'me' ? S.mood : (S.themMood == null ? 3 : S.themMood);
+  if (k === todayKey() && !window.CLOUD) return who === 'me' ? S.mood : (S.themMood == null ? 3 : S.themMood);
   if (k > todayKey() || window.CLOUD) return null;
   return [0, 1, 1, 2, 3, 4, 5, 6, 7, 0, 1, 15, 12, 5][Math.floor(hash(k + who) * 14)];
 }
@@ -270,7 +270,7 @@ function renderHmCal() {
   const blk = (nm, mi, note, col) => !M[mi] ? `<div style="background:var(--field);border-radius:14px;padding:10px 12px;font-size:13px;opacity:.7"><b>${esc(nm)}</b> não marcou o humor nesse dia</div>` : `<div style="display:flex;gap:10px;align-items:flex-start;background:var(--field);border-radius:14px;padding:10px 12px"><span style="font-size:26px;line-height:1">${mtEmo(M[mi][0], 32)}</span><div style="flex:1"><div style="font-size:13px;font-weight:900;color:${col}">${esc(nm)} · ${M[mi][1]}</div><div style="font-size:13px;${note ? '' : 'opacity:.6'}">${note ? '"' + esc(note) + '"' : 'Sem recado'}</div></div></div>`;
   $('hmDay').innerHTML = a == null ? '' : `<div style="font-size:12px;font-weight:900;color:var(--pri2);margin-top:6px">${sel === todayKey() ? 'HOJE' : dd + '/' + mm + '/' + yy}</div>` + blk(S.me, a, noteOf(sel, 'me'), 'var(--pri2)') + blk(S.them, b, noteOf(sel, 'them'), 'var(--lil2)');
   const tn = noteOf(todayKey(), 'them'), tl = document.querySelector('#humor [style*="font-size:20px;font-weight:900"]'); if (tl) { let x = $('hmThemNote'); if (!x) { tl.insertAdjacentHTML('afterend', '<div id="hmThemNote" style="font-size:13px;opacity:.9;margin-top:2px"></div>'); x = $('hmThemNote'); } x.textContent = tn ? '"' + tn + '"' : ''; }
-  const ne = $('hmNote'); if (ne && document.activeElement !== ne && !(window.mtDraft && mtDraft(ne))) ne.value = noteOf(todayKey(), 'me'); $('hmCalL').textContent = 'Em cima: ' + S.me + ' · embaixo: ' + S.them + '. Dias antes de começar a usar são exemplo.';
+  const ne = $('hmNote'); if (ne && document.activeElement !== ne && !(window.mtDraft && mtDraft(ne))) ne.value = noteOf(todayKey(), 'me'); $('hmCalL').textContent = 'Em cima: ' + S.me + ' · embaixo: ' + S.them + '.' + (window.CLOUD ? '' : ' Dias antes de começar a usar são exemplo.');
 }
 
 /* ================= MISS U: ações ================= */
@@ -412,7 +412,7 @@ function renderTemas() {
     ['heart', 'Dia do Beijo', 'Beijinhos subindo', ...nextYear(new Date(y, 3, 13), new Date(y, 3, 13)), 'beijo'],
     ['heartf', 'Dia dos Namorados', 'Corações vermelhos', ...nextYear(new Date(y, 5, 8), new Date(y, 5, 12)), 'namorados'],
     ['flame', 'Festa Junina', 'Bandeirinhas coloridas', ...nextYear(new Date(y, 5, 13), new Date(y, 6, 10)), 'junina'],
-    ['tree', 'Primavera', 'Pétalas caindo', ...nextYear(new Date(y, 8, 22), new Date(y, 8, 28)), 'primavera'],
+    ['flower', 'Primavera', 'Pétalas caindo', ...nextYear(new Date(y, 8, 22), new Date(y, 8, 28)), 'primavera'],
     ...(typeof bdays === 'function' ? bdays() : []).map(([nm, b]) => { const x = new Date(b + 'T12:00'); let d0 = new Date(y, x.getMonth(), x.getDate()); if (d0 < new Date(y, n.getMonth(), n.getDate())) d0 = new Date(y + 1, x.getMonth(), x.getDate()); return ['party', 'Aniversário de ' + nm, 'Balões subindo o dia todo', d0, d0, 'niver']; })
   ].sort((a, b) => a[3] - b[3]);
   const act = (typeof autoTheme === 'function') ? autoTheme() : '';
