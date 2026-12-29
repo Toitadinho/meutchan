@@ -6,7 +6,7 @@
   const today = () => kOf(new Date());
   const hm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const SVG = (p, s, w) => `<svg aria-hidden="true" width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const IC = { gym: MTI.gym, cam: MTI.cam, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', crown: MTI.crown, fire: MTI.flame, x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="M6 9l6 6 6-6"/>' };
+  const IC = { gym: MTI.gym, cam: MTI.cam, check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', crown: MTI.crown, fire: MTI.flame, x: '<path d="M6 6l12 12M18 6L6 18"/>', gal: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>', chev: '<path d="M6 9l6 6 6-6"/>' };
 
   /* ---------- visualizador de foto (serve pro app todo) ---------- */
   document.body.insertAdjacentHTML('beforeend', `<div id="mtZoom" role="dialog" aria-modal="true" aria-label="Foto ampliada" onclick="if(event.target===this||event.target.id==='mtZoomImgW')mtZoomClose()"><button class="mz-x" onclick="mtZoomClose()" aria-label="Fechar">${SVG(IC.x, 22, 2.6)}</button><div id="mtZoomImgW"><img id="mtZoomImg" alt=""></div><div class="mz-cap" id="mtZoomCap"></div></div>`);
@@ -38,6 +38,8 @@
   const BB = (document.querySelector('#desenho .top') || {}).firstElementChild ? document.querySelector('#desenho .top').firstElementChild.outerHTML : '';
   document.querySelector('#jogos').insertAdjacentHTML('afterend', `<section class="screen" id="gym" style="gap:16px"><div class="top" style="margin:0">${BB}<h1>Gym Tchan</h1></div><div id="gyBox" class="col" style="gap:16px"></div></section>`);
   let draft = null, more = false, busy = false;
+  /* cam: com capture o app abre a câmera direto (igual à Foto do dia); sem capture abre a galeria */
+  const src = (cam, l, ic) => `<label class="btn${cam && !draft ? '' : ' sec'}">${SVG(ic, 18, 2.2)}<span>${l}</span><input type="file" accept="image/*"${cam ? ' capture="environment"' : ''} onchange="gyPick(this)" style="display:none"></label>`;
   const av = (who, ph, cls) => `<span class="gy-av ${cls}" ${ph ? `style="background-image:url(${ph})"` : ''}>${ph ? '' : esc((who || '?').charAt(0).toUpperCase())}</span>`;
   const dayLbl = k => { const t = today(), y = new Date(); y.setDate(y.getDate() - 1); if (k === t) return 'Hoje'; if (k === kOf(y)) return 'Ontem'; const [Y, M, D] = k.split('-').map(Number); return new Date(Y, M - 1, D).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }); };
   function draw() { const box = $('gyBox'); if (!box) return;
@@ -52,15 +54,17 @@
         <div class="gy-lead">${lead ? (lead === 'me' ? 'Você tá' : esc(th) + ' tá') + ' na frente por ' + Math.abs(a - b) + (Math.abs(a - b) === 1 ? ' ponto' : ' pontos') : 'Empatados! Bora desempatar 💪'}</div></div>
       ${mine ? `<div class="gy-done" onclick="gyZoom('${mine.id}')"><img src="${mine.ph}" alt="Teu treino de hoje"><div><b>${SVG(IC.check, 16, 2.8)} Treino de hoje postado</b><small>+1 ponto pra você${postedToday(th) ? ' · ' + esc(th) + ' também treinou 💪' : ' · agora é com ' + esc(th)}</small></div></div>`
         : `<div class="gy-new"><b class="gy-h">Postar o treino de hoje</b>
-          <label class="gy-pick${draft ? ' has' : ''}">${draft ? `<img src="${draft}" alt="Prévia da foto"><span class="gy-swap">${SVG(IC.cam, 15)} Trocar foto</span>` : `<span class="gy-pi">${SVG(IC.cam, 28, 2)}</span><b>Foto do treino</b><small>Obrigatória. Tira na hora ou escolhe da galeria</small>`}<input type="file" accept="image/*" onchange="gyPick(this)" style="display:none"></label>
-          <textarea id="gyTxt" class="gy-tx" maxlength="280" rows="2" placeholder="Conta como foi: treino de perna, 5 km de corrida…"></textarea>
+          <div class="gy-pick${draft ? ' has' : ''}">${draft ? `<img src="${draft}" alt="Prévia da foto">` : `<span class="gy-pi">${SVG(IC.cam, 28, 2)}</span><b>Foto do treino</b><small>Obrigatória pra valer o ponto</small>`}</div>
+          <div class="gy-src">${src(1, draft ? 'Tirar outra' : 'Tirar foto', IC.cam)}${src(0, 'Galeria', IC.gal)}</div>
+          <textarea id="gyTxt" class="gy-tx" maxlength="280" rows="2" oninput="gyTx(this.value)" placeholder="Conta como foi: treino de perna, 5 km de corrida…"></textarea>
           <button class="btn gy-go" ${draft && !busy ? '' : 'disabled'} onclick="gyPost()">${busy ? 'Postando…' : SVG(IC.gym, 18, 2.4) + ' Postar treino'}</button>
-          ${draft ? '' : '<small class="gy-need">Escolhe uma foto pra liberar o botão</small>'}</div>`}
+          ${draft ? '' : '<small class="gy-need">Tira ou escolhe uma foto pra liberar o botão</small>'}</div>`}
       <div class="gy-fh"><h2>Últimos 3 dias</h2></div>
       ${groups.length ? groups.map(g => `<div class="gy-day">${dayLbl(g.k)}</div>` + g.L.map(p => { const m = isMe(p); return `<div class="gy-post"><div class="gy-ph" onclick="gyZoom('${p.id}')"><img src="${p.ph}" alt="Treino de ${esc(p.by)}" loading="lazy"></div><div class="gy-pb">${av(p.by, m ? S.photoMe : S.photoThem, m ? 'me' : 'th')}<div class="gy-pi2"><b>${m ? 'Você' : esc(p.by)} <small>· ${hm(p.at)}</small></b>${p.t ? `<span>${esc(p.t)}</span>` : ''}</div><span class="gy-plus">+1</span></div></div>`; }).join('')).join('')
         : '<div class="gy-empty">Ninguém postou treino nos últimos 3 dias.<br>Que tal começar hoje?</div>'}
       ${old.length ? `<button class="gmore gy-more" onclick="gyMore()">${more ? 'Mostrar só os últimos 3 dias' : 'Ver mais (' + old.length + (old.length === 1 ? ' treino antigo)' : ' treinos antigos)')}${SVG(IC.chev, 16, 2.6).replace('<svg', `<svg style="transform:rotate(${more ? 180 : 0}deg)"`)}</button>` : ''}`;
     const tx = $('gyTxt'); if (tx && draw._t) tx.value = draw._t; }
+  window.gyTx = v => { draw._t = v; };
   window.gyMore = () => { more = !more; draw(); };
   window.gyZoom = id => { const p = posts().find(x => x.id === id); if (!p) return; mtZoom(p.ph, (isMe(p) ? 'Você' : p.by) + ' · ' + dayLbl(p.k) + ' às ' + hm(p.at), p.t || ''); };
   window.gyPick = async inp => { const f = inp.files && inp.files[0]; if (!f) return; inp.value = ''; draw._t = ($('gyTxt') || {}).value || '';
@@ -98,10 +102,10 @@
   .gy-st{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
   .gy-lead{text-align:center;font-weight:900;font-size:14px;background:rgba(255,255,255,.16);border-radius:14px;padding:8px}
   .gy-new{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}.gy-h{font-size:16px}
-  .gy-pick{position:relative;border:2px dashed color-mix(in srgb,var(--pri) 45%,transparent);border-radius:20px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px;cursor:pointer;background:var(--soft);color:var(--fg);overflow:hidden}
+  .gy-pick{position:relative;border:2px dashed color-mix(in srgb,var(--pri) 45%,transparent);border-radius:20px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px;background:var(--soft);color:var(--fg);overflow:hidden}
   .gy-pick small{font-size:12px;color:var(--mut);font-weight:700}.gy-pi{width:56px;height:56px;border-radius:18px;background:var(--card);color:var(--pri);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
   .gy-pick.has{border-style:solid;padding:0;min-height:0}.gy-pick.has img{width:100%;max-height:340px;object-fit:cover;display:block}
-  .gy-swap{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:900;padding:7px 11px;border-radius:999px}
+  .gy-src{display:flex;gap:10px}.gy-src .btn{flex:1 1 0;min-width:0;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;padding-left:10px;padding-right:10px}
   .gy-tx{width:100%;border:2px solid color-mix(in srgb,var(--pri) 14%,transparent);border-radius:16px;background:var(--bg);color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 14px;resize:none}.gy-tx:focus{outline:none;border-color:var(--pri)}
   .gy-go{justify-content:center;width:100%;gap:8px}.gy-go:disabled{opacity:.45}.gy-need{text-align:center;font-size:12px;color:var(--mut);font-weight:700;margin-top:-4px}
   .gy-done{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:10px;box-shadow:var(--shadow)}.gy-done img{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none}
