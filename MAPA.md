@@ -257,3 +257,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - **Pontos acabaram**: pedido e missão secreta dão moeda (pedido até 100). Ponto que sobrar em `d.pts` vira moeda sozinho (sincronizacao.js).
 - **Saíram**: telas `perguntas` e `contagem` (a contagem mora em `datas`; `go()` redireciona as antigas). Retrospectiva aberta até 31/01 (`rvAno()`).
 - Nada de nome completo, data de nascimento ou outro dado real nos exemplos: o repositório é público.
+
+## Web 114: sentar, deitar e girar os móveis do pack
+- `cozy/senta.py` (rodar depois de `pessoas.py`): quadros novos nas colunas vazias das folhas `p_*`: coluna 6 sentado (linha 0 frente, 1 lado, 2 costas), linha 0 coluna 7 dormindo e coluna 8 sentado piscando. Atualiza `cabecas.json`.
+- `cozy/gira.py` (rodar depois de `casinha.py` e `comodos.py`): móveis do Little Clover e das reformas de lado e de costas, folha `gr_mov`. Chaves salvas na casa: `_g1`, `_g2`, `_g3` (não mudar). Comparar móvel sempre com `baseM(k)`.
+- `cozy/remendos/99_zgirar.py`: em `lados.js` cada assento tem `ld` (pra onde olha), `as`, `ax`, `br`, `du`; cama tem `cm`. Em `vida.js`, `p.ps = {k:'movel', i: id, q: lugar}`; o lugar na tela sai do móvel, então girar leva a pessoa junto. Vai no `fzPos.ps` (celular antigo só ignora).
+- Testes: `t7/senta114.py` (todos os assentos numa folha), `senta114b.py` (toques e girar tudo), `senta114c.py` (dois celulares), `senta114d.py` (três salas de exemplo).
