@@ -233,3 +233,8 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `COMP` = preço dos cômodos, `REF` = as 14 reformas (material, moedas, móvel que vem, o que substitui). Efeitos: procurar `obC('` e `foi('`.
 - Móvel em cima de móvel: `espalha` empurra até 15 pontos, `conflitos` acha o que sobrou, `cabe` não deixa pôr e `arrumaCasa` conserta ao entrar.
 - Arte: `cozy/comodos.py` (`cs_mov`) e `cozy/vizinhos.py` (rodar depois de `gente.py` e `pessoas.py`). Teste com dois celulares: `t7/casa108.py` no emulador.
+
+## Sincronização das moedas com a fazenda (web 109)
+- Em `js/nuvem/sincronizacao.js`, tudo de `MERGE` e as moedas sobem na mesma transação, com número em `rv.{uid}`. Snapshot com número menor que o da minha última gravação é ignorado (`confere`), e tentativa que entrou sem resposta é reconhecida (`tent`). Nunca voltar a gravar moeda separada da fazenda: era isso que dava dinheiro infinito.
+- O que não subiu fica em `localStorage.mt_falta` e entra de novo ao abrir o app.
+- Testes: `t7/dup.py` e `t7/dup2.py` (emulador + `t7/proxy_lento.py`, que atrasa a nuvem).
