@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="109">
+<meta name="mt-web" content="110">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -2849,6 +2849,24 @@ if (S.logged && S.paired) render();
     }
   });
   setInterval(() => { if (loaded && cur === 'lontra') push(); }, 1500);
+
+  /* ---------- ao vivo: carinho em dupla ----------
+     couples/<casal>/live/lontra = { <uid>: { o: visto às, t: último carinho } }   (só ouve com a tela dela aberta) */
+  (function () {
+    const manda = o => { try { fr.contentWindow.postMessage(o, '*'); } catch (e) {} }, aqui = () => cur === 'lontra' && document.visibilityState === 'visible';
+    const ref = () => CDB.D('couples', CDB.cid(), 'live', 'lontra'), pode = () => window.CLOUD && window.CDB && CDB.cid() && CDB.pu(), JAN = 6000;
+    const grava = o => { if (pode()) CDB.F.setDoc(ref(), { [CDB.me()]: o }, { merge: true }).catch(() => {}); };
+    let un = null, cid = '', live = {}, meuT = 0, delaT = 0, primeiro = true, vT = 0, on = null, era = false;
+    const conta = () => { const v = !!(live.o && Date.now() - live.o < 75000); if (v !== on) { on = v; manda({ t: 'loVivo', on: v }); } };
+    const junta = () => { if (meuT && delaT && Math.abs(meuT - delaT) < JAN && Date.now() - Math.min(meuT, delaT) < JAN) manda({ t: 'loDupla', dono: !pode() || CDB.me() < CDB.pu() }); }; /* só um dos dois soma o bônus */
+    function recebe(p) { const novo = !primeiro && p.t && p.t !== live.t; primeiro = false; live = p; if (novo) { delaT = Date.now(); manda({ t: 'loMao' }); junta(); } conta(); }
+    function liga() { if (!aqui()) { if (un) { un(); un = null; } if (era) grava({ o: 0 }); era = false; live = {}; primeiro = true; meuT = delaT = 0; vT = 0; on = null; return; }
+      era = true; if (!pode()) return; if (Date.now() - vT > 40000) { vT = Date.now(); grava({ o: vT }); } conta(); if (un && cid === CDB.cid()) return; if (un) un(); cid = CDB.cid(); primeiro = true;
+      un = CDB.F.onSnapshot(ref(), s => recebe(((s.data() || {})[CDB.pu()]) || {}), () => { un = null; }); }
+    window.addEventListener('message', e => { if (e.source !== fr.contentWindow) return; const d = e.data || {}; if (d.t === 'loHello') on = null; if (d.t !== 'loToque') return; meuT = Date.now(); vT = meuT; grava({ t: meuT, o: meuT }); junta();
+      if (!window.CLOUD) setTimeout(() => recebe({ t: Date.now(), o: Date.now() }), 1800); }); /* na demonstração, o outro lado é de mentirinha */
+    setInterval(liga, 1500); document.addEventListener('visibilitychange', liga);
+  })();
 
   /* ---------- avisos do pet: necessidades e mensagens fofas (pra quem tá com o app aberto e pro outro) ---------- */
   const R8 = { awake: { fome: 10, energia: 6.5, higiene: 6, feliz: 8 }, sleep: { fome: 2.5, energia: -12.5, higiene: 1.5, feliz: 0 } };

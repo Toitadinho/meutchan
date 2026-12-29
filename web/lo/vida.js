@@ -25,6 +25,7 @@
   /* desenhos miúdos: 1 letra = 1 ponto da sala */
   const COR = { '#': '#3B2433', r: '#F2708C', R: '#FFB3C4', y: '#FFD75A', w: '#FFF6E4', b: '#7CC4F2', o: '#F59B4C', p: '#C79BF0', s: '#E9C9A6', S: '#D3A67E' };
   const D = { cor: '.rr.rr.|rRrrrrr|rRrrrrr|.rrrrr.|..rrr..|...r...', estr: '..y..|.yyy.|yyyyy|.yyy.|.y.y.', nota: '..###|..#.#|..#..|###..|##...', gota: '.b.|bbb|bbb|.b.', borb1: 'oo#oo|opo#o|.o#o.|oo.oo', borb2: '.o#o.|.o##.|.o#o.|..o..', pingo: 'b|b', mao: '...ssss...|..swwwws..|.swwwwwws.|swwwwwwwwS|swwwwwwwwS|swswswswwS|swswswswS.|.S.S.S.S..' };
+  D.mao2 = D.mao.replace(/s/g, 'k').replace(/S/g, 'K'); COR.k = '#F7B6C8'; COR.K = '#E58BA6'; /* a mão do par, rosinha */
   Object.keys(D).forEach(k => D[k] = D[k].split('|'));
   const pinta = (g, k, x, y) => D[k].forEach((l, j) => [...l].forEach((c, i) => { if (c !== '.') { g.fillStyle = COR[c]; g.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1); } }));
   /* carinhas: o olho de cada quadro (canto do brilho). Óculos de praia e abóbora tapam o olho, então ficam de fora */
@@ -57,6 +58,8 @@
     }
     if (t - salto < 420) { o.up = Math.max(o.up, Math.sin((t - salto) / 420 * PI) * 9); o.cara = 'feliz'; }
     if (t < afagoT) { o.cara = 'feliz'; [[-27, 14], [-4, -8], [19, 14]].forEach(([a, b], i) => FX.push(['cor', P.x + a + Math.sin(t / 300 + i) * 2, topo() + b - (t / 40 + i * 9) % (i === 1 ? 14 : 26)])); if (mao) FX.push(['mao', mao[0] - 5 + Math.sin(t / 90) * 2, mao[1] - 6]); }
+    if (t - maoDela < 3000) { o.cara = 'feliz'; FX.push(['mao2', P.x - 5 + Math.sin(t / 110) * 7, topo() - 9 + Math.abs(Math.sin(t / 220)) * 3], ['cor', P.x + 22, topo() + 8 - t / 45 % 18]); }
+    if (t - duplaT < 3600) { const z = (t - duplaT) / 1000; o.cara = 'feliz'; o.up = Math.abs(Math.sin(z * 5)) * 7; for (let i = 0; i < 10; i++) { const w = (z * .55 + i * .1) % 1, a = i * 2.4; FX.push(['cor', P.x - 3 + Math.cos(a) * (14 + w * 44), P.y - 26 + Math.sin(a) * (8 + w * 26) - w * 14]); } }
     o.x = P.x; o.y = P.y; balao(t); return o; }
   function desenha(g, modo, t, wear, o) { const p = SPR[modo] || SPR.idle, h = p.h, base = modo === 'sad' ? 6 : 0; let im = img(p.s); if (wear) { const r = img(roupa(wear, modo === 'sad' ? 's' : 'i')); if (ok(r)) im = r; } if (!ok(im)) return;
     const q = Math.floor(t / p.ms) % p.n, z = o.up / 16; g.fillStyle = 'rgba(60,30,20,.18)'; g.beginPath(); g.ellipse(Math.round(o.x) + Math.sin(o.rot) * 14, Math.round(o.y) - 3, (18 + Math.abs(o.rot) * 6) * (1 - z * .3), 4 * (1 - z * .3), 0, 0, 7); g.fill();
@@ -65,13 +68,29 @@
   /* balão: acompanha ela sem sair da tela, e troca de fala no carinho */
   const DIZ = ['Ai, que gostoso!', 'Mais um pouquinho…', 'Atrás da orelha, isso!', 'Você faz o melhor carinho', 'Hihi, faz cosquinha!', 'Eu te amo, sabia?'];
   function diz(x, ms) { fala = { x, ate: T0() + (ms || 2600) }; }
-  function balao(t) { let b = document.querySelector('.room .bub'); if (fala) { if (!b) { const r = document.querySelector('.room'); if (r) { b = document.createElement('div'); b.className = 'bub'; r.appendChild(b); } } if (b && b.textContent !== fala.x) { if (b._v == null) b._v = b.textContent; b.textContent = fala.x; } if (t > fala.ate) { fala = null; if (b) { if (b._v) b.textContent = b._v; else b.remove(); b._v = null; } } }
-    if (!b || !b.parentNode) return; const W = b.parentNode.clientWidth || 1, l = b.offsetWidth / 2 + 6, x = P.x / 192 * W, c = Math.max(l, Math.min(W - l, x)), k = Math.round(c); const alto = Math.round((160 - (P.y - 47 - (V.k === 'pulo' ? 17 : 6))) / 1.6); if (b._y !== alto) { b._y = alto; b.style.bottom = alto + '%'; } if (b._x !== k) { b._x = k; b.style.left = k + 'px'; b.style.setProperty('--r', Math.round(clamp(x - c + b.offsetWidth / 2, 14, b.offsetWidth - 14)) + 'px'); } }
+  /* ela puxa assunto de vez em quando: fala uns 5 segundos e o balão some, igual ao Tchamagotchi */
+  let prox = 0, falouT = -1e9, ultF = '';
+  function assunto(t) { if (!visivel()) { if (t - falouT > 12000) prox = t + 1300; return; } if (fala || t < prox || dedo) return; const c = cur(); let x = c && !c.sleep && !c.trip ? bubble(tick(c)) : null; prox = t + 24000 + Math.random() * 18000; if (!x) return;
+    if (FOFAS.includes(x) || (x === ultF && /💗$/.test(x))) x = pick(FOFAS.filter(f => f !== ultF)); ultF = x; falouT = t; diz(x, 4200 + Math.min(1800, x.length * 35)); }
+  function balao(t) { assunto(t); let b = document.querySelector('.room .bub'); if (!fala) { if (b && !b.classList.contains('sai')) b.remove(); return; }
+    if (t > fala.ate) { fala = null; if (b) { b.className = 'bub sai'; setTimeout(() => b.remove(), 180); } return; }
+    if (b && b.classList.contains('sai')) { b.remove(); b = null; } if (!b) { const r = document.querySelector('.room'); if (!r) return; b = document.createElement('div'); b.className = 'bub'; r.appendChild(b); } if (b.textContent !== fala.x) { b.textContent = fala.x; b._x = null; }
+    if (!b || !b.parentNode) return; const W = b.parentNode.clientWidth || 1, l = b.offsetWidth / 2 + 6, x = P.x / 192 * W, c = Math.max(l, Math.min(W - l, x)), k = Math.round(c); const alto = Math.round((160 - (P.y - 47 - (V.k === 'pulo' ? 26 : 17))) / 1.6); if (b._y !== alto) { b._y = alto; b.style.bottom = alto + '%'; } if (b._x !== k) { b._x = k; b.style.left = k + 'px'; b.style.setProperty('--r', Math.round(clamp(x - c + b.offsetWidth / 2, 14, b.offsetWidth - 14)) + 'px'); } }
   const visivel = () => { try { return !document.querySelector('.full.on') && document.visibilityState === 'visible' && !escondido(T0()); } catch (e) { return false; } };
   /* carinho: passa o dedo nela. A cada 5 passadas a felicidade sobe 2, até 5 vezes por meia hora */
   function afaga(x, y, arrasta) { const n = T0(); if (arrasta && n - toqT < 240) return; const novo = n > afagoT + 3500; toqT = n; afagoT = n + 1000; mao = [x, y]; toq++; if (V.k !== 'carinho') { V.x1 = P.x; V.y1 = P.y; comeca('carinho', 1300); } else V.ate = n + 1100;
-    if (!arrasta) salto = n; if (novo) { sfx('carinho'); diz(pick(DIZ)); }
-    if (toq % 5 === 0) { const h = Math.floor(NOW() / 18e5), c = cur(); if (c && !((c.car || {}).h === h && c.car.n >= 5)) { const pri = (c.car || {}).h !== h; commit(s => { s.car = { h, n: pri ? 1 : s.car.n + 1 }; s.st.feliz = clamp(s.st.feliz + 2, 0, 100); }, Object.assign({ quieto: 1 }, pri ? { log: 'afago', xp: 1 } : {})); } } }
+    if (EMBED && n - avisT > 1500) { avisT = n; parent.postMessage({ t: 'loToque' }, '*'); }
+    if (!arrasta) salto = n; if (novo) { sfx('carinho'); if (n - duplaT > 4000) diz(pick(DIZ)); }
+    if (toq % 5 === 0 && n - duplaT > 9000) { const h = Math.floor(NOW() / 18e5), c = cur(); if (c && !((c.car || {}).h === h && c.car.n >= 5)) { const pri = (c.car || {}).h !== h; commit(s => { s.car = { h, n: pri ? 1 : s.car.n + 1 }; s.st.feliz = clamp(s.st.feliz + 2, 0, 100); }, Object.assign({ quieto: 1 }, pri ? { log: 'afago', xp: 1 } : {})); } } }
+  /* carinho em dupla: os dois passam a mão ao mesmo tempo, cada um no seu celular (js/pet/lontra.js conta o tempo) */
+  let avisT = -1e9, maoDela = -1e9, duplaT = -1e9, bonusT = -1e9; const VINTE = 20 * 6e4;
+  const bonus = () => commit(s => { s.dup = NOW(); s.st.feliz = clamp(s.st.feliz + 20, 0, 100); }, { quieto: 1, log: 'dupla', xp: 5 });
+  function dupla(dono) { const n = T0(), c = cur(); if (!c || solta() || n - duplaT < 5000) return; duplaT = n; const d0 = c.dup || 0, dt = NOW() - d0, vale = dt > VINTE || (dt < 15000 && n - bonusT > 20000); if (vale) bonusT = n; sfx('level'); V.x1 = P.x; V.y1 = P.y; comeca('carinho', 3600); diz(vale ? 'Carinho em dupla! Felicidade +20 💞' : 'Carinho em dupla! Amo vocês dois 💞', 3600);
+    if (dt > VINTE) setTimeout(() => { const k = cur(); if (k && (k.dup || 0) === d0 && !k.trip) bonus(); }, dono ? 3000 : 8000); } /* espera o +2 do carinho comum dos dois chegar, senão um passa por cima do outro. O dono não salvou? o outro salva */
+  addEventListener('message', e => { if (!EMBED || e.source !== parent) return; const d = e.data || {};
+    if (d.t === 'loVivo') { window.LOVIVO = !!d.on; const b = $('loJunto'); if (b) b.hidden = !d.on || solta(); }
+    else if (d.t === 'loMao' && !solta()) { const n = T0(), novo = n - maoDela > 9000; maoDela = n; if (novo && n > afagoT && n - duplaT > 5000) diz(THEM + ' tá me fazendo carinho. Vem junto!', 3600); }
+    else if (d.t === 'loDupla') dupla(!!d.dono); });
   const ponto = e => { const c = $('mainC'); if (!c) return null; const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 192, (e.clientY - r.top) / r.height * 160]; }, nela = p => Math.abs(p[0] - P.x) < 21 && p[1] > P.y - 54 && p[1] < P.y + 5;
   const solta = ate => { const s = cur(); return !s || s.sleep || s.trip; };
   addEventListener('pointerdown', e => { if (!e.target || e.target.id !== 'mainC' || solta()) return; const p = ponto(e); if (!p) return; if (nela(p)) { dedo = true; afaga(p[0], p[1], false); } else if (p[1] > 98) { sfx('pop'); andaPra(p[0], p[1] + 2, true); } });

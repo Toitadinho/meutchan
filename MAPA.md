@@ -238,3 +238,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Em `js/nuvem/sincronizacao.js`, tudo de `MERGE` e as moedas sobem na mesma transação, com número em `rv.{uid}`. Snapshot com número menor que o da minha última gravação é ignorado (`confere`), e tentativa que entrou sem resposta é reconhecida (`tent`). Nunca voltar a gravar moeda separada da fazenda: era isso que dava dinheiro infinito.
 - O que não subiu fica em `localStorage.mt_falta` e entra de novo ao abrir o app.
 - Testes: `t7/dup.py` e `t7/dup2.py` (emulador + `t7/proxy_lento.py`, que atrasa a nuvem).
+
+## Móveis na escala do boneco (web 110)
+- `cozy/escala.py` redesenha os móveis retrô (`rt_mov`) e as duas lareiras antigas (`d_Fireplaces`) a partir de `velho/`, já no tamanho certo, e grava `rt_escala.json`; `remendos/99_escala.py` aplica `r`, `r2`, `fw`, `fd` e `alt` em cima de `moveis-retro.js`.
+- `cozy/comodos.py`: `TAM` = escala de cada peça das reformas; `cozy/casinha.py`: `ESC`/`ESK` = escala dos móveis da Cozy. Referência (móveis originais): boneco 20 de altura, estante, relógio e piano por volta de 30, geladeira 36.
+- Balão da Lontrinha: `assunto()` em `lo/vida.js` puxa uma fala de 24 a 42 s, fica uns 5 s e some; só a volta da viagem fica fixa. Carinho em dupla: Tchamagotchi em `js/pet/vida-do-casal.js` (`live/pet`), Lontrinha em `js/pet/lontra.js` (`live/lontra`) + `dupla()` em `lo/vida.js`; janela de 6 s, +20 a cada 20 min (`S.lontra.dup`), só o celular de uid menor soma (o outro cobre se falhar). Teste: `t7/dupla110.py` no emulador.
+- Ordem: `suave.py` -> `escala.py`; `comodos.py` -> `monta.py`. A posição salva na casa não muda.
