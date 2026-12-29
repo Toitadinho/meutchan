@@ -244,3 +244,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `cozy/comodos.py`: `TAM` = escala de cada peça das reformas; `cozy/casinha.py`: `ESC`/`ESK` = escala dos móveis da Cozy. Referência (móveis originais): boneco 20 de altura, estante, relógio e piano por volta de 30, geladeira 36.
 - Balão da Lontrinha: `assunto()` em `lo/vida.js` puxa uma fala de 24 a 42 s, fica uns 5 s e some; só a volta da viagem fica fixa. Carinho em dupla: Tchamagotchi em `js/pet/vida-do-casal.js` (`live/pet`), Lontrinha em `js/pet/lontra.js` (`live/lontra`) + `dupla()` em `lo/vida.js`; janela de 6 s, +20 a cada 20 min (`S.lontra.dup`), só o celular de uid menor soma (o outro cobre se falhar). Teste: `t7/dupla110.py` no emulador.
 - Ordem: `suave.py` -> `escala.py`; `comodos.py` -> `monta.py`. A posição salva na casa não muda.
+
+## Altura dos enfeites de parede (web 111)
+- `cozy/remendos/99_parede.py`: em item `kind: 'wall'`, `y` = quantos blocos sobe (negativo) ou desce, em passos de 1/16. 0 = linha de sempre (casas antigas não mudam; versão antiga ignora). `paredeY`, `limP` (teto, viga e rodapé), `naMesmaParede` (dois na mesma coluna só se os desenhos não encostam), `imaP` (alinha com os vizinhos), `sobeP` (botões). Teste: `t7/parede111.py`.
