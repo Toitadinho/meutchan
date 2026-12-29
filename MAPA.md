@@ -226,3 +226,10 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `CZE`: 6 estilos em [masculino, feminino]. Chaves novas: `farmer_f`, `gardener_m`, `shopkeeper_m`, `traveler_f`, `baker_f`, `child_f`.
 - `S.looks[nome]`: `cz` quem é, `ct` roupa, `ch` chapéu, `cc` cabelo, `ac` na cabeça ('' = chapéu, 'nada' = sem), `oc` óculos, `oa` cor da armação. Cor antiga em número vira nova por `CTV`.
 - As 2 últimas linhas de `acess` são só a armação em branco, pintada por `armacao(cor)`.
+
+## Casa com cômodos e reformas (web 108)
+- `js/sitio/comodos.js` + `COM` no começo de `casa.js`: 1 sala, 2 cozinha, 3 quarto, 4 banheiro, 5 hóspedes. `eu.casa` e `ela.casa` guardam o número do cômodo (0 = lá fora); vai em `fzPos.cm`.
+- Salvo em `S.home`: a sala é o próprio `S.home` (`items`, `floor`, `wall`); os outros ficam em `S.home.cm[coz|quarto|banho|hosp]`. `ob` = reformas feitas, `of` = reforma de parede desligada, `rt` = coisas de uma vez por dia. Usar `CA()` (cômodo atual) e `todosM()` (móveis da casa toda), nunca `S.home.items` direto.
+- `COMP` = preço dos cômodos, `REF` = as 14 reformas (material, moedas, móvel que vem, o que substitui). Efeitos: procurar `obC('` e `foi('`.
+- Móvel em cima de móvel: `espalha` empurra até 15 pontos, `conflitos` acha o que sobrou, `cabe` não deixa pôr e `arrumaCasa` conserta ao entrar.
+- Arte: `cozy/comodos.py` (`cs_mov`) e `cozy/vizinhos.py` (rodar depois de `gente.py` e `pessoas.py`). Teste com dois celulares: `t7/casa108.py` no emulador.
