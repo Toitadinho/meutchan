@@ -269,3 +269,12 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `gostoDa(semana)` devolve `{am, od}` (ama / enjoou). Sai só da data (semana começa na segunda), então é igual nos dois celulares e nada precisa sincronizar. Não repete em semanas seguidas. Mudou `GCOM`? O sorteio muda.
 - `S.lontra.gs = {w, am, od}` = o que o casal já descobriu na semana `w`. Favorita: felicidade +12. Enjoou: barriga 40%, felicidade -4 (`caraEca`, `drawEat(..., gt)`). Diário: `log[].g`. Falas: `falasG`. Comida da Cozy Farm e petisco do widget não entram no gosto.
 - Teste: `t7/gosto115.py`.
+
+## Aventura do Tchamagotchi (web 116)
+- Arte e textos: `js/pet/aventura-arte.js` (`LUG` lugares, tempos e prêmios; `REL` 20 relíquias; `REC` recados; `HATS` chapéus; `TELA` cada tela; os 5 fundos entram em `PA.BGS` com preço -1). Regra: bloco AVENTURA do `pet.html`. Lado do app: `js/pet/aventura.js` (nuvem, prêmio, avisos, `avHoje`).
+- `S.petAv` (mesclado): `cur` = aventura de agora, `rel`, `n`, `sem`, `dia` (uma por dia), `vez` (quem escolheu por último), `ult`. Prêmio e sorte saem do `id`, então os dois celulares fazem a mesma conta (`avPremio`).
+- Paradas: escolha em 25%, guardião em 55%. Voltar antes: depois de 30 min, -10%. Lugar abre pelo tamanho do bicho ou com 2 relíquias do anterior (Castelo: 3 da Geleira). Terceira volta sem relíquia garante uma.
+- Tempo parado enquanto ele tá fora: `avFora()` no `step()` e `pausa()` pra quem tava com o app fechado (`S.lastT`).
+- `sincronizacao.js`: `semAv` (aventura recebida não volta) e `avRepete` (os dois guardando na mesma hora pagam uma vez).
+- Ao vivo: `live/pet.<uid>.a` = pontos de cócega. Chapéu: `HATP` no `pet.html`, medido por `t7/chapeu116.py` (bicho novo = rodar de novo; ajuste na mão em `t7/chapeu_aj.json`).
+- Testes: `t7/aventura116.py` (telas), `t7/avfluxo116.py` (regra), `t7/avduo116.py` (dois celulares no emulador).

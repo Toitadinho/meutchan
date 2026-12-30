@@ -102,7 +102,7 @@
     if (k === 'real') { f(L, 14, 38, 14, '#', tr); f(L + 1, 15, 36, 12, 'o', tr); for (let x = L + 3; x < R - 1; x += 5) for (let y = 17; y < 27; y += 4) tr(x + (y % 8 ? 0 : 2), y, '#'); f(17, 9, 10, 5, '#', tr); B('w..ww..w|ww.ww.ww|wwwwwwww|wwwwwwww').forEach((r, j) => [...r].forEach((c, i) => c === 'w' && tr(18 + i, 10 + j, 'w'))); f(L - 1, 27, 40, 8, '#'); f(L, 28, 38, 2, 'w'); f(L, 30, 38, 4, 'o'); for (let x = L + 3; x < R; x += 6) p(x, 32, 'w'); } }
 
   const amb = (k, a) => k in SEMPRE ? SEMPRE[k] : Object.assign({}, a, DENTRO.includes(k) ? { dentro: 1 } : 0);
-  window.PA = { B, P, CARTAS, TOYS, COLORS, BGS, CAMAS, F, DENTRO, amb, spr, cama,
+  window.PA = { FIXO: SEMPRE, B, P, CARTAS, TOYS, COLORS, BGS, CAMAS, F, DENTRO, amb, spr, cama,
     CORES: { manha: '#C2CFAE', dia: '#B9C6A5', tarde: '#C9BF93', noite: '#7F8F7E', chuva: '#A7B4A0' },
     fundo(k, c) { (F[k] || F.nenhum)(c); if (c.am.chuva && !c.am.dentro && !DENTRO.includes(k)) { const L = c.y1 - c.y0; for (let i = 0; i < 26 + L / 2; i++) { const x = c.x0 + Math.floor(hs(i, 5) * (c.x1 - c.x0)), y = c.y0 + Math.floor((hs(i, 9) * L + c.t * 34) % L); c.p(x, y, 'c'); c.p(x, y + 1, 'b'); } if (k === 'nenhum' || k === 'jardim' || k === 'cidade') { for (let i = 25; i < 40; i++) { c.p(i, 34, 'c'); if (i > 26 && i < 38) c.p(i, 35, 'w'); } } } } };
 })();

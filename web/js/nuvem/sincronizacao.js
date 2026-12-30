@@ -119,7 +119,7 @@
   };
 
   /* ---------- tradução eu/parceiro ---------- */
-  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
+  const SHARED = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'couple', 'start', 'pts', 'together', 'pet', 'missions', 'diceA', 'diceB', 'gscore', 'sleepTg', 'adLast', 'forca', 'caps', 'cds', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir', 'petAv'];
   const out = {
     reqs: () => (S.reqs || []).map(r => Object.assign({}, r, { from: r.from === 'me' ? me : r.from === 'them' ? pu : r.from })),
     pts: () => ({ [me]: (S.pts || {}).me || 0, [pu]: (S.pts || {}).them || 0 }),
@@ -144,12 +144,17 @@
     Object.keys(v || {}).forEach(k => { const d = v[k] || {}; S.qd[k] = {}; if (d[me]) S.qd[k].me = d[me]; if (d[pu]) S.qd[k].them = d[pu]; });
     const nw = ((S.qd[tk] || {}).them) || {}; if (Object.keys(nw).length > Object.keys(old).length && !applying0) setTimeout(() => toast(S.them + ' respondeu a pergunta do dia 💬'), 400); };
   inn.farm = v => { S.farm = v || null; if (window.fzPush) setTimeout(() => fzPush(true), 0); };
+  /* aventura já recebida não volta, mesmo que o outro celular tenha mexido nela na mesma hora */
+  const semAv = v => v && v.cur && v.ult && v.cur.ini === v.ult.ini ? Object.assign({}, v, { cur: null }) : v; window.mtSemAv = semAv;
+  /* os dois tocaram em Guardar na mesma hora: o par já recebeu esse prêmio, então o meu não soma outra vez */
+  const avRepete = (b, m, v) => { const x = m && m.ult, y = v && v.ult, z = b && b.ult; return x && y && x.ini === y.ini && !(z && z.ini === x.ini) ? x.c || 0 : 0; };
+  inn.petAv = v => { S.petAv = semAv(v) || null; if (window.avPush) setTimeout(() => avPush(true), 0); };
   inn.lontra = v => { S.lontra = v || null; if (window.loPush) setTimeout(() => loPush(true), 0); };
   let applying0 = true; setTimeout(() => { applying0 = false; }, 8000);
   const ser = f => JSON.stringify(out[f] ? out[f]() : (S[f] === undefined ? null : S[f]));
   const lastC = {}; let lastCoins = null, lastMine = '', applying = false;
   /* mesclagem a três (o que tinha antes, o meu e o da nuvem): ninguém perde item quando os dois mexem juntos */
-  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir'];
+  const MERGE = ['reqs', 'lists', 'dates', 'places', 'dateIdeas', 'caps', 'cds', 'together', 'qd', 'lontra', 'gym', 'farm', 'ciclo', 'sem', 'mt', 'pote', 'enc', 'metas', 'wakeV', 'tch', 'fotoRx', 'petD', 'duel', 'vir', 'petAv'];
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => x && typeof x === 'object' && x.id != null);
   function m3(base, mine, srv) {
@@ -169,7 +174,7 @@
   /* fazenda: experiência, mochila e contadores que os dois mexeram ao mesmo tempo somam, em vez de um apagar o outro (igual ao somaFz de js/sitio/ponte.js) */
   const somaFz = (b, m, v, o) => { if (!o || !m || !v || typeof o !== 'object') return o; b = b || {}; const n = x => typeof x === 'number' ? x : 0, z = (B, M, V, O, k) => { if (n(M[k]) !== n(B[k]) && n(V[k]) !== n(B[k])) { O[k] = Math.max(0, n(V[k]) + n(M[k]) - n(B[k])); if (!O[k] && O === o.inv) delete O[k]; } };
     ['xp', 'sin'].forEach(k => z(b, m, v, o, k)); [['inv'], ['viz'], ['st', ['col', 'gig', 'tchan']]].forEach(([c, L]) => { if (o[c] && m[c] && v[c]) (L || Object.keys(Object.assign({}, m[c], v[c]))).forEach(k => z(b[c] || {}, m[c], v[c], o[c], k)); }); return o; };
-  const junta = (b, m, v, f) => f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
+  const junta = (b, m, v, f) => f === 'petAv' ? semAv(m3(b, m, v)) : f === 'farm' ? (eq(m, b) || eq(v, b) ? m3(b, m, v) : somaFz(b, m, v, JSON.parse(JSON.stringify(m3(b, m, v))))) : m3(b, m, v);
   window.mtM3 = m3;
   window.mtJunta = (b, m, v) => junta(b, m, v, 'farm');
   const parse = j => { try { return j == null || j === '__' ? null : JSON.parse(j); } catch (e) { return null; } };
@@ -224,9 +229,9 @@
       prazo(F.runTransaction(db, async tx => { const sn = await tx.get(D('couples', cid)); const c = sn.data() || {}, d = c.d || {}, w = {}, res = [], rs = rvDe(c);
         if (rs === v.n) return { d: v.dr, n: v.n, res: mf.map(([f, , j]) => [f, d[f], d[f] !== j, j]) }; /* já tinha entrado: só a resposta se perdeu */
         if (rs > v.n && meusN.has(rs) || v.fim) throw new Error('velha'); /* sobrou de uma tentativa antiga */
-        const n = rs > v.n ? rs + 1 : v.n, ja = cam.find(t => t.n === rs), dr = v.dc0 - (ja ? ja.d : 0); v.dr = dr; if (n !== v.n) { v.n = n; rvN = Math.max(rvN, n); meusN.add(n); }
-        mf.forEach(([f, b0, j]) => { const b = ja && ja.js[f] !== undefined ? ja.js[f] : b0, srv = d[f]; const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
-        if (dr) w.coins = F.increment(dr); w['rv.' + me] = n; tx.update(D('couples', cid), w); return { res, d: dr, n }; }))
+        const n = rs > v.n ? rs + 1 : v.n, ja = cam.find(t => t.n === rs); let dr = v.dc0 - (ja ? ja.d : 0); if (n !== v.n) { v.n = n; rvN = Math.max(rvN, n); meusN.add(n); }
+        mf.forEach(([f, b0, j]) => { const b = ja && ja.js[f] !== undefined ? ja.js[f] : b0, srv = d[f]; if (f === 'petAv') dr -= avRepete(parse(b), parse(j), parse(srv)); const merged = srv == null || srv === b ? parse(j) : junta(parse(b), parse(j), parse(srv), f); const mj = JSON.stringify(merged); w['d.' + f] = mj; res.push([f, mj, mj !== j, j]); });
+        v.dr = dr; if (dr) w.coins = F.increment(dr); w['rv.' + me] = n; tx.update(D('couples', cid), w); return { res, d: dr, n }; }))
       .then(r => { falhas = 0; okAt = Date.now(); acaba(); v.d = r.d; rvOk = Math.max(rvOk, r.n); tent = []; let ch = false; applyNow(() => r.res.forEach(([f, mj, diff, j]) => { if (ser(f) !== j) { if (diff) { applyF(f, junta(parse(j), parse(ser(f)), parse(mj), f)); ch = true; } lastC[f] = mj; return; } /* mexeram de novo enquanto gravava: junta já aqui, senão a próxima gravação apagaria o que o par mandou */ if (diff) { applyF(f, parse(mj)); ch = true; } lastC[f] = ser(f); })); if (ch) render(); segue(); })
       .catch(e => { acaba(); console.warn('merge', e); if (v.visto) { falhas = 0; tent = []; pulou = true; return segue(); } /* a nuvem já mostrou que entrou */
         falhas++; vC = vC.filter(x => x !== v); if (lastCoins !== null) lastCoins -= v.d; mf.forEach(([f]) => { lastC[f] = v.b[f]; }); tent = tent.filter(t => !t.ok).concat({ n: v.n, js: v.js, d: v.d }).slice(-12); /* tenta de novo juntando, a partir da base de antes */

@@ -52,17 +52,19 @@
   let vT = 0, meuT = 0, delaT = 0, primeiro = true;
   function liga() { if (!aberto()) { if (un) { un(); un = null; live = {}; primeiro = true; grava({ o: 0 }); ctx(); } return; } if (!pode()) return; if (un && cidL === CDB.cid()) return; if (un) un(); cidL = CDB.cid(); primeiro = true;
     un = CDB.F.onSnapshot(ref(), s => { const p = ((s.data() || {})[CDB.pu()]) || {}; recebe(p); }, () => {}); }
-  function recebe(p) { const novo = !primeiro && p.t && p.t !== live.t; primeiro = false; live = p; if (novo) { delaT = Date.now(); manda({ t: 'petMao' }); junta(); } manda({ t: 'live', p: { g: p.g || null, on: !!(p.o && Date.now() - p.o < 75000) } }); ctx(); }
+  function recebe(p) { const novo = !primeiro && p.t && p.t !== live.t; primeiro = false; live = p; if (novo) { delaT = Date.now(); manda({ t: 'petMao' }); junta(); } if (p.a) manda({ t: 'avLive', a: p.a }); manda({ t: 'live', p: { g: p.g || null, on: !!(p.o && Date.now() - p.o < 75000) } }); ctx(); }
   const junta = () => { if (meuT && delaT && Math.abs(meuT - delaT) < 6000 && Date.now() - Math.min(meuT, delaT) < 6000) manda({ t: 'petDupla' }); };
 
   window.addEventListener('message', e => { if (e.source !== fr.contentWindow) return; const d = e.data || {};
     if (d.t === 'petHello') { ult = ''; setTimeout(() => ctx(true), 900); }
     else if (d.t === 'petLog') anota(String(d.k || '').slice(0, 12), String(d.f || '').slice(0, 12));
     else if (d.t === 'petToque') { meuT = Date.now(); grava({ t: meuT, o: meuT }); junta(); if (!window.CLOUD) setTimeout(() => recebe(Object.assign({}, live, { t: Date.now(), o: Date.now() })), 1800); }
+    else if (d.t === 'avTok') { grava({ a: { i: String(d.i || '').slice(0, 20), p: Math.max(0, Math.min(100, +d.p || 0)), at: Date.now() }, o: Date.now() }); if (!window.CLOUD) avDemo(String(d.i || '')); }
     else if (d.t === 'liveSet' && d.g) { const g = { id: String(d.g.id || '').slice(0, 20), st: String(d.g.st || '').slice(0, 6), at: +d.g.at || 0, n: +d.g.n || 0 }; grava({ g, o: Date.now() });
       if (g.st === 'conv' && window.pingEv && !(live.o && Date.now() - live.o < 60000)) pingEv('petCabo', 'Cabo de guerra', nm(S.me) + ' te chamou pro cabo de guerra. Abre o Tchamagotchi!', 1); if (!window.CLOUD) demo(g); } });
   window.petJunto = () => !!(live.o && Date.now() - live.o < 60000 && aberto()); /* os dois com o Tchamagotchi aberto agora */
   /* na demonstração, o outro lado é de mentirinha */
+  let aT = 0, aP = 0, aI = ''; function avDemo(i) { if (i !== aI) { aI = i; aP = 0; } if (aT) return; aT = setTimeout(() => { aT = 0; aP = Math.min(100, aP + 4); recebe(Object.assign({}, live, { a: { i, p: aP, at: Date.now() }, o: Date.now() })); }, 900); }
   let dT = 0; function demo(g) { if (g.st !== 'conv') return; clearInterval(dT); let n = 0, i = 0; setTimeout(() => { recebe({ o: Date.now(), g: { id: g.id, st: 'sim', at: Date.now(), n: 0 } }); dT = setInterval(() => { i++; if (i > 4) n += 3 + Math.floor(Math.random() * 2); const fim = i > 26; recebe({ o: Date.now(), g: { id: g.id, st: fim ? 'fim' : 'vai', at: Date.now(), n } }); if (fim) clearInterval(dT); }, 700); }, 1500); }
 
   let era = false; setInterval(() => { const a = aberto(); if (a !== era) { era = a; liga(); clima(); ctx(true); } if (a) { liga(); clima(); if (Date.now() - vT > 40000) { vT = Date.now(); grava({ o: vT }); } } ctx(); }, 2000);
