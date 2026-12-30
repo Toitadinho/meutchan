@@ -136,7 +136,7 @@ const gdraw = scr('gdraw', `${top('Tua vez de desenhar')}
   <div class="card row" style="justify-content:space-between"><div><div class="mut" style="font-size:12px" id="gdTheme"></div><div style="font-size:22px;font-weight:900" id="gdWord"></div></div><button class="chip" style="border:0;background:var(--soft);color:var(--pri2);padding:9px 12px" onclick="gNewWord()">Trocar palavra</button></div>
   <canvas id="gcv" style="width:100%;height:46vh;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:none"></canvas>
   <div class="dots" id="gpens"></div>
-  <div class="mut" style="font-size:12px;font-weight:800">Quanto tempo {B} tem pra adivinhar?</div><div class="row" style="gap:8px" id="gTimes"></div>
+  <div class="mut" style="font-size:12px;font-weight:800">Quanto tempo <span id="gdPar">teu amor</span> tem pra adivinhar?</div><div class="row" style="gap:8px" id="gTimes"></div>
   <div class="row"><button class="btn sec" style="width:auto;padding:0 16px" onclick="gUndo()" aria-label="Desfazer último traço"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="btn sec" onclick="gClear()">Limpar</button><button class="btn" onclick="gSend()">Enviar desenho</button></div>`);
 const gguess = scr('gguess', `${top('Adivinha!')}<div class="row" style="justify-content:space-between"><span class="chip" style="background:var(--lilsoft);color:var(--lil2)" id="ggTheme"></span><span style="font-size:20px;font-weight:900;color:var(--pri2)" id="ggTime"></span></div>
   <img id="ggImg" alt="Desenho pra adivinhar" style="width:100%;border-radius:24px;background:#fff;box-shadow:var(--shadow)">
@@ -147,7 +147,7 @@ document.getElementById('sono').outerHTML = sono;
 document.getElementById('tabbar').insertAdjacentHTML('beforebegin', dormir + missu + gartic + gdraw + gguess + temas);
 
 const st = document.createElement('style');
-st.textContent = `.slc{border-radius:24px;padding:16px;color:#fff}.slbar{height:7px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.slbar i{display:block;height:7px;border-radius:4px;background:#fff}
+st.textContent = `#gpens .gsz{width:100%;gap:6px}#gpens .gsz button{width:auto;height:40px;border-radius:20px;border:0;padding:0 11px;font-size:14px}#gpens .gsz button span{flex:none}#gpens .gsz .erz{width:48px!important;padding:0;height:40px;border-radius:20px!important;justify-content:center;flex:none}#gpens .gsz .erz span{display:none}#gpens .gsz .erz svg{width:21px;height:21px}.slc{border-radius:24px;padding:16px;color:#fff}.slbar{height:7px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.slbar i{display:block;height:7px;border-radius:4px;background:#fff}
 .slnav{width:34px;height:34px;border-radius:10px;border:0;background:#4B3BA0;color:#fff;font-size:18px;font-weight:900}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calg .h{font-size:10px;font-weight:900;opacity:.7}.calg .c{border-radius:10px;padding:4px 0;font-size:11px;font-weight:800;min-height:38px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .calg .c.t{outline:2px solid #fff}.dt{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle}
@@ -290,6 +290,8 @@ function renderMissU() {
 
 /* ================= GARTIC: ações ================= */
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+/* grossura da caneta (5 é a de sempre). A escolhida fica guardada no celular */
+const GSZ = [[5, 'Fina'], [10, 'Média'], [18, 'Grossa']]; let gW = GSZ[0][0]; try { const v = +localStorage.getItem('mt_gw'); if (GSZ.some(z => z[0] === v)) gW = v; } catch (e) {}
 let gCtx, gPen = '#2B1B2E', gDraw = false, gCur = null, gLimit = 10, gOpenId = null;
 function demoDrawing(w) {
   const c = document.createElement('canvas'); c.width = 360; c.height = 270; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 360, 270);
@@ -323,7 +325,7 @@ function gSetup() {
   const first = !c._ok; c._ok = true; gRedraw(); if (!first) return;
   const pos = e => { const b = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [(t.clientX - b.left) / b.width, (t.clientY - b.top) / b.width]; };
   let st = null;
-  const s1 = e => { gDraw = true; const p = pos(e); st = { c: gPen, w: (gPen === '#ffffff' ? 22 : 5) / c._cw, p: [p] }; gStk.push(st); gRedrawLast(); e.preventDefault(); },
+  const s1 = e => { gDraw = true; const p = pos(e); st = { c: gPen, w: (gPen === '#ffffff' ? gW < 10 ? 22 : gW * 2 : gW) / c._cw, p: [p] }; gStk.push(st); gRedrawLast(); e.preventDefault(); },
     mv = e => { if (!gDraw || !st) return; const p = pos(e), q = st.p[st.p.length - 1]; st.p.push(p); gCtx.strokeStyle = st.c; gCtx.lineWidth = st.w * c._cw; gCtx.beginPath(); gCtx.moveTo(q[0] * c._cw, q[1] * c._cw); gCtx.lineTo(p[0] * c._cw, p[1] * c._cw); gCtx.stroke(); e.preventDefault(); },
     en = () => { gDraw = false; st = null; };
   const gRedrawLast = () => { const q = st.p[0]; gCtx.fillStyle = st.c; gCtx.beginPath(); gCtx.arc(q[0] * c._cw, q[1] * c._cw, st.w * c._cw / 2, 0, 7); gCtx.fill(); };
@@ -331,8 +333,9 @@ function gSetup() {
 }
 window.gUndo = () => { gStk.pop(); gRedraw(); };
 window.gSetPen = p => { gPen = p; gPens(); };
+window.gSetW = w => { gW = w; try { localStorage.setItem('mt_gw', w); } catch (e) {} gPens(); };
 function gPens() { const el = $('gpens'); if (!el) return;
-  el.innerHTML = (window.mtCores ? mtCores(gPen, 'gSetPen') : '') + (window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''); if (window.mtCoresPos) mtCoresPos(el); }
+  el.innerHTML = (window.mtCores ? mtCores(gPen, 'gSetPen') : '') + `<div class="sizes gsz">${GSZ.map(([w, n]) => `<button class="${w === gW ? 'on' : ''}" aria-pressed="${w === gW}" onclick="gSetW(${w})"><span style="width:${w + 2}px;height:${w + 2}px;border-radius:50%;background:currentColor;display:inline-block"></span>${n}</button>`).join('')}${window.eraserBtn ? eraserBtn(gPen === '#ffffff', "gSetPen('#ffffff')") : ''}</div>`; if (window.mtCoresPos) mtCoresPos(el); }
 window.gSend = () => {
   const c = $('gcv'), t = document.createElement('canvas'), k = 480 / c.width; t.width = 480; t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
   const id = Date.now(); S.gartic.sent.unshift({ id, word: gCur.word, theme: gCur.theme, img: t.toDataURL('image/jpeg', .8), limit: gLimit, ts: id, st: 'aguardando' }); S.gartic.sent = S.gartic.sent.slice(0, 20); save();
@@ -364,7 +367,7 @@ function renderGartic() {
   $('gInbox').insertAdjacentHTML('beforeend', gMoreBtn('in', IB.n, G.inbox.length));
   $('gSent').innerHTML = SN.v.map(g => `<div class="card row" style="padding:10px"><img src="${g.img}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><div style="flex:1"><div style="font-size:14px;font-weight:900">${esc(g.word)}</div><div class="mut" style="font-size:12px">${g.theme} · ${g.limit} min</div></div><span class="chip" style="background:${g.st === 'acertou' ? '#E3F5EA' : g.st === 'errou' ? '#FDE2E2' : 'var(--lilsoft)'};color:${g.st === 'acertou' ? '#1C7A44' : g.st === 'errou' ? '#B42318' : 'var(--lil2)'}">${g.st === 'acertou' ? esc(S.them) + ' acertou' : g.st === 'errou' ? esc(S.them) + ' errou' : 'Adivinhando...'}</span></div>`).join('') || '<div class="mut">Escolhe um tema e desenha algo pro(a) ' + esc(S.them) + '</div>';
   $('gSent').insertAdjacentHTML('beforeend', gMoreBtn('sent', SN.n, G.sent.length));
-  if (gCur) { $('gdTheme').innerHTML = GEMO[gCur.theme] + ' ' + gCur.theme + ' · só você vê a palavra'; $('gdWord').textContent = gCur.word; }
+  if (gCur) { $('gdTheme').innerHTML = GEMO[gCur.theme] + ' ' + gCur.theme + ' · só você vê a palavra'; $('gdWord').textContent = gCur.word; if (S.them) $('gdPar').textContent = S.them; }
   $('gTimes').innerHTML = [5, 10, 30].map(t => `<button onclick="gSetT(${t})" style="flex:1;height:44px;border-radius:12px;border:0;font-weight:900;background:${gLimit === t ? 'var(--pri)' : 'var(--card)'};color:${gLimit === t ? '#fff' : 'var(--fg)'}">${t} min · ${REW[t]} ${ic('coin','currentColor',14,'vertical-align:-2px')}</button>`).join('');
   gPens();
   const g = G.inbox.find(x => x.id === gOpenId);

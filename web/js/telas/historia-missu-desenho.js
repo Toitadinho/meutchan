@@ -8,7 +8,7 @@
   #phView{position:fixed;inset:0;z-index:300;background:rgba(10,4,12,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
   #phView.on{display:flex}#phView img{max-width:100%;max-height:80vh;object-fit:contain}
   #phView .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px}
-  .erz{height:30px;border-radius:15px!important;width:auto!important;padding:0 10px;display:inline-flex;align-items:center;gap:5px;background:var(--soft)!important;color:var(--pri2);font:800 12px Nunito,sans-serif;border:2px solid transparent!important}.erz.on{border-color:var(--fg)!important;background:#fff!important;color:#2B1B2E}
+  .erz{height:30px;border-radius:15px!important;width:auto!important;padding:0 10px;display:inline-flex;align-items:center;gap:5px;background:var(--soft)!important;color:var(--pri2);font:800 12px Nunito,sans-serif;border:2px solid transparent!important}.erz.on{border-color:var(--pri)!important;background:#fff!important;color:#2B1B2E!important}
   #gpens{flex-wrap:wrap;justify-content:center;width:100%}
   .pens2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pens2 button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
   .pens2 button.on{border-color:var(--fg);transform:scale(1.12)}
