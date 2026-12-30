@@ -31,9 +31,9 @@
   };
   const ESR = { a: ['Passei pelo escuro e achei um atalho cheio de moeda!', 'Me perdi no escuro e saí todo amassado. Mas saí!'], b: ['Atravessei a ponte correndo e nem balançou!', 'A ponte balançou e eu voltei nadando. Que canseira'], s: 'Ninguém escolheu, então eu fui no meu instinto' };
 
-  /* chapéus: b = quantas linhas entram na cabeça */
+  /* chapéus: [id, nome, lugar, -, desenho]. A última linha é a aba; onde ela encosta em cada bicho tá no HATP do pet.html */
   const HATS = [
-    ['cogumelo', 'Chapéu de cogumelo', 0, 3, B('.....######.....|...##xxoooo##...|..#xxxoooxxoo#..|.#oxxoooooxxoo#.|.#oooooxxoooooo#|#ooxxoxxxooxxoo#|#ooxxooxoooxxoo#|################|...#xxxxxxxx#...'), 2],
+    ['cogumelo', 'Chapéu de cogumelo', 0, 3, B('.....######.....|...##xxoooo##...|..#xxxoooxxoo#..|.#oxxoooooxxoo#.|.#oooooxxoooooo#|#ooxxoxxxooxxoo#|#ooxxooxoooxxoo#|################'), 1],
     ['lanterna', 'Capacete com lanterna', 1, 3, B('......####......|....##xxxo##....|...#xx####oo#...|..#xx#xxxx#oo#..|..#xx#xxxx#oo#..|.#xxxo####oooo#.|.#xxxxxxxooooo#.|################|.##############.'), 2],
     ['explorador', 'Chapéu de explorador', 2, 3, B('.....######.....|....#xxxxoo#....|...#xxxxxooo#...|...#xxxxxooo#...|...##########...|...#eeeeeeee#...|################|#xxxxxxxxxooooo#|.##############.'), 2],
     ['gorro', 'Gorro de pompom', 3, 3, B('......###.......|.....#xxx#......|.....#xxx#......|....######......|...#oowoow##....|..#owoowoowo#...|.#oowoowoowoo#..|.#############..|#xxxxxxxxxxxxx#.|#xxxxxxxxxxxxx#.|.#############..'), 3],

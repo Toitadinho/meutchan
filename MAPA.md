@@ -276,5 +276,5 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Paradas: escolha em 25%, guardião em 55%. Voltar antes: depois de 30 min, -10%. Lugar abre pelo tamanho do bicho ou com 2 relíquias do anterior (Castelo: 3 da Geleira). Terceira volta sem relíquia garante uma.
 - Tempo parado enquanto ele tá fora: `avFora()` no `step()` e `pausa()` pra quem tava com o app fechado (`S.lastT`).
 - `sincronizacao.js`: `semAv` (aventura recebida não volta) e `avRepete` (os dois guardando na mesma hora pagam uma vez).
-- Ao vivo: `live/pet.<uid>.a` = pontos de cócega. Chapéu: `HATP` no `pet.html`, medido por `t7/chapeu116.py` (bicho novo = rodar de novo; ajuste na mão em `t7/chapeu_aj.json`).
+- Ao vivo: `live/pet.<uid>.a` = pontos de cócega. Chapéu: `HATP` no `pet.html`, medido por `t7/chapeu116.py` (bicho novo = rodar de novo; ajuste na mão em `t7/chapeu_aj.json`; conferir todos com `t7/chapeus_todos.py`).
 - Testes: `t7/aventura116.py` (telas), `t7/avfluxo116.py` (regra), `t7/avduo116.py` (dois celulares no emulador).
