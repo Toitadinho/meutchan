@@ -71,7 +71,7 @@
   /* ela puxa assunto de vez em quando: fala uns 5 segundos e o balão some, igual ao Tchamagotchi */
   let prox = 0, falouT = -1e9, ultF = '';
   function assunto(t) { if (!visivel()) { if (t - falouT > 12000) prox = t + 1300; return; } if (fala || t < prox || dedo) return; const c = cur(); let x = c && !c.sleep && !c.trip ? bubble(tick(c)) : null; prox = t + 24000 + Math.random() * 18000; if (!x) return;
-    if (FOFAS.includes(x) || (x === ultF && /💗$/.test(x))) x = pick(FOFAS.filter(f => f !== ultF)); ultF = x; falouT = t; diz(x, 4200 + Math.min(1800, x.length * 35)); }
+    if (FOFAS.includes(x) || (x === ultF && /💗$/.test(x))) x = pick(FOFAS.filter(f => !(/peixinho/i.test(f) && gostoC('peixe') < 0)).concat(falasG(c), falasG(c)).filter(f => f !== ultF)); ultF = x; falouT = t; diz(x, 4200 + Math.min(1800, x.length * 35)); }
   function balao(t) { assunto(t); let b = document.querySelector('.room .bub'); if (!fala) { if (b && !b.classList.contains('sai')) b.remove(); return; }
     if (t > fala.ate) { fala = null; if (b) { b.className = 'bub sai'; setTimeout(() => b.remove(), 180); } return; }
     if (b && b.classList.contains('sai')) { b.remove(); b = null; } if (!b) { const r = document.querySelector('.room'); if (!r) return; b = document.createElement('div'); b.className = 'bub'; r.appendChild(b); } if (b.textContent !== fala.x) { b.textContent = fala.x; b._x = null; }

@@ -263,3 +263,9 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `cozy/gira.py` (rodar depois de `casinha.py` e `comodos.py`): móveis do Little Clover e das reformas de lado e de costas, folha `gr_mov`. Chaves salvas na casa: `_g1`, `_g2`, `_g3` (não mudar). Comparar móvel sempre com `baseM(k)`.
 - `cozy/remendos/99_zgirar.py`: em `lados.js` cada assento tem `ld` (pra onde olha), `as`, `ax`, `br`, `du`; cama tem `cm`. Em `vida.js`, `p.ps = {k:'movel', i: id, q: lugar}`; o lugar na tela sai do móvel, então girar leva a pessoa junto. Vai no `fzPos.ps` (celular antigo só ignora).
 - Testes: `t7/senta114.py` (todos os assentos numa folha), `senta114b.py` (toques e girar tudo), `senta114c.py` (dois celulares), `senta114d.py` (três salas de exemplo).
+
+## Lontrinha: comida de graça e gosto da semana (web 115)
+- `FOODS` em `lo/lontra.js`: tudo custa 0, menos o remédio (360).
+- `gostoDa(semana)` devolve `{am, od}` (ama / enjoou). Sai só da data (semana começa na segunda), então é igual nos dois celulares e nada precisa sincronizar. Não repete em semanas seguidas. Mudou `GCOM`? O sorteio muda.
+- `S.lontra.gs = {w, am, od}` = o que o casal já descobriu na semana `w`. Favorita: felicidade +12. Enjoou: barriga 40%, felicidade -4 (`caraEca`, `drawEat(..., gt)`). Diário: `log[].g`. Falas: `falasG`. Comida da Cozy Farm e petisco do widget não entram no gosto.
+- Teste: `t7/gosto115.py`.
