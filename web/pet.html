@@ -669,10 +669,33 @@ const EMBED = /embed/.test(location.search) && window.parent !== window;
 if (EMBED) { document.body.classList.add('embed'); S.speed = 1; }
 S.speed = 1;
 let coinSync = null, ticking = false, fullT = 0, fullTimer = 0;
-function postFull() { if (!EMBED) return; clearTimeout(fullTimer); const go = () => { fullT = Date.now(); S.actT = fullT; const o = JSON.parse(JSON.stringify(S)); delete o.coins; delete o.speed; parent.postMessage({ t: 'petFull', s: o }, '*'); };
+function postFull() { if (!EMBED) return; clearTimeout(fullTimer); const go = () => { fullT = Date.now(); OP = null; const o = JSON.parse(JSON.stringify(S)); delete o.coins; delete o.speed; parent.postMessage({ t: 'petFull', s: o }, '*'); };
   if (Date.now() - fullT > 1500) go(); else fullTimer = setTimeout(go, 1500); }
-const save = window.save = () => { S.lastT = Date.now(); try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {}
-  if (EMBED && (!ticking || Date.now() - fullT > 6e5)) postFull();
+/* ---- sincronizar entre os dois ----
+   Cada cuidado vira um registro em S.ops = { id: { t, d: { 'st.fome': +20, xp: +1 }, s: { sleep: true } } } (d soma, s troca). O tempo passando (tick) e abrir o app NÃO contam:
+   só um cuidado muda S.actT e sobe pra nuvem. Quando chega o bicho do outro (juntaPet), vale o de cuidado mais novo e entram por cima os registros que ele ainda não tinha.
+   S.opsF = até quando os registros já foram descartados. S.ep = "vida" do bicho (ovo novo, morte): vida mais nova vale inteira.
+   save('id') usa um id fixo pra coisa que acontece nos dois celulares ao mesmo tempo (noite juntos, carinho em dupla), assim não conta duas vezes */
+let OP = null, BASE = null; const OPN = ['xp', 'taps', 'wins', 'eaten', 'peso'], OPX = ['v', 'lastT', 'actT', 'coins', 'speed', 'alerted', 'ops', 'opsF', 'ep', 'age', 'owned', 'st', 'cnt', 'zeroT', 'dead'].concat(OPN);
+const foto = () => { const b = { st: Object.assign({}, S.st), cnt: Object.assign({}, S.cnt), n: {}, s: {} }; OPN.forEach(k => { b.n[k] = S[k] || 0; }); Object.keys(S).forEach(k => { if (!OPX.includes(k)) b.s[k] = JSON.stringify(S[k]); }); BASE = b; };
+function registra(id) { if (!BASE) { foto(); return false; } const d = {}, s = {}, dif = (o, b, p, m) => Object.keys(o || {}).forEach(k => { const x = Math.round(((o[k] || 0) - (b[k] || 0)) * 100) / 100; if (Math.abs(x) >= m) d[p + k] = x; }); dif(S.st, BASE.st, 'st.', .05); dif(S.cnt, BASE.cnt, 'cnt.', .01); dif(Object.fromEntries(OPN.map(k => [k, S[k] || 0])), BASE.n, '', .01);
+  Object.keys(S).forEach(k => { if (OPX.includes(k)) return; const j = JSON.stringify(S[k]); if (j !== undefined && j !== BASE.s[k]) s[k] = JSON.parse(j); }); const era = BASE; if (!Object.keys(d).length && !Object.keys(s).length) return false;
+  const t = Date.now(), vida = 'line' in s || (s.mDead && 1) || (s.stage === 0 && era.s.stage !== '0'); S.actT = Math.max(t, (S.actT || 0) + 1); S.ops = S.ops || {}; if (vida) { S.ep = t; S.ops = {}; S.opsF = t; OP = null; foto(); return true; }
+  if (id || !OP || !S.ops[OP]) { const n = id || t.toString(36) + Math.random().toString(36).slice(2, 5); if (id && S.ops[n]) { foto(); return true; } S.ops[n] = { t, d, s }; if (!id) OP = n; } else { const o = S.ops[OP]; Object.entries(d).forEach(([k, v]) => { o.d[k] = Math.round(((o.d[k] || 0) + v) * 100) / 100; }); Object.assign(o.s, s); }
+  podaOps(); foto(); return true; }
+function podaOps() { const L = Object.entries(S.ops || {}).sort((a, b) => a[1].t - b[1].t), lim = Date.now() - 3 * 864e5; while (L.length && (L.length > 70 || L[0][1].t < lim)) { const [k, o] = L.shift(); delete S.ops[k]; S.opsF = Math.max(S.opsF || 0, o.t); } }
+function aplicaOp(o, todos) { Object.entries(o.d || {}).forEach(([k, v]) => { const [a, b] = k.split('.'); if (b) { if (a === 'st') S.st[b] = clamp((S.st[b] || 0) + v); else if (a === 'cnt') S.cnt[b] = Math.max(0, (S.cnt[b] || 0) + v); } else if (OPN.includes(k)) S[k] = Math.max(0, Math.round(((S[k] || 0) + v) * 100) / 100); });
+  Object.entries(o.s || {}).forEach(([k, v]) => { if (!OPX.includes(k) && k !== 'line' && !Object.values(todos).some(x => x !== o && x.t > o.t && x.s && k in x.s)) S[k] = v; }); }
+/* junta o bicho que chegou (R) com o daqui. Devolve 1 se mudou algo aqui */
+function juntaPet(R) { const ea = S.ep || 0, er = R.ep || 0, novo = (R.actT || 0) > (S.actT || 0), igual = ea === er && S.line === R.line, eu = JSON.parse(JSON.stringify(S)); if (er < ea) { if (S.actT) setTimeout(postFull, 300); return 0; }
+  const adota = () => { const c = S.coins, sp = S.speed; Object.assign(S, R, { coins: c, speed: sp }); if (S.line !== eu.line) { mode = 'pet'; sub = null; A = null; } if (S.mDead) mode = 'rip'; let h = Math.min(96, pausa(R.lastT || Date.now(), Date.now())); while (h > 0 && mode !== 'rip') { const x = Math.min(.25, h); step(x); h -= x; } };
+  if (!igual) { if (er > ea || novo) { adota(); OP = null; foto(); return 1; } return 0; }
+  const lim = Date.now() - 3 * 864e5, falta = (de, em) => Object.entries(de.ops || {}).filter(([k, o]) => !(em.ops || {})[k] && o.t > (em.opsF || 0) && o.t > lim).sort((a, b) => a[1].t - b[1].t), meus = falta(eu, R), dele = falta(R, eu); if (!novo && !meus.length && !dele.length) return 0;
+  const todos = Object.assign({}, R.ops, eu.ops); if (novo) adota(); (novo ? meus : dele).forEach(([, o]) => aplicaOp(o, todos)); S.ops = todos; S.opsF = Math.max(eu.opsF || 0, R.opsF || 0); S.age = Math.max(S.age, eu.age); if (mode !== 'rip') S.stage = Math.max(S.stage, eu.stage, R.stage || 0);
+  if (meus.length) { S.actT = Math.max(eu.actT || 0, R.actT || 0) + 1 + Math.random(); setTimeout(postFull, 300); } podaOps(); foto(); return novo || dele.length ? 1 : 0; }
+foto();
+const save = window.save = id => { const agiu = !ticking && registra(typeof id === 'string' ? id : ''); S.lastT = Date.now(); try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {}
+  if (EMBED && agiu) postFull();
   if (EMBED && coinSync !== null && S.coins !== coinSync) { parent.postMessage({ t: 'coinDelta', d: S.coins - coinSync }, '*'); coinSync = S.coins; } };
 const $ = id => document.getElementById(id);
 let tt; const toast = window.toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200); };
@@ -843,7 +866,7 @@ function afaga(x, y, arrasta) { const now = performance.now(); if (S.stage < 1) 
 function maos(now, mx, top) { const p = k => cam(bal); if (now < afagoT) { solta('mao', Math.max(0, Math.min(W - 10, maoX - 5 + Math.sin(now / 90) * 1.6)), Math.min(Math.max(top - 4, maoY - 9), top + 1)); for (let i = 0; i < 2; i++) solta('cor', mx - 12 + i * 17, top - ((now / 80 + i * 7) % 12)); }
   if (now - maoDela < 3200) { const x = Math.max(0, Math.min(W - 10, mx + 5 - Math.sin(now / 90) * 1.6)), y = top - 3; solta(PA.P.mao, x, y); T(pn(CTX.them), x + 5, y - 1.6, 1.6, 'center'); }
   if (now - duplaT < 4200) { for (let i = 0; i < 9; i++) solta('cor', 1 + i * 4.6, H - 6 - ((now / 45 + i * 11) % (H + topRows()))); const y = Math.max(-topRows() + 3, top - 12); for (let j = -2; j < 3; j++) for (let i = 3; i < W - 3; i++) cam(bal)(i, y + j, Math.abs(j) === 2 ? '#' : 'w'); T('Carinho em dupla!', W / 2, y + .5, 2.2, 'center'); } }
-function dupla() { if (S.stage < 1 || S.sleep || mode !== 'pet') return; const n = performance.now(); if (n - duplaT < 5000) return; duplaT = n; window.SFX && SFX.play('win'); if (Date.now() - (S.dupT || 0) > 20 * 6e4) { S.dupT = Date.now(); S.st.feliz = clamp(S.st.feliz + 20); save(); renderUI(); toast('Carinho em dupla! Felicidade +20'); } }
+function dupla() { if (S.stage < 1 || S.sleep || mode !== 'pet') return; const n = performance.now(); if (n - duplaT < 5000) return; duplaT = n; window.SFX && SFX.play('win'); if (Date.now() - (S.dupT || 0) > 20 * 6e4) { S.dupT = Date.now(); S.st.feliz = clamp(S.st.feliz + 20); save('d' + Math.floor(Date.now() / 12e5)); renderUI(); toast('Carinho em dupla! Felicidade +20'); } }
 
 /* ---- caminha: dorme quando os dois dormem ---- */
 let acesa = false;
@@ -855,7 +878,7 @@ function recebeCtx(c) { if (!c) return; const era = CTX.on; CTX = c; if (S.stage
   if (os2 && !S.sleep && !acesa && !JOGOS.includes(mode)) { mode = 'pet'; S.sleep = true; S.duo = 1; S.duoT = now; save(); renderUI(); }
   else if (S.sleep && S.duo && ((!c.sm && !c.st) || (!os2 && now - (S.duoT || 0) > 4 * 36e5))) { S.sleep = false; S.duo = 0; save(); renderUI(); diz('Bom dia! Dormi junto com vocês', 7000); }
   /* noite que os dois dormiram com o app fechado: conta quando abrir */
-  if (c.noite && c.noite.h >= 3 && S.duoK !== c.noite.k && !os2) { S.duoK = c.noite.k; const ac = Math.max(0, (now - c.noite.ac) / 36e5); S.st.energia = clamp(Math.max(S.st.energia, 100 - 5 * ac)); S.st.feliz = clamp(S.st.feliz + (c.noite.h >= 6 ? 10 : 4)); S.sleep = false; S.duo = 0; save(); renderUI(); const h = Math.floor(c.noite.h), m = Math.round((c.noite.h - h) * 60); diz(c.noite.h >= 6 ? 'Dormi junto com vocês: ' + h + 'h' + String(m).padStart(2, '0') + '. Tô novo!' : 'Dormimos só ' + h + 'h' + String(m).padStart(2, '0') + '... tô com sono', 8000); }
+  if (c.noite && c.noite.h >= 3 && S.duoK !== c.noite.k && !os2) { S.duoK = c.noite.k; const ac = Math.max(0, (now - c.noite.ac) / 36e5); S.st.energia = clamp(Math.max(S.st.energia, 100 - 5 * ac)); S.st.feliz = clamp(S.st.feliz + (c.noite.h >= 6 ? 10 : 4)); S.sleep = false; S.duo = 0; save('n' + c.noite.k); renderUI(); const h = Math.floor(c.noite.h), m = Math.round((c.noite.h - h) * 60); diz(c.noite.h >= 6 ? 'Dormi junto com vocês: ' + h + 'h' + String(m).padStart(2, '0') + '. Tô novo!' : 'Dormimos só ' + h + 'h' + String(m).padStart(2, '0') + '... tô com sono', 8000); }
   if (c.on && !era && mode === 'pet' && !S.sleep) diz(pn(c.them) + ' chegou! Façam carinho em mim juntos', 6000); if (panel === 'diario' || sub === 'cabo') renderUI(); }
 
 /* ---- diário e jeitinho ---- */
@@ -1161,7 +1184,7 @@ window.avCedo = () => { const c = AVD.cur; if (!c || avVoltou()) return; const r
 window.avCedoJa = () => { closeM(); const c = AVD.cur; if (!c || avVoltou() || Date.now() - c.ini < 30 * 6e4) return; avSalva(D => { if (!D.cur) return false; D.cur.fim = Date.now(); D.cur.ant = 1; }); avVai('volta'); };
 window.avGuarda = () => { if (!avVoltou() || performance.now() < avTrava) return; avTrava = performance.now() + 1500; const c = AVD.cur, w = avPremio(c), l = c.l, mal = c.es && !c.es.ok; ['energia', 'fome', 'higiene'].forEach((k, i) => { S.st[k] = clamp(S.st[k] - (i ? 14 : 8 + l * 3 + (mal ? 10 : 0))); }); S.st.feliz = clamp(S.st.feliz + 20); S.xp += 2; 
   if (!avSalva(D => { if (!D.cur || D.cur.id !== c.id) return false; D.ult = { ini: c.ini, cl: Date.now(), l, c: w.c, g: w.g, rel: w.rel ? w.rel[0] : '' }; D.n = Object.assign({}, D.n, { [l]: ((D.n || {})[l] || 0) + 1 }); D.sem = Object.assign({}, D.sem, { [l]: w.rel ? 0 : ((D.sem || {})[l] || 0) + 1 }); if (w.rel) D.rel = Object.assign({}, D.rel, { [w.rel[0]]: Date.now() }); D.cur = null; }, { dc: w.c, gx: w.g, ev: { k: 'voltou', x: LG[l].a + ' ' + LG[l].n, r: w.rel ? w.rel[1] : '' } })) return;
-  avSP('win'); mode = 'pet'; avT = ''; anota('aventura', 'voltou'); save(); postFull(); evolve(); avGanhos(true); renderUI(); toast('+' + w.c + ' moedas e +' + w.g + (w.g > 1 ? ' fichas' : ' ficha') + (w.rel ? ' · ' + w.rel[1] : '')); diz('Que aventura! Tava com saudade', 7000); };
+  avSP('win'); mode = 'pet'; avT = ''; anota('aventura', 'voltou'); save('a' + c.id); postFull(); evolve(); avGanhos(true); renderUI(); toast('+' + w.c + ' moedas e +' + w.g + (w.g > 1 ? ' fichas' : ' ficha') + (w.rel ? ' · ' + w.rel[1] : '')); diz('Que aventura! Tava com saudade', 7000); };
 window.avChama = () => { if (EMBED) parent.postMessage({ t: 'avEv', n: S.name, k: 'chama' }, '*'); toast('Chamei ' + (pn(CTX.them) || 'teu amor')); };
 
 /* ---- guardião: cada toque vale 2, ou 4 com os dois fazendo ao mesmo tempo. Passou de 100, abriu ---- */
@@ -1207,14 +1230,16 @@ function poeChapeu(x, o, im) { const h = S.hat && PA.HATS.find(q => q[0] === S.h
 
 /* ============ TEMPO ============ */
 const RATE = { fome: -6, higiene: -4, intel: -2, saude: -1.2, energia: -5, feliz: -4 };
-let last = Date.now();
-function step(dh) { if (S.stage === 0 || mode === 'rip') return; S.age += dh; if (avFora()) return; evolve();
+let last = Date.now(), velhoT = Date.now();
+/* celular que ficou dias fechado não pode decretar a morte sem antes ver na nuvem se o outro cuidou */
+function podeMorrer() { return !EMBED || CTX.nv === 0 || (CTX.nv > velhoT && Date.now() - velhoT > 12000); }
+function step(dh) { if (S.stage === 0 || mode === 'rip') return; S.age += dh; if (avFora()) { foto(); return; } evolve();
   Object.entries(RATE).forEach(([k, r]) => { let v = r; if (S.sleep) { if (k === 'energia') v = 22; if (k === 'fome') v = -3; if (k === 'feliz') v = -1; } S.st[k] = clamp(S.st[k] + v * dh); });
-  if (S.st.fome < 20 || S.st.higiene < 20) S.st.saude = clamp(S.st.saude - 4 * dh); if (Math.min(...Object.values(S.st)) < 20) S.st.feliz = clamp(S.st.feliz - 3 * dh);
-  if (S.sleep && S.st.energia >= 100 && !(S.duo && Date.now() - (S.duoT || 0) < 14 * 36e5)) { S.sleep = false; toast(S.name + ' acordou descansado'); }
-  if (S.stage > 0 && mode !== 'rip') { if (S.st.saude <= 0) { S.zeroT = (S.zeroT || 0) + dh; if (S.zeroT > 1 && S.zeroT - dh <= 1) toast(S.name + ' tá muito doente! Dá remédio agora'); if (S.zeroT >= 12) die('Ficou doente demais'); } else S.zeroT = 0; } }
+  if (S.st.fome < 20 || S.st.higiene < 20) S.st.saude = clamp(S.st.saude - 4 * dh); if (Math.min(...Object.values(S.st)) < 20) S.st.feliz = clamp(S.st.feliz - 3 * dh); foto();
+  if (S.sleep && S.st.energia >= 100 && !(S.duo && Date.now() - (S.duoT || 0) < 14 * 36e5)) { S.sleep = false; foto(); toast(S.name + ' acordou descansado'); }
+  if (S.stage > 0 && mode !== 'rip') { if (S.st.saude <= 0) { S.zeroT = (S.zeroT || 0) + dh; if (S.zeroT > 1 && S.zeroT - dh <= 1) toast(S.name + ' tá muito doente! Dá remédio agora'); if (S.zeroT >= 12 && podeMorrer()) die('Ficou doente demais'); } else S.zeroT = 0; } }
 if (S.speed === 1 && S.lastT && S.stage > 0) { let h = Math.min(96, pausa(S.lastT, Date.now())); while (h > 0 && mode !== 'rip') { const d = Math.min(.25, h); step(d); h -= d; } }
-setInterval(() => { const now = Date.now(), dh = (now - last) / 36e5 * S.speed; last = now; step(dh); ticking = true; save(); ticking = false; renderUI(); if (EMBED) postState(); }, 1000);
+setInterval(() => { const now = Date.now(), dh = (now - last) / 36e5 * S.speed; if (now - last > 12e4) velhoT = now; last = now; step(dh); ticking = true; save(); ticking = false; renderUI(); if (EMBED) postState(); }, 1000);
 /* ---- ponte com o app Meu Tchan ---- */
 const NEED = { fome: 'Tô com fome', higiene: 'Preciso de um banho', saude: 'Tô dodói, me dá remédio', energia: 'Tô com soninho', feliz: 'Brinca comigo?', intel: 'Quero estudar' };
 let lastState = '', imgCache = { id: '', url: '' };
@@ -1245,8 +1270,7 @@ function postFace() { if (S.line < 0) return; const k = curKey(); const f = home
 if (EMBED) setInterval(postFace, 110);
 if (EMBED) { window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petPoke') { pokeT = Date.now(); homeFm = ''; } if (d.t === 'coins') { S.coins = d.n; coinSync = d.n; renderUI(); } if (d.t === 'petLoad' && d.s) { /* cosméticos comprados são do casal: junta o que cada um comprou */ const uni = [...new Set([...(S.owned || []), ...(d.s.owned || [])])], extra = uni.length > (d.s.owned || []).length; d.s.owned = uni; if (uni.length > (S.owned || []).length) { S.owned = uni; try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } if (extra) setTimeout(postFull, 300); }
   if (d.t === 'petCtx') recebeCtx(d.c); if (d.t === 'duelo') recebeDuelo(d.c); if (d.t === 'petDupla') dupla(); if (d.t === 'petAv') recebeAv(d); if (d.t === 'avLive') recebeAvLive(d.a); if (d.t === 'petFz' && S.line >= 0 && !S.mDead && !avFora()) { S.st.feliz = clamp(S.st.feliz + 8); if (S.stage > 0) { anota('carinho'); diz('Passeei na fazenda e ganhei carinho!', 7000); } save(); renderUI(); } if (d.t === 'petMao') maoDela = performance.now(); if (d.t === 'live') recebeLive(d.p);
-  if (d.t === 'petLoad' && d.s && (d.s.actT || 0) > (S.actT || 0)) { const c = S.coins, sp = S.speed, lineBefore = S.line; Object.assign(S, d.s, { coins: c, speed: sp }); if (S.line !== lineBefore) { mode = 'pet'; sub = null; A = null; }
-      if (S.mDead) mode = 'rip'; let h = Math.min(96, pausa(d.s.lastT || Date.now(), Date.now())); while (h > 0 && mode !== 'rip') { const x = Math.min(.25, h); step(x); h -= x; } try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } });
+  if (d.t === 'petLoad' && d.s && juntaPet(d.s)) { try { localStorage.setItem('mt_pet4', JSON.stringify(S)); } catch (e) {} renderUI(); } });
   parent.postMessage({ t: 'petHello' }, '*');
   const ro = new ResizeObserver(() => parent.postMessage({ t: 'petH', h: document.querySelector('.dev').getBoundingClientRect().height + 4 }, '*')); ro.observe(document.querySelector('.dev')); }
 setInterval(() => { if (mode === 'visit') { if (Math.random() < .4) { posX += dir; if (posX > W - N - 1 || posX < 1) { dir = -dir; posX += dir * 2; } } if (Math.random() < .08) { hop = 2; setTimeout(() => hop = 0, 200); } } }, 500);

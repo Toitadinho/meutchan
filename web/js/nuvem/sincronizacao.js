@@ -209,7 +209,7 @@
       const v = JSON.parse(d[f]); applyF(f, v); lastC[f] = ser(f); });
     if (falta) { clearTimeout(pushT); pushT = setTimeout(push, 400); } }
   /* confere com o servidor: depois de gravação que segurou alguma coisa e quando o app volta pra tela */
-  function rele(ms) { clearTimeout(relT); relT = setTimeout(() => { if (!cid || !navigator.onLine) return; pulou = false; F.getDoc(D('couples', cid)).then(s => { const c = s.data() || {}, d = c.d; if (!d || lastCoins === null || (s.metadata && s.metadata.fromCache)) return; if (rvDe(c) < rvOk) return rele(4000); const muda = SHARED.some(f => d[f] != null && d[f] !== lastC[f] && !pend[f]); if (muda) applyNow(() => recebeD(d, false, confere(c, semSubir()))); }).catch(() => {}); }, ms); }
+  function rele(ms) { clearTimeout(relT); relT = setTimeout(() => { if (!cid || !navigator.onLine) return; pulou = false; F.getDoc(D('couples', cid)).then(s => { const c = s.data() || {}, d = c.d; if (!d || lastCoins === null || (s.metadata && s.metadata.fromCache)) return; okAt = Date.now(); if (rvDe(c) < rvOk) return rele(4000); const muda = SHARED.some(f => d[f] != null && d[f] !== lastC[f] && !pend[f]); if (muda) applyNow(() => recebeD(d, false, confere(c, semSubir()))); }).catch(() => {}); }, ms); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rele(2500); });
   const origSave = window.save;
   window.save = save = function () { origSave(); if (cid && !applying) { clearTimeout(pushT); pushT = setTimeout(push, 400); } };
@@ -376,7 +376,7 @@
 
   /* ---------- pet compartilhado ---------- */
   function petLoad(v) { const fr = $('petFrame'); try { fr && fr.contentWindow.postMessage({ t: 'petLoad', s: v }, '*'); } catch (e) {} }
-  window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petFull' && cid) { const ow = [...new Set([...((S.petFull || {}).owned || []), ...((d.s || {}).owned || [])])]; S.petFull = Object.assign({}, d.s, { owned: ow }); save(); } if (d.t === 'petHello' && S.petFull) setTimeout(() => petLoad(S.petFull), 50); });
+  window.addEventListener('message', e => { const d = e.data || {}; if (d.t === 'petFull' && (cid || S.cid)) { const ow = [...new Set([...((S.petFull || {}).owned || []), ...((d.s || {}).owned || [])])]; S.petFull = Object.assign({}, d.s, { owned: ow }); save(); } if (d.t === 'petHello' && S.petFull) setTimeout(() => petLoad(S.petFull), 50); });
 
   /* ---------- localização ---------- */
   let watch = null, lastGeo = null, lastPub = 0;

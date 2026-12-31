@@ -278,3 +278,10 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `sincronizacao.js`: `semAv` (aventura recebida não volta) e `avRepete` (os dois guardando na mesma hora pagam uma vez).
 - Ao vivo: `live/pet.<uid>.a` = pontos de cócega. Chapéu: `HATP` no `pet.html`, medido por `t7/chapeu116.py` (bicho novo = rodar de novo; ajuste na mão em `t7/chapeu_aj.json`; conferir todos com `t7/chapeus_todos.py`).
 - Testes: `t7/aventura116.py` (telas), `t7/avfluxo116.py` (regra), `t7/avduo116.py` (dois celulares no emulador).
+
+## Tchamagotchi: sincronização entre os dois (web 119)
+- Antes: abrir o app (ou voltar do segundo plano) mandava o bicho velho daquele celular com hora nova, e apagava o cuidado do outro. Agora só cuidado de verdade conta.
+- `pet.html`, "sincronizar entre os dois": cada `save()` fora do tick compara com `BASE` (`foto()`) e vira registro em `S.ops` (`registra`). `juntaPet(R)` fica com o de cuidado mais novo e soma os registros que faltavam. `S.ep` = vida do bicho. Coisa que acontece nos dois celulares usa id fixo: `save('n'+dia)`.
+- Mudou `S` dentro do tempo passando (`step`)? Chame `foto()` depois, senão vira "cuidado".
+- `podeMorrer()`: celular parado só decreta a morte depois de confirmar com a nuvem (`petCtx.nv`).
+- Teste: `t7/petsync119.py` (dois celulares no emulador).

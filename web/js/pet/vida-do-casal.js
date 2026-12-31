@@ -43,7 +43,7 @@
   /* ---------- manda tudo pro bicho ---------- */
   let ult = '', live = {}, un = null, cidL = '';
   const dorme = q => { try { const s = window.slpData && slpData(q); return !!(s && s.st === 'dorme'); } catch (e) { return false; } };
-  function ctx(ja) { const c = { me: S.me || '', them: S.them || '', sm: dorme('me'), st: dorme('them'), wx: WX ? { rain: !!WX.rain } : null, falas: aberto() ? falas() : [], dia: doDia(), dias: antes(), noite: noite(), on: !!(live.o && Date.now() - live.o < 75000), aberto: aberto() };
+  function ctx(ja) { const c = { me: S.me || '', them: S.them || '', sm: dorme('me'), st: dorme('them'), wx: WX ? { rain: !!WX.rain } : null, falas: aberto() ? falas() : [], dia: doDia(), dias: antes(), noite: noite(), on: !!(live.o && Date.now() - live.o < 75000), aberto: aberto(), nv: window.CLOUD ? ((window.mtSync && mtSync()) || {}).ok || 1 : 0 };
     const j = JSON.stringify(c); if (!ja && j === ult) return; ult = j; manda({ t: 'petCtx', c }); }
 
   /* ---------- ao vivo ---------- */
