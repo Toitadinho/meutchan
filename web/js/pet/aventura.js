@@ -30,6 +30,12 @@
     if (!k) return; S.petAv = Object.assign({}, D, { cur: Object.assign({}, c, { al: Object.assign({}, al, { [k]: n }) }) }); save(); push(true);
     try { if (window.Android && Android.notifySimple) Android[k !== 'es' || meu.startsWith('É') ? 'notifySimple' : Android.notifyCalm ? 'notifyCalm' : 'notifySimple'](t, meu); else if (cur !== 'pet') toast(t); } catch (e) {} try { window.pingEv && pingEv('petCabo', t, dele, 0); } catch (e) {} }
   window.avAlerta = alerta; setTimeout(alerta, 9000); setInterval(alerta, 30000);
+  /* só em 31/12/2026: zera a aventura que saiu antes da web 120, porque a sincronização tava com defeito (uma vez por casal, S.petAv.rz).
+     Em andamento: cancela. Já voltou e ninguém guardou: o prêmio fica lá. Nos dois casos dá pra sair de novo hoje. Só depois de falar com a nuvem */
+  const LIM = Date.parse('2026-12-31T11:19:00-03:00');
+  function zera() { const D = S.petAv, d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (k !== '2026-12-31' || !D || D.rz || D.dia !== '2026-12-31') return; if (window.CLOUD && !((window.mtSync && mtSync()) || {}).ok) return;
+    const c = D.cur, u = c || D.ult; if (!u || u.ini > LIM) return; const corta = c && Date.now() < c.fim; S.petAv = Object.assign({}, D, { rz: 1, dia: '' }, corta ? { cur: null, canc: c.ini } : {}); save(); push(true); toast('Aventura de hoje liberada de novo pra ' + bicho()); }
+  window.avZera = zera; setTimeout(zera, 6000); setInterval(zera, 15000);
   /* pra tela de hoje */
   window.avHoje = () => { const c = S.petAv && S.petAv.cur; if (!c) return null; const n = Date.now(), f = (n - c.ini) / Math.max(1, c.fim - c.ini); if (n >= c.fim) return ['Receber ' + bicho(), 'Voltou da aventura com tesouro']; if (f >= .55 && !c.gd) return ['Fazer o guardião rir', bicho() + ' tá parado no caminho']; if (f >= .25 && !c.es && S.petAv.vez !== eu() && (S.petAv.vez || c.by !== eu())) return ['Escolher o caminho', bicho() + ' tá na encruzilhada']; return null; };
 })();

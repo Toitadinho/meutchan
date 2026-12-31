@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="119">
+<meta name="mt-web" content="120">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -5750,7 +5750,7 @@ re2js/build/index.js:
     const nw = ((S.qd[tk] || {}).them) || {}; if (Object.keys(nw).length > Object.keys(old).length && !applying0) setTimeout(() => toast(S.them + ' respondeu a pergunta do dia 💬'), 400); };
   inn.farm = v => { S.farm = v || null; if (window.fzPush) setTimeout(() => fzPush(true), 0); };
   /* aventura já recebida não volta, mesmo que o outro celular tenha mexido nela na mesma hora */
-  const semAv = v => v && v.cur && v.ult && v.cur.ini === v.ult.ini ? Object.assign({}, v, { cur: null }) : v; window.mtSemAv = semAv;
+  const semAv = v => v && v.cur && ((v.ult && v.cur.ini === v.ult.ini) || v.cur.ini <= (v.canc || 0)) ? Object.assign({}, v, { cur: null }) : v; window.mtSemAv = semAv;
   /* os dois tocaram em Guardar na mesma hora: o par já recebeu esse prêmio, então o meu não soma outra vez */
   const avRepete = (b, m, v) => { const x = m && m.ult, y = v && v.ult, z = b && b.ult; return x && y && x.ini === y.ini && !(z && z.ini === x.ini) ? x.c || 0 : 0; };
   inn.petAv = v => { S.petAv = semAv(v) || null; if (window.avPush) setTimeout(() => avPush(true), 0); };
@@ -6904,7 +6904,7 @@ window.tcTeste={part,dia,musica,faixa,au,ler,chuta,soma,lista,enxuga};
     const from = gf && e.source === gf.contentWindow ? 'gacha' : mf && e.source === mf.contentWindow ? 'card' : null; if (!from) return;
     if (d.t === 'gHello') { if (from === 'card') { cardReady = true; e.source.postMessage(data({ card: cardWho }), '*'); } else e.source.postMessage(data(), '*'); }
     if (d.t === 'gSave' && d.gx && window.CLOUD && window.__gxReady !== true) { held = d; return; }
-    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, ['b100', 'b200', 'b100c', 'b100d'].reduce((o, k) => { if (S[k] || (S.gx && S.gx[k])) o[k] = 1; return o; }, {})); save(); try { applyTheme(); } catch (x) {} }
+    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, ['b100', 'b200', 'b100c', 'b100d', 'b200a'].reduce((o, k) => { if (S[k] || (S.gx && S.gx[k])) o[k] = 1; return o; }, {})); save(); try { applyTheme(); } catch (x) {} }
     if (d.t === 'gClose') closeCard(); if (d.t === 'gGo' && d.id === 'missoesdia') { closeCard(); go(d.id); }
     if (d.t === 'gRx') { closeCard(); try { sendRx('🥰 Carinho'); } catch (x) {} P('send'); }
     if (d.t === 'gVisual') { closeCard(); openGacha('cole'); }
@@ -6974,6 +6974,19 @@ window.tcTeste={part,dia,musica,faixa,au,ler,chuta,soma,lista,enxuga};
     save();
     setTimeout(() => toast('Gatchan de cara nova! Presente: +100 fichas 🎁'), 3500);
   } catch (e) { window.logErr && logErr('b100d', e); } };
+  window.addEventListener('gxready', () => setTimeout(give, 2000));
+  setTimeout(give, 7000); setTimeout(give, 18000);
+})();
+
+/* ===== presente único (ano novo 2027): +200 fichas pra cada um, até 31/01/2027, mesmo esquema do +100 ===== */
+(function () {
+  const give = () => { try {
+    if (!window.Android || Date.now() > Date.parse('2027-02-01T00:00:00-03:00')) return; if (window.CLOUD && window.__gxReady !== true) return;
+    if (S.gx && S.gx.b200a) { S.b200a = 1; return; } if (S.b200a) return;
+    S.b200a = 1; if (S.gx) { S.gx.tok = (S.gx.tok || 0) + 200; S.gx.b200a = 1; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + 200;
+    save();
+    setTimeout(() => toast('Feliz ano novo! Presente: +200 fichas 🎁'), 3500);
+  } catch (e) { window.logErr && logErr('b200a', e); } };
   window.addEventListener('gxready', () => setTimeout(give, 2000));
   setTimeout(give, 7000); setTimeout(give, 18000);
 })();
@@ -12042,6 +12055,12 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
     if (!k) return; S.petAv = Object.assign({}, D, { cur: Object.assign({}, c, { al: Object.assign({}, al, { [k]: n }) }) }); save(); push(true);
     try { if (window.Android && Android.notifySimple) Android[k !== 'es' || meu.startsWith('É') ? 'notifySimple' : Android.notifyCalm ? 'notifyCalm' : 'notifySimple'](t, meu); else if (cur !== 'pet') toast(t); } catch (e) {} try { window.pingEv && pingEv('petCabo', t, dele, 0); } catch (e) {} }
   window.avAlerta = alerta; setTimeout(alerta, 9000); setInterval(alerta, 30000);
+  /* só em 31/12/2026: zera a aventura que saiu antes da web 120, porque a sincronização tava com defeito (uma vez por casal, S.petAv.rz).
+     Em andamento: cancela. Já voltou e ninguém guardou: o prêmio fica lá. Nos dois casos dá pra sair de novo hoje. Só depois de falar com a nuvem */
+  const LIM = Date.parse('2026-12-31T11:19:00-03:00');
+  function zera() { const D = S.petAv, d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (k !== '2026-12-31' || !D || D.rz || D.dia !== '2026-12-31') return; if (window.CLOUD && !((window.mtSync && mtSync()) || {}).ok) return;
+    const c = D.cur, u = c || D.ult; if (!u || u.ini > LIM) return; const corta = c && Date.now() < c.fim; S.petAv = Object.assign({}, D, { rz: 1, dia: '' }, corta ? { cur: null, canc: c.ini } : {}); save(); push(true); toast('Aventura de hoje liberada de novo pra ' + bicho()); }
+  window.avZera = zera; setTimeout(zera, 6000); setInterval(zera, 15000);
   /* pra tela de hoje */
   window.avHoje = () => { const c = S.petAv && S.petAv.cur; if (!c) return null; const n = Date.now(), f = (n - c.ini) / Math.max(1, c.fim - c.ini); if (n >= c.fim) return ['Receber ' + bicho(), 'Voltou da aventura com tesouro']; if (f >= .55 && !c.gd) return ['Fazer o guardião rir', bicho() + ' tá parado no caminho']; if (f >= .25 && !c.es && S.petAv.vez !== eu() && (S.petAv.vez || c.by !== eu())) return ['Escolher o caminho', bicho() + ' tá na encruzilhada']; return null; };
 })();

@@ -285,3 +285,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - Mudou `S` dentro do tempo passando (`step`)? Chame `foto()` depois, senão vira "cuidado".
 - `podeMorrer()`: celular parado só decreta a morte depois de confirmar com a nuvem (`petCtx.nv`).
 - Teste: `t7/petsync119.py` (dois celulares no emulador).
+
+## Web 120 (31/12/2026)
+- `aventura.js` `zera()`: só nesse dia, libera de novo a aventura que saiu antes da correção da 119 (`S.petAv.rz`, `canc`). Pode apagar depois.
+- `integracao-app.js`: presente de ano novo, +200 fichas pra cada um até 31/01/2027 (`b200a`).

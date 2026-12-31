@@ -145,7 +145,7 @@
     const nw = ((S.qd[tk] || {}).them) || {}; if (Object.keys(nw).length > Object.keys(old).length && !applying0) setTimeout(() => toast(S.them + ' respondeu a pergunta do dia 💬'), 400); };
   inn.farm = v => { S.farm = v || null; if (window.fzPush) setTimeout(() => fzPush(true), 0); };
   /* aventura já recebida não volta, mesmo que o outro celular tenha mexido nela na mesma hora */
-  const semAv = v => v && v.cur && v.ult && v.cur.ini === v.ult.ini ? Object.assign({}, v, { cur: null }) : v; window.mtSemAv = semAv;
+  const semAv = v => v && v.cur && ((v.ult && v.cur.ini === v.ult.ini) || v.cur.ini <= (v.canc || 0)) ? Object.assign({}, v, { cur: null }) : v; window.mtSemAv = semAv;
   /* os dois tocaram em Guardar na mesma hora: o par já recebeu esse prêmio, então o meu não soma outra vez */
   const avRepete = (b, m, v) => { const x = m && m.ult, y = v && v.ult, z = b && b.ult; return x && y && x.ini === y.ini && !(z && z.ini === x.ini) ? x.c || 0 : 0; };
   inn.petAv = v => { S.petAv = semAv(v) || null; if (window.avPush) setTimeout(() => avPush(true), 0); };

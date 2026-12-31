@@ -38,7 +38,7 @@
     const from = gf && e.source === gf.contentWindow ? 'gacha' : mf && e.source === mf.contentWindow ? 'card' : null; if (!from) return;
     if (d.t === 'gHello') { if (from === 'card') { cardReady = true; e.source.postMessage(data({ card: cardWho }), '*'); } else e.source.postMessage(data(), '*'); }
     if (d.t === 'gSave' && d.gx && window.CLOUD && window.__gxReady !== true) { held = d; return; }
-    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, ['b100', 'b200', 'b100c', 'b100d'].reduce((o, k) => { if (S[k] || (S.gx && S.gx[k])) o[k] = 1; return o; }, {})); save(); try { applyTheme(); } catch (x) {} }
+    if (d.t === 'gSave' && d.gx) { if (d.ack) S.gxPend = Math.max(0, (S.gxPend || 0) - d.ack); S.gx = Object.assign({}, d.gx, { rxN: S.rxN || 0 }, ['b100', 'b200', 'b100c', 'b100d', 'b200a'].reduce((o, k) => { if (S[k] || (S.gx && S.gx[k])) o[k] = 1; return o; }, {})); save(); try { applyTheme(); } catch (x) {} }
     if (d.t === 'gClose') closeCard(); if (d.t === 'gGo' && d.id === 'missoesdia') { closeCard(); go(d.id); }
     if (d.t === 'gRx') { closeCard(); try { sendRx('🥰 Carinho'); } catch (x) {} P('send'); }
     if (d.t === 'gVisual') { closeCard(); openGacha('cole'); }
@@ -108,6 +108,19 @@
     save();
     setTimeout(() => toast('Gatchan de cara nova! Presente: +100 fichas 🎁'), 3500);
   } catch (e) { window.logErr && logErr('b100d', e); } };
+  window.addEventListener('gxready', () => setTimeout(give, 2000));
+  setTimeout(give, 7000); setTimeout(give, 18000);
+})();
+
+/* ===== presente único (ano novo 2027): +200 fichas pra cada um, até 31/01/2027, mesmo esquema do +100 ===== */
+(function () {
+  const give = () => { try {
+    if (!window.Android || Date.now() > Date.parse('2027-02-01T00:00:00-03:00')) return; if (window.CLOUD && window.__gxReady !== true) return;
+    if (S.gx && S.gx.b200a) { S.b200a = 1; return; } if (S.b200a) return;
+    S.b200a = 1; if (S.gx) { S.gx.tok = (S.gx.tok || 0) + 200; S.gx.b200a = 1; S.gx.at = Date.now(); } else S.gxPend = (S.gxPend || 0) + 200;
+    save();
+    setTimeout(() => toast('Feliz ano novo! Presente: +200 fichas 🎁'), 3500);
+  } catch (e) { window.logErr && logErr('b200a', e); } };
   window.addEventListener('gxready', () => setTimeout(give, 2000));
   setTimeout(give, 7000); setTimeout(give, 18000);
 })();
