@@ -108,7 +108,9 @@
     { id: 'col200', t: 'Vitrine cheia', s: 'Ter 200 itens na coleção', n: 200, r: 30, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
     { id: 'col350', t: 'Acervo de respeito', s: 'Ter 350 itens na coleção', n: 350, r: 60, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
     { id: 'len1', t: 'Brilho dourado', s: 'Ter um item lendário', n: 1, r: 5, v: () => lend(), ic: 'gem' },
-    { id: 'len15', t: 'Sorte grande', s: 'Ter 15 itens lendários', n: 15, r: 25, v: () => lend(), ic: 'gem' }
+    { id: 'len15', t: 'Sorte grande', s: 'Ter 15 itens lendários', n: 15, r: 25, v: () => lend(), ic: 'gem' },
+    { id: 'col450', t: 'Colecionador lendário', s: 'Ter 450 itens na coleção', n: 450, r: 90, v: () => Object.keys(S.own || {}).length, ic: 'gem' },
+    { id: 'len40', t: 'Chuva de ouro', s: 'Ter 40 itens lendários', n: 40, r: 60, v: () => lend(), ic: 'gem' }
   ];
   const AUTO = [['Giro grátis', '1 por dia na máquina'], ['Missão secreta', '2 quando o outro confirma'], ['Dormir juntos', '1 por noite'], ['Nossa História', '1 por momento novo'], ['Desafio da forca', '1 ao acertar'], ['Repetidos', 'viram brilhos ✦']];
 

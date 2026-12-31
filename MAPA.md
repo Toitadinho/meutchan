@@ -8,6 +8,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `pet.html` · Tchamagotchi (imagens em `sp/`).
 - `config.js` · chaves do Firebase. `fontes.css` + `fonts/` · fontes do gacha e do chat. `leaflet/` · biblioteca do mapa.
 - `gx/` · imagens paradas das bordas, banners e a folha de ícones do Gatchan. As animações ficam em `an1/` na raiz do repositório (fora da atualização): cada celular baixa uma vez, quando a peça aparece, e guarda.
+  - Lote 4 (31/12/2026, web 121): 64 peças + 6 fontes de chat. Listas no `RAW` do `gacha.html`, desenho em `js/gacha/pecas.js` (`ANI`, `TEM`, `IC`, `css4`), fontes `fonts/gx-docinho|feira|gordinha|tinta|bloco|monstrinho.woff2` (Google Fonts, licença OFL). A folha `gx/icones.webp` agora tem 12 x 13 ícones de 144 px.
 
 ## js/ (por assunto, na ordem em que carregam)
 | Pasta | Arquivo | O que faz |
