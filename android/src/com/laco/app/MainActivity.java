@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         new PageLoad(this).run();
         new Thread(new WebUpdate(this)).start();
+        try { Pilula.arma(this, true); } catch (Exception e) { }
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel c = new NotificationChannel(CH, "Parceiro(a)", NotificationManager.IMPORTANCE_LOW);
             c.setDescription("Notificação fixa com bateria, rede, clima e local do parceiro(a)");

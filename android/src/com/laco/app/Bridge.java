@@ -113,6 +113,18 @@ public class Bridge {
         public void openUrl(String u) { try { if (u.startsWith("https://")) a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } }
         @JavascriptInterface
         public void setPrefStr(String k, String v) { a.getSharedPreferences("cloud", Context.MODE_PRIVATE).edit().putString(k, v).apply(); }
+        /* lembrete do anticoncepcional (tela Ciclo) */
+        @JavascriptInterface
+        public String pilLer() { return Pilula.ler(a); }
+        @JavascriptInterface
+        public void pilGravar(String j) { Pilula.grava(a, j); }
+        @JavascriptInterface
+        public void pilTomei(String dia, boolean v) { Pilula.tomei(a, dia, v); }
+        @JavascriptInterface
+        public void pilTeste() { Pilula.canais(a); Pilula.em(a, System.currentTimeMillis() + 5000, Pilula.pi(a, Pilula.TESTE, true)); }
+        @JavascriptInterface
+        public void pilAjuste(String q) { try { Intent i; android.net.Uri u = android.net.Uri.parse("package:" + a.getPackageName());
+            if ("tela".equals(q) && Build.VERSION.SDK_INT >= 34) i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, u); else if ("exato".equals(q) && Build.VERSION.SDK_INT >= 31) i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, u); else { openNotifSettings(); return; } a.startActivity(i); } catch (Exception e) { openAppSettings(); } }
         @JavascriptInterface
         public boolean notifOk() { try { return ((NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled(); } catch (Exception e) { return true; } }
         @JavascriptInterface
