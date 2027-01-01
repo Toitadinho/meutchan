@@ -301,7 +301,7 @@ label.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--m
 .outlet .flap{position:absolute;left:0;right:0;top:0;height:14px;background:#2A2138;transform-origin:top;transition:transform .25s}
 .outlet .cap{position:absolute;left:22px;top:16px;opacity:0}
 .spins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:400px;margin:4px auto 0}
-.spins .btn{height:auto;min-height:54px;padding:7px 4px;font-size:calc(14.5px*var(--lz,1));line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}.spins .btn b{display:inline-flex;align-items:center;gap:4px;font-size:.92em;opacity:.92}
+.spins.sg{grid-template-columns:repeat(2,minmax(0,1fr))}.spins .gra{grid-column:1/-1;min-height:60px;font-size:calc(17px*var(--lz,1));background:linear-gradient(180deg,#24975A,#157A44)!important;color:#fff;box-shadow:0 5px 0 #0E5A31!important;position:relative;overflow:hidden}.spins .gra small{font-size:12.5px;font-weight:800;opacity:.95}.spins .gra:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff55 50%,transparent 60%);transform:translateX(-100%);animation:gGra 3.2s ease-in-out infinite;pointer-events:none}@keyframes gGra{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){.spins .gra:after{display:none}}.spins .btn{height:auto;min-height:54px;padding:7px 4px;font-size:calc(14.5px*var(--lz,1));line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}.spins .btn b{display:inline-flex;align-items:center;gap:4px;font-size:.92em;opacity:.92}
 @media(max-height:760px){.stage{zoom:.86}}@media(max-height:680px){.stage{zoom:.8}}@media(max-height:600px){.stage{zoom:.7}}
 .pity{text-align:center;font-size:12px;margin-top:10px}
 
@@ -457,7 +457,7 @@ html body .ft-arredondada{font-family:Nunito,sans-serif!important;font-weight:90
       </div>
     </div>
     <div class="spins">
-      <button class="btn" onclick="spin(1)">Girar 1<b><span class="tok"></span>1</b></button>
+      <button class="btn" id="g1" onclick="spin(1)">Girar 1<b><span class="tok"></span>1</b></button>
       <button class="btn sec2" onclick="spin(10)">Girar 10<b><span class="tok"></span>10</b></button>
       <button class="btn sec2" onclick="spin(100)">Girar 100<b><span class="tok"></span>100</b></button>
     </div>
@@ -1094,9 +1094,13 @@ function allRes() { const list = results.slice().sort((a, b) => ord[b.it.r] - or
   $('rv').innerHTML = `<h3 style="margin-top:0">${results.length} cápsulas</h3><div class="mut" style="font-size:13px">${novos} novos · repetidos viraram +${br} <span class="shard">✦</span></div>
     <div class="resg">${list.map(cellHtml).join('')}</div><button class="btn" style="width:100%" onclick="closeOv()">Show!</button>`; decorate($('rv')); }
 function closeOv() { $('ov').classList.remove('on'); const d = $('drop'); d.getAnimations().forEach(a => a.cancel()); render(); }
-function upd() { $('tokN').textContent = S.tok; $('shN').textContent = S.sh;
+/* o primeiro giro de 1 do dia é grátis: o botão muda de cara até ser usado e volta sozinho à meia-noite */
+let g1F = null;
+function giro1() { const f = S.free !== new Date().toDateString(); if (f === g1F) return; g1F = f; const b = $('g1'); if (!b) return; b.classList.toggle('gra', f); b.parentNode.classList.toggle('sg', f); b.innerHTML = f ? 'Giro grátis do dia<small>não gasta ficha</small>' : 'Girar 1<b><span class="tok"></span>1</b>'; $('knob').setAttribute('aria-label', f ? 'Giro grátis do dia' : 'Girar 1'); }
+setInterval(() => { if (!busy && !document.hidden && g1F === false && S.free !== new Date().toDateString()) upd(); }, 15000);
+function upd() { giro1(); $('tokN').textContent = S.tok; $('shN').textContent = S.sh;
   const freeOk = S.free !== new Date().toDateString(), th = theme(), sea = ITEMS.filter(i => i.sea === th).length;
-  $('pity').innerHTML = `${ITEMS.filter(i => !i.sea || i.sea === th).length} itens na máquina${sea ? ` (${sea} de ${THEMES[th].n})` : ''} · épico ou lendário garantido em ${PITY - S.pity} giros · x10 garante 1 rara+ · ${freeOk ? '<b style="color:#5BE38A">1 giro grátis hoje!</b>' : 'próximo grátis amanhã'}`;
+  $('pity').innerHTML = `${ITEMS.filter(i => !i.sea || i.sea === th).length} itens na máquina${sea ? ` (${sea} de ${THEMES[th].n})` : ''} · épico ou lendário garantido em ${PITY - S.pity} giros · x10 garante 1 rara+ · ${freeOk ? '<b>giro grátis esperando</b>' : 'próximo giro grátis amanhã'}`;
   $('odds').innerHTML = `<b>Chances por cápsula</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center">${Object.keys(ODDS).map(r => `<div><span class="rar ${r}">${RAR[r][0]}</span><div style="margin-top:4px">${ODDS[r]}%</div></div>`).join('')}</div>
     <div class="mut" style="margin-top:8px">Em data temática, 35% das cápsulas da raridade sorteada saem com item da data. Repetidos viram brilhos ✦ (${DUPE.c}/${DUPE.r}/${DUPE.e}/${DUPE.l}), que compram o item que faltar na Coleção.</div>`;
   $('tbanner').textContent = THEMES[th].msg || 'Fora de data temática: a máquina tem só os itens normais'; }

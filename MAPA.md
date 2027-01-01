@@ -255,6 +255,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - **Guardião**: `js/nuvem/guardiao.js`. Cópia por dia em `copias/<dia>` (14 dias + dia 1º), "Voltar pra um dia anterior", situação no Menu (`mtSync()`), aviso de espaço (`S.gdKB`, teto 1024).
 - **Virada**: `js/recursos/virada.js` (`S.vir`, `live/virada`). Relógio de teste: `window.__virAgora`. Teste `t7/virada112.py`.
 - **Tratamento**: `js/base/tratamento.js` (`mtG`, observador da tela) e `js/ajustes/tratamento-escolha.js` (`S.gen`/`S.themGen`). Texto novo pode ser escrito com "(a)" que o app acerta. `data-cru` no elemento desliga.
+- **Giro grátis do dia** (`gacha.html`, `giro1()`): o primeiro giro de 1 do dia não gasta ficha (`S.free` = data do último); o botão fica verde e volta pra "Girar 1" depois de usado. Teste `t7/gratis125.py`.
 - **Mapa das memórias**: `js/recursos/mapa-memorias.js` (`stories[].lu = {la, lo, n}`), tela `memapa`. **Busca geral**: `js/recursos/busca-geral.js`, tela `busca`; tela nova entra na lista `TEL`.
 - **Pontos acabaram**: pedido e missão secreta dão moeda (pedido até 100). Ponto que sobrar em `d.pts` vira moeda sozinho (sincronizacao.js).
 - **Saíram**: telas `perguntas` e `contagem` (a contagem mora em `datas`; `go()` redireciona as antigas). Retrospectiva aberta até 31/01 (`rvAno()`).
