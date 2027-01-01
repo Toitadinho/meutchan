@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="mt-web" content="125">
+<meta name="mt-web" content="126">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Tchan</title>
 <meta name="claude:search" content="Protótipo navegável de um app de casal chamado Meu Tchan, em tons de rosa. Tem login, pareamento, mapa do casal, chat com foto surpresa, perguntas diárias, roleta de date, Nossa História, área adulta protegida por PIN com jogos, humor com emojis, pedidos, listas, sono e widgets, com temas sazonais. Parecido com apps de casal tipo Love8.">
@@ -2952,6 +2952,8 @@ if (S.logged && S.paired) render();
     else if (d.t === 'fzTc') { try { $('petFrame').contentWindow.postMessage({ t: 'petFz' }, '*'); } catch (x) {} window.msInc && msInc('tama'); }
     /* foto tirada na fazenda: vai pro chat, e de lá aparece no Álbum dos dois */
     else if (d.t === 'fzFoto' && typeof d.img === 'string' && /^data:image\/jpeg;base64,/.test(d.img) && d.img.length < 6e5) { S.msgs.push({ me: true, img: d.img, at: Date.now() }); save(); try { render(); } catch (x) {} toast('Foto guardada no álbum de vocês'); }
+    /* cinema na praia: as fotos só passam na tela, não ficam guardadas na fazenda */
+    else if (d.t === 'fzCine') { let L = []; try { L = window.mtFotosNoite ? mtFotosNoite(new Date(Date.now() - 216e5).toDateString()) : []; } catch (x) { window.logErr && logErr('fzCine', x); } try { fr.contentWindow.postMessage({ t: 'fzCine', L }, '*'); } catch (x) {} }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
   setInterval(() => { vis(); if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);
@@ -9704,7 +9706,7 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   const I = { cam: MTI.cam, talk: MTI.talk, smile: MTI.smile,
     paw: MTI.paw, leaf: MTI.leaf, cake: MTI.cake, tchan: MTI.tchan,
     check: MTI.check, caps: MTI.caps, star: MTI.star };
-  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300, cebola: 180, alho: 360, pimenta: 300, pepino: 240, mandioquinha: 720, alhoporo: 600, pimentao_v: 360, pimentao_a: 420, pimentao: 480 };
+  const MIN = { trigo: 60, cenoura: 120, batata: 180, tomate: 240, repolho: 240, morango: 360, milho: 480, abobora: 1440, melancia: 600, uva: 480, beterraba: 300, nabo: 300, cebola: 180, alho: 360, pimenta: 300, pepino: 240, mandioquinha: 720, alhoporo: 600, pimentao_v: 360, pimentao_a: 420, pimentao: 480, brocolis: 420, berinjela: 480, mirtilo: 540, arroz: 600, abacaxi: 1080, cafe: 720, pitaya: 1200, baunilha: 1440 };
   function farmNow() { const f = S.farm, n = Date.now(); let r = 0, d = 0; if (!f || !f.plots) return { r, d }; Object.values(f.plots).forEach(p => { if (!p || !MIN[p.c]) return; const g = (p.g || 0) + Math.max(0, Math.min(n, p.wu || 0) - p.t); if (g >= MIN[p.c] * 6e4) r++; else if ((p.wu || 0) <= n) d++; }); return { r, d }; }
   function items() { const L = [], t = kOf(new Date()), a = (i, tx, fn, sub) => L.push({ i, tx, fn, sub });
     const f = (S.fotoDia || {})[t] || {}; if (window.fdIsOpen && fdIsOpen() && !f.me) a('cam', 'Foto do dia', "go('fotodia')", f.them ? them() + ' já mandou' : 'Mostra o que tá fazendo agora');
@@ -11328,6 +11330,8 @@ ${st.map(s => `<article><time>${esc2(s.d ? s.d.split('-').reverse().join('/') : 
   function fotos() { const L = []; all().forEach(m => m.img && L.push({ u: m.img, at: m.at, k: 'chat', w: m.me ? S.me : S.them, sp: m.surprise && !m.me }));
     Object.entries(S.fotoDia || {}).forEach(([d, f]) => ['me', 'them'].forEach(w => { const u = f && f[w]; if (typeof u === 'string') L.push({ u, at: +new Date(d + 'T12:00'), k: 'dia', w: w === 'me' ? S.me : S.them }); }));
     (S.stories || []).forEach(s => (s.ph || []).forEach(u => typeof u === 'string' && L.push({ u, at: +new Date((s.d || '2020-01-01') + 'T12:00'), k: 'hist', w: s.t }))); return L.sort((a, b) => b.at - a.at); }
+  /* cinema da fazenda: até 14 fotos por noite, a mesma ordem nos dois celulares (surpresa ainda fechada fica de fora) */
+  window.mtFotosNoite = noite => { let h = 7; for (const c of String(noite)) h = h * 31 + c.charCodeAt(0) >>> 0; const L = fotos().filter(p => !p.sp && p.u.length < 9e5).map(p => { let q = h ^ (Math.round(p.at / 1000) >>> 0); q = Math.imul(q ^ q >>> 15, 2246822519) >>> 0; return { u: p.u, at: p.at, w: p.k === 'hist' ? String(p.w || '').slice(0, 30) : p.w, q }; }).sort((a, b) => a.q - b.q), R = []; let t = 0; for (const p of L) { if (R.length > 13 || t + p.u.length > 4e6) break; t += p.u.length; R.push(p); } return R; };
   function album() { if (cur !== 'album') return; const T = fotos(), C = { all: T.length }; T.forEach(p => C[p.k] = (C[p.k] || 0) + 1); PH = fl === 'all' ? T : T.filter(p => p.k === fl);
     $('alF').innerHTML = [['all', 'Todas'], ['chat', 'Do chat'], ['dia', 'Foto do dia'], ['hist', 'História']].map(([k, t]) => `<button class="${fl === k ? 'on' : ''}" onclick="alF('${k}')">${t} <small>${C[k] || 0}</small></button>`).join('');
     let mk = '', h = ''; PH.forEach((p, i) => { const d = new Date(p.at), k = MES[d.getMonth()] + ' de ' + d.getFullYear(); if (k !== mk) { h += (mk ? '</div>' : '') + `<h2>${k}</h2><div class="al-g">`; mk = k; } h += `<button class="${p.sp ? 'sp' : ''}" aria-label="Foto de ${esc(p.w || '')}" onclick="alZoom(${i},this)"><img loading="lazy" src="${p.u}" alt="">${p.sp ? `<i>${SV(MTI.cam, 26)}</i>` : ''}</button>`; });

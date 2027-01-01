@@ -48,6 +48,8 @@
     else if (d.t === 'fzTc') { try { $('petFrame').contentWindow.postMessage({ t: 'petFz' }, '*'); } catch (x) {} window.msInc && msInc('tama'); }
     /* foto tirada na fazenda: vai pro chat, e de lá aparece no Álbum dos dois */
     else if (d.t === 'fzFoto' && typeof d.img === 'string' && /^data:image\/jpeg;base64,/.test(d.img) && d.img.length < 6e5) { S.msgs.push({ me: true, img: d.img, at: Date.now() }); save(); try { render(); } catch (x) {} toast('Foto guardada no álbum de vocês'); }
+    /* cinema na praia: as fotos só passam na tela, não ficam guardadas na fazenda */
+    else if (d.t === 'fzCine') { let L = []; try { L = window.mtFotosNoite ? mtFotosNoite(new Date(Date.now() - 216e5).toDateString()) : []; } catch (x) { window.logErr && logErr('fzCine', x); } try { fr.contentWindow.postMessage({ t: 'fzCine', L }, '*'); } catch (x) {} }
     else if (d.t === 'fzBack') { try { back(); } catch (x) { go('jogos'); } }
   });
   setInterval(() => { vis(); if (loaded && typeof cur !== 'undefined' && cur === 'fazenda') push(); }, 1500);

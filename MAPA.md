@@ -292,3 +292,19 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 ## Web 120 (31/12/2026)
 - `aventura.js` `zera()`: só nesse dia, libera de novo a aventura que saiu antes da correção da 119 (`S.petAv.rz`, `canc`). Pode apagar depois.
 - `integracao-app.js`: presente de ano novo, +200 fichas pra cada um até 31/01/2027 (`b200a`).
+
+## Cozy Farm: lugares e coisas a dois (web 126)
+- Código em `cozy/nov/`: `lugares.js` (caverna 20, montanha 21, cabaninha 22 em `eu.casa`), `rocanova.js` (ferramentas, preço da semana, adega, barraca, flores cruzadas, insetos, aquário, jornal, pets que ajudam), `adois.js` (motor de minijogo `JG`, constelações, corrida, tesouro, garrafa, cápsula, buquê, bistrô), `historia2.js` (capítulos 7 a 10 e objetos do mapa). Ligação com os arquivos antigos: `remendos/99_zz_nov.py`. Arte: `plantas8.py`, `itens.py`, `caverna.py`, `montanha.py`, nessa ordem.
+- Estado novo em `S.farm`: `cv` caverna (`q` pedras do dia, `max`, `bau`, `en` fôlego por pessoa), `fo` fósseis, `mo` montanha, `fe` ferramentas, `ad/adn` adega, `br` barraca, `fx` flor nascendo, `bg` insetos, `jn` jornal, `ct` céu, `co` corrida, `cz` tesouro, `cp` cápsula, `gf` garrafa, `bq` buquê, `bi` bistrô, `vs` quem já abriu a versão nova.
+- Celular antigo apaga planta que não conhece e prende `hi.n` em 6. Por isso a parte 2 da história conta em `hi.m` (`nH()` junta os dois) e planta, flor cruzada e inseto novos só entram com `nvPronto()` (os dois já abriram, ou 72 h).
+- Foto da cápsula mora dentro do `S.farm` e viaja em toda sincronia: no máximo 280 px e uns 20 KB; das abertas só as 2 últimas guardam a foto.
+- Testes: `t7/novid125.py` (regras, 1 celular), `t7/novduo126.py` (dois no emulador), `t7/velho126.py` (um novo e um na versão antiga).
+
+## Cozy Farm: segunda leva a dois (web 126)
+- `cozy/nov/festa.js` + arte `nov/festa.py` (rodar por último, depois de `montanha.py`): casamento na praia, cinema, mistério do vale, balão, árvore do casal e festa do pijama. Ligação: `remendos/99_zz_zfesta.py`. O karaokê foi feito e tirado a pedido: não voltar.
+- Estado: `cs` casamento (`v` votos, `p` preparativos, `h` cerimônias, `vi` quem viu), `ci` cinema, `ms` mistério (`g` pistas achadas, `r` palpites, `f` resolvido), `bl` balão, `ar` árvore (`n` dias juntos, `u` último dia contado, `f` fitinhas), `pj` pijama (`n[noite].r`).
+- Cinema: a fazenda pede `fzCine` e o app responde com até 14 fotos do álbum (`mtFotosNoite`, mesma ordem nos dois). As fotos nunca entram no `S.farm`. Surpresa fechada fica de fora.
+- Mistério: o caso sai da semana, igual nos dois. `souA()` (nome em ordem alfabética) decide qual metade das pistas é de quem; sozinho nunca dá pra resolver.
+- `ela.jg` diz em qual joguinho o par tá (vem na posição): junta os dois no cinema e no balão. Joguinho com `fundo: 1` desenha a fazenda de verdade por baixo.
+- Testes: `t7/festa126.py` e `t7/festaduo126.py`.
+
