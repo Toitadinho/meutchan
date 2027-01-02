@@ -308,3 +308,7 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 - `ela.jg` diz em qual joguinho o par tá (vem na posição): junta os dois no cinema e no balão. Joguinho com `fundo: 1` desenha a fazenda de verdade por baixo.
 - Testes: `t7/festa126.py` e `t7/festaduo126.py`.
 
+## Orla (web 127)
+- Mapa com 88 fileiras (eram 82; 88 é o limite dos 64 pedaços de chão). Calçadão e praça do bistrô (y 64 a 69), praia (69 a 75) com altar no fim do caminho e cinema na areia, mar a partir de 74, ilha a partir de 78. Ligação: `cozy/remendos/99_zz_zorla.py`.
+- Chão: `cozy/chao_orla.py` (em cima usa `chao_base82`, embaixo pinta de novo, com emenda escondida) e escreve `assado/chao`. Precisa de `mapa.json` exportado do jogo. Teste: `t7/orla127.py`.
+- A casinha de biscoito do Natal usa x 44 a 51, y 56 a 64: não pôr construção ali.
