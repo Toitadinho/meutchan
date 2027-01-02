@@ -316,3 +316,6 @@ App de casal (Android, WebView). Tudo que é tela fica aqui; a parte nativa (not
 ## Botões dentro dos joguinhos (web 128)
 - `#jgB` tem `pointer-events: none` (pra não roubar o toque do jogo); só `button` e `[onclick]` lá dentro recebem. Testar sempre com toque de verdade: `t7/toque128.py`.
 - O balão sai da plataforma da orla (x 7 a 11, y 69), não mais do lado da mina.
+
+## Rastro de luz no menu (web 129)
+- `js/visual/barra-de-abas.js`, função `corre(de, pra)`: ao trocar de aba a bolinha vira um cometa num canvas (`#tbLuz`) que existe menos de 1 s e some. Cor do tema (`--pri`) indo pro lilás. Não roda com "reduzir movimento". Teste: `t7/rastro129.py`.
